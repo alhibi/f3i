@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────
    Adverbs
-   The same paper, ink, gold and serif as جُعبة. The index opens
-   with word order and the adjective/adverb boundary; the detail
-   starts with function, position and scope, then meaning.
+   The same paper, ink, gold and serif as جُعبة. The section guide
+   holds word order, the adjective/adverb boundary and the notes;
+   the index groups the cards, and the detail starts with function.
    ───────────────────────────────────────────────────────────── */
 
 .screen--adverbs {
@@ -80,7 +80,7 @@
   background: rgba(53, 92, 107, 0.07);
 }
 
-/* ── Index: word order spotlight ────────────────────────────── */
+/* ── Section guide: word order spotlight ────────────────────── */
 .adv-spotlight,
 .adv-boundary {
   position: relative;
