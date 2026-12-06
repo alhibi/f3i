@@ -310,7 +310,7 @@ export function PrepositionDetail({ prep, onBack }: Props) {
             {senseCountLabel(prep.senses.length)} · {exampleCountLabel(examples)}{' '}
             · {governmentCountLabel(prep.government.length)}
           </span>
-          <span>جُعبة</span>
+          <span className="brand-signature">f3i</span>
         </footer>
       </div>
     </main>

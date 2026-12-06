@@ -11,6 +11,7 @@ import './styles/nouns.css'
 import './styles/prepositions.css'
 import './styles/adverbs.css'
 import './styles/guide.css'
+import './styles/startup.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

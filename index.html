@@ -3,19 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>جُعبة — مرجع الألمانية اليومية</title>
+    <title>f3i — مرجع الألمانية اليومية</title>
     <meta
       name="description"
       content="مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٦٠ صفة، ٧٢ اسمًا، ٤٢ حرف جر، ٣٩ ظرفًا، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت."
     />
-    <meta name="theme-color" content="#F3EDE2" />
+    <meta name="theme-color" content="#17130F" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="جُعبة" />
+    <meta name="apple-mobile-web-app-title" content="f3i" />
     <link
       rel="preload"
       href="/fonts/thmanyah-sans-Regular.woff2"
@@ -40,12 +41,46 @@
     <style>
       html,
       body {
+        background: #17130f;
+      }
+      html.intro-seen,
+      html.intro-seen body {
         background: #f3ede2;
       }
       body {
         margin: 0;
       }
     </style>
+    <script>
+      // Match the platform splash (dark ink) to the first rendered frame, and
+      // avoid a light flash when the cinematic is skipped or already seen.
+      (function () {
+        var DARK = '#17130F'
+        var IVORY = '#F3EDE2'
+        var meta = document.querySelector('meta[name="theme-color"]')
+        try {
+          var params = new URLSearchParams(window.location.search)
+          var seen =
+            sessionStorage.getItem('f3i:intro:v1') === '1'
+          var home =
+            !window.location.hash ||
+            window.location.hash === '#' ||
+            window.location.hash === '#/'
+          var play =
+            params.get('introDebug') === '1' ||
+            params.get('intro') === '1' ||
+            (!seen && params.get('intro') !== '0' && home)
+          if (play) {
+            document.documentElement.classList.add('intro-pending')
+          } else {
+            document.documentElement.classList.add('intro-seen')
+            if (meta) meta.setAttribute('content', IVORY)
+          }
+        } catch (error) {
+          if (meta) meta.setAttribute('content', DARK)
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

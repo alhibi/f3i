@@ -31,17 +31,19 @@
 }
 
 .brand h1 {
-  font-family: var(--font-display);
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
   font-size: 31px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
   color: var(--ink);
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .brand-dot {
   color: var(--red);
-  margin-inline-start: 2px;
+  margin-inline-start: 1px;
 }
 
 .brand p {
@@ -676,7 +678,9 @@
 }
 
 .empty-watermark {
-  font-family: var(--font-display);
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
   font-size: 40px;
   font-weight: 700;
   line-height: 1.4;
