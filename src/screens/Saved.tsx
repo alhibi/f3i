@@ -3,17 +3,15 @@ import { haptic } from '../lib/speech'
 import { go } from '../lib/route'
 import { num } from '../lib/text'
 import { BookmarkFilledIcon } from '../components/Icons'
-import { TabBar } from '../components/TabBar'
 import { VerbRow } from '../components/VerbRow'
 
 type Props = {
   verbs: Verb[]
-  savedCount: number
   onOpen: (inf: string) => void
   onToggle: (inf: string) => void
 }
 
-export function Saved({ verbs, savedCount, onOpen, onToggle }: Props) {
+export function Saved({ verbs, onOpen, onToggle }: Props) {
   return (
     <main className="screen screen--saved">
       <div className="top-scrim" aria-hidden="true" />
@@ -77,7 +75,6 @@ export function Saved({ verbs, savedCount, onOpen, onToggle }: Props) {
         )}
       </div>
 
-      <TabBar current="saved" savedCount={savedCount} />
     </main>
   )
 }

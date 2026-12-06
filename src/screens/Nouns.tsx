@@ -14,7 +14,6 @@ import { useInstall } from '../lib/install'
 import { normalize, num } from '../lib/text'
 import { NounRow } from '../components/NounRow'
 import { InstallHelp } from '../components/InstallHelp'
-import { TabBar } from '../components/TabBar'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
 type Filter = 'all' | NounDomain
@@ -94,11 +93,10 @@ function searchSummary(count: number, query: string) {
 }
 
 type Props = {
-  savedCount: number
   onOpen: (id: string) => void
 }
 
-export function Nouns({ savedCount, onOpen }: Props) {
+export function Nouns({ onOpen }: Props) {
   const [query, setQuery] = useState(indexCache.query)
   const [filter, setFilter] = useState<Filter>(indexCache.filter)
   const [animateTiers] = useState(() => indexCache.scroll === 0)
@@ -385,8 +383,6 @@ export function Nouns({ savedCount, onOpen }: Props) {
           </footer>
         </div>
       </div>
-
-      <TabBar current="nouns" savedCount={savedCount} />
 
       <InstallHelp
         open={helpOpen}

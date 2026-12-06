@@ -20,7 +20,6 @@ import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
 import { InstallHelp } from '../components/InstallHelp'
-import { TabBar } from '../components/TabBar'
 import {
   ChevronLeftIcon,
   CloseIcon,
@@ -99,11 +98,10 @@ const indexCache: { query: string; filter: Filter; scroll: number } = {
 }
 
 type Props = {
-  savedCount: number
   onOpen: (id: string) => void
 }
 
-export function Adverbs({ savedCount, onOpen }: Props) {
+export function Adverbs({ onOpen }: Props) {
   const [query, setQuery] = useState(indexCache.query)
   const [filter, setFilter] = useState<Filter>(indexCache.filter)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -440,8 +438,6 @@ export function Adverbs({ savedCount, onOpen }: Props) {
 
         </div>
       </div>
-
-      <TabBar current="adverbs" savedCount={savedCount} />
 
       <InstallHelp
         open={helpOpen}

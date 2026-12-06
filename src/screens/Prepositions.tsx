@@ -24,7 +24,6 @@ import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
 import { PrepRow } from '../components/PrepRow'
 import { InstallHelp } from '../components/InstallHelp'
-import { TabBar } from '../components/TabBar'
 import {
   ChevronLeftIcon,
   CloseIcon,
@@ -77,11 +76,10 @@ function contractionPreview(prep: Preposition): string | null {
 }
 
 type Props = {
-  savedCount: number
   onOpen: (id: string) => void
 }
 
-export function Prepositions({ savedCount, onOpen }: Props) {
+export function Prepositions({ onOpen }: Props) {
   const [query, setQuery] = useState(indexCache.query)
   const [filter, setFilter] = useState<Filter>(indexCache.filter)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -374,8 +372,6 @@ export function Prepositions({ savedCount, onOpen }: Props) {
 
         </div>
       </div>
-
-      <TabBar current="prepositions" savedCount={savedCount} />
 
       <InstallHelp
         open={helpOpen}

@@ -6,7 +6,6 @@ import {
 import { exampleCount } from '../lib/adverbs'
 import { num } from '../lib/text'
 import { ChevronRightIcon } from '../components/Icons'
-import { TabBar } from '../components/TabBar'
 
 const TOTAL_SENSES = ADVERBS.reduce(
   (total, adverb) => total + adverb.senses.length,
@@ -37,12 +36,11 @@ const LINKS = [
 ]
 
 type Props = {
-  savedCount: number
   onBack: () => void
   onOpen: (id: string) => void
 }
 
-export function AdverbGuide({ savedCount, onBack, onOpen }: Props) {
+export function AdverbGuide({ onBack, onOpen }: Props) {
   return (
     <main className="screen screen--detail screen--guide">
       <div className="detail-scroll">
@@ -340,7 +338,6 @@ export function AdverbGuide({ savedCount, onBack, onOpen }: Props) {
         </div>
       </div>
 
-      <TabBar current="adverbs" savedCount={savedCount} />
     </main>
   )
 }
