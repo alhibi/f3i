@@ -372,7 +372,7 @@ export function AdverbDetail({ adverb, onBack }: Props) {
             {exampleCountLabel(examples)} ·{' '}
             {structureCountLabel(adverb.structures.length)}
           </span>
-          <span>جُعبة</span>
+          <span className="brand-signature">f3i</span>
         </footer>
       </div>
     </main>

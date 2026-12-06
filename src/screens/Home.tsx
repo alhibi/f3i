@@ -164,7 +164,7 @@ export function Home({ onOpen }: Props) {
             <div className="brand">
               <div className="brand-line">
                 <h1>
-                  جُعبة<span className="brand-dot">.</span>
+                  f3i<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>مرجع الألمانية للحياة اليومية</p>
@@ -230,7 +230,7 @@ export function Home({ onOpen }: Props) {
           {showPyramid ? (
             <>
               <div className="section-head">
-                <span className="eyebrow">جُعبة · {num(VERBS.length)} فعلًا</span>
+                <span className="eyebrow">f3i · {num(VERBS.length)} فعلًا</span>
                 <h2 className="section-title">خريطة الأفعال</h2>
                 <p className="section-sub">
                   كلّما كبر الفعل، كان أكثر حضورًا. اضغط عليه لتراه كاملًا.
@@ -325,7 +325,7 @@ export function Home({ onOpen }: Props) {
                 </span>
                 <div>
                   <span className="eyebrow">على شاشتك</span>
-                  <h3>خُذ جُعبة معك</h3>
+                  <h3>خُذ f3i معك</h3>
                 </div>
               </div>
               <p className="install-copy">

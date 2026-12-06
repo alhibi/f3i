@@ -485,7 +485,7 @@ export function NounDetail({ noun, onBack }: Props) {
             {num(noun.collocations.length)} تراكيب ·{' '}
             {num(noun.senses.length)} معانٍ
           </span>
-          <span>جُعبة</span>
+          <span className="brand-signature">f3i</span>
         </footer>
       </div>
     </main>
