@@ -1,0 +1,398 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import { NOUNS, NOUN_MAP_ORDER, getNoun } from '../data/nouns'
+import { DOMAIN, DOMAINS } from '../lib/nouns'
+import type { Noun, NounDomain } from '../lib/nounTypes'
+import { haptic } from '../lib/speech'
+import { useInstall } from '../lib/install'
+import { normalize, num } from '../lib/text'
+import { NounRow } from '../components/NounRow'
+import { InstallHelp } from '../components/InstallHelp'
+import { TabBar } from '../components/TabBar'
+import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
+
+type Filter = 'all' | NounDomain
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'الكل' },
+  ...DOMAINS.map((domain) => ({ id: domain, label: DOMAIN[domain].short })),
+]
+
+const TIER_COUNTS = [6, 10, 16, 20, 20]
+const TIER_TYPE = [
+  { de: 36, ar: 12 },
+  { de: 29, ar: 11.5 },
+  { de: 23, ar: 10.5 },
+  { de: 19.5, ar: 10 },
+  { de: 16.5, ar: 9.5 },
+]
+
+const TIERS = (() => {
+  let start = 0
+  return TIER_COUNTS.map((count, index) => {
+    const nouns = NOUN_MAP_ORDER.slice(start, start + count)
+      .map((id) => getNoun(id))
+      .filter((noun): noun is Noun => Boolean(noun))
+    start += count
+    return { index, nouns }
+  })
+})()
+
+/** One normalized haystack per noun, built once at module load. */
+const SEARCH_INDEX = NOUNS.map((noun) => {
+  const forms = [
+    noun.lemma,
+    `${noun.article} ${noun.lemma}`,
+    noun.plural ?? '',
+    noun.genitive,
+    noun.ar,
+    DOMAIN[noun.domain].ar,
+    ...noun.senses.flatMap((sense) => [sense.ar, sense.de]),
+    ...noun.collocations.flatMap((item) => [item.de, item.ar]),
+    ...noun.derivations.map((item) => item.de),
+  ]
+  return { noun, haystack: normalize(forms.join(' ')) }
+})
+
+const TOTAL_EXAMPLES = NOUNS.reduce(
+  (total, noun) => total + noun.examples.length,
+  0,
+)
+const TOTAL_COLLOCATIONS = NOUNS.reduce(
+  (total, noun) => total + noun.collocations.length,
+  0,
+)
+const TOTAL_SENSES = NOUNS.reduce(
+  (total, noun) => total + noun.senses.length,
+  0,
+)
+
+const indexCache: { query: string; filter: Filter; scroll: number } = {
+  query: '',
+  filter: 'all',
+  scroll: 0,
+}
+
+function nounCount(count: number) {
+  if (count === 1) return 'اسم واحد'
+  if (count === 2) return 'اسمان'
+  if (count <= 10) return `${num(count)} أسماء`
+  return `${num(count)} اسمًا`
+}
+
+function searchSummary(count: number, query: string) {
+  if (count === 1) return `اسم واحد يطابق «${query}»`
+  if (count === 2) return `اسمان يطابقان «${query}»`
+  if (count <= 10) return `${num(count)} أسماء تطابق «${query}»`
+  return `${num(count)} اسمًا يطابق «${query}»`
+}
+
+type Props = {
+  savedCount: number
+  onOpen: (id: string) => void
+}
+
+export function Nouns({ savedCount, onOpen }: Props) {
+  const [query, setQuery] = useState(indexCache.query)
+  const [filter, setFilter] = useState<Filter>(indexCache.filter)
+  const [animateTiers] = useState(() => indexCache.scroll === 0)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const { installed, ios, requestInstall } = useInstall()
+
+  useLayoutEffect(() => {
+    const element = scrollRef.current
+    if (element) element.scrollTop = indexCache.scroll
+  }, [])
+
+  useEffect(() => {
+    indexCache.query = query
+  }, [query])
+
+  useEffect(() => {
+    indexCache.filter = filter
+  }, [filter])
+
+  const isSearching = query.trim().length > 0
+  const normalizedQuery = normalize(query)
+
+  const results = useMemo(() => {
+    if (!isSearching) return []
+    return SEARCH_INDEX.filter((entry) =>
+      entry.haystack.includes(normalizedQuery),
+    ).map((entry) => entry.noun)
+  }, [isSearching, normalizedQuery])
+
+  const list = useMemo(() => {
+    if (isSearching) return results
+    if (filter === 'all') return []
+    return SEARCH_INDEX.filter(
+      (entry) => entry.noun.domain === filter,
+    ).map((entry) => entry.noun)
+  }, [isSearching, results, filter])
+
+  const showMap = !isSearching && filter === 'all'
+  const activeDomain = filter === 'all' ? null : filter
+
+  const heading = isSearching
+    ? {
+        eyebrow: 'بحث',
+        title: 'نتائج البحث',
+        sub: searchSummary(results.length, query.trim()),
+      }
+    : {
+        eyebrow: 'المجال',
+        title: activeDomain ? `أسماء ${DOMAIN[activeDomain].ar}` : 'خريطة الأسماء',
+        sub: activeDomain
+          ? `${nounCount(list.length)} في هذا المجال، مرتّبة بحسب حضورها.`
+          : '',
+      }
+
+  function revealResults() {
+    const element = scrollRef.current
+    const masthead = document.querySelector<HTMLElement>('.masthead')
+    if (!element || !masthead) return
+    if (element.scrollTop > masthead.offsetHeight) {
+      element.scrollTop = masthead.offsetHeight
+    }
+  }
+
+  function changeQuery(value: string) {
+    setQuery(value)
+    if (value.trim() && filter !== 'all') setFilter('all')
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeFilter(next: Filter) {
+    haptic(5)
+    setFilter(next)
+    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  async function handleInstall() {
+    haptic(8)
+    const result = await requestInstall()
+    if (result === 'help') setHelpOpen(true)
+  }
+
+  return (
+    <main className="screen screen--nouns">
+      <div className="top-scrim" aria-hidden="true" />
+      <div
+        className="home-scroll"
+        ref={scrollRef}
+        onScroll={(event) => {
+          indexCache.scroll = event.currentTarget.scrollTop
+        }}
+      >
+        <header className="masthead">
+          <div className="masthead-row">
+            <div className="brand">
+              <div className="brand-line">
+                <h1>
+                  جُعبة<span className="brand-dot">.</span>
+                </h1>
+              </div>
+              <p>أسماء ألمانية للحياة والعمل</p>
+            </div>
+            {!installed && (
+              <button
+                type="button"
+                className="mast-install"
+                onClick={() => void handleInstall()}
+                aria-label="تثبيت التطبيق"
+              >
+                <InstallIcon size={18} />
+              </button>
+            )}
+          </div>
+        </header>
+
+        <div className="controls">
+          <div className="search-field">
+            <SearchIcon size={19} className="search-icon" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => changeQuery(event.target.value)}
+              placeholder="ابحث بالعربية أو بالألمانية…"
+              aria-label="ابحث عن اسم ألماني"
+              enterKeyHint="search"
+              inputMode="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={40}
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => changeQuery('')}
+                aria-label="مسح البحث"
+              >
+                <CloseIcon size={15} />
+              </button>
+            )}
+          </div>
+
+          <div className="chips" role="group" aria-label="تصفية الأسماء">
+            {FILTERS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`chip${filter === item.id ? ' is-active' : ''}`}
+                aria-pressed={filter === item.id}
+                onClick={() => changeFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="home-body">
+          {showMap ? (
+            <>
+              <div className="section-head">
+                <span className="eyebrow">
+                  جُعبة · {num(NOUNS.length)} اسمًا
+                </span>
+                <h2 className="section-title">خريطة الأسماء</h2>
+                <p className="section-sub">
+                  من موعد الطبيب إلى النقاش الثقافي. كلّما كبر الاسم، كان أكثر
+                  حضورًا. اضغط عليه لتراه كاملًا.
+                </p>
+              </div>
+
+              <div
+                className={`pyramid noun-pyramid${
+                  animateTiers ? ' is-entering' : ''
+                }`}
+                aria-label="أسماء ألمانية مرتّبة بحسب الأهمية"
+              >
+                {TIERS.map((tier) => {
+                  const type = TIER_TYPE[tier.index]
+                  const style = {
+                    '--tier-size': `${type.de}px`,
+                    '--tier-gloss': `${type.ar}px`,
+                    '--tier-delay': `${tier.index * 70}ms`,
+                  } as CSSProperties
+                  return (
+                    <div className="tier" key={tier.index} style={style}>
+                      {tier.nouns.map((noun) => (
+                        <button
+                          key={noun.id}
+                          type="button"
+                          className="verb-token noun-token"
+                          onClick={() => onOpen(noun.id)}
+                          aria-label={`${noun.article} ${noun.lemma} — ${noun.ar}`}
+                        >
+                          <span className="token-de" dir="ltr" lang="de">
+                            <span className="noun-token-art">
+                              {noun.article}
+                            </span>{' '}
+                            {noun.lemma}
+                          </span>
+                          <span className="token-ar">{noun.ar}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+
+              <p className="pyramid-hint">
+                {num(DOMAINS.length)} مجالات · الحياة والعمل والمجتمع والثقافة
+              </p>
+            </>
+          ) : (
+            <section aria-label={heading.title}>
+              <div className="section-head results-head">
+                <span className="eyebrow">{heading.eyebrow}</span>
+                <h2 className="section-title">{heading.title}</h2>
+                <p className="section-sub" aria-live="polite">
+                  {heading.sub}
+                </p>
+              </div>
+
+              {list.length > 0 ? (
+                <div className="result-list">
+                  {list.map((noun) => (
+                    <NounRow
+                      key={noun.id}
+                      noun={noun}
+                      onOpen={() => onOpen(noun.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">
+                  <span className="empty-mark" aria-hidden="true">
+                    ؟
+                  </span>
+                  <h2>لا اسم بهذا البحث</h2>
+                  <p>
+                    جرّب البحث بالألمانية أو بالعربية، مع أداة التعريف أو
+                    بدونها، مثل «Termin» أو «موعد».
+                  </p>
+                  <div className="suggestions">
+                    {['Termin', 'موعد', 'Arbeit', 'عمل'].map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => changeQuery(suggestion)}
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          <footer className="home-footer">
+            <div className="footer-mark" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <p className="footer-stat">
+              {num(NOUNS.length)} اسمًا · {num(TOTAL_EXAMPLES)} مثالًا ·{' '}
+              {num(TOTAL_COLLOCATIONS)} تركيبًا
+            </p>
+            <p className="footer-note">
+              {num(TOTAL_SENSES)} معنى في سياقها.
+            </p>
+            <p className="footer-credit">
+              الخط{' '}
+              <a
+                href="https://font.thmanyah.com"
+                target="_blank"
+                rel="noreferrer"
+              >
+                ثمانية
+              </a>
+            </p>
+          </footer>
+        </div>
+      </div>
+
+      <TabBar current="nouns" savedCount={savedCount} />
+
+      <InstallHelp
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        ios={ios}
+      />
+    </main>
+  )
+}

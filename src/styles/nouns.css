@@ -1,0 +1,747 @@
+/* ─────────────────────────────────────────────────────────────
+   Nouns
+   Same paper, ink, gold and serif as the rest of جُعبة. The index
+   borrows the verb map, search, chips and result rows; the detail
+   borrows the verb appbar, hero, principal-parts card and panels.
+   Only what is genuinely nominal lives here: the headword article,
+   the four-case table, senses, collocations and word families.
+   ───────────────────────────────────────────────────────────── */
+
+.screen--nouns {
+  background: var(--paper);
+}
+
+/* ── Index map ───────────────────────────────────────────────── */
+.noun-token {
+  padding-inline: 5px;
+}
+
+.noun-token .token-de {
+  white-space: nowrap;
+}
+
+.noun-token-art {
+  font-size: 0.58em;
+  font-weight: 500;
+  color: var(--gold-ink);
+  letter-spacing: 0.01em;
+}
+
+/* ── Index row ───────────────────────────────────────────────── */
+.noun-row-de {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.noun-row-art {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.noun-row-ar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1px;
+}
+
+.noun-row-plural {
+  font-family: var(--font-de);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: var(--gold-ink);
+}
+
+.noun-row-sep {
+  color: var(--faint);
+}
+
+/* ── Headword: article above the noun, like a dictionary entry ─ */
+.noun-hero {
+  padding-bottom: 22px;
+}
+
+.noun-headword {
+  position: relative;
+  z-index: 1;
+  margin-top: 15px;
+}
+
+.noun-article {
+  display: block;
+  font-family: var(--font-de);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--gold-ink);
+  direction: ltr;
+  text-align: right;
+}
+
+.noun-title {
+  margin: 3px 0 0;
+}
+
+.noun-hero .verb-gloss {
+  margin-top: 7px;
+}
+
+/* ── Hero example head ───────────────────────────────────────── */
+.noun-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.noun-panel-head .panel-kicker {
+  gap: 7px;
+}
+
+.panel-case {
+  font-family: var(--font-de);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  direction: ltr;
+}
+
+.noun-panel-head .adj-say {
+  width: 28px;
+  height: 28px;
+}
+
+/* ── Countability and language notes ─────────────────────────── */
+.noun-notes {
+  display: grid;
+  gap: 8px;
+  margin: 12px 16px 0;
+}
+
+.noun-note {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.noun-note:first-child {
+  border-color: rgba(164, 127, 69, 0.22);
+  background: rgba(164, 127, 69, 0.07);
+}
+
+.noun-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.noun-note-kicker {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.noun-note-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(164, 127, 69, 0.12);
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.noun-note p {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+/* ── Section rhythm ──────────────────────────────────────────── */
+.noun-section {
+  padding-top: 26px;
+}
+
+.noun-section .section-head {
+  padding: 0 18px;
+  margin-bottom: 12px;
+}
+
+/* ── Senses ──────────────────────────────────────────────────── */
+.sense-list {
+  list-style: none;
+  margin: 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.sense {
+  padding: 12px 2px 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sense-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.sense-num {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--gold-ink);
+}
+
+.sense-de {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-de);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+  direction: ltr;
+  text-align: right;
+}
+
+.sense-ar {
+  margin-top: 4px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.sense-note {
+  margin-top: 4px;
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--line-2);
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--faint);
+}
+
+.reg {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.reg--formal {
+  color: var(--gold-ink);
+  border-color: rgba(164, 127, 69, 0.32);
+  background: var(--gold-soft);
+}
+
+.reg--colloquial {
+  color: var(--red);
+  border-color: rgba(153, 43, 36, 0.24);
+  background: rgba(153, 43, 36, 0.05);
+}
+
+.reg--figurative {
+  color: var(--green);
+  border-color: rgba(66, 90, 75, 0.26);
+  background: rgba(66, 90, 75, 0.06);
+}
+
+/* ── Case guide and table ────────────────────────────────────── */
+.case-guide {
+  display: grid;
+  gap: 6px;
+  margin: 0 16px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(251, 247, 239, 0.55);
+}
+
+.case-guide p {
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.case-guide b {
+  display: inline-block;
+  margin-inline-end: 3px;
+  font-family: var(--font-de);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--gold-ink);
+  direction: ltr;
+}
+
+.case-table-wrap {
+  margin: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  overflow: hidden;
+}
+
+.case-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.case-table thead th {
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: var(--font-ar);
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--gold-ink);
+  text-align: right;
+}
+
+.case-table thead th:first-child {
+  width: 27%;
+}
+
+.case-table tbody th,
+.case-table tbody td {
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: middle;
+}
+
+.case-table tbody tr:last-child th,
+.case-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.case-table tbody th {
+  width: 27%;
+}
+
+.case-name {
+  display: block;
+  font-family: var(--font-de);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  direction: ltr;
+  text-align: right;
+}
+
+.case-ar {
+  display: block;
+  margin-top: 1px;
+  font-size: 8.5px;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+.case-table td {
+  font-family: var(--font-de);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--red);
+}
+
+.case-table td bdi {
+  display: block;
+  direction: ltr;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* Long nouns cannot live in three narrow columns without breaking words.
+   They keep the same card, but each principal part takes a row. */
+.stamm--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stamm--stacked > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px 10px;
+  text-align: right;
+}
+
+.stamm--stacked > div + div::before {
+  inset-inline: 14px;
+  top: 0;
+  bottom: auto;
+  width: auto;
+  height: 1px;
+}
+
+.stamm--stacked span {
+  margin-bottom: 0;
+}
+
+.stamm--stacked strong {
+  font-size: 14.5px;
+  text-align: left;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.case-note {
+  margin: 10px 18px 0;
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--gold);
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ── One example per case ────────────────────────────────────── */
+.case-examples {
+  margin: 14px 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.case-ex {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.case-badge {
+  flex: none;
+  width: 62px;
+  padding-top: 1px;
+}
+
+.case-badge span {
+  display: block;
+  font-family: var(--font-de);
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gold-ink);
+  direction: ltr;
+  text-align: right;
+}
+
+.case-badge b {
+  display: block;
+  margin-top: 1px;
+  font-size: 8.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.case-ex-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.case-ex-de {
+  font-family: var(--font-de);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.case-ex-ar {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.case-ex .adj-say {
+  margin-top: 1px;
+}
+
+/* ── Collocations ────────────────────────────────────────────── */
+.colloc-list,
+.deriv-list {
+  list-style: none;
+  margin: 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.colloc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.colloc-de {
+  font-family: var(--font-de);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink);
+  direction: ltr;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.colloc-ar {
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ── Derivations ─────────────────────────────────────────────── */
+.deriv {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.deriv-kind {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.deriv-de {
+  font-family: var(--font-de);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  direction: ltr;
+}
+
+.deriv-ar {
+  margin-inline-start: auto;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: left;
+}
+
+/* ── Confusions ──────────────────────────────────────────────── */
+.confusion-list,
+.mistake-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0 16px;
+}
+
+.confusion {
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.confusion-other {
+  display: block;
+  font-family: var(--font-de);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--red);
+  direction: ltr;
+  text-align: right;
+}
+
+.confusion p {
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ── Typical mistakes ────────────────────────────────────────── */
+.mistake {
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.mistake-wrong {
+  font-family: var(--font-de);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--red);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(153, 43, 36, 0.45);
+  direction: ltr;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mistake-right-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.mistake-arrow {
+  flex: none;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.mistake-right {
+  font-family: var(--font-de);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mistake-why {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+/* ── 320px phones ────────────────────────────────────────────── */
+@media (max-width: 359px) {
+  .noun-headword {
+    margin-top: 12px;
+  }
+
+  .noun-article {
+    font-size: 15.5px;
+  }
+
+  .noun-note,
+  .confusion,
+  .mistake {
+    padding-inline: 11px;
+  }
+
+  .case-table thead th,
+  .case-table tbody th,
+  .case-table tbody td {
+    padding: 8px 6px;
+  }
+
+  .case-table td {
+    font-size: 10.5px;
+  }
+
+  .noun-token .token-de {
+    font-size: calc(var(--tier-size) * 0.82);
+  }
+
+  .noun-token .token-ar {
+    font-size: calc(var(--tier-gloss) * 0.95);
+  }
+
+  .case-name {
+    font-size: 10px;
+  }
+
+  .case-badge {
+    width: 54px;
+  }
+
+  .case-ex {
+    gap: 7px;
+  }
+
+  .case-ex-de {
+    font-size: 13px;
+  }
+
+  .sense-ar {
+    font-size: 14px;
+  }
+
+  /* Three long principal parts need rows, not narrow columns. */
+  .stamm--noun {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stamm--noun > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px 10px;
+    text-align: right;
+  }
+
+  .stamm--noun > div + div::before {
+    inset-inline: 14px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .stamm--noun span {
+    margin-bottom: 0;
+  }
+
+  .stamm--noun strong {
+    font-size: 14.5px;
+    text-align: left;
+    overflow-wrap: normal;
+  }
+}

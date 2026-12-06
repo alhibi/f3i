@@ -1,0 +1,349 @@
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import { adjectiveDetail, exampleCount, formCount } from '../lib/adjectives'
+import type {
+  AdjExample,
+  AdjTheme,
+  Adjective,
+  DegreeBlock,
+  GenderBlock,
+} from '../lib/adjectiveTypes'
+import { haptic, useSpeaker } from '../lib/speech'
+import { num } from '../lib/text'
+import { ChevronRightIcon, SpeakerIcon } from '../components/Icons'
+
+const THEME_LABEL: Record<AdjTheme, string> = {
+  core: 'أساسية',
+  dimension: 'أبعاد',
+  speed: 'سرعة',
+  evaluation: 'تقييم',
+  weather: 'طقس',
+  money: 'مال',
+  age: 'عمر',
+  taste: 'مذاق',
+  emotion: 'مشاعر',
+  health: 'صحة',
+  strength: 'قوة',
+  sound: 'صوت',
+  light: 'ضوء',
+  clean: 'نظافة',
+  quantity: 'كمية',
+  weight: 'وزن',
+  character: 'طبع',
+  safety: 'سلامة',
+  time: 'وقت',
+  comfort: 'راحة',
+  fame: 'شهرة',
+}
+
+type Props = {
+  adjective: Adjective
+  onBack: () => void
+}
+
+type SayProps = {
+  supported: boolean
+  active: boolean
+  label: string
+  onSay: () => void
+  size?: number
+  small?: boolean
+}
+
+function Say({
+  supported,
+  active,
+  label,
+  onSay,
+  size = 15,
+  small = false,
+}: SayProps) {
+  if (!supported) return null
+  return (
+    <button
+      type="button"
+      className={`adj-say${small ? ' adj-say--sm' : ''}${
+        active ? ' is-active' : ''
+      }`}
+      onClick={onSay}
+      aria-label={label}
+    >
+      <SpeakerIcon size={size} />
+    </button>
+  )
+}
+
+type CardBlock = DegreeBlock | GenderBlock
+
+function FormCard({
+  block,
+  supported,
+  activeKey,
+  onSay,
+}: {
+  block: CardBlock
+  supported: boolean
+  activeKey: string | null
+  onSay: (key: string, text: string) => void
+}) {
+  const formKey = `form-${block.id}`
+
+  return (
+    <article className="tense-card adj-form-card">
+      <div className="adj-form-head">
+        <span className="tense-names">
+          <span className="tense-name" dir="ltr" lang="de">
+            {block.label}
+          </span>
+          <span className="tense-ar">{block.ar}</span>
+        </span>
+        <span className="adj-form-value" dir="ltr" lang="de">
+          {block.form}
+        </span>
+        <Say
+          supported={supported}
+          active={activeKey === formKey}
+          label={`اسمع الصيغة: ${block.form}`}
+          onSay={() => onSay(formKey, block.form)}
+          size={15}
+        />
+      </div>
+
+      <div className="adj-examples">
+        {block.examples.map((item: AdjExample) => (
+          <div className="adj-example" key={item.key}>
+            <div className="adj-example-head">
+              <p className="adj-example-de" dir="ltr" lang="de">
+                {item.de}
+              </p>
+              <Say
+                supported={supported}
+                active={activeKey === item.key}
+                label={`اسمع: ${item.de}`}
+                onSay={() => onSay(item.key, item.de)}
+                size={14}
+                small
+              />
+            </div>
+            <p className="adj-example-ar">{item.ar}</p>
+          </div>
+        ))}
+      </div>
+    </article>
+  )
+}
+
+export function AdjectiveDetail({ adjective, onBack }: Props) {
+  const detail = useMemo(() => adjectiveDetail(adjective), [adjective])
+  const examples = useMemo(() => exampleCount(detail), [detail])
+  const forms = useMemo(() => formCount(detail), [detail])
+  const { supported, speaking, speak } = useSpeaker()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+  const [activeKey, setActiveKey] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!speaking) setActiveKey(null)
+  }, [speaking])
+
+  const titleSize = useMemo(() => {
+    const length = adjective.id.length
+    if (length >= 14) return 31
+    if (length >= 11) return 38
+    if (length >= 9) return 43
+    return 52
+  }, [adjective.id])
+
+  function say(key: string, text: string) {
+    haptic(5)
+    setActiveKey(key)
+    speak(text)
+  }
+
+  return (
+    <main className="screen screen--detail">
+      <div
+        className="detail-scroll"
+        ref={scrollRef}
+        onScroll={(event) => {
+          const next = event.currentTarget.scrollTop > 22
+          setScrolled((previous) => (previous === next ? previous : next))
+        }}
+      >
+        <header className={`appbar${scrolled ? ' is-scrolled' : ''}`}>
+          <button
+            type="button"
+            className="icon-btn appbar-back"
+            onClick={onBack}
+            aria-label="رجوع إلى الصفات"
+          >
+            <ChevronRightIcon size={21} />
+          </button>
+          <span className="appbar-title" aria-hidden={!scrolled}>
+            {adjective.id}
+          </span>
+          <div className="appbar-actions">
+            {supported && (
+              <button
+                type="button"
+                className={`icon-btn${speaking ? ' is-speaking' : ''}`}
+                onClick={() => speak(adjective.id)}
+                aria-label="اسمع نطق الصفة"
+              >
+                <SpeakerIcon size={20} />
+              </button>
+            )}
+          </div>
+        </header>
+
+        <section className="verb-hero">
+          <div className="verb-flags">
+            <span className={`level level--${adjective.level.toLowerCase()}`}>
+              {adjective.level}
+            </span>
+            <span className="flag-text">صفة</span>
+            <span className="flag-sep" aria-hidden="true" />
+            <span className="flag-text">
+              المقارنة{' '}
+              <bdi dir="ltr" lang="de">
+                {adjective.comp}
+              </bdi>
+            </span>
+            <span className="flag-life">{THEME_LABEL[adjective.theme]}</span>
+          </div>
+
+          <h1
+            className="verb-title"
+            dir="ltr"
+            lang="de"
+            style={{ '--title-size': `${titleSize}px` } as CSSProperties}
+          >
+            {adjective.id}
+          </h1>
+          <p className="verb-gloss">{adjective.ar}</p>
+          <div className="hero-rule" aria-hidden="true" />
+        </section>
+
+        <section
+          className="stamm stamm--adj"
+          aria-label="الصيغ الأساسية للصفة"
+        >
+          <div>
+            <span>الأساس</span>
+            <strong dir="ltr" lang="de">
+              {adjective.id}
+            </strong>
+          </div>
+          <div>
+            <span>المقارنة</span>
+            <strong dir="ltr" lang="de">
+              {adjective.comp}
+            </strong>
+          </div>
+          <div>
+            <span>التفضيل</span>
+            <strong dir="ltr" lang="de">
+              am {adjective.sup}
+            </strong>
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="adj-panel-head">
+            <span className="panel-kicker">في جملة</span>
+            <Say
+              supported={supported}
+              active={activeKey === 'hero'}
+              label={`اسمع المثال: ${detail.hero.de}`}
+              onSay={() => say('hero', detail.hero.de)}
+              size={15}
+            />
+          </div>
+          <p className="example-de" dir="ltr" lang="de">
+            {detail.hero.de}
+          </p>
+          <p className="example-ar">{detail.hero.ar}</p>
+        </section>
+
+        {adjective.note && (
+          <aside className="lang-note">
+            <span className="lang-kicker">ملاحظة لغوية</span>
+            <p>{adjective.note}</p>
+          </aside>
+        )}
+
+        <section className="conj">
+          <div className="section-head">
+            <span className="eyebrow" lang="de">
+              Formen
+            </span>
+            <h2 className="section-title">صيغ الصفة</h2>
+            <p className="section-sub">
+              كيف تتغيّر الصفة مع المقارنة والجنس والعدد. ثلاثة أمثلة لكل
+              صيغة، ومعنى عربي لكل مثال.
+            </p>
+          </div>
+
+          <section className="mood" aria-label="درجات المقارنة">
+            <header className="mood-head">
+              <h3>درجات المقارنة</h3>
+              <span className="mood-de" dir="ltr" lang="de">
+                Steigerung
+              </span>
+            </header>
+            <p className="mood-desc">
+              ثلاث درجات: الأساس، والمقارنة، والتفضيل. لكل درجة ثلاثة أمثلة.
+            </p>
+            <div className="tense-grid">
+              {detail.degrees.map((block) => (
+                <FormCard
+                  key={block.id}
+                  block={block}
+                  supported={supported}
+                  activeKey={activeKey}
+                  onSay={say}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section className="mood" aria-label="التذكير والتأنيث والعدد">
+            <header className="mood-head">
+              <h3>التذكير والتأنيث والعدد</h3>
+              <span className="mood-de" dir="ltr" lang="de">
+                Genus &amp; Numerus
+              </span>
+            </header>
+            <p className="mood-desc">
+              الصفة تتبع الاسم في جنسه وعدده. أربع حالات، وثلاثة أمثلة لكل
+              حالة.
+            </p>
+            <div className="tense-grid">
+              {detail.genders.map((block) => (
+                <FormCard
+                  key={block.id}
+                  block={block}
+                  supported={supported}
+                  activeKey={activeKey}
+                  onSay={say}
+                />
+              ))}
+            </div>
+          </section>
+        </section>
+
+        <footer className="detail-foot">
+          <span>
+            {num(examples)} مثالًا · {num(forms)} صيغ
+          </span>
+          <span>جُعبة</span>
+        </footer>
+      </div>
+    </main>
+  )
+}

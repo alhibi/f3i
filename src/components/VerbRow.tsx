@@ -1,0 +1,29 @@
+import type { ReactNode } from 'react'
+import type { Verb } from '../lib/types'
+import { ChevronLeftIcon } from './Icons'
+
+type Props = {
+  verb: Verb
+  onOpen: () => void
+  trailing?: ReactNode
+}
+
+export function VerbRow({ verb, onOpen, trailing }: Props) {
+  return (
+    <div className="verb-row">
+      <button type="button" className="verb-row-main" onClick={onOpen}>
+        <span className="verb-row-text">
+          <span className="verb-row-de" dir="ltr" lang="de">
+            {verb.inf}
+          </span>
+          <span className="verb-row-ar">{verb.ar}</span>
+        </span>
+        <span className="verb-row-meta">
+          <span className={`level level--${verb.level.toLowerCase()}`}>{verb.level}</span>
+          <ChevronLeftIcon size={17} className="verb-row-chevron" />
+        </span>
+      </button>
+      {trailing}
+    </div>
+  )
+}

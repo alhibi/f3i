@@ -1,0 +1,281 @@
+import { useEffect } from 'react'
+import { getAdjective } from './data/adjectives'
+import { getAdverb } from './data/adverbs'
+import { getNoun } from './data/nouns'
+import { getPreposition } from './data/prepositions'
+import { getVerb } from './data/verbs'
+import { go, goBack, useRoute } from './lib/route'
+import { haptic } from './lib/speech'
+import { useSaved } from './lib/storage'
+import type { Verb } from './lib/types'
+import { TabBar } from './components/TabBar'
+import { AdjectiveDetail } from './screens/AdjectiveDetail'
+import { Adjectives } from './screens/Adjectives'
+import { AdverbDetail } from './screens/AdverbDetail'
+import { Adverbs } from './screens/Adverbs'
+import { Home } from './screens/Home'
+import { NounDetail } from './screens/NounDetail'
+import { Nouns } from './screens/Nouns'
+import { PrepositionDetail } from './screens/PrepositionDetail'
+import { Prepositions } from './screens/Prepositions'
+import { Saved } from './screens/Saved'
+import { VerbDetail } from './screens/VerbDetail'
+
+export default function App() {
+  const route = useRoute()
+  const { saved, toggleSaved } = useSaved()
+  const found = route.name === 'verb' ? getVerb(route.inf) : undefined
+  const foundAdjective =
+    route.name === 'adjective' ? getAdjective(route.adj) : undefined
+  const foundNoun = route.name === 'noun' ? getNoun(route.noun) : undefined
+  const foundPreposition =
+    route.name === 'preposition' ? getPreposition(route.prep) : undefined
+  const foundAdverb =
+    route.name === 'adverb' ? getAdverb(route.adv) : undefined
+  const savedVerbs = saved
+    .map((inf) => getVerb(inf))
+    .filter((verb): verb is Verb => Boolean(verb))
+
+  useEffect(() => {
+    document.title =
+      route.name === 'verb'
+        ? `${found?.inf ?? route.inf} — جُعبة`
+        : route.name === 'saved'
+          ? 'محفوظاتي — جُعبة'
+          : route.name === 'adjectives'
+            ? 'الصفات — جُعبة'
+            : route.name === 'adjective'
+              ? `${foundAdjective?.id ?? route.adj} — جُعبة`
+              : route.name === 'nouns'
+                ? 'الأسماء — جُعبة'
+                : route.name === 'noun'
+                  ? `${foundNoun?.lemma ?? route.noun} — جُعبة`
+                  : route.name === 'prepositions'
+                    ? 'حروف الجر — جُعبة'
+                    : route.name === 'preposition'
+                      ? `${foundPreposition?.lemma ?? route.prep} — جُعبة`
+                      : route.name === 'adverbs'
+                        ? 'الظروف — جُعبة'
+                        : route.name === 'adverb'
+                          ? `${foundAdverb?.lemma ?? route.adv} — جُعبة`
+                          : 'جُعبة — أفعال ألمانية للحياة اليومية'
+  }, [
+    route,
+    found,
+    foundAdjective,
+    foundNoun,
+    foundPreposition,
+    foundAdverb,
+  ])
+
+  function openVerb(inf: string) {
+    haptic(6)
+    go(`/verb/${encodeURIComponent(inf)}`)
+  }
+
+  function openAdjective(id: string) {
+    haptic(6)
+    go(`/adjective/${encodeURIComponent(id)}`)
+  }
+
+  function openNoun(id: string) {
+    haptic(6)
+    go(`/noun/${encodeURIComponent(id)}`)
+  }
+
+  function openPreposition(id: string) {
+    haptic(6)
+    go(`/preposition/${encodeURIComponent(id)}`)
+  }
+
+  function openAdverb(id: string) {
+    haptic(6)
+    go(`/adverb/${encodeURIComponent(id)}`)
+  }
+
+  return (
+    <div className="stage">
+      <div className="app-frame" id="app-frame">
+        <div className="grain" aria-hidden="true" />
+
+        {route.name === 'home' && (
+          <Home savedCount={saved.length} onOpen={openVerb} />
+        )}
+
+        {route.name === 'saved' && (
+          <Saved
+            verbs={savedVerbs}
+            savedCount={saved.length}
+            onOpen={openVerb}
+            onToggle={(inf) => toggleSaved(inf)}
+          />
+        )}
+
+        {route.name === 'adjectives' && (
+          <Adjectives savedCount={saved.length} onOpen={openAdjective} />
+        )}
+
+        {route.name === 'adjective' && foundAdjective && (
+          <AdjectiveDetail
+            key={foundAdjective.id}
+            adjective={foundAdjective}
+            onBack={() => go('/adjectives')}
+          />
+        )}
+
+        {route.name === 'nouns' && (
+          <Nouns savedCount={saved.length} onOpen={openNoun} />
+        )}
+
+        {route.name === 'noun' && foundNoun && (
+          <NounDetail
+            key={foundNoun.id}
+            noun={foundNoun}
+            onBack={() => go('/nouns')}
+          />
+        )}
+
+        {route.name === 'prepositions' && (
+          <Prepositions
+            savedCount={saved.length}
+            onOpen={openPreposition}
+          />
+        )}
+
+        {route.name === 'preposition' && foundPreposition && (
+          <PrepositionDetail
+            key={foundPreposition.id}
+            prep={foundPreposition}
+            onBack={() => go('/prepositions')}
+          />
+        )}
+
+        {route.name === 'adverbs' && (
+          <Adverbs savedCount={saved.length} onOpen={openAdverb} />
+        )}
+
+        {route.name === 'adverb' && foundAdverb && (
+          <AdverbDetail
+            key={foundAdverb.id}
+            adverb={foundAdverb}
+            onBack={() => go('/adverbs')}
+          />
+        )}
+
+        {route.name === 'preposition' && !foundPreposition && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذا الحرف</h1>
+              <p>ربما تغيّر الرابط، أو أن الحرف خارج الجعبة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/prepositions')}
+              >
+                العودة إلى حروف الجر
+              </button>
+            </div>
+            <TabBar current="prepositions" savedCount={saved.length} />
+          </main>
+        )}
+
+        {route.name === 'adverb' && !foundAdverb && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذا الظرف</h1>
+              <p>ربما تغيّر الرابط، أو أن الظرف خارج الجعبة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/adverbs')}
+              >
+                العودة إلى الظروف
+              </button>
+            </div>
+            <TabBar current="adverbs" savedCount={saved.length} />
+          </main>
+        )}
+
+        {route.name === 'noun' && !foundNoun && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذا الاسم</h1>
+              <p>ربما تغيّر الرابط، أو أن الاسم خارج الجعبة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/nouns')}
+              >
+                العودة إلى الأسماء
+              </button>
+            </div>
+            <TabBar current="nouns" savedCount={saved.length} />
+          </main>
+        )}
+
+        {route.name === 'adjective' && !foundAdjective && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذه الصفة</h1>
+              <p>ربما تغيّر الرابط، أو أن الصفة خارج الجعبة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/adjectives')}
+              >
+                العودة إلى الصفات
+              </button>
+            </div>
+            <TabBar current="adjectives" savedCount={saved.length} />
+          </main>
+        )}
+
+        {route.name === 'verb' && found && (
+          <VerbDetail
+            key={found.inf}
+            verb={found}
+            saved={saved.includes(found.inf)}
+            onToggleSaved={() => toggleSaved(found.inf)}
+            onBack={goBack}
+          />
+        )}
+
+        {route.name === 'verb' && !found && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذا الفعل</h1>
+              <p>ربما تغيّر الرابط، أو أن الفعل خارج الجعبة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/')}
+              >
+                العودة إلى الأفعال
+              </button>
+            </div>
+            <TabBar current="home" savedCount={saved.length} />
+          </main>
+        )}
+      </div>
+
+      <p className="stage-caption" aria-hidden="true">
+        جُعبة · تجربة مصممة للهاتف
+      </p>
+    </div>
+  )
+}

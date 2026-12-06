@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+
+export type Route =
+  | { name: 'home' }
+  | { name: 'saved' }
+  | { name: 'adjectives' }
+  | { name: 'adjective'; adj: string }
+  | { name: 'nouns' }
+  | { name: 'noun'; noun: string }
+  | { name: 'prepositions' }
+  | { name: 'preposition'; prep: string }
+  | { name: 'adverbs' }
+  | { name: 'adverb'; adv: string }
+  | { name: 'verb'; inf: string }
+
+export function parseHash(hash: string): Route {
+  const clean = hash.replace(/^#/, '')
+  if (clean.startsWith('/verb/')) {
+    try {
+      return { name: 'verb', inf: decodeURIComponent(clean.slice('/verb/'.length)) }
+    } catch {
+      return { name: 'home' }
+    }
+  }
+  if (clean === '/adjective/') return { name: 'adjectives' }
+  if (clean.startsWith('/adjective/')) {
+    try {
+      return { name: 'adjective', adj: decodeURIComponent(clean.slice('/adjective/'.length)) }
+    } catch {
+      return { name: 'adjectives' }
+    }
+  }
+  if (clean === '/adjectives') return { name: 'adjectives' }
+  if (clean === '/nouns') return { name: 'nouns' }
+  if (clean === '/noun/') return { name: 'nouns' }
+  if (clean.startsWith('/noun/')) {
+    try {
+      return {
+        name: 'noun',
+        noun: decodeURIComponent(clean.slice('/noun/'.length)),
+      }
+    } catch {
+      return { name: 'nouns' }
+    }
+  }
+  if (clean === '/prepositions') return { name: 'prepositions' }
+  if (clean === '/preposition/') return { name: 'prepositions' }
+  if (clean.startsWith('/preposition/')) {
+    try {
+      return {
+        name: 'preposition',
+        prep: decodeURIComponent(clean.slice('/preposition/'.length)),
+      }
+    } catch {
+      return { name: 'prepositions' }
+    }
+  }
+  if (clean === '/adverbs') return { name: 'adverbs' }
+  if (clean === '/adverb/') return { name: 'adverbs' }
+  if (clean.startsWith('/adverb/')) {
+    try {
+      return {
+        name: 'adverb',
+        adv: decodeURIComponent(clean.slice('/adverb/'.length)),
+      }
+    } catch {
+      return { name: 'adverbs' }
+    }
+  }
+  if (clean === '/saved') return { name: 'saved' }
+  return { name: 'home' }
+}
+
+export function useRoute(): Route {
+  const [route, setRoute] = useState<Route>(() =>
+    parseHash(typeof window === 'undefined' ? '' : window.location.hash),
+  )
+
+  useEffect(() => {
+    const onChange = () => setRoute(parseHash(window.location.hash))
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+
+  return route
+}
+
+export function go(path: string) {
+  const next = `#${path}`
+  if (window.location.hash === next) return
+  window.location.hash = path
+}
+
+export function goBack() {
+  if (window.history.length > 1) {
+    window.history.back()
+  } else {
+    go('/')
+  }
+}
