@@ -11,6 +11,8 @@ export type Route =
   | { name: 'preposition'; prep: string }
   | { name: 'adverbs' }
   | { name: 'adverb'; adv: string }
+  | { name: 'prepositionsGuide' }
+  | { name: 'adverbsGuide' }
   | { name: 'verb'; inf: string }
 
 export function parseHash(hash: string): Route {
@@ -44,6 +46,7 @@ export function parseHash(hash: string): Route {
     }
   }
   if (clean === '/prepositions') return { name: 'prepositions' }
+  if (clean === '/prepositions/guide') return { name: 'prepositionsGuide' }
   if (clean === '/preposition/') return { name: 'prepositions' }
   if (clean.startsWith('/preposition/')) {
     try {
@@ -56,6 +59,7 @@ export function parseHash(hash: string): Route {
     }
   }
   if (clean === '/adverbs') return { name: 'adverbs' }
+  if (clean === '/adverbs/guide') return { name: 'adverbsGuide' }
   if (clean === '/adverb/') return { name: 'adverbs' }
   if (clean.startsWith('/adverb/')) {
     try {

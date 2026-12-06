@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────
    Prepositions
    The same paper, ink, gold and serif as جُعبة. The index groups
-   by case instead of frequency; the detail starts with the case
-   relation, then meanings, Rektion, contrasts and mistakes.
+   by case; the section guide holds the case explanation, and the
+   detail starts with the relation, then meanings and contrasts.
    ───────────────────────────────────────────────────────────── */
 
 .screen--prepositions {
@@ -51,7 +51,7 @@
   background: rgba(164, 127, 69, 0.08);
 }
 
-/* ── Index: Wo / Wohin spotlight ────────────────────────────── */
+/* ── Section guide: Wo / Wohin spotlight ────────────────────── */
 .prep-question {
   position: relative;
   overflow: hidden;

@@ -10,6 +10,7 @@ import './styles/adjectives.css'
 import './styles/nouns.css'
 import './styles/prepositions.css'
 import './styles/adverbs.css'
+import './styles/guide.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

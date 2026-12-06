@@ -12,11 +12,13 @@ import { TabBar } from './components/TabBar'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
 import { AdverbDetail } from './screens/AdverbDetail'
+import { AdverbGuide } from './screens/AdverbGuide'
 import { Adverbs } from './screens/Adverbs'
 import { Home } from './screens/Home'
 import { NounDetail } from './screens/NounDetail'
 import { Nouns } from './screens/Nouns'
 import { PrepositionDetail } from './screens/PrepositionDetail'
+import { PrepositionGuide } from './screens/PrepositionGuide'
 import { Prepositions } from './screens/Prepositions'
 import { Saved } from './screens/Saved'
 import { VerbDetail } from './screens/VerbDetail'
@@ -52,13 +54,17 @@ export default function App() {
                   ? `${foundNoun?.lemma ?? route.noun} — جُعبة`
                   : route.name === 'prepositions'
                     ? 'حروف الجر — جُعبة'
-                    : route.name === 'preposition'
-                      ? `${foundPreposition?.lemma ?? route.prep} — جُعبة`
-                      : route.name === 'adverbs'
-                        ? 'الظروف — جُعبة'
-                        : route.name === 'adverb'
-                          ? `${foundAdverb?.lemma ?? route.adv} — جُعبة`
-                          : 'جُعبة — مرجع الألمانية اليومية'
+                    : route.name === 'prepositionsGuide'
+                      ? 'دليل الحروف — جُعبة'
+                      : route.name === 'preposition'
+                        ? `${foundPreposition?.lemma ?? route.prep} — جُعبة`
+                        : route.name === 'adverbs'
+                          ? 'الظروف — جُعبة'
+                          : route.name === 'adverbsGuide'
+                            ? 'دليل الظروف — جُعبة'
+                            : route.name === 'adverb'
+                              ? `${foundAdverb?.lemma ?? route.adv} — جُعبة`
+                              : 'جُعبة — مرجع الألمانية اليومية'
   }, [
     route,
     found,
@@ -142,6 +148,14 @@ export default function App() {
           />
         )}
 
+        {route.name === 'prepositionsGuide' && (
+          <PrepositionGuide
+            savedCount={saved.length}
+            onBack={() => go('/prepositions')}
+            onOpen={openPreposition}
+          />
+        )}
+
         {route.name === 'preposition' && foundPreposition && (
           <PrepositionDetail
             key={foundPreposition.id}
@@ -152,6 +166,14 @@ export default function App() {
 
         {route.name === 'adverbs' && (
           <Adverbs savedCount={saved.length} onOpen={openAdverb} />
+        )}
+
+        {route.name === 'adverbsGuide' && (
+          <AdverbGuide
+            savedCount={saved.length}
+            onBack={() => go('/adverbs')}
+            onOpen={openAdverb}
+          />
         )}
 
         {route.name === 'adverb' && foundAdverb && (
