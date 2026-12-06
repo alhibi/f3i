@@ -11,7 +11,6 @@ import { totalForms } from '../lib/grammar'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
 import { useInstall } from '../lib/install'
-import { TabBar } from '../components/TabBar'
 import { VerbRow } from '../components/VerbRow'
 import { InstallHelp } from '../components/InstallHelp'
 import {
@@ -62,11 +61,10 @@ const homeCache: { query: string; filter: Filter; scroll: number } = {
 }
 
 type Props = {
-  savedCount: number
   onOpen: (inf: string) => void
 }
 
-export function Home({ savedCount, onOpen }: Props) {
+export function Home({ onOpen }: Props) {
   const [query, setQuery] = useState(homeCache.query)
   const [filter, setFilter] = useState<Filter>(homeCache.filter)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -364,8 +362,6 @@ export function Home({ savedCount, onOpen }: Props) {
           </footer>
         </div>
       </div>
-
-      <TabBar current="home" savedCount={savedCount} />
 
       <InstallHelp
         open={helpOpen}

@@ -7,7 +7,6 @@ import type { PrepGovernment } from '../lib/prepTypes'
 import { exampleCount } from '../lib/prepositions'
 import { num } from '../lib/text'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
-import { TabBar } from '../components/TabBar'
 
 const KIND_CLASS: Record<PrepGovernment['kind'], string> = {
   فعل: 'verb',
@@ -30,12 +29,11 @@ const TOTAL_GOVERNMENT = PREPOSITIONS.reduce(
 )
 
 type Props = {
-  savedCount: number
   onBack: () => void
   onOpen: (id: string) => void
 }
 
-export function PrepositionGuide({ savedCount, onBack, onOpen }: Props) {
+export function PrepositionGuide({ onBack, onOpen }: Props) {
   return (
     <main className="screen screen--detail screen--guide">
       <div className="detail-scroll">
@@ -207,7 +205,6 @@ export function PrepositionGuide({ savedCount, onBack, onOpen }: Props) {
         </div>
       </div>
 
-      <TabBar current="prepositions" savedCount={savedCount} />
     </main>
   )
 }

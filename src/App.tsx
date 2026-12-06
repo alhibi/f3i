@@ -4,11 +4,11 @@ import { getAdverb } from './data/adverbs'
 import { getNoun } from './data/nouns'
 import { getPreposition } from './data/prepositions'
 import { getVerb } from './data/verbs'
-import { go, goBack, useRoute } from './lib/route'
+import { go, goBack, useRoute, type Route } from './lib/route'
 import { haptic } from './lib/speech'
 import { useSaved } from './lib/storage'
 import type { Verb } from './lib/types'
-import { TabBar } from './components/TabBar'
+import { TabBar, type TabId } from './components/TabBar'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
 import { AdverbDetail } from './screens/AdverbDetail'
@@ -22,6 +22,17 @@ import { PrepositionGuide } from './screens/PrepositionGuide'
 import { Prepositions } from './screens/Prepositions'
 import { Saved } from './screens/Saved'
 import { VerbDetail } from './screens/VerbDetail'
+
+const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
+  home: 'home',
+  adjectives: 'adjectives',
+  nouns: 'nouns',
+  prepositions: 'prepositions',
+  prepositionsGuide: 'prepositions',
+  adverbs: 'adverbs',
+  adverbsGuide: 'adverbs',
+  saved: 'saved',
+}
 
 export default function App() {
   const route = useRoute()
@@ -37,6 +48,7 @@ export default function App() {
   const savedVerbs = saved
     .map((inf) => getVerb(inf))
     .filter((verb): verb is Verb => Boolean(verb))
+  const currentTab = TAB_BY_ROUTE[route.name] ?? null
 
   useEffect(() => {
     document.title =
@@ -104,21 +116,18 @@ export default function App() {
       <div className="app-frame" id="app-frame">
         <div className="grain" aria-hidden="true" />
 
-        {route.name === 'home' && (
-          <Home savedCount={saved.length} onOpen={openVerb} />
-        )}
+        {route.name === 'home' && <Home onOpen={openVerb} />}
 
         {route.name === 'saved' && (
           <Saved
             verbs={savedVerbs}
-            savedCount={saved.length}
             onOpen={openVerb}
             onToggle={(inf) => toggleSaved(inf)}
           />
         )}
 
         {route.name === 'adjectives' && (
-          <Adjectives savedCount={saved.length} onOpen={openAdjective} />
+          <Adjectives onOpen={openAdjective} />
         )}
 
         {route.name === 'adjective' && foundAdjective && (
@@ -129,9 +138,7 @@ export default function App() {
           />
         )}
 
-        {route.name === 'nouns' && (
-          <Nouns savedCount={saved.length} onOpen={openNoun} />
-        )}
+        {route.name === 'nouns' && <Nouns onOpen={openNoun} />}
 
         {route.name === 'noun' && foundNoun && (
           <NounDetail
@@ -142,15 +149,11 @@ export default function App() {
         )}
 
         {route.name === 'prepositions' && (
-          <Prepositions
-            savedCount={saved.length}
-            onOpen={openPreposition}
-          />
+          <Prepositions onOpen={openPreposition} />
         )}
 
         {route.name === 'prepositionsGuide' && (
           <PrepositionGuide
-            savedCount={saved.length}
             onBack={() => go('/prepositions')}
             onOpen={openPreposition}
           />
@@ -165,12 +168,11 @@ export default function App() {
         )}
 
         {route.name === 'adverbs' && (
-          <Adverbs savedCount={saved.length} onOpen={openAdverb} />
+          <Adverbs onOpen={openAdverb} />
         )}
 
         {route.name === 'adverbsGuide' && (
           <AdverbGuide
-            savedCount={saved.length}
             onBack={() => go('/adverbs')}
             onOpen={openAdverb}
           />
@@ -292,6 +294,10 @@ export default function App() {
             </div>
             <TabBar current="home" savedCount={saved.length} />
           </main>
+        )}
+
+        {currentTab && (
+          <TabBar current={currentTab} savedCount={saved.length} />
         )}
       </div>
 
