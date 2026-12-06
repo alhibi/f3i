@@ -169,7 +169,7 @@ export function Home({ savedCount, onOpen }: Props) {
                   جُعبة<span className="brand-dot">.</span>
                 </h1>
               </div>
-              <p>أفعال ألمانية للحياة اليومية</p>
+              <p>مرجع الألمانية للحياة اليومية</p>
             </div>
             {!installed && (
               <button

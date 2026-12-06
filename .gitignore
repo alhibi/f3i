@@ -1,1 +1,19 @@
-/freebuff-sites-build/
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# temporary QA screenshots and deployment staging
+artifacts/
+freebuff-sites-build/
+
+# logs, caches and local files
+*.log
+.vite/
+coverage/
+.DS_Store
+.env
+.env.*
+!.env.example

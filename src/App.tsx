@@ -58,7 +58,7 @@ export default function App() {
                         ? 'الظروف — جُعبة'
                         : route.name === 'adverb'
                           ? `${foundAdverb?.lemma ?? route.adv} — جُعبة`
-                          : 'جُعبة — أفعال ألمانية للحياة اليومية'
+                          : 'جُعبة — مرجع الألمانية اليومية'
   }, [
     route,
     found,

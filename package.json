@@ -3,12 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "جُعبة — أفعال ألمانية للحياة اليومية",
+  "description": "جُعبة — مرجع عربي تفاعلي للألمانية: أفعال، صفات، أسماء، حروف جر وظروف.",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
+    "validate": "tsx scripts/validate.ts && tsx scripts/validate-adjectives.ts && tsx scripts/validate-nouns.ts && tsx scripts/validate-prepositions.ts && tsx scripts/validate-adverbs.ts",
+    "check": "npm run validate && npm run build",
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
