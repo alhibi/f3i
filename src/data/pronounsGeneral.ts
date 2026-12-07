@@ -18,7 +18,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
   position:
     'تقع في موضع الاسم: الفاعل أو المفعول. man نفسها لا تقع بعد حرف جر؛ للمعنى العام بعد حرف الجر استخدم einem (mit einem)، ولشخص غير محدد jemandem (mit jemandem). etwas/nichts تصلح بعد حروف الجر: mit etwas، ohne etwas.',
   determinerBoundary:
-    'ein/eine قبل الاسم أداة نكرة؛ einer/eine/eines وحده ضمير. kein/keine قبل الاسم أداة نفي؛ keiner/keine/keines وحده ضمير. نهايات ein-words وجدولها في Artikel & Determinative.',
+    'ein/eine قبل الاسم أداة نكرة؛ einer/eine/eines وحده ضمير. kein/keine قبل الاسم أداة نفي؛ keiner/keine/keines وحده ضمير. نهايات ein-words وجدولها في قسم الأدوات والمحددات.',
   forms: [
     'man',
     'jemand',
@@ -267,7 +267,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     { kind: 'personal', reason: 'einer/keiner يقفان وحدهما حيث يقف الضمير الشخصي.' },
   ],
   articleLink:
-    'ein/eine وkein/keine قبل الاسم أدوات تحديد ونفي. نهايات ein-words والفرق بينها وبين einer/keiner في Artikel & Determinative.',
+    'ein/eine وkein/keine قبل الاسم أدوات تحديد ونفي. نهايات ein-words والفرق بينها وبين einer/keiner في قسم الأدوات والمحددات.',
 }
 
 export const RECIPROCAL_PRONOUN: PronounCategory = {

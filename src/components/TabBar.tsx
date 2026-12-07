@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import {
   AdjectiveIcon,
   AdverbIcon,
+  ArticleIcon,
   BookmarkIcon,
   ConjunctionIcon,
   LayersIcon,
@@ -17,6 +18,7 @@ export type TabId =
   | 'home'
   | 'adjectives'
   | 'nouns'
+  | 'articles'
   | 'pronouns'
   | 'prepositions'
   | 'conjunctions'
@@ -39,6 +41,12 @@ const TABS: TabItem[] = [
   { id: 'home', label: 'الأفعال', path: '/', Icon: LayersIcon },
   { id: 'adjectives', label: 'الصفات', path: '/adjectives', Icon: AdjectiveIcon },
   { id: 'nouns', label: 'الأسماء', path: '/nouns', Icon: NounIcon },
+  {
+    id: 'articles',
+    label: 'الأدوات',
+    path: '/articles',
+    Icon: ArticleIcon,
+  },
   {
     id: 'pronouns',
     label: 'الضمائر',

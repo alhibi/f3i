@@ -18,7 +18,7 @@ export const DEMONSTRATIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير الإشاري المنفصل يقع في موضع الاسم: Der ist neu. / Ich nehme den. / Mit dem arbeite ich. أداة الإشارة تسبق الاسم مباشرة: dieser Mann. لا تجمع بين الأداة والضمير المنفصل في البنية نفسها.',
   determinerBoundary:
-    'der/dieser/jener قبل الاسم أداة تحديد، ووحدها ضمير. قواعد أدوات الإشارة قبل الاسم وحدودها مع أداة التعريف موضحة في Artikel & Determinative؛ هنا الضمائر المنفصلة.',
+    'der/dieser/jener قبل الاسم أداة تحديد، ووحدها ضمير. قواعد أدوات الإشارة قبل الاسم وحدودها مع أداة التعريف موضحة في قسم الأدوات والمحددات؛ هنا الضمائر المنفصلة.',
   forms: [
     'der',
     'die',
@@ -262,7 +262,7 @@ export const DEMONSTRATIVE_PRONOUN: PronounCategory = {
     { kind: 'possessive', reason: 'كلاهما يواجه الحد بين الأداة قبل الاسم والضمير المنفصل.' },
   ],
   articleLink:
-    'أدوات الإشارة قبل الاسم (dieser Mann, der Mann) تأخذ نهايات أداة التعريف. جدول أداة التعريف المرجعي في Artikel & Determinative؛ هنا الضمائر الإشارية المنفصلة.',
+    'أدوات الإشارة قبل الاسم (dieser Mann, der Mann) تأخذ نهايات أداة التعريف. جدول أداة التعريف المرجعي في قسم الأدوات والمحددات؛ هنا الضمائر الإشارية المنفصلة.',
 }
 
 export const RELATIVE_PRONOUN: PronounCategory = {
@@ -283,7 +283,7 @@ export const RELATIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير الموصول أول الجملة الموصولة، أو بعد حرف الجر: mit dem، in der، über das. الفعل المصرّف في نهاية الجملة الموصولة، وتُفصل الجملة بفاصلة. الضمير لا يسبق الاسم الذي يعود عليه؛ الاسم في الرئيسية والضمير في الموصولة.',
   determinerBoundary:
-    'der/die/das هي أداة تعريف وأيضاً ضمير موصول. الشكل متشابه، لكن الأداة تسبق اسماً في جملة، والموصول يفتح جملة موصولة ويعود على اسم سابق. جداول الأداة في Artikel & Determinative.',
+    'der/die/das هي أداة تعريف وأيضاً ضمير موصول. الشكل متشابه، لكن الأداة تسبق اسماً في جملة، والموصول يفتح جملة موصولة ويعود على اسم سابق. جداول الأداة في قسم الأدوات والمحددات.',
   forms: [
     'der',
     'die',
@@ -507,7 +507,7 @@ export const RELATIVE_PRONOUN: PronounCategory = {
     { kind: 'personal', reason: 'الضمير الموصول يحل محل اسم، لكنه لا يأخذ شخصه من الفعل.' },
   ],
   articleLink:
-    'der/die/das كأداة تعريف لها الجدول الكامل في Artikel & Determinative. هنا نستخدمها ضميراً موصولاً، والحالة تأتي من داخل الجملة الموصولة.',
+    'der/die/das كأداة تعريف لها الجدول الكامل في قسم الأدوات والمحددات. هنا نستخدمها ضميراً موصولاً، والحالة تأتي من داخل الجملة الموصولة.',
 }
 
 export const INTERROGATIVE_PRONOUN: PronounCategory = {
@@ -528,7 +528,7 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير الاستفهامي أول السؤال عادةً. إذا كان مع حرف جر، يتقدم الحرف: Mit wem…؟ / Für wen…؟ ومع was تندمج بعض حروف الجر: womit، worüber، woran. لا تضع الضمير في نهاية السؤال.',
   determinerBoundary:
-    'welcher وwas für ein قبل الاسم أداتا استفهام. welcher وحده ضمير، وكذلك was für einer/eins، بينما يبقى was für ein أداة قبل الاسم. الفرق بين الأداة والضمير موضح في Artikel & Determinative؛ هنا الضمائر الاستفهامية.',
+    'welcher وwas für ein قبل الاسم أداتا استفهام. welcher وحده ضمير، وكذلك was für einer/eins، بينما يبقى was für ein أداة قبل الاسم. الفرق بين الأداة والضمير موضح في قسم الأدوات والمحددات؛ هنا الضمائر الاستفهامية.',
   forms: [
     'wer',
     'wen',
@@ -723,5 +723,5 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
     { kind: 'demonstrative', reason: 'welcher يشارك أدوات الإشارة في الاختيار من مجموعة.' },
   ],
   articleLink:
-    'welcher وwas für ein قبل الاسم أداتا استفهام؛ الفرق بين الأداة والضمير في Artikel & Determinative. هنا الضمائر الاستفهامية.',
+    'welcher وwas für ein قبل الاسم أداتا استفهام؛ الفرق بين الأداة والضمير في قسم الأدوات والمحددات. هنا الضمائر الاستفهامية.',
 }

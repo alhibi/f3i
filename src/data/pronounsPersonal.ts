@@ -228,7 +228,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير المنفصل يقف وحده ولا يتبعه اسم. إذا تبعه اسم فهو أداة ملكية (Possessivartikel) وتأخذ نهايات ein-words. لا تخلط بين «هذا كتابي» (Das ist mein Buch) و«هذا لي/كتابي» (Das ist meiner).',
   determinerBoundary:
-    'هذه الصفحة تملك الضمير المنفصل. أداة الملكية قبل الاسم ونهايات ein-words تبقى في قسم Artikel & Determinative، حتى لا يتكرر الجدول نفسه في مكانين.',
+    'هذه الصفحة تملك الضمير المنفصل. أداة الملكية قبل الاسم ونهايات ein-words تبقى في قسم الأدوات والمحددات، حتى لا يتكرر الجدول نفسه في مكانين.',
   forms: [
     'mein',
     'meine',
@@ -341,7 +341,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
       wrap: true,
       columns: ['البنية', 'مثال', 'الوظيفة'],
       note:
-        'هذا جدول فروق لا جدول تصريف كامل. جداول أداة الملكية ونهايات ein-words في قسم Artikel & Determinative.',
+        'هذا جدول فروق لا جدول تصريف كامل. جداول أداة الملكية ونهايات ein-words في قسم الأدوات والمحددات.',
       rows: [
         {
           label: 'أداة + اسم',
@@ -465,7 +465,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
     { kind: 'interrogative', reason: 'wessen يسأل عن المالك، وwelcher يختار من مجموعة.' },
   ],
   articleLink:
-    'أداة الملكية قبل الاسم (mein Bruder) ونهايات ein-words في Artikel & Determinative. هنا الضمير المنفصل فقط، بلا جدول أداة مكرر.',
+    'أداة الملكية قبل الاسم (mein Bruder) ونهايات ein-words في قسم الأدوات والمحددات. هنا الضمير المنفصل فقط، بلا جدول أداة مكرر.',
 }
 
 export const REFLEXIVE_PRONOUN: PronounCategory = {

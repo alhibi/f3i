@@ -128,6 +128,17 @@ export function PronounIcon(props: IconProps) {
   )
 }
 
+export function ArticleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="4.5" y="8.5" width="15" height="11" rx="2" />
+      <path d="M8 5.5h8" />
+      <path d="M8 12.5h8" />
+      <path d="M8 16h5" />
+    </Icon>
+  )
+}
+
 export function BookmarkIcon(props: IconProps) {
   return (
     <Icon {...props}>

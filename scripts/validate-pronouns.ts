@@ -198,7 +198,7 @@ const requiredArticleLinks = ['possessive', 'demonstrative', 'relative', 'interr
 for (const kind of requiredArticleLinks) {
   const category = get(kind)
   if (category && !category.articleLink) {
-    fail(`${kind}: missing cross-reference to Artikel & Determinative`)
+    fail(`${kind}: missing cross-reference to the article section`)
   }
 }
 

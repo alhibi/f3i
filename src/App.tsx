@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { getAdjective } from './data/adjectives'
 import { getAdverb } from './data/adverbs'
+import { getArticleCategory } from './data/articles'
 import { getConjunction } from './data/conjunctions'
 import { getNoun } from './data/nouns'
 import { getPreposition } from './data/prepositions'
@@ -13,8 +14,10 @@ import type { Verb } from './lib/types'
 import { StartupExperience } from './components/StartupExperience'
 import { TabBar, type TabId } from './components/TabBar'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
-import { ArtikelDeterminative } from './screens/ArtikelDeterminative'
 import { Adjectives } from './screens/Adjectives'
+import { Artikel } from './screens/Artikel'
+import { ArtikelDetail } from './screens/ArtikelDetail'
+import { ArtikelGuide } from './screens/ArtikelGuide'
 import { AdverbDetail } from './screens/AdverbDetail'
 import { AdverbGuide } from './screens/AdverbGuide'
 import { Adverbs } from './screens/Adverbs'
@@ -39,7 +42,9 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   nouns: 'nouns',
   pronouns: 'pronouns',
   pronounsGuide: 'pronouns',
-  pronounArticles: 'pronouns',
+  articles: 'articles',
+  article: 'articles',
+  articlesGuide: 'articles',
   prepositions: 'prepositions',
   prepositionsGuide: 'prepositions',
   adverbs: 'adverbs',
@@ -61,6 +66,8 @@ export default function App() {
     route.name === 'pronoun'
       ? getPronounCategory(route.pronoun)
       : undefined
+  const foundArticle =
+    route.name === 'article' ? getArticleCategory(route.article) : undefined
   const foundPreposition =
     route.name === 'preposition' ? getPreposition(route.prep) : undefined
   const foundAdverb =
@@ -92,9 +99,7 @@ export default function App() {
                     ? 'الضمائر — f3i'
                     : route.name === 'pronounsGuide'
                       ? 'دليل الضمائر — f3i'
-                      : route.name === 'pronounArticles'
-                        ? 'Artikel & Determinative — f3i'
-                        : route.name === 'pronoun'
+                      : route.name === 'pronoun'
                           ? `${foundPronoun?.ar ?? route.pronoun} — f3i`
                           : route.name === 'prepositions'
                     ? 'حروف الجر — f3i'
@@ -114,13 +119,20 @@ export default function App() {
                                   ? 'دليل الربط — f3i'
                                   : route.name === 'conjunction'
                                     ? `${foundConjunction?.lemma ?? route.konj} — f3i`
-                                    : 'f3i — مرجع الألمانية اليومية'
+                                    : route.name === 'articles'
+                                      ? 'الأدوات والمحددات — f3i'
+                                      : route.name === 'articlesGuide'
+                                        ? 'دليل الأدوات — f3i'
+                                        : route.name === 'article'
+                                          ? `${foundArticle?.de ?? route.article} — f3i`
+                                          : 'f3i — مرجع الألمانية اليومية'
   }, [
     route,
     found,
     foundAdjective,
     foundNoun,
     foundPronoun,
+    foundArticle,
     foundPreposition,
     foundAdverb,
     foundConjunction,
@@ -144,6 +156,11 @@ export default function App() {
   function openPronoun(kind: string) {
     haptic(6)
     go(`/pronoun/${encodeURIComponent(kind)}`)
+  }
+
+  function openArticle(id: string) {
+    haptic(6)
+    go(`/article/${encodeURIComponent(id)}`)
   }
 
   function openPreposition(id: string) {
@@ -209,7 +226,17 @@ export default function App() {
           />
         )}
 
-        {route.name === 'pronounArticles' && <ArtikelDeterminative />}
+        {route.name === 'articles' && <Artikel onOpen={openArticle} />}
+
+        {route.name === 'articlesGuide' && <ArtikelGuide />}
+
+        {route.name === 'article' && foundArticle && (
+          <ArtikelDetail
+            key={foundArticle.id}
+            category={foundArticle}
+            onBack={() => go('/articles')}
+          />
+        )}
 
         {route.name === 'pronoun' && foundPronoun && (
           <PronomenDetail
@@ -217,6 +244,26 @@ export default function App() {
             category={foundPronoun}
             onBack={() => go('/pronouns')}
           />
+        )}
+
+        {route.name === 'article' && !foundArticle && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذه العائلة</h1>
+              <p>ربما تغيّر الرابط، أو أن العائلة خارج المرجع بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/articles')}
+              >
+                العودة إلى الأدوات
+              </button>
+            </div>
+            <TabBar current="articles" savedCount={saved.length} />
+          </main>
         )}
 
         {route.name === 'pronoun' && !foundPronoun && (
