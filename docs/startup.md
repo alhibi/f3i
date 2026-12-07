@@ -66,6 +66,7 @@ The aperture is an SDF in `composite.ts`: a radial field with time-varying harmo
 - The intro plays only on the home route (`#/`), and only once per session.
 - `?intro=1` replays it; `?intro=0` skips it.
 - Deep links always skip it.
+- Path links such as `/verb/sein` are redirected by the deploy Worker to their hash form `/#/verb/sein`, so they skip the intro and open the right screen. Missing hashed assets return 404 rather than the app document.
 - `prefers-reduced-motion: reduce` shows a static DOM wordmark for a short beat, then reveals the app. No WebGL is created.
 - If WebGL2 is unavailable, the module fails to initialise, or the first shader fails to compile, the overlay is removed and a small diagnostic panel is shown in debug mode only. The app remains usable.
 
@@ -89,12 +90,12 @@ The inspector is gated behind the `debug` flag in `StartupExperience`; the extra
 - `webglcontextlost` is prevented from destroying the page; the sequence stops and falls over to the application (or to the debug failure panel when the inspector is open). `webglcontextrestored` is treated as terminal rather than attempting a partial GPU re-upload, so the app is never left behind a dark stage.
 - `visibilitychange` pauses the timeline and `pageshow` resumes it. A persisted `pagehide` stops the loop and resumes on `pageshow`; a non-persisted `pagehide` disposes the scene. `resize` and `orientationchange` update the render size and the aperture origin.
 - `dispose()` cancels the frame, kills tweens, removes listeners, disposes geometries, materials, textures, render targets and the renderer, and releases the WebGL context; the React effect removes the debug API.
-- A new service worker reloads an open tab once when it takes control, so the document and its hashed assets stay in one build after a deploy.
+- After a deploy, a new service worker updates an open tab once. If the intro is running, the reload waits for it to finish (a 12 s fallback covers a paused or hidden tab) and marks the intro as seen first, so the update never restarts or replays the cinematic.
 - React StrictMode is supported: the live scene is adopted across the double mount rather than created twice.
 
 ## Visual QA
 
-The sequence was inspected at 430×932 in Chromium through the cloud preview, at every inspection point, using `?introDebug=1&hud=0&v=N` and `window.__f3iIntro.seek(ms)`. The emergence frame was also checked at 320×568, where a small exposure lift keeps the inner `3` legible; the 430×932 framing remains the reference for composition. Captures are development artefacts in `artifacts/intro/` (ignored by Git) and are not shipped.
+The sequence was inspected at 430×932 in Chromium through the cloud preview, at every inspection point, using `?introDebug=1&hud=0&v=N` and `window.__f3iIntro.seek(ms)`. The emergence frame was also checked at 320×568, where a 16% exposure lift (applied only on screens ≤360 px wide, during the first 2100 ms) keeps the inner `3` legible; the 430×932 framing remains the reference for composition. Captures are development artefacts in `artifacts/intro/` (ignored by Git) and are not shipped.
 
 What was checked:
 

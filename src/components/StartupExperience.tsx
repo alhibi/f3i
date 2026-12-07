@@ -15,6 +15,7 @@ const SESSION_KEY = 'f3i:intro:v1'
 const DARK = '#17130F'
 const IVORY = '#F3EDE2'
 const SKIP_LABEL = 'تخطي المقدمة'
+const SKIP_DELAY_MS = 900
 
 type StartupExperienceProps = {
   appFrameRef: React.RefObject<HTMLElement | null>
@@ -71,6 +72,11 @@ function setThemeColor(value: string) {
 
 function shouldPlay() {
   if (typeof window === 'undefined') return false
+  // The inline bootstrap in index.html owns the decision (theme, classes and
+  // this flag); React only re-derives it when the flag is absent.
+  const bootDecision = document.documentElement.dataset.intro
+  if (bootDecision === 'play') return true
+  if (bootDecision === 'skip') return false
   const params = new URLSearchParams(window.location.search)
   // Keep this order in sync with the inline bootstrap in index.html: the
   // inspector wins, then the explicit opt-out, then the replay flag.
@@ -178,7 +184,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
 
   useEffect(() => {
     if (!active || reduced) return
-    const timer = window.setTimeout(() => setSkipReady(true), 900)
+    const timer = window.setTimeout(() => setSkipReady(true), SKIP_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [active, reduced])
 
@@ -229,9 +235,11 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
         onStats: debug ? (next) => statsRef.current(next) : undefined,
       })
     } catch (error) {
-      // The constructor may fail after appending its canvas but before the
-      // scene exists to dispose it, so clear the stage here.
-      host.querySelector('.intro-canvas')?.remove()
+      // The constructor may fail after creating its renderer but before the
+      // scene exists to dispose it, so release the context and clear the stage.
+      const stray = host.querySelector('canvas')
+      stray?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
+      stray?.remove()
       host.classList.remove('is-revealing')
       fatalRef.current(
         error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error),
