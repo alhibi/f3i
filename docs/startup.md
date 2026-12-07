@@ -8,10 +8,10 @@ This document covers the choreography, the rendering architecture, the debug ins
 
 | Time | Beat | What should read on screen |
 |---:|---|---|
-| 0–1500ms | Emergence | The extruded `f`, `3`, and `i` arrive out of the dark, converge, and settle into one wordmark. The port lights. |
-| 1500–2100ms | Ignition | Heat spreads from inside the mineral body: ember veins, a hot perimeter, a compact white core. |
-| 2100–3500ms | Flight | The glyphs separate, bank, yaw, and pitch along a flight path, then approach the centre. |
-| 3500–3900ms | Transformation | Each character stretches along its real velocity, tapers behind, and becomes a narrow luminous form. |
+| 0–1500ms | Arrival | Warm paper. The ink letters `f`, `3`, and `i` drop in one by one, squash on contact, and settle into one wordmark. |
+| 1500–2100ms | Bounce | A short, happy hop in place. The rims warm to copper, the contact shadows tighten; the body stays ink. |
+| 2100–3500ms | Hopscotch | The three lanes never cross. `f` hops low on the left, `3` bounces at the centre, `i` leaps highest on the right, each with its own rhythm. |
+| 3500–3900ms | Gathering | The letters run in, the paper stage dims to ink, and the bodies become energy in the final 100 ms. |
 | 3900–4200ms | Impact | The three streams meet at the portal. A compact white-hot core, sparks, an asymmetrical shock front. |
 | 4200–5400ms | Aperture | An organic SDF aperture opens from the centre, crosses `.app-frame`, and grows off the viewport, revealing the real DOM. The canvas then leaves and the GPU resources are disposed. |
 
@@ -25,14 +25,15 @@ src/styles/startup.css                 overlay, skip, reduced-motion mark, failu
 src/features/startup/
   StartupTimeline.ts                   GSAP timeline and the single state object
   StartupScene.ts                      renderer, passes, frame loop, quality, seeking, disposal
-  choreography.ts                      flight tracks, path tables, arc-length sampling
+  choreography.ts                      hop lanes, parabolic arc sampler, convergence path tables
   glyphGeometry.ts                     extrusion, bevels, per-glyph fragments
   glyphOutlines.generated.ts           Fontkit output (do not edit by hand)
-  materials/glyphMaterial.ts           shared glyph uniforms
-  shaders/glyph.ts                     mineral material, ignition, velocity morph, glow pass
-  shaders/environment.ts               backdrop, light spill, trail accumulation
+  materials/glyphMaterial.ts           shared glyph uniforms, including squash and stage
+  shaders/glyph.ts                     ink-on-paper / mineral material, ignition, velocity morph, glow pass
+  shaders/environment.ts               paper stage, dot grid, contact shadows, dark backdrop, light spill
   shaders/particles.ts                 atmosphere, sparks, impact core
-  shaders/composite.ts                 bloom/trail composite, ACES grade, shock front, aperture
+  shaders/composite.ts                 bloom/trail composite, paper grade / ACES, shock front, aperture
+  audio.ts                             gesture-gated synthesised impact
   portal/ImpactCore.ts                 impact core mesh
   particles/Atmosphere.ts              ambient dust
   Fragments.ts                         per-glyph fragment cloud
@@ -47,14 +48,23 @@ There is no second animation loop, no per-object timer, and no CSS animation dri
 ### Geometry and material
 
 - Extrusion and bevel are built once in `glyphGeometry.ts` from the generated outlines. Each glyph is centred on its own bounds and carries `uGlyphCenter`/`uGlyphSize`; the shader composes the shared word-space axis from `position.x + uGlyphCenter.x`.
-- The beauty material is a custom `ShaderMaterial` with a dark mineral body, a fine hot perimeter, moving heat veins, and a white-hot core. The face colour is deliberately kept in the ember family; only intensity animates, so the surface never becomes a camouflage pattern.
-- The velocity morph is done in **view space**: `along` is the direction of the sampled flight velocity, `across` is perpendicular. Glyphs stretch along their real motion, compress across it, and taper behind; they bank, yaw, and pitch but never tumble.
+- The beauty material is a custom `ShaderMaterial` with a `uStage` crossfade: matte ink on warm paper for the first 3.5 s, then the original dark mineral body, ember veins, hot perimeter, and white-hot core. On paper, the body is pulled toward the app ink; the copper survives in the bevel and rim.
+- `uSquash` is a cartoon scale around the glyph's own centre: contact compresses it vertically and widens it, flight stretches it. It is applied before the view transform, so it changes weight without changing the letter's identity.
+- The velocity morph is done in **view space** and only during the final 100 ms: `along` is the direction of the sampled convergence velocity, `across` is perpendicular. Glyphs stretch along their real motion, compress across it, and taper behind; they bank, yaw, and pitch but never tumble. During the gathering, the stretch stays at its resting value so solid stems never shear.
 
 ### Selective bloom and trails
 
 Two render layers are used: `GLOW_LAYER` for the emissive clone of the glyphs and particles, and the beauty scene for the rest. The glow scene is rendered into its own target, blurred by `UnrealBloomPass`, and added back in the composite. The effect is selective: only energy blooms, not the whole frame.
 
 Trails are accumulated in a ping-pong `HalfFloat` target by drawing the emissive scene with a decaying history and a small camera-relative smear. The composite adds the history at `uTrailStrength`.
+
+### Paper stage and contact shadows
+
+The environment shader has two complete worlds and a `uStage` crossfade. The paper world is the app's ivory with a 24-dot grid, fibre grain, a warm top light, a copper bloom behind the wordmark, and one soft contact shadow per glyph at a fixed floor. The shadows are projected from the real glyph positions and lose opacity as a letter rises, so the hop reads against the paper instead of floating. The composite grades paper with a direct sRGB transfer and only applies ACES once the stage has turned dark, which keeps the first 3.5 s at the app's actual ivory rather than a filmic grey.
+
+### Sound
+
+`audio.ts` synthesises a short wooden thump, a filtered paper crackle, and two quiet copper partials at 3900 ms. Browsers block audio without a gesture, so the context is armed at scene creation and resumed on the first `pointerdown` or `keydown`; if there is no interaction the impact is silent and the visual is unaffected. The sound is deliberately quiet and has no UI toggle or external asset.
 
 ### Aperture and DOM reveal
 
@@ -89,31 +99,32 @@ The inspector is gated behind the `debug` flag in `StartupExperience`; the extra
 - The canvas is `powerPreference: 'high-performance'`, `antialias: false` (the composite is already soft), and `alpha: true` so the aperture can reveal the DOM.
 - `webglcontextlost` is prevented from destroying the page; the sequence stops and falls over to the application (or to the debug failure panel when the inspector is open). `webglcontextrestored` is treated as terminal rather than attempting a partial GPU re-upload, so the app is never left behind a dark stage.
 - `visibilitychange` pauses the timeline and `pageshow` resumes it. A persisted `pagehide` stops the loop and resumes on `pageshow`; a non-persisted `pagehide` disposes the scene. `resize` and `orientationchange` update the render size and the aperture origin.
-- `dispose()` cancels the frame, kills tweens, removes listeners, disposes geometries, materials, textures, render targets and the renderer, and releases the WebGL context; the React effect removes the debug API.
+- `dispose()` cancels the frame, kills tweens, removes listeners, closes the audio context, disposes geometries, materials, textures, render targets and the renderer, and releases the WebGL context; the React effect removes the debug API.
 - After a deploy, a new service worker updates an open tab once. If the intro is running, the reload waits for it to finish (a 12 s fallback covers a paused or hidden tab), marks the intro as seen, and drops `intro`/`introDebug`/`hud` from the URL, so an update never restarts or replays the cinematic.
 - React StrictMode is supported: the live scene is adopted across the double mount rather than created twice.
 
 ## Visual QA
 
-The sequence was inspected at 430×932 in Chromium through the cloud preview, at every inspection point, using `?introDebug=1&hud=0&v=N` and `window.__f3iIntro.seek(ms)`. The emergence frame was also checked at 320×568, where a 16% exposure lift (applied only on screens ≤360 px wide, during the first 2100 ms) keeps the inner `3` legible; the 430×932 framing remains the reference for composition. Captures are development artefacts in `artifacts/intro/` (ignored by Git) and are not shipped.
+The sequence was inspected at 430×932 and 320×568 in Chromium through the cloud preview, using `?introDebug=1&hud=0&v=N` and `window.__f3iIntro.seek(ms)`. Contact sheets were assembled from 100 ms samples across the hop phase. Captures are development artefacts and are not shipped.
 
 What was checked:
 
-- 0–1490ms: the wordmark composes correctly, the `i` dot is a separate diamond, the wordmark is legible at 1490ms.
-- 1600ms: ignition reads as heat inside the body, not as a screen flash.
-- 2200/2800/3400ms: the glyphs are on screen, banked, and framed inside the viewport.
-- 3700ms: the three forms stretch toward the centre, no NaN and no off-screen drift.
-- 3900/4000ms: the collision is a compact core with sparks and a thin, directional warm shock front; the earlier full-screen flash was removed and the front was masked so it no longer reads as a full-screen border.
-- 4200–5400ms: the aperture's rim is contiguous, the interior is transparent, the real app header and search field are visible through it, and the final frame is the ivory home screen with no flash or reload.
-- The canvas is removed after the sequence and the app remains interactive; a reload with the session key or a deep link skips the intro and paints the app with no hidden root.
+- 0/300/600/900ms: the first painted frame is warm paper, not a black canvas; the letters pop in one by one, the `i` dot stays a separate diamond, and the wordmark is crisp after the soft-focus pass was removed. The canvas is hidden until its first render, so a slow module load shows paper rather than black.
+- 1500/1650/1850/2100ms: the ignition bounce squashes on contact and stretches in the air; the body stays dark ink with a copper rim and a warm paper halo rather than turning into a bright slab.
+- 2100–3400ms (100 ms contact sheet): the three lanes stay separate, `f`/`3`/`i` keep their reading order, the shadows stay on the floor while the letters rise, and no glyph leaves the 320×568 viewport.
+- 3500/3600/3700/3800ms: the letters gather upright — the earlier diagonal shear on the `i` was traced to the convergence stretch and fixed; the paper dims to ink in roughly 120 ms, and only the last 100 ms becomes energy.
+- 3900/4000ms: the collision still produces the compact core, sparks, and directional warm shock front. The stage-1 shader path and the impact timeline were not rewritten; the frame was checked visually, not pixel-diffed against the previous build.
+- 4700/5200ms: the aperture rim is continuous, the real app header and search field show through, and the final frame is the ivory home screen with no reload.
+- A full non-debug run completes, sets `f3i:intro:v1`, removes the overlay and leaves the app interactive. In the cloud browser this took about nine seconds because the software GPU runs at ~8 fps and the frame delta is capped; it is not a duration change.
 
 What was **not** checked:
 
-- Real Android Chrome on a physical phone, including 90/120Hz behaviour, thermal throttling, and Safari/iOS WebGL2. The cloud browser is desktop Chromium at a phone viewport; it cannot reproduce GPU/driver-specific mobile behaviour.
-- A real slow-device tier drop, because the cloud preview's frame timing is not representative.
-- A WebGL context loss on a physical device. The code path exists and is exercised defensively, but it was not forced on hardware.
+- Real Android Chrome or iOS Safari, 90/120 Hz behaviour, thermal throttling, and hardware WebGL2 drivers. The cloud browser is desktop Chromium at a phone viewport.
+- Audibility of the impact sound on a real device. The Web Audio path runs without throwing during a completed playback, but the cloud environment has no usable audio output and the context only starts after a gesture.
+- WebGL context loss on hardware. The defensive path exists but was not forced on a physical device.
+- A pixel-level diff of the collision against the previous release; the shader and timeline for that stage are unchanged, and the visual was reviewed, but it was not compared frame-by-frame.
 
-Those three items should be verified on the target devices before treating the sequence as device-certified.
+Those items should be verified on the target devices before treating the sequence as device-certified.
 
 ## Asset generation
 

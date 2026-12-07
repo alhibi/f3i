@@ -21,6 +21,7 @@ uniform float uMorph;
 uniform float uNoiseScale;
 uniform vec3 uVelocityView;
 uniform float uStretch;
+uniform vec2 uSquash;
 uniform float uAlongScale;
 uniform float uWordMinX;
 uniform float uWordWidth;
@@ -44,6 +45,9 @@ void main() {
   float turbulence = snoise(vec3(pos.xy * uNoiseScale, uTime * 0.5 + uSeed * 3.1));
   float micro = (0.35 + 1.1 * uIgnite + 1.15 * uMorph);
   pos += normal * turbulence * micro;
+
+  // Toy physics: a squashed letter keeps its silhouette but gains weight.
+  pos.xy *= uSquash;
 
   vec4 viewPosition = modelViewMatrix * vec4(pos, 1.0);
   vec3 center = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -94,6 +98,7 @@ uniform vec3 uEmber;
 uniform vec3 uVermilion;
 uniform vec3 uHot;
 uniform float uGlowGain;
+uniform float uStage;
 
 in vec3 vNormalObj;
 in vec3 vNormalView;
@@ -132,8 +137,15 @@ void main() {
   float rake = clamp(0.5 - 0.52 * faceUv.x + 0.34 * faceUv.y, 0.0, 1.25);
   albedo *= 1.0 - 0.32 * bevel;
   vec3 color = albedo * (0.78 + 0.88 * rake) * (0.58 + 0.72 * hemi * (0.35 + 0.65 * key));
-  color += uEmber * fill * (0.02 + 0.10 * uIgnite) * (0.35 + 0.65 * front);
-  color += uAmber * pow(1.0 - abs(normal.z), 1.7) * 0.04;
+  float stage = clamp(uStage, 0.0, 1.0);
+  float paper = 1.0 - stage;
+  // On paper the letters are matte ink: no warm body tint, only a bevel that
+  // catches the copper light.
+  color += uEmber * fill * (0.02 + 0.10 * uIgnite) * (0.35 + 0.65 * front) * (1.0 - 0.75 * paper);
+  color += uAmber * pow(1.0 - abs(normal.z), 1.7) * 0.04 * (1.0 - 0.35 * paper);
+  // Printed ink, not chocolate: pull the lit body toward the app's ink while
+  // keeping the bevel warm enough to stay dimensional on paper.
+  color = mix(color, uInk * 1.6, paper * (0.82 * front + 0.25 * bevel));
   color *= 1.0 - back * 0.45;
 
   // Specular, concentrated on the bevels so the edges read as machined metal.
@@ -188,8 +200,12 @@ void main() {
   vec3 streamEmissive = stream * (0.16 + 0.3 * pow(head, 2.0)) * (0.62 + 0.55 * filament);
   streamEmissive += uHot * pow(head, 6.0) * frontFace * 0.4;
 
-  vec3 glow = emissive * 0.9 + streamEmissive * m * 2.4;
-  vec3 colorLit = mix(color, emissive, 0.42 * heat) + streamEmissive * m;
+  float heatEnergy = mix(0.12, 1.0, stage);
+  // The stream is the event, so it keeps its full energy even while the world
+  // is still paper; only the body heat is muted there.
+  vec3 glow = emissive * 0.9 * heatEnergy + streamEmissive * m * 2.4;
+  vec3 colorLit =
+    mix(color, emissive, 0.42 * heat * heatEnergy) + streamEmissive * m;
 
   #ifdef GLOW_PASS
     float glowAmount =

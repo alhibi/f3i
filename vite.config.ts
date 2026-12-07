@@ -21,7 +21,7 @@ export default defineConfig({
         display: 'standalone',
         display_override: ['standalone', 'minimal-ui'],
         orientation: 'portrait',
-        background_color: '#17130F',
+        background_color: '#F3EDE2',
         theme_color: '#F3EDE2',
         categories: ['education', 'productivity', 'reference'],
         icons: [

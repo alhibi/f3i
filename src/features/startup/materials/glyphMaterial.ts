@@ -38,6 +38,10 @@ export function createGlyphUniforms(asset: GlyphAsset, index: number): GlyphUnif
     uNoiseScale: { value: 0.045 + index * 0.004 },
     uVelocityView: { value: new Vector3(1, 0, 0) },
     uStretch: { value: 0 },
+    // Cartoon squash and stretch, applied around the glyph's own centre.
+    uSquash: { value: new Vector2(1, 1) },
+    // 0 on paper (matte ink), 1 in the dark collision stage (hot mineral).
+    uStage: { value: 0 },
     uAlongScale: { value: 0.4 },
     uWordMinX: { value: WORDMARK_METRICS.minX - WORDMARK_METRICS.centerX },
     uWordWidth: { value: WORDMARK_METRICS.width },

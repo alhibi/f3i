@@ -29,16 +29,20 @@ import { PALETTE } from './shaders/common'
 import { buildGlyphAssets, WORDMARK_METRICS, type GlyphAsset } from './glyphGeometry'
 import { createGlyphMaterial, createGlyphUniforms } from './materials/glyphMaterial'
 import { Atmosphere } from './particles/Atmosphere'
+import { IntroAudio } from './audio'
 import { createGlyphFragmentCloud, ImpactSparks } from './particles/Fragments'
 import { ImpactCore } from './portal/ImpactCore'
 import {
+  ARRIVAL_MS,
   BREATH_PHASE,
   buildConvergenceCurve,
-  buildFlightCurve,
   buildPathTable,
   HOME_DEPTH,
   HOME_ROTATION,
+  hopEnd,
+  sampleHopTrack,
   sampleTrack,
+  type HopSample,
   type PathTable,
   type TrackSample,
   type ViewFrame,
@@ -53,8 +57,6 @@ import {
 
 const CAMERA_Z = 6.4
 const DEG = Math.PI / 180
-const SMALL_PHONE_MAX_WIDTH = 360
-const NARROW_EXPOSURE = 1.16
 const GLOW_LAYER = 1
 const TRAIL_LAYER = 2
 const ATOM_COUNT = 150
@@ -63,6 +65,25 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 const smooth = (value: number) => {
   const t = clamp(value, 0, 1)
   return t * t * (3 - 2 * t)
+}
+const easeOutCubic = (value: number) => 1 - Math.pow(1 - clamp(value, 0, 1), 3)
+
+/** Standard bounce-out: the letter lands, bounces, and settles. */
+const easeOutBounce = (value: number) => {
+  const t = clamp(value, 0, 1)
+  const n = 7.5625
+  const d = 2.75
+  if (t < 1 / d) return n * t * t
+  if (t < 2 / d) {
+    const x = t - 1.5 / d
+    return n * x * x + 0.75
+  }
+  if (t < 2.5 / d) {
+    const x = t - 2.25 / d
+    return n * x * x + 0.9375
+  }
+  const x = t - 2.625 / d
+  return n * x * x + 0.984375
 }
 
 export type StartupQuality = {
@@ -109,7 +130,6 @@ type GlyphRig = {
   glowMaterial: ShaderMaterial
   home: Vector3
   homeQuaternion: Quaternion
-  flight: PathTable
   convergence: PathTable
   alongScale: number
   tangent: Vector3
@@ -267,6 +287,9 @@ export class StartupScene {
   private lastFps = 0
   private bloomScale = 1
   private trailScale = 1
+  private readonly audio = new IntroAudio()
+  private impactSoundPlayed = false
+  private darkStageApplied = false
   private readonly gpu: string
   private readonly webglVersion: string
 
@@ -279,6 +302,15 @@ export class StartupScene {
     accel: 0,
   }
   private readonly scratchEuler = new Euler(0, 0, 0, 'YXZ')
+  private readonly scratchHop: HopSample = {
+    position: new Vector3(),
+    tangent: new Vector3(),
+    airborne: 0,
+    land: 0,
+    takeoff: 0,
+    phase: 0,
+  }
+  private readonly shadowUniforms = [new Vector4(), new Vector4(), new Vector4()]
   private readonly scratchQuaternion = new Quaternion()
   private readonly glyphPositions = [new Vector3(), new Vector3(), new Vector3()]
   private readonly lightEnergies = [0, 0, 0]
@@ -313,8 +345,13 @@ export class StartupScene {
     this.renderer.autoClear = true
     this.renderer.debug.onShaderError = (gl, program) => {
       if (this.destroyed) return
-      const log = gl.getProgramInfoLog(program) ?? 'shader link failed'
-      this.options.onFatal(`shader-compile-failed\n${log.slice(0, 400)}`)
+      const programLog = gl.getProgramInfoLog(program) ?? ''
+      const shaderLog = (gl.getAttachedShaders(program) ?? [])
+        .map((shader) => gl.getShaderInfoLog(shader) ?? '')
+        .filter(Boolean)
+        .join('\n')
+      const log = [programLog, shaderLog].filter(Boolean).join('\n') || 'shader link failed'
+      this.options.onFatal(`shader-compile-failed\n${log.slice(0, 1200)}`)
     }
 
     const context = this.renderer.getContext()
@@ -367,12 +404,14 @@ export class StartupScene {
         uTime: { value: 0 },
         uAmbient: { value: 0 },
         uFlash: { value: 0 },
+        uStage: { value: 0 },
         uInk: { value: new Color(PALETTE.ink) },
         uCharcoal: { value: new Color(PALETTE.charcoal) },
         uAmber: { value: new Color(PALETTE.amber) },
         uEmber: { value: new Color(PALETTE.ember) },
         uIvory: { value: new Color(PALETTE.ivory) },
         uLights: { value: this.lightUniforms },
+        uShadows: { value: this.shadowUniforms },
         uImpact: { value: new Vector2(0.5, 0.5) },
       },
       depthTest: false,
@@ -396,6 +435,7 @@ export class StartupScene {
         uBloomStrength: { value: 0.7 },
         uTrailStrength: { value: 0 },
         uSoftFocus: { value: 1 },
+        uStage: { value: 0 },
         uDebugMode: { value: 0 },
         uFlash: { value: 0 },
         uHeat: { value: this.heatUniforms },
@@ -476,7 +516,13 @@ export class StartupScene {
     this.applyQuality(0)
     this.applyState(0)
     this.bindEvents()
+    this.audio.onUnlock = () => {
+      options.host.classList.add('audio-ready')
+      options.host.parentElement?.classList.add('audio-ready')
+    }
+    this.audio.arm()
     this.render()
+    this.canvas.classList.add('is-ready')
   }
 
   private createTrailTarget() {
@@ -525,9 +571,10 @@ export class StartupScene {
 
     const wordmarkWidth = WORDMARK_METRICS.width / WORDMARK_METRICS.unitsPerEm
     const wordmarkHeight = WORDMARK_METRICS.height / WORDMARK_METRICS.unitsPerEm
+    // Toys, not monuments: 38% of the stage width, with headroom to hop.
     this.emWorld = Math.min(
-      (0.72 * halfWidth * 2) / wordmarkWidth,
-      (0.4 * halfHeight * 2) / wordmarkHeight,
+      (0.38 * halfWidth * 2) / wordmarkWidth,
+      (0.28 * halfHeight * 2) / wordmarkHeight,
     )
     this.maxPortalRadius = Math.hypot(aspect, 1) * 0.95 + 0.08
 
@@ -573,14 +620,9 @@ export class StartupScene {
       mesh.add(fragmentCloud.beauty)
       glow.add(fragmentCloud.glow)
 
-      const flight = buildPathTable(buildFlightCurve(asset, this.view, unit))
-      const end = new Vector3(
-        flight.points[(flight.count - 1) * 3],
-        flight.points[(flight.count - 1) * 3 + 1],
-        flight.points[(flight.count - 1) * 3 + 2],
-      )
+      const landing = hopEnd(asset.key, this.view, new Vector3())
       const convergence = buildPathTable(
-        buildConvergenceCurve(end, this.view, asset.key),
+        buildConvergenceCurve(landing, this.view, asset.key),
         72,
       )
 
@@ -603,7 +645,6 @@ export class StartupScene {
           this.frameOrigin.z + HOME_DEPTH[asset.key],
         ),
         homeQuaternion,
-        flight,
         convergence,
         alongScale: Math.max(0.05, (asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld * 0.5),
         tangent: new Vector3(),
@@ -636,14 +677,9 @@ export class StartupScene {
         (rig.asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld * 0.5,
       )
       rig.uniforms.uAlongScale.value = rig.alongScale
-      rig.flight = buildPathTable(buildFlightCurve(rig.asset, this.view, this.emWorld / WORDMARK_METRICS.unitsPerEm))
-      const end = new Vector3(
-        rig.flight.points[(rig.flight.count - 1) * 3],
-        rig.flight.points[(rig.flight.count - 1) * 3 + 1],
-        rig.flight.points[(rig.flight.count - 1) * 3 + 2],
-      )
+      const landing = hopEnd(rig.asset.key, this.view, new Vector3())
       rig.convergence = buildPathTable(
-        buildConvergenceCurve(end, this.view, rig.asset.key),
+        buildConvergenceCurve(landing, this.view, rig.asset.key),
         72,
       )
     }
@@ -868,6 +904,11 @@ export class StartupScene {
     this.render()
     this.emitStats(false)
 
+    if (!this.impactSoundPlayed && this.elapsed >= 3900) {
+      this.impactSoundPlayed = true
+      this.audio.impact()
+    }
+
     if (this.elapsed >= INTRO_DURATION_MS) {
       this.completed = true
       this.stopLoop()
@@ -917,6 +958,7 @@ export class StartupScene {
       rig.uniforms.uIgnite.value = ignite
       rig.uniforms.uMorph.value = morph
       rig.uniforms.uDim.value = dim
+      rig.uniforms.uStage.value = state.stage
 
       const visible = timeMs < 3990 && reveal > 0.001
       rig.visible = visible
@@ -926,35 +968,90 @@ export class StartupScene {
       rig.fragmentCloud.beauty.visible = visible && morph > 0.001
       rig.fragmentCloud.glow.visible = visible && morph > 0.001
 
-      const breathing = Math.sin(time * 1.04 + BREATH_PHASE[key]) * 0.0055
-      const drift = Math.sin(time * 0.63 + BREATH_PHASE[key] * 1.7) * 0.004
+      const breathing = Math.sin(time * 1.04 + BREATH_PHASE[key]) * 0.0045
+      const drift = Math.sin(time * 0.63 + BREATH_PHASE[key] * 1.7) * 0.003
+      const side = key === 'f' ? -1 : key === 'i' ? 1 : 0
 
       if (!visible) {
         this.glyphPositions[i].copy(rig.home)
         rig.tangent.set(0, 0, 1)
+        ;(rig.uniforms.uSquash.value as Vector2).set(1, 1)
         continue
       }
 
       let orientationBlend: number
+      let squashX = 1
+      let squashY = 1
+      let scaleFactor = 1
+      let hopWobble = 0
 
       if (timeMs < 2100) {
+        // ── The letters drop in like toys, one after another ────────────────
+        const birth = ARRIVAL_MS[key] / 1000
+        const born = clamp((time - birth) / 0.72, 0, 1)
+        const landing = easeOutBounce(born)
+        const arrival = easeOutCubic(born)
+        const ignitionHop = clamp((time - 1.5 - i * 0.055) / 0.4, 0, 1)
+        const arc = Math.sin(Math.PI * ignitionHop)
+        const takeoff = Math.exp(-Math.pow(ignitionHop / 0.13, 2))
+        const contact = Math.exp(-Math.pow((1 - ignitionHop) / 0.13, 2))
+
         this.scratchPosition.copy(rig.home)
+        this.scratchPosition.x += side * 0.045 * this.view.halfWidth * (1 - arrival)
+        this.scratchPosition.y += (1 - landing) * this.view.halfHeight * 0.12
+        this.scratchPosition.y += arc * this.view.halfHeight * 0.055
+        this.scratchPosition.x += side * arc * this.view.halfWidth * 0.012
         this.scratchPosition.y += breathing * this.emWorld
         this.scratchPosition.x += drift * this.emWorld
-        this.scratchPosition.z += (1 - reveal) * 0.04
+        this.scratchPosition.z += (1 - born) * 0.1
         rig.tangent.set(0, 0, 0)
-        orientationBlend = 0
+
+        const wobble =
+          Math.sin(born * Math.PI * 3 + BREATH_PHASE[key]) * Math.exp(-born * 3) * 0.14
+        squashY =
+          1 +
+          Math.sin(born * Math.PI * 3.2) * Math.exp(-born * 3.4) * 0.14 +
+          arc * 0.08 -
+          (takeoff + contact) * 0.12
+        squashX =
+          1 -
+          Math.sin(born * Math.PI * 3.2) * Math.exp(-born * 3.4) * 0.08 -
+          arc * 0.04 +
+          (takeoff + contact) * 0.08
+        scaleFactor = 0.72 + 0.28 * arrival
+        orientationBlend = 0.78
+        this.scratchEuler.set(side * 0.03, side * 0.06, wobble + side * arc * 0.09, 'YXZ')
+        this.scratchQuaternion.setFromEuler(this.scratchEuler)
       } else if (timeMs < 3500) {
-        const sample = sampleTrack(rig.flight, flight, this.scratchSample)
+        // ── Hopscotch: each letter has its own bounce rhythm ────────────────
+        const sample = sampleHopTrack(key, flight, rig.home, this.view, this.scratchHop)
         this.scratchPosition.copy(sample.position)
-        this.scratchPosition.y += breathing * this.emWorld * 0.5
+        this.scratchPosition.y += breathing * this.emWorld * 0.3
         rig.tangent.copy(sample.tangent)
-        orientationBlend = smooth(flight / 0.18)
+        // Arrive upright: the tilt fades out just before the landing so the
+        // wordmark reassembles cleanly instead of snapping at 3500 ms.
+        orientationBlend =
+          smooth(flight / 0.1) * (1 - smooth((flight - 0.9) / 0.1))
+        hopWobble = Math.sin(sample.phase * Math.PI * 2) * 0.03
+        squashY =
+          1 + 0.11 * sample.airborne - 0.14 * (sample.land + sample.takeoff)
+        squashX =
+          1 - 0.055 * sample.airborne + 0.09 * (sample.land + sample.takeoff)
       } else {
+        // ── The gathering: a wind-up crouch before the leap inward ───────────
         const sample = sampleTrack(rig.convergence, converge, this.scratchSample)
         this.scratchPosition.copy(sample.position)
         rig.tangent.copy(sample.tangent)
-        orientationBlend = 1
+        // Lean into the leap, but never tip over like a falling sign.
+        orientationBlend = smooth(converge / 0.8) * 0.5
+        const crouch = Math.max(0, 1 - morph * 1.4)
+        // Carry the landing compression into the first 80 ms of the gather so
+        // the 3500 ms hand-off is continuous, then let the crouch take over.
+        const landing = Math.max(0, 1 - converge / 0.08)
+        squashY = (1 - 0.12 * state.tension * crouch) * (1 - 0.14 * landing)
+        squashX = (1 + 0.08 * state.tension * crouch) * (1 + 0.09 * landing)
+        // The old wind-up shrink, kept so the collision staging is unchanged.
+        scaleFactor = 1 - 0.09 * state.tension
       }
 
       this.scratchPosition.z -= 0.05 * state.tension
@@ -962,26 +1059,37 @@ export class StartupScene {
       rig.glow.position.copy(this.scratchPosition)
       this.glyphPositions[i].copy(this.scratchPosition)
 
-      // Velocity-aligned banking (never a full tumble): the letter turns into
-      // its tangent, banks with the turn, and keeps its face readable.
-      const depthBias = 1.55 + Math.abs(rig.tangent.z) * 2.1
-      const yaw = clamp(Math.atan2(rig.tangent.x, depthBias) * 0.55, -0.46, 0.46)
-      const pitch = clamp(Math.atan2(-rig.tangent.y, depthBias) * 0.55, -0.46, 0.46)
-      const roll =
-        clamp(-rig.tangent.x * 0.26, -0.28, 0.28) +
-        Math.sin(time * 1.7 + BREATH_PHASE[key] * 2.2) * 0.05
+      if (timeMs < 2100) {
+        rig.mesh.quaternion.copy(rig.homeQuaternion)
+        if (orientationBlend > 0.0001) {
+          rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
+        }
+      } else {
+        // Playful banking around the hop direction, never a full tumble.
+        const depthBias = 1.55 + Math.abs(rig.tangent.z) * 2.1
+        const yaw = clamp(Math.atan2(rig.tangent.x, depthBias) * 0.12, -0.06, 0.06)
+        const pitch = clamp(Math.atan2(-rig.tangent.y, depthBias) * 0.12, -0.08, 0.08)
+        const roll =
+          clamp(-rig.tangent.x * 0.1, -0.06, 0.06) +
+          hopWobble +
+          Math.sin(time * 1.7 + BREATH_PHASE[key] * 2.2) * 0.025
 
-      this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
-      this.scratchQuaternion.setFromEuler(this.scratchEuler)
-      rig.mesh.quaternion.copy(rig.homeQuaternion)
-      if (orientationBlend > 0.0001) {
-        rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
+        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
+        this.scratchQuaternion.setFromEuler(this.scratchEuler)
+        rig.mesh.quaternion.copy(rig.homeQuaternion)
+        if (orientationBlend > 0.0001) {
+          rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
+        }
       }
       rig.glow.quaternion.copy(rig.mesh.quaternion)
 
-      const scale = unit * (1 - 0.09 * state.tension) * (1 + breathing * 0.03)
+      const scale = unit * scaleFactor * (1 + breathing * 0.02)
       rig.mesh.scale.setScalar(scale)
       rig.glow.scale.setScalar(scale)
+      ;(rig.uniforms.uSquash.value as Vector2).set(
+        clamp(squashX, 0.72, 1.28),
+        clamp(squashY, 0.72, 1.28),
+      )
     }
 
     // ── 2. Camera: parallax from the real choreography, no shake ────────────
@@ -1074,7 +1182,39 @@ export class StartupScene {
     env.uTime.value = time
     env.uAmbient.value = state.ambient
     env.uFlash.value = state.flash * 0.85 + state.core * 0.35
+    env.uStage.value = state.stage
     env.uImpact.value.copy(this.portalUv)
+
+    // The paper hint has no place in the dark collision stage.
+    const darkStage = state.stage > 0.5
+    if (darkStage !== this.darkStageApplied) {
+      this.darkStageApplied = darkStage
+      this.options.host.parentElement?.classList.toggle('intro--dark', darkStage)
+    }
+
+    // Paper contact shadows: the letters stay visibly tethered to the sheet.
+    const floorY = this.frameOrigin.y - this.view.halfHeight * 0.035
+    for (let i = 0; i < this.rigs.length; i += 1) {
+      const shadow = this.shadowUniforms[i]
+      const rig = this.rigs[i]
+      if (!rig.visible) {
+        shadow.set(0.5, 0.5, 0, 0)
+        continue
+      }
+      const glyph = this.glyphPositions[i]
+      this.scratchProjection.set(glyph.x, floorY, 0).project(this.camera)
+      const u = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
+      const v = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
+      const lift = clamp((glyph.y - floorY) / (this.view.halfHeight * 2), 0, 0.5)
+      const reveal = rig.uniforms.uReveal.value as number
+      const height = clamp(lift * 2.5, 0, 1)
+      shadow.set(
+        u,
+        v,
+        0.032 - 0.008 * height,
+        (1 - state.stage) * reveal * (0.1 - 0.035 * height),
+      )
+    }
 
     this.trailFadeMaterial.uniforms.uDecay.value =
       state.core > 0.2 ? 0.42 : 0.76 + morphMax * 0.08
@@ -1084,14 +1224,11 @@ export class StartupScene {
     composite.tBloom.value = this.bloomResult.texture
     composite.tTrail.value = this.trailRead.texture
     composite.uTime.value = time
-    // The 320px opening frame needs a little more light so the inner `3`
-    // keeps its edge; later beats and larger phones carry their own.
-    const narrowEmergence =
-      timeMs < 2100 && window.innerWidth <= SMALL_PHONE_MAX_WIDTH
-    composite.uExposure.value = state.exposure * (narrowEmergence ? NARROW_EXPOSURE : 1)
+    composite.uExposure.value = state.exposure
     composite.uBloomStrength.value = state.bloom * 0.3 * this.bloomScale
     composite.uTrailStrength.value = state.trail * 0.2 * this.trailScale
     composite.uSoftFocus.value = state.softFocus
+    composite.uStage.value = state.stage
     composite.uFlash.value = state.flash
     composite.uHeat.value = this.heatUniforms
     composite.uImpact.value.set(
@@ -1116,27 +1253,21 @@ export class StartupScene {
   }
 
   private computeStretch(index: number, timeMs: number, rig: GlyphRig) {
-    const flight =
-      index === 0
-        ? this.state.flightF
-        : index === 1
-          ? this.state.flight3
-          : this.state.flightI
+    // The playful phase keeps the letters solid; only the final leap into the
+    // collision turns them into a stream.
+    if (timeMs < 3500) return 0.012
+    const morph = rig.uniforms.uMorph.value as number
+    // Gathering happens with solid letters. Stretching them along a diagonal
+    // path would shear the stems and make the i look like it is falling over.
+    if (morph < 0.01) return 0.012
     const converge =
       index === 0
         ? this.state.convergeF
         : index === 1
           ? this.state.converge3
           : this.state.convergeI
-
-    if (timeMs < 2100) {
-      return 0.02 + (rig.uniforms.uIgnite.value as number) * 0.05
-    }
-    if (timeMs < 3500) {
-      const sample = sampleTrack(rig.flight, flight, this.scratchSample)
-      return 0.12 + sample.speed * 0.42 + sample.accel * 0.2
-    }
-    return 0.28 + converge * 0.34
+    const sample = sampleTrack(rig.convergence, converge, this.scratchSample)
+    return (0.16 + sample.speed * 0.34 + converge * 0.18) * morph
   }
 
   private render() {
@@ -1210,6 +1341,7 @@ export class StartupScene {
     this.destroyed = true
     this.stopLoop()
     this.unbindEvents()
+    this.audio.dispose()
     this.timeline.kill()
 
     for (const rig of this.rigs) {
@@ -1302,6 +1434,7 @@ export class StartupScene {
           reveal: rig.uniforms.uReveal.value,
           morph: rig.uniforms.uMorph.value,
         },
+        rotation: [rig.mesh.rotation.x, rig.mesh.rotation.y, rig.mesh.rotation.z] as const,
       })),
     }
   }
