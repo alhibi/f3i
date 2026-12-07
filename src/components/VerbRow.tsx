@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Verb } from '../lib/types'
+import { verbLemma } from '../lib/reflexive'
 import { ChevronLeftIcon } from './Icons'
 
 type Props = {
@@ -14,7 +15,7 @@ export function VerbRow({ verb, onOpen, trailing }: Props) {
       <button type="button" className="verb-row-main" onClick={onOpen}>
         <span className="verb-row-text">
           <span className="verb-row-de" dir="ltr" lang="de">
-            {verb.inf}
+            {verbLemma(verb)}
           </span>
           <span className="verb-row-ar">{verb.ar}</span>
         </span>

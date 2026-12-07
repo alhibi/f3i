@@ -103,7 +103,7 @@ export const ADJECTIVES: Adjective[] = [
     },
     pairs: [
       { a: 'Der Zug', b: 'das Auto', ar: 'القطار أسرع من السيارة.' },
-      { a: 'Lena', b: 'ich', ar: 'لينا تجري أسرع مني.' },
+      { a: 'Lena', b: 'ich', ar: 'لينا أسرع مني.' },
     ],
   },
   {
@@ -379,7 +379,7 @@ export const ADJECTIVES: Adjective[] = [
     compAr: 'أسعد',
     nouns: {
       m: ['mann', 'freund', 'mensch'],
-      f: ['familie', 'party', 'katze'],
+      f: ['familie', 'freundin', 'katze'],
       n: ['kind', 'maedchen', 'paar'],
     },
     pairs: [
@@ -515,7 +515,7 @@ export const ADJECTIVES: Adjective[] = [
     compAr: 'أعلى صوتًا',
     nouns: {
       m: ['zug', 'ton', 'film'],
-      f: ['stimme', 'party', 'mannschaft'],
+      f: ['stimme', 'party', 'strasse'],
       n: ['radio', 'video', 'zimmer'],
     },
     pairs: [
@@ -534,7 +534,7 @@ export const ADJECTIVES: Adjective[] = [
     compAr: 'أهدأ',
     nouns: {
       m: ['ton', 'zug', 'film'],
-      f: ['stimme', 'party', 'verbindung'],
+      f: ['stimme', 'party', 'strasse'],
       n: ['radio', 'video', 'zimmer'],
     },
     pairs: [
@@ -616,7 +616,7 @@ export const ADJECTIVES: Adjective[] = [
       n: ['zimmer', 'haus', 'glas'],
     },
     pairs: [
-      { a: 'Die Straße', b: 'der Park', ar: 'الشارع أقذر من الحديقة.' },
+      { a: 'Die Straße', b: 'der Park', ar: 'الشارع أقذر من المنتزه.' },
       { a: 'Meine Schuhe', b: 'deine', ar: 'حذائي أقذر من حذائك.', copula: 'sind' },
     ],
   },
@@ -807,15 +807,29 @@ export const ADJECTIVES: Adjective[] = [
     sup: 'weitesten',
     arAgree: { m: 'بعيد', f: 'بعيدة', p: 'بعيدون' },
     compAr: 'أبعد',
+    // Attributive «weit» also means wide or vast, which Arabic renders with
+    // «واسع», not «بعيد»; the predicate stays «بعيد» for a way or a journey.
+    arNoun: {
+      garten: 'واسعة',
+      raum: 'واسعة',
+      landschaft: 'واسع',
+      strasse: 'واسع',
+      meer: 'واسع',
+      feld: 'واسع',
+      land: 'واسع',
+    },
     nouns: {
-      m: ['weg', 'bahnhof', 'see'],
-      f: ['reise', 'stadt', 'strasse'],
-      n: ['land', 'meer', 'ziel'],
+      m: ['weg', 'garten', 'raum'],
+      f: ['reise', 'landschaft', 'strasse'],
+      n: ['meer', 'feld', 'land'],
     },
     pairs: [
       { a: 'Der Bahnhof', b: 'die Schule', ar: 'محطة القطار أبعد من المدرسة.' },
       { a: 'Mein Weg', b: 'deiner', ar: 'طريقي أبعد من طريقك.' },
     ],
+    // «Das Meer ist weiter geworden» is not idiomatic; keep a natural
+    // comparative sentence instead of the generic werden frame.
+    change: { de: 'Der Weg ist weiter als früher.', ar: 'الطريق أبعد مما كان.' },
   },
   {
     id: 'jung',
@@ -825,9 +839,10 @@ export const ADJECTIVES: Adjective[] = [
     comp: 'jünger',
     sup: 'jüngsten',
     arAgree: { m: 'صغير', f: 'صغيرة', p: 'صغار' },
+    arHuman: { m: 'شاب', f: 'شابة', p: 'شباب' },
     compAr: 'أصغر',
     nouns: {
-      m: ['mann', 'hund', 'kollege'],
+      m: ['hund', 'mann', 'kollege'],
       f: ['katze', 'frau', 'schwester'],
       n: ['tier', 'kind', 'maedchen'],
     },
@@ -966,7 +981,7 @@ export const ADJECTIVES: Adjective[] = [
       n: ['tier', 'wetter', 'feuer'],
     },
     pairs: [
-      { a: 'Die Straße', b: 'der Park', ar: 'الشارع أخطر من الحديقة.' },
+      { a: 'Die Straße', b: 'der Park', ar: 'الشارع أخطر من المنتزه.' },
       { a: 'Ein Löwe', b: 'ein Hund', ar: 'الأسد أخطر من الكلب.' },
     ],
   },
@@ -1114,7 +1129,7 @@ export const ADJECTIVES: Adjective[] = [
     compAr: 'أكثر راحة',
     nouns: {
       m: ['sessel', 'wagen', 'stuhl'],
-      f: ['jacke', 'hose', 'tasche'],
+      f: ['jacke', 'hose', 'wohnung'],
       n: ['bett', 'sofa', 'auto'],
     },
     pairs: [

@@ -61,6 +61,9 @@ function presStem(pres3: string): string {
 
 const endsDT = (s: string) => /(d|t)$/.test(s)
 const sibilant = (s: string) => /(s|ß|z|x|chs)$/.test(s)
+// Epenthetic e is also needed before -st/-t after consonant + m/n,
+// except for stems such as lern-, film-, ahn- and sonn-.
+const needsE = (s: string) => endsDT(s) || /(?:[^aeiouäöüylrmnh]|ch)[mn]$/.test(s)
 
 function baseInf(v: Verb): string {
   return v.prefix ? v.inf.slice(v.prefix.length) : v.inf
@@ -78,17 +81,15 @@ function present(v: Verb): string[] {
 
   if (v.kind === 'modal') {
     return addPrefix(
-      [v.pres3, `${v.pres3}st`, v.pres3, inf, `${s}t`, inf],
+      [v.pres3, `${v.pres3}${sibilant(v.pres3) ? 't' : 'st'}`, v.pres3, inf, `${s}t`, inf],
       v.prefix,
     )
   }
 
   // hält / gilt carry the stem-final t themselves; there is no ending to strip.
   const ps = v.pres3.length === s.length ? v.pres3 : presStem(v.pres3)
-  const duEnd = endsDT(ps)
-    ? ps === s
-      ? 'est'
-      : 'st'
+  const duEnd = ps === s && needsE(ps)
+    ? 'est'
     : sibilant(ps)
       ? 't'
       : 'st'
@@ -99,7 +100,7 @@ function present(v: Verb): string[] {
       `${ps}${duEnd}`,
       v.pres3,
       inf,
-      `${s}${endsDT(s) ? 'et' : 't'}`,
+      `${s}${needsE(s) ? 'et' : 't'}`,
       inf,
     ],
     v.prefix,
@@ -123,7 +124,7 @@ function konjunktiv1(v: Verb): string[] {
   const inf = baseInf(v)
   const s = stem(inf)
   if (v.k1) return addPrefix([...v.k1], v.prefix)
-  if (inf.endsWith('eln')) {
+  if (inf.endsWith('eln') || inf.endsWith('ern')) {
     return addPrefix([`${s}e`, `${s}st`, `${s}e`, inf, `${s}t`, inf], v.prefix)
   }
   return addPrefix(
@@ -133,7 +134,11 @@ function konjunktiv1(v: Verb): string[] {
 }
 
 function umlaut(word: string): string {
-  return word.replace(/[aou]/, (c) => UMLAUT[c] ?? c)
+  // Strong stems carry their vowel change in the final vowel group. Do not
+  // umlaut a vowel belonging to an inseparable prefix (unterschrieb, verlor).
+  return word.replace(/[aeiouäöü]+(?=[^aeiouäöü]*$)/, (vowels) =>
+    vowels.replace(/[aou]/, (c) => UMLAUT[c] ?? c),
+  )
 }
 
 function deriveK2(base: string): string[] {
@@ -199,8 +204,15 @@ function buildImperative(v: Verb): Imperative | null {
   if (v.kind === 'modal') return null
   const inf = baseInf(v)
   const s = stem(inf)
-  const duBase =
-    v.impDu ?? (/(el|er|d|t)$/.test(s) ? `${s}e` : s)
+  const ps = v.pres3.length === s.length ? v.pres3 : presStem(v.pres3)
+  // e → i/ie in the stem also appears in the du imperative (sprich,
+  // betriff); a → ä does not (fahr, halt). Explicit exceptions take priority.
+  const stemVowel = s.match(/[aeiouäöü]+(?=[^aeiouäöü]*$)/)?.[0]
+  const presentVowel = ps.match(/[aeiouäöü]+(?=[^aeiouäöü]*$)/)?.[0]
+  const changedImperative = stemVowel === 'e' && (presentVowel === 'i' || presentVowel === 'ie') && !endsDT(ps)
+    ? ps
+    : null
+  const duBase = v.impDu ?? changedImperative ?? (/(el|er)$/.test(s) || needsE(s) ? `${s}e` : s)
   const du = v.prefix ? `${duBase} ${v.prefix}` : duBase
   const sie =
     v.impSie ?? `${inf} Sie${v.prefix ? ` ${v.prefix}` : ''}`

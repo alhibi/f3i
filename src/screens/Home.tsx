@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { VERBS } from '../data/verbs'
 import { totalForms } from '../lib/grammar'
+import { verbLemma } from '../lib/reflexive'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
 import { useInstall } from '../lib/install'
@@ -92,7 +93,7 @@ export function Home({ onOpen }: Props) {
     if (isSearching) {
       return VERBS.filter(
         (verb) =>
-          normalize(verb.inf).includes(normalizedQuery) ||
+          normalize(verbLemma(verb)).includes(normalizedQuery) ||
           normalize(verb.ar).includes(normalizedQuery),
       )
     }
@@ -256,10 +257,10 @@ export function Home({ onOpen }: Props) {
                           type="button"
                           className="verb-token"
                           onClick={() => onOpen(verb.inf)}
-                          aria-label={`${verb.inf} — ${verb.ar}`}
+                          aria-label={`${verbLemma(verb)} — ${verb.ar}`}
                         >
                           <span className="token-de" dir="ltr" lang="de">
-                            {verb.inf}
+                            {verbLemma(verb)}
                           </span>
                           <span className="token-ar">{verb.ar}</span>
                           {verb.life && <span className="token-life" aria-hidden="true" />}

@@ -1,5 +1,6 @@
 import type { Verb } from '../lib/types'
 import { haptic } from '../lib/speech'
+import { verbLemma } from '../lib/reflexive'
 import { go } from '../lib/route'
 import { num } from '../lib/text'
 import { BookmarkFilledIcon } from '../components/Icons'
@@ -45,7 +46,7 @@ export function Saved({ verbs, onOpen, onToggle }: Props) {
                         haptic(6)
                         onToggle(verb.inf)
                       }}
-                      aria-label={`إزالة ${verb.inf} من المحفوظات`}
+                      aria-label={`إزالة ${verbLemma(verb)} من المحفوظات`}
                     >
                       <BookmarkFilledIcon size={19} />
                     </button>

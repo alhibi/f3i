@@ -56,9 +56,9 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
     ],
     mistakes: [
       m(
-        'Jetzt bin ich in Berlin angekommen.',
+        'Jetzt ich bin in Berlin angekommen.',
         'Gerade bin ich in Berlin angekommen.',
-        'الجملة صحيحة نحويًا، لكن jetzt تعني «الآن/أخيرًا» لا «قبل لحظات». لمعنى «للتو» نستخدم gerade أو eben.',
+        'بعد الظرف في Vorfeld يأتي الفعل المصرّف قبل الفاعل. ولمعنى «للتو» نستخدم gerade أو eben.',
       ),
     ],
   },
@@ -294,9 +294,9 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
     ],
     mistakes: [
       m(
-        'Inzwischen bin ich gestern angekommen.',
+        'Inzwischen ich bin angekommen.',
         'Inzwischen bin ich angekommen.',
-        'inzwischen تغطي مدى حتى الآن، فلا تجتمع مع ظرف ماضٍ محدد مثل gestern.',
+        'عندما تتقدم inzwischen إلى أول الجملة الرئيسية، يليها الفعل المصرّف قبل الفاعل.',
       ),
     ],
   },

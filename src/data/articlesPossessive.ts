@@ -126,7 +126,7 @@ export const POSSESSIVE_ARTICLE: ArticleCategory = {
     {
       de: 'Unsere Kinder spielen im Garten.',
       ar: 'أطفالنا يلعبون في الحديقة.',
-      focus: 'unser- + جمع مؤنث في Nominativ: unsere.',
+      focus: 'unser- + جمع في Nominativ: unsere؛ الجمع لا يفرّق بين المذكر والمؤنث.',
     },
     {
       de: 'Habt ihr eure Hausaufgaben gemacht?',

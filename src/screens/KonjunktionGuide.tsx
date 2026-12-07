@@ -173,8 +173,8 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
               <li>
                 <span>المزدوجة</span>
                 <p>
-                  فاصلة قبل النصف الثاني إذا ربط جملتين كاملتين. وفي
-                  je … desto الفاصلة دائمة بين الشقين.
+                  تعتمد الفاصلة على الزوج: مع entweder … oder بين جملتين
+                  رئيسيتين هي جائزة، ومع je … desto لازمة بين الشقين.
                 </p>
                 <code dir="ltr" lang="de">
                   Entweder du kommst, oder du bleibst hier.
@@ -346,9 +346,9 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                 </button>
               </div>
               <p className="konj-duel-diff">
-                لا تجمعهما: «Obwohl es regnet, trotzdem gehen wir» خطأ شائع.
-                اختر إما obwohl + فعل نهائي، وإما جملتين مستقلتين مع
-                trotzdem. وtrotzdem ليست أداة ربط تابعة.
+                obwohl تفتح جملة تابعة بفعل نهائي، وtrotzdem ظرف في الجملة
+                الرئيسية. ويمكن الجمع بينهما مثل: «Obwohl es regnet, gehen
+                wir trotzdem spazieren».
               </p>
             </article>
 
@@ -500,9 +500,9 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                 </div>
               </div>
               <p className="konj-duel-diff">
-                فاعل واحد ← um … zu. فاعلان مختلفان ← damit. ولا تنسَ أن
-                damit قد تكون ظرفًا ضميريًا بمعنى «به/معها»، لا أداة ربط:
-                Ich schreibe damit.
+                مع الفاعل نفسه يُفضَّل um … zu ويجوز damit. مع فاعلين
+                مختلفين يلزم damit. ولا تنسَ أن damit قد تكون ظرفًا ضميريًا
+                بمعنى «به/معها»، لا أداة ربط: Ich schreibe damit.
               </p>
             </article>
           </section>
@@ -735,7 +735,7 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                 </div>
                 <ul className="konj-constraints">
                   <li>كل نصف يفتح وحدته، والفعل ثانٍ بعد كل نصف.</li>
-                  <li>فاصلة قبل oder بين الجملتين الكاملتين.</li>
+                  <li>الفاصلة قبل oder بين الجملتين الرئيسيتين جائزة وليست لازمة.</li>
                   <li>لا تستخدم entweder مرتين، ولا تحذف oder.</li>
                 </ul>
               </article>
@@ -924,8 +924,8 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                 لكن الفعل في مكان مختلف. الترجمة العربية لا تكشف هذا الفرق.
               </li>
               <li>
-                <b>لا تجمع أداتين لعمل واحد.</b> obwohl مع trotzdem، وweil مع
-                denn في الجملة نفسها، تكرار يربك البنية.
+                <b>انتبه إلى وظيفة الأداة.</b> يمكن توكيد التنازل بظرف
+                trotzdem داخل الرئيسية بعد جملة obwohl، مع مراعاة ترتيب الفعل.
               </li>
             </ol>
           </aside>

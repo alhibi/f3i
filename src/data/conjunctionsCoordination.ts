@@ -103,7 +103,7 @@ export const COORDINATING_CONJUNCTIONS: Conjunction[] = [
     job: 'تربط جملتين متكافئتين، وتُدخل تعارضًا أو تقييدًا على ما سبق.',
     logic: 'علاقة استدراك: الثاني يقيّد الأول أو يخالفه، من غير أن يلغيه بالكامل.',
     order: 'Position 0، والفعل المصرّف يبقى ثانيًا: ..., aber ich habe keine Zeit. لا تُرسل الفعل إلى النهاية.',
-    punctuation: 'فاصلة قبل aber بين الجملتين. لا فاصلة بين صفتين أو اسمين مربوطين بها.',
+    punctuation: 'تُكتب فاصلة قبل aber الاستدراكية بين الجملتين، وكذلك بين صفتين متعارضتين مثل klein, aber stark.',
     examples: [
       {
         de: 'Ich möchte kommen, aber ich habe keine Zeit.',
@@ -257,9 +257,9 @@ export const COORDINATING_CONJUNCTIONS: Conjunction[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich habe es versucht, doch hat es nicht geklappt.',
+        wrong: 'Ich habe es versucht, doch es nicht geklappt hat.',
         right: 'Ich habe es versucht, doch es hat nicht geklappt.',
-        why: 'بعد doch لا يقع الفعل قبل الفاعل عند ربط الجملة؛ الفعل يبقى ثانيًا.',
+        why: 'doch العاطفة لا تنقل الفعل إلى النهاية؛ الفعل المصرّف يبقى ثانيًا في الجملة.',
       },
     ],
     note: 'doch جسيم شائع في الكلام: Komm doch mit! هنا لا تربط جملتين، بل تلطّف الدعوة أو تصحّح توقعًا.',

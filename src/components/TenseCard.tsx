@@ -1,6 +1,7 @@
 import type { Tense } from '../lib/grammar'
 import { PERSONS } from '../lib/grammar'
 import type { Verb } from '../lib/types'
+import { reflexiveForm } from '../lib/reflexive'
 import { GermanForm } from './GermanForm'
 
 type Props = {
@@ -35,12 +36,12 @@ export function TenseCard({ verb, tense, onOpen }: Props) {
             type="button"
             className="form-row"
             onClick={() => onOpen(index)}
-            aria-label={`${person.de} ${tense.forms[index]} — ${tense.translations[index]}`}
+            aria-label={`${person.de} ${reflexiveForm(verb, tense.forms[index], index)} — ${tense.translations[index]}`}
           >
             <span className="pron">{person.de}</span>
             <span className="form">
               <GermanForm
-                form={tense.forms[index]}
+                form={reflexiveForm(verb, tense.forms[index], index)}
                 tenseId={tense.id}
                 prefix={verb.prefix}
               />

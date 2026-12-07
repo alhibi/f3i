@@ -19,7 +19,7 @@ export const VERKNUEPFUNG_ADVERBIEN: Adverb[] = [
     scope:
       'تربط الجملة بما قبلها وتؤكد المفارقة. لا تعمل داخل العبارة الاسمية كصفة.',
     cohesion:
-      'trotzdem تعني «رغم ذلك». لا تجمعها مع obwohl في البناء نفسه. الفرق أن obwohl تبدأ جملة تابعة، وtrotzdem تبدأ النتيجة.',
+      'trotzdem تعني «رغم ذلك». obwohl تبدأ جملة تابعة، وtrotzdem ظرف في الجملة الرئيسية؛ ويمكن الجمع بينهما مع مراعاة ترتيب الفعل.',
     note: 'dennoch أقرب إلى «مع ذلك» الفصيحة، وtrotzdem أكثر يومية.',
     senses: [
       s(
@@ -57,9 +57,9 @@ export const VERKNUEPFUNG_ADVERBIEN: Adverb[] = [
     ],
     mistakes: [
       m(
-        'Obwohl es regnet, trotzdem gehen wir.',
-        'Obwohl es regnet, gehen wir. / Es regnet, trotzdem gehen wir.',
-        'لا نجمع obwohl وtrotzdem في البناء نفسه. كل واحدة تبني العلاقة التنازلية بطريقتها.',
+        'Es regnet, trotzdem wir gehen.',
+        'Es regnet, trotzdem gehen wir.',
+        'عندما تقع trotzdem في أول الجملة الرئيسية، يأتي الفعل المصرّف بعدها. ويمكن القول أيضًا: Obwohl es regnet, gehen wir trotzdem.',
       ),
     ],
   },

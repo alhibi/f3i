@@ -10,7 +10,8 @@
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate.ts && tsx scripts/validate-adjectives.ts && tsx scripts/validate-nouns.ts && tsx scripts/validate-articles.ts && tsx scripts/validate-pronouns.ts && tsx scripts/validate-prepositions.ts && tsx scripts/validate-adverbs.ts && tsx scripts/validate-conjunctions.ts && tsx scripts/validate-encyclopedia.ts",
-    "check": "npm run validate && npm run build",
+    "test:reference": "tsx scripts/test-grammar-reference.ts && tsx scripts/test-reflexive-reference.ts && tsx scripts/test-arabic-reference.ts && tsx scripts/test-nominals-reference.ts && tsx scripts/test-particles-reference.ts && tsx scripts/test-verbs-audit.ts && tsx scripts/test-nouns-audit.ts && tsx scripts/test-adjectives-articles-audit.ts && tsx scripts/test-pronouns-audit.ts && tsx scripts/test-particles-audit.ts && tsx scripts/test-conditionals-audit.ts",
+    "check": "npm run validate && npm run test:reference && npm run build",
     "glyphs": "node scripts/make-glyphs.mjs",
     "icons": "node scripts/make-icons.mjs",
     "assets": "npm run glyphs && npm run icons"

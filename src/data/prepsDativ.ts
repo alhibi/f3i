@@ -30,7 +30,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
         'المادة التي صُنع منها شيء',
         'Material oder Bestandteil',
         'Der Tisch ist aus Holz.',
-        'الطاولة من خشب.',
+        'الطاولة مصنوعة من الخشب.',
       ),
       s(
         'causal',
@@ -94,7 +94,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
         'ظرف أو شرط أو تزامن',
         'Umstand, Bedingung oder Gleichzeitigkeit',
         'Bei Regen bleiben wir drinnen.',
-        'عند المطر نبقى في الداخل.',
+        'عند نزول المطر نبقى في الداخل.',
       ),
     ],
     government: [
@@ -263,7 +263,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
       m(
         'Ich fahre nach dem Arzt.',
         'Ich fahre zum Arzt.',
-        'nach لا تستخدم مع الأشخاص؛ الاتجاه إلى شخص أو مؤسسة يأخذ zu + Dativ.',
+        'للاتجاه إلى شخص أو مؤسسة نستخدم zu + Dativ، لا nach. لكن nach تأتي مع الأشخاص في معانٍ أخرى مثل fragen nach أو rufen nach، فلا تجعل المنع مطلقًا.',
       ),
     ],
   },
@@ -378,7 +378,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
       ),
       c(
         'durch',
-        'von للفاعل الشخصي في المبني للمجهول، وdurch للوسيلة أو السبب.',
+        'von هي الأصل للفاعل الشخصي في المبني للمجهول، وdurch للوسيلة أو السبب أو الوسيط.',
       ),
       c(
         'ab',
@@ -524,8 +524,8 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
     level: 'A2',
     gloss: 'من نقطة بداية، خاصة في الجدول',
     caseNote:
-      'ab يحكم Dativ دائمًا. يحدد بداية زمنية أو مكانية أو حدًّا أدنى، وغالبًا يشير إلى المستقبل أو إلى ترتيب.',
-    note: 'ab = من نقطة قادمة/مجدولة؛ seit = منذ نقطة ماضية مستمرة. الفرق يظهر في الزمن بوضوح.',
+      'ab يحكم Dativ عادةً: ab dem nächsten Monat. وقد يأتي Akkusativ في تعبيرات زمنية بلا أداة مع صفة: ab kommenden Montag. يحدد بداية أو حدًّا أدنى.',
+    note: 'ab يحدد نقطة بداية، وقد يرد للماضي أو المستقبل؛ seit يربط بداية ماضية باستمرار الحالة إلى الحاضر.',
     senses: [
       s(
         'temporal',
@@ -555,7 +555,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
     contrasts: [
       c(
         'seit',
-        'ab تبدأ من نقطة قادمة أو مجدولة، وseit بدأت في الماضي وما زالت.',
+        'ab تحدد نقطة بداية قد تكون ماضية أو مستقبلية، وseit تربط نقطة ماضية بالاستمرار إلى الحاضر.',
       ),
       c(
         'von',
@@ -570,7 +570,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
       m(
         'Ich wohne ab drei Jahren hier.',
         'Ich wohne seit drei Jahren hier.',
-        'المدة المستمرة منذ الماضي تأخذ seit. ab يحتاج نقطة مستقبلية مثل ab nächstem Jahr.',
+        'المدة المستمرة منذ الماضي تأخذ seit. أما ab فيحدد نقطة بداية، وقد تكون ماضية أو مستقبلية.',
       ),
     ],
   },
@@ -581,7 +581,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
     level: 'A2',
     gloss: 'باستثناء، أو بالإضافة إلى',
     caseNote:
-      'außer يحكم Dativ دائمًا. يحدد استثناءً من مجموعة أو إضافة إليها، ويأتي في تراكيب ثابتة مثل außer Betrieb.',
+      'außer يحكم Dativ في الاستعمال العادي: außer mir. يحدد استثناءً من مجموعة أو إضافة إليها، ويأتي في تراكيب ثابتة مثل außer Betrieb. وفي عبارات قديمة محدودة يرد Genitiv، مثل außer Landes، فلا تعمّم القاعدة على هذه العبارة.',
     senses: [
       s(
         'other',
@@ -668,7 +668,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
     contrasts: [
       c(
         'wegen',
-        'wegen يذكر سببًا محايدًا أو سلبيًا غالبًا، وdank يقدّم السبب كشيء أفاد أو مكّن. لا تصلح dank لكل سبب.',
+        'wegen يذكر السبب بلا تقييم غالبًا، وdank يقدّم السبب كشيء أفاد أو مكّن. لا تصلح dank لكل سبب.',
       ),
       c(
         'aufgrund',

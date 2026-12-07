@@ -30,6 +30,8 @@ export type Verb = {
   impDu?: string
   /** Full Sie-imperative for truly irregular verbs. */
   impSie?: string
+  /** Reflexive case for the meaning represented by this entry, if applicable. */
+  reflexive?: 'acc' | 'dat'
   /** Case / preposition government. */
   rektion?: string
   ex: [string, string]

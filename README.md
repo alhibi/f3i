@@ -141,7 +141,8 @@ npm run typecheck   # TypeScript
 npm run validate    # مدققات الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف وأدوات الربط
 npm run assets      # توليد حروف المشهد وأيقونات PWA
 npm run build       # assets + tsc + Vite + PWA
-npm run check       # validate + build
+npm run test:reference # اختبارات مرجعية مختارة للتصريف والترجمات وأقسام الكلمات
+npm run check       # validate + test:reference + build
 ```
 
 توليد الأصول منفصلًا:

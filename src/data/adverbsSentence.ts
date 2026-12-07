@@ -200,7 +200,7 @@ export const SATZ_ADVERBIEN: Adverb[] = [
         'زعمًا أو بحسب الادعاء',
         'wie behauptet wird',
         'Angeblich hat er das Geld zurückgezahlt.',
-        'زعمًا أنه أعاد المال.',
+        'يُقال إنه أعاد المال.',
       ),
       s(
         'بحسب ما يقال',

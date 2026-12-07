@@ -129,12 +129,12 @@ export const PERSONAL_PRONOUN: PronounCategory = {
     {
       de: 'Sie kommt heute später.',
       ar: 'ستأتي متأخرة اليوم.',
-      focus: 'sie صغيرة = هي؛ الفعل kommt مفرد.',
+      focus: 'في بداية الجملة تُكتب Sie كبيرة سواء كانت للغائبة أو للمخاطبة الرسمية؛ والفعل المفرد kommt يصلح للاثنتين، فالسياق وحده يحدد المقصود.',
     },
     {
       de: 'Sie kommen heute später.',
       ar: 'سيأتون متأخرين اليوم.',
-      focus: 'sie صغيرة = هم/هن؛ الفعل kommen جمع. الشكل نفسه، والعدد يوضح المرجع.',
+      focus: 'في بداية الجملة تُكتب Sie كبيرة للغائب الجمع وللمخاطبة الرسمية؛ السياق وحده يحدد المقصود هنا.',
     },
     {
       de: 'Kommen Sie morgen?',
@@ -159,11 +159,11 @@ export const PERSONAL_PRONOUN: PronounCategory = {
     },
     {
       other: 'sie / Sie',
-      diff: 'sie الصغيرة تعني هي أو هم/هن. Sie الكبيرة صيغة مخاطبة رسمية، وتأخذ فعل الجمع. الحرف الكبير ليس تجميلاً: هو الذي يفرّق بين الغائب والمخاطب.',
+      diff: 'في وسط الجملة تُكتب sie للغائبة أو الغائبين، وSie للمخاطبة الرسمية. أما في أول الجملة فتُكتب كلتاهما كبيرة، وقد يلزم السياق للتمييز.',
       example: {
         de: 'Sie kommt. / Sie kommen. / Kommen Sie?',
         ar: 'ستأتي. / سيأتون. / هل تحضرون؟',
-        focus: 'العدد والفعل يفرّقان بين هي وهم؛ الكبر والموقف يفرّقان بين sie وSie.',
+        focus: 'الفعل يميز الغائبة المفردة؛ وفي بداية الجملة يميز السياق بين الغائبين والمخاطبة الرسمية.',
       },
     },
     {
@@ -226,7 +226,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
   agreement:
     'جنس الشيء المملوك وعدده يحددان النهاية: مذكر meiner/meinen/meinem/meines؛ محايد mein(e)s؛ مؤنث meine/meine/meiner/meiner؛ جمع meine/meine/meinen/meiner. المالك يحدد الجذر فقط: mein، dein، sein، ihr، unser، euer، ihr، Ihr.',
   position:
-    'الضمير المنفصل يقف وحده ولا يتبعه اسم. إذا تبعه اسم فهو أداة ملكية (Possessivartikel) وتأخذ نهايات ein-words. لا تخلط بين «هذا كتابي» (Das ist mein Buch) و«هذا لي/كتابي» (Das ist meiner).',
+    'الضمير المنفصل يقف وحده ولا يتبعه اسم. إذا تبعه اسم فهو أداة ملكية (Possessivartikel) وتأخذ نهايات ein-words. لا تخلط بين «هذا كتابي» (Das ist mein Buch) و«هذا لي/كتابي» (Das ist meins / meines).',
   determinerBoundary:
     'هذه الصفحة تملك الضمير المنفصل. أداة الملكية قبل الاسم ونهايات ein-words تبقى في قسم الأدوات والمحددات، حتى لا يتكرر الجدول نفسه في مكانين.',
   forms: [
@@ -358,7 +358,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
         },
         {
           label: 'ضمير منفصل',
-          cells: ['meine', 'الضمير نفسه مؤنث'],
+          cells: ['meine', 'يحل محل اسم مؤنث مفرد في هذا السياق؛ وقد يدل على الجمع أيضًا'],
         },
         {
           label: 'أداة + اسم',
@@ -413,9 +413,10 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
       other: 'mein / meiner / meins',
       diff: 'mein قبل اسم مذكر أو محايد في Nominativ؛ meiner ضمير منفصل مذكر؛ meins ضمير منفصل محايد شائع. الشكل يتبع الشيء المملوك، والمعنى يتبع المالك.',
       example: {
-        de: 'Mein Hund ist alt; meiner ist noch älter. Mein Buch ist neu; meins ist das neueste.',
-        ar: 'كلبي عجوز، وكلبي أقدم. كتابي جديد، وكتابي هو الأحدث.',
-        focus: 'الجذر واحد mein-، والاسم المملوك يغيّر النهاية والضمير.',
+        de: 'Dein Hund ist alt; meiner ist noch älter. Dein Buch ist neu; meins ist das neueste.',
+        ar: 'كلبك عجوز، وكلبي أكبر منه سنًّا. كتابك جديد، وكتابي هو الأحدث.',
+        focus:
+          'الجذر mein- يعود على المتكلم في الجملتين، والاسم المملوك (Hund مذكر / Buch محايد) يغيّر النهاية والضمير.',
       },
     },
     {

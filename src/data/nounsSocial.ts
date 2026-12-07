@@ -368,8 +368,8 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit der Einladung ist die Anfahrt beschrieben.',
-        ar: 'مع الدعوة وصف لطريق الوصول.',
+        de: 'In der Einladung ist die Anfahrt beschrieben.',
+        ar: 'في الدعوة وصف لطريق الوصول.',
         sense: 2,
       },
       {
@@ -532,8 +532,8 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Ohne Hilfe schaffe ich das nicht.',
-        ar: 'دون مساعدة لا أستطيع إنجاز ذلك.',
+        de: 'Mit deiner Hilfe schaffe ich das.',
+        ar: 'بمساعدتك أستطيع إنجاز ذلك.',
         sense: 1,
       },
       {
@@ -780,7 +780,7 @@ export const SOCIAL_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Der Ort der Verabredung war geheim.',
         ar: 'مكان الموعد كان سريًا.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1353,7 +1353,7 @@ export const SOCIAL_NOUNS: Noun[] = [
         kasus: 'akk',
         de: 'Ich kenne die Leute aus dem Kurs.',
         ar: 'أعرف هؤلاء من الدورة.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'dat',
@@ -1408,7 +1408,7 @@ export const SOCIAL_NOUNS: Noun[] = [
     domain: 'social',
     countability: 'count',
     ar: 'سوء فهم',
-    note: 'محايد، والجمع Missverständnisse. des Missverständnisses بلامين.',
+    note: 'محايد، والجمع Missverständnisse. تنتهي صيغة المضاف إليه des Missverständnisses بـ -nisses.',
     senses: [
       {
         ar: 'فهم خاطئ لكلام أو موقف',
@@ -1434,8 +1434,8 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Aufgrund eines Missverständnisses kam es zu Streit.',
-        ar: 'بسبب سوء فهم نشأ خلاف.',
+        de: 'Nach dem Missverständnis kam es zu Streit.',
+        ar: 'بعد سوء الفهم نشأ خلاف.',
         sense: 2,
       },
       {

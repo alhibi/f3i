@@ -24,7 +24,9 @@ const FRAMES: Record<string, Frame> = {
   haben: { de: 'einen Termin', ar: 'موعد' },
   werden: { de: 'müde', ar: '', arAdj: 'متعب' },
   können: { de: 'gut Deutsch sprechen', ar: 'التحدث بالألمانية جيدًا', modal: 'können' },
-  müssen: { de: 'morgen früh aufstehen', ar: 'الاستيقاظ مبكرًا غدًا', modal: 'müssen', arTo: true },
+  // "früher" fits both the present and the past unreal forms; "morgen früh"
+  // would contradict the unreal past ("hätte ... morgen früh ...").
+  müssen: { de: 'früher aufstehen', ar: 'الاستيقاظ مبكرًا', modal: 'müssen', arTo: true },
   sagen: { de: 'die Wahrheit', ar: 'الحقيقة' },
   machen: { de: 'das am Wochenende', ar: 'ذلك في نهاية الأسبوع' },
   geben: { de: 'dem Kind den Schlüssel', ar: 'الطفل المفتاح' },
@@ -44,9 +46,11 @@ const FRAMES: Record<string, Frame> = {
   nehmen: { de: 'das Medikament', ar: 'الدواء' },
   tun: { de: 'etwas für dich', ar: 'شيئًا من أجلك' },
   dürfen: { de: 'hier parken', ar: 'بالوقوف هنا', modal: 'dürfen' },
-  glauben: { de: 'an das Gute', ar: 'بالخير' },
-  halten: { de: 'an der Haltestelle', ar: 'عند المحطة' },
-  nennen: { de: 'das Kind', ar: 'الطفل' },
+  // «أعتقد بالخير» is not idiomatic for "glauben an das Gute"; use the
+  // transitive "das glauben" that matches the Arabic spec «يعتقد».
+  glauben: { de: 'das', ar: 'ذلك' },
+  halten: { de: 'die Hand des Kindes', ar: 'يد الطفل' },
+  nennen: { de: 'das Kind Anna', ar: 'الطفل آنا' },
   mögen: { de: 'diese Stadt', ar: 'هذه المدينة' },
   zeigen: { de: 'den Weg', ar: 'الطريق' },
   führen: { de: 'ein kleines Café', ar: 'مقهى صغيرًا' },
@@ -57,28 +61,27 @@ const FRAMES: Record<string, Frame> = {
   meinen: { de: 'das', ar: 'ذلك' },
   fragen: { de: 'am Empfang', ar: 'عند الاستقبال' },
   kennen: { de: 'einen guten Arzt', ar: 'طبيبًا جيدًا' },
-  gelten: { de: 'als zuverlässig', ar: '', arAdj: 'موثوق' },
   stellen: { de: 'die Tasche hierhin', ar: 'الحقيبة هنا' },
   spielen: { de: 'im Hof', ar: 'في الفناء' },
   arbeiten: { de: 'in dieser Firma', ar: 'في هذه الشركة' },
-  brauchen: { de: 'einen Termin', ar: 'موعدًا' },
+  brauchen: { de: 'einen Termin', ar: 'موعد' },
   folgen: { de: 'dem Weg', ar: 'الطريق' },
   lernen: { de: 'Deutsch', ar: 'الألمانية' },
   bestehen: { de: 'die Prüfung', ar: 'الامتحان' },
   verstehen: { de: 'die Frage', ar: 'السؤال' },
   setzen: { de: 'auf den Stuhl', ar: 'على الكرسي', reflexive: 'acc' },
-  bekommen: { de: 'Besuch', ar: 'زوار' },
+  bekommen: { de: 'eine Einladung', ar: 'دعوة' },
   beginnen: { de: 'um neun Uhr', ar: 'في الساعة التاسعة' },
   erzählen: { de: 'vom Tag', ar: 'عن اليوم' },
   versuchen: { de: 'mehr Deutsch zu sprechen', ar: 'التحدث بالألمانية أكثر' },
   schreiben: { de: 'eine E-Mail', ar: 'بريدًا إلكترونيًا' },
-  laufen: { de: 'im Park', ar: 'في الحديقة' },
+  laufen: { de: 'zum Supermarkt', ar: 'إلى السوبرماركت' },
   erklären: { de: 'das Formular', ar: 'الاستمارة' },
-  entsprechen: { de: 'den Vorschriften', ar: 'اللوائح' },
+  entsprechen: { de: 'den Anforderungen', ar: 'المتطلبات' },
   sitzen: { de: 'im Zug', ar: 'في القطار' },
   ziehen: { de: 'den Wagen', ar: 'العربة' },
-  scheinen: { de: 'müde zu sein', ar: '', arAdj: 'متعب' },
-  fallen: { de: 'hin', ar: 'على الأرض' },
+  scheinen: { de: 'müde', ar: '', arAdj: 'متعب' },
+  fallen: { de: 'vom Fahrrad', ar: 'من الدراجة' },
   gehören: { de: 'zur Familie', ar: 'إلى العائلة' },
   erhalten: { de: 'eine Bestätigung', ar: 'تأكيدًا' },
   treffen: { de: 'einen Freund', ar: 'صديقًا' },
@@ -104,7 +107,7 @@ const FRAMES: Record<string, Frame> = {
   warten: { de: 'auf den Bus', ar: 'الباص' },
   helfen: { de: 'dem Nachbarn', ar: 'الجار' },
   gewinnen: { de: 'den Wettbewerb', ar: 'المسابقة' },
-  schließen: { de: 'um acht Uhr', ar: 'في الثامنة' },
+  schließen: { de: 'das Geschäft', ar: 'المتجر' },
   fühlen: { de: 'besser', ar: 'بتحسن', reflexive: 'acc' },
   bieten: { de: 'viele Möglichkeiten', ar: 'فرصًا كثيرة' },
   interessieren: { de: 'für Kunst', ar: 'بالفن', reflexive: 'acc' },
@@ -114,15 +117,14 @@ const FRAMES: Record<string, Frame> = {
   verbinden: { de: 'die beiden Städte', ar: 'المدينتين' },
   ansehen: { de: 'das Formular', ar: 'الاستمارة', reflexive: 'dat' },
   fehlen: { de: 'im Büro', ar: 'عن المكتب' },
-  bedeuten: { de: 'etwas', ar: 'شيئًا' },
   vergleichen: { de: 'die Preise', ar: 'الأسعار' },
   beantragen: { de: 'einen Pass', ar: 'للحصول على جواز سفر' },
   anmelden: { de: 'beim Bürgeramt', ar: 'في مكتب المواطنين', reflexive: 'acc', arReflexive: true },
   kündigen: { de: 'den Vertrag', ar: 'العقد' },
-  vereinbaren: { de: 'einen Termin', ar: 'مع الطبيب' },
+  vereinbaren: { de: 'einen Termin', ar: '' },
   unterschreiben: { de: 'den Vertrag', ar: 'العقد' },
   ausfüllen: { de: 'das Formular', ar: 'الاستمارة' },
-  einreichen: { de: 'die Unterlagen', ar: 'جديدة' },
+  einreichen: { de: 'die Unterlagen', ar: '' },
   verlängern: { de: 'den Vertrag', ar: 'العقد' },
   bestätigen: { de: 'den Termin', ar: 'الموعد' },
   empfehlen: { de: 'das Restaurant', ar: 'بالمطعم' },
@@ -166,11 +168,11 @@ const FRAMES: Record<string, Frame> = {
   reservieren: { de: 'einen Tisch', ar: 'طاولة' },
   fliegen: { de: 'nach Berlin', ar: 'إلى برلين' },
   reisen: { de: 'nach Italien', ar: 'إلى إيطاليا' },
-  spazieren: { de: 'im Park', ar: 'في الحديقة' },
+  spazieren: { de: 'im Park', ar: 'في المنتزه' },
   rennen: { de: 'schnell', ar: 'بسرعة' },
-  einsteigen: { de: 'in den Bus', ar: 'إلى الباص' },
+  einsteigen: { de: 'in den Bus', ar: 'الباص' },
   aussteigen: { de: 'an der Haltestelle', ar: 'عند المحطة' },
-  umsteigen: { de: 'in den Zug', ar: 'إلى القطار' },
+  umsteigen: { de: 'in den Zug', ar: 'وسيلة النقل إلى القطار' },
   ankommen: { de: 'in Berlin', ar: 'إلى برلين' },
   abfahren: { de: 'um acht Uhr', ar: 'في الثامنة' },
   zurückkommen: { de: 'nach Hause', ar: 'إلى المنزل' },
@@ -178,7 +180,7 @@ const FRAMES: Record<string, Frame> = {
   verdienen: { de: 'genug Geld', ar: 'مالًا كافيًا' },
   sparen: { de: 'für den Urlaub', ar: 'للعطلة' },
   ausgeben: { de: 'viel Geld', ar: 'الكثير من المال' },
-  bewerben: { de: 'um die Stelle', ar: 'على الوظيفة', reflexive: 'acc' },
+  bewerben: { de: 'um die Stelle', ar: 'للوظيفة', reflexive: 'acc' },
   einstellen: { de: 'neue Mitarbeiter', ar: 'موظفين جدد' },
   entlassen: { de: 'einen Mitarbeiter', ar: 'موظفًا' },
   leiten: { de: 'das Team', ar: 'الفريق' },
@@ -190,7 +192,7 @@ const FRAMES: Record<string, Frame> = {
   anrufen: { de: 'die Mutter', ar: 'بالأم' },
   hören: { de: 'Musik', ar: 'الموسيقى' },
   zuhören: { de: 'dem Lehrer', ar: 'المعلّم' },
-  hoffen: { de: 'auf gutes Wetter', ar: 'في طقس جيد' },
+  hoffen: { de: 'auf gutes Wetter', ar: 'أن يكون الطقس جيدًا' },
   wünschen: { de: 'ein Fahrrad', ar: 'دراجة', reflexive: 'dat' },
   entschuldigen: { de: 'für die Verspätung', ar: 'عن التأخير', reflexive: 'acc' },
   begrüßen: { de: 'die Gäste', ar: 'بالضيوف' },
@@ -208,7 +210,7 @@ const FRAMES: Record<string, Frame> = {
   atmen: { de: 'tief', ar: 'بعمق' },
   lieben: { de: 'die Familie', ar: 'العائلة' },
   heiraten: { de: 'die Partnerin', ar: 'الشريكة' },
-  kennenlernen: { de: 'neue Leute', ar: 'أشخاصًا جدد' },
+  kennenlernen: { de: 'neue Leute', ar: 'أشخاص جدد' },
   vertrauen: { de: 'dem Freund', ar: 'بالصديق' },
   speichern: { de: 'die Datei', ar: 'الملف' },
   löschen: { de: 'die Nachricht', ar: 'الرسالة' },
@@ -221,7 +223,6 @@ const FRAMES: Record<string, Frame> = {
   vermeiden: { de: 'den Stress', ar: 'التوتر' },
   verursachen: { de: 'ein Problem', ar: 'مشكلة' },
   ermöglichen: { de: 'neue Chancen', ar: 'فرصًا جديدة' },
-  erfordern: { de: 'mehr Zeit', ar: 'وقتًا أكثر' },
   berücksichtigen: { de: 'die Kosten', ar: 'التكاليف' },
   beeinflussen: { de: 'die Entscheidung', ar: 'القرار' },
   zunehmen: { de: '', ar: '' },
@@ -238,8 +239,29 @@ function capitalize(value: string): string {
 }
 
 function subjectFor(person: number): string {
-  const de = PERSONS[person].de.split('/')[0]
-  return capitalize(de)
+  return capitalize(conjugateSubject(person))
+}
+
+function conjugateSubject(person: number): string {
+  return PERSONS[person].de.split('/')[0]
+}
+
+/**
+ * A one-word Konjunktiv II of a weak verb (ich sagte, ich machte) is
+ * indistinguishable from the indicative preterite, and the same is true of
+ * some strong forms. Every unreal example therefore carries an explicit
+ * unreal protasis, so the German cannot be read as a real past statement and
+ * the Arabic apodosis is not left without the condition it belongs to.
+ *
+ * "Wenn es möglich wäre, sagte ich die Wahrheit." and, for the past tenses,
+ * "Wenn es möglich gewesen wäre, hätte ich die Wahrheit gesagt."
+ */
+const UNREAL_PRESENT = 'Wenn es möglich wäre'
+const UNREAL_PAST = 'Wenn es möglich gewesen wäre'
+const UNREAL_PRESENT_AR = 'لو كان ذلك ممكنًا،'
+
+function isUnrealPast(tenseId: string): boolean {
+  return tenseId === 'k2.plusquamperfekt' || tenseId === 'k2.futur2'
 }
 
 function arabicFirst(value: string): string {
@@ -258,33 +280,56 @@ export function matchingExample(
 ): { de: string; ar: string } | null {
   const frame = FRAMES[verb.inf]
   if (!frame) return null
+  // "werden" is its own würde; a bare predicate after it would be an
+  // incomplete clause ("Ich würde müde"). The curated example is shown.
+  if (tenseId.startsWith('k2.') && verb.inf === 'werden') return null
 
   const tokens = form.split(/\s+/).filter(Boolean)
   if (tokens.length === 0) return null
   const head = tokens[0]
   const tailTokens = tokens.slice(1)
 
-  if (frame.modal && tailTokens.length > 0) {
-    const last = tailTokens[tailTokens.length - 1]
-    if (PARTICIPLES.has(last)) {
-      tailTokens[tailTokens.length - 1] = frame.modal
-    }
-  }
-
-  const tail = tailTokens.join(' ')
+  // The conjugation may already contain the reflexive pronoun. Normalize it
+  // into the example body so it appears exactly once and in German word order.
   const reflexive = frame.reflexive
     ? frame.reflexive === 'dat'
       ? DAT[person]
       : ACC[person]
     : ''
-  const body = [reflexive, frame.de].filter(Boolean).join(' ')
-  const de = `${subjectFor(person)} ${head}${body ? ` ${body}` : ''}${tail ? ` ${tail}` : ''}.`
+  if (reflexive && tailTokens[0] === reflexive) tailTokens.shift()
+
+  let frameDe = frame.de
+  if (frame.modal && tailTokens.length > 0) {
+    const participle = tailTokens.findIndex((token) => PARTICIPLES.has(token))
+    if (participle >= 0) {
+      // Modal + infinitive takes an Ersatzinfinitiv. In Futur II, the
+      // auxiliary haben precedes the modal infinitive in the final cluster.
+      if (tailTokens[participle + 1] === 'haben') {
+        tailTokens.splice(participle, 2, frame.modal)
+        frameDe = frame.de.replace(/(\S+)$/, 'haben $1')
+      } else {
+        tailTokens[participle] = frame.modal
+      }
+    }
+  }
+
+  const tail = tailTokens.join(' ')
+  const body = [reflexive, frameDe].filter(Boolean).join(' ')
+  const rest = [body, tail].filter(Boolean).join(' ')
+
+  // Konjunktiv II: the protasis precedes the clause, so the finite verb keeps
+  // second position and the subject moves behind it (inversion).
+  const unreal = tenseId.startsWith('k2.')
+  const de = unreal
+    ? `${isUnrealPast(tenseId) ? UNREAL_PAST : UNREAL_PRESENT}, ${head} ${conjugateSubject(person)}${rest ? ` ${rest}` : ''}.`
+    : `${subjectFor(person)} ${head}${rest ? ` ${rest}` : ''}.`
 
   const arForm = arabicFirst(arabicForm(verb, tenseId, person))
   const arReflexive = frame.reflexive && frame.arReflexive ? AR_REF[person] : ''
   let arBody = frame.arAdj ? adjectiveFor(frame.arAdj, person) : frame.ar
-  if (frame.arTo && /اضطر/.test(arForm)) arBody = `إلى ${arBody}`
-  const ar = [arForm, arReflexive, arBody].filter(Boolean).join(' ') + '.'
+  if (frame.arTo && /ضطر/.test(arForm)) arBody = `إلى ${arBody}`
+  const arClause = [arForm, arReflexive, arBody].filter(Boolean).join(' ') + '.'
+  const ar = unreal ? `${UNREAL_PRESENT_AR} ${arClause}` : arClause
 
   return { de, ar }
 }

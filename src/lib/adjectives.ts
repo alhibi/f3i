@@ -33,8 +33,10 @@ function definiteNoun(item: BankNoun): string {
   return item.defAr ?? arDefinite(item.ar)
 }
 
-function singularAgree(adj: Adjective, noun: BankNoun): string {
-  return noun.arGender === 'f' ? adj.arAgree.f : adj.arAgree.m
+function singularAgree(adj: Adjective, noun: BankNoun, nounKey?: string): string {
+  if (nounKey && adj.arNoun?.[nounKey]) return adj.arNoun[nounKey]
+  const agree = noun.human && !noun.child && adj.arHuman ? adj.arHuman : adj.arAgree
+  return noun.arGender === 'f' ? agree.f : agree.m
 }
 
 /**
@@ -42,7 +44,10 @@ function singularAgree(adj: Adjective, noun: BankNoun): string {
  * plural adjective, everything else takes the feminine singular.
  */
 function pluralAgree(adj: Adjective, noun: BankNoun): string {
-  return noun.human ? adj.arAgree.p : adj.arAgree.f
+  // Children stay in the general agreement even in the plural; otherwise
+  // jung would turn «أطفال» into «شباب» if a child noun reached a plural frame.
+  const agree = noun.human && !noun.child && adj.arHuman ? adj.arHuman : adj.arAgree
+  return noun.human ? agree.p : adj.arAgree.f
 }
 
 function positiveStem(adj: Adjective): string {
@@ -70,7 +75,7 @@ function masculineExample(adj: Adjective, nounKey: string, key: string): AdjExam
   return example(
     key,
     `Ein ${adjectiveEndings(adj).m} ${item.de}.`,
-    `${item.ar} ${singularAgree(adj, item)}.`,
+    `${item.ar} ${singularAgree(adj, item, nounKey)}.`,
   )
 }
 
@@ -79,7 +84,7 @@ function feminineExample(adj: Adjective, nounKey: string, key: string): AdjExamp
   return example(
     key,
     `Eine ${adjectiveEndings(adj).f} ${item.de}.`,
-    `${item.ar} ${singularAgree(adj, item)}.`,
+    `${item.ar} ${singularAgree(adj, item, nounKey)}.`,
   )
 }
 
@@ -88,7 +93,7 @@ function neuterExample(adj: Adjective, nounKey: string, key: string): AdjExample
   return example(
     key,
     `Ein ${adjectiveEndings(adj).n} ${item.de}.`,
-    `${item.ar} ${singularAgree(adj, item)}.`,
+    `${item.ar} ${singularAgree(adj, item, nounKey)}.`,
   )
 }
 
@@ -118,17 +123,17 @@ function buildDegrees(adj: Adjective): DegreeBlock[] {
     example(
       'positive-0',
       `${ARTICLE[m1.gender]} ${m1.de} ist ${adj.id}.`,
-      `${definiteNoun(m1)} ${singularAgree(adj, m1)}.`,
+      `${definiteNoun(m1)} ${singularAgree(adj, m1, adj.nouns.m[0])}.`,
     ),
     example(
       'positive-1',
       `${ARTICLE[f1.gender]} ${f1.de} ist ${adj.id}.`,
-      `${definiteNoun(f1)} ${singularAgree(adj, f1)}.`,
+      `${definiteNoun(f1)} ${singularAgree(adj, f1, adj.nouns.f[0])}.`,
     ),
     example(
       'positive-2',
       `${ARTICLE[n2.gender]} ${n2.de} ist ${adj.id}.`,
-      `${definiteNoun(n2)} ${singularAgree(adj, n2)}.`,
+      `${definiteNoun(n2)} ${singularAgree(adj, n2, adj.nouns.n[1])}.`,
     ),
   ]
 
@@ -215,7 +220,7 @@ export function adjectiveDetail(adj: Adjective): AdjectiveDetail {
     hero: example(
       'hero',
       `${ARTICLE[n1.gender]} ${n1.de} ist ${adj.id}.`,
-      `${definiteNoun(n1)} ${singularAgree(adj, n1)}.`,
+      `${definiteNoun(n1)} ${singularAgree(adj, n1, adj.nouns.n[0])}.`,
     ),
     forms: {
       positive: adj.id,
