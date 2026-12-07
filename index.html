@@ -70,6 +70,7 @@
             params.get('introDebug') === '1' ||
             params.get('intro') === '1' ||
             (!seen && params.get('intro') !== '0' && home)
+          document.documentElement.dataset.intro = play ? 'play' : 'skip'
           if (play) {
             document.documentElement.classList.add('intro-pending')
           } else {
@@ -88,13 +89,39 @@
     <script>
       // When a new service worker takes control after a deploy, reload once so
       // the document and its hashed assets always come from the same build.
+      // A running intro finishes first, and the reload skips it, so an update
+      // never replays the cinematic from the top.
       (function () {
         if (!('serviceWorker' in navigator)) return
-        var hadController = Boolean(navigator.serviceWorker.controller)
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (!hadController) return
-          hadController = false
+        if (!navigator.serviceWorker.controller) return
+        var reloading = false
+        function reload() {
+          if (reloading) return
+          reloading = true
+          try {
+            sessionStorage.setItem('f3i:intro:v1', '1')
+          } catch (error) {
+            /* private mode */
+          }
           window.location.reload()
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          var root = document.documentElement
+          if (!root.classList.contains('intro-active')) {
+            reload()
+            return
+          }
+          var observer = new MutationObserver(function () {
+            if (!root.classList.contains('intro-seen')) return
+            observer.disconnect()
+            reload()
+          })
+          observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+          // A paused or hidden intro never reaches intro-seen; update anyway.
+          window.setTimeout(function () {
+            observer.disconnect()
+            if (root.classList.contains('intro-active') && !root.classList.contains('intro-seen')) reload()
+          }, 12000)
         })
       })()
     </script>

@@ -53,6 +53,8 @@ import {
 
 const CAMERA_Z = 6.4
 const DEG = Math.PI / 180
+const SMALL_PHONE_MAX_WIDTH = 360
+const NARROW_EXPOSURE = 1.16
 const GLOW_LAYER = 1
 const TRAIL_LAYER = 2
 const ATOM_COUNT = 150
@@ -1082,11 +1084,11 @@ export class StartupScene {
     composite.tBloom.value = this.bloomResult.texture
     composite.tTrail.value = this.trailRead.texture
     composite.uTime.value = time
-    // The narrow opening frame needs a little more light so the inner `3`
-    // keeps its edge on 320px screens; later beats already carry their own.
+    // The 320px opening frame needs a little more light so the inner `3`
+    // keeps its edge; later beats and larger phones carry their own.
     const narrowEmergence =
-      timeMs < 2100 && this.view.halfWidth / this.view.halfHeight < 0.62
-    composite.uExposure.value = state.exposure * (narrowEmergence ? 1.16 : 1)
+      timeMs < 2100 && window.innerWidth <= SMALL_PHONE_MAX_WIDTH
+    composite.uExposure.value = state.exposure * (narrowEmergence ? NARROW_EXPOSURE : 1)
     composite.uBloomStrength.value = state.bloom * 0.3 * this.bloomScale
     composite.uTrailStrength.value = state.trail * 0.2 * this.trailScale
     composite.uSoftFocus.value = state.softFocus
