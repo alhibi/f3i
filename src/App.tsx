@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { getAdjective } from './data/adjectives'
 import { getAdverb } from './data/adverbs'
+import { getConjunction } from './data/conjunctions'
 import { getNoun } from './data/nouns'
 import { getPreposition } from './data/prepositions'
 import { getVerb } from './data/verbs'
@@ -16,6 +17,9 @@ import { AdverbDetail } from './screens/AdverbDetail'
 import { AdverbGuide } from './screens/AdverbGuide'
 import { Adverbs } from './screens/Adverbs'
 import { Home } from './screens/Home'
+import { KonjunktionDetail } from './screens/KonjunktionDetail'
+import { KonjunktionGuide } from './screens/KonjunktionGuide'
+import { Konjunktionen } from './screens/Konjunktionen'
 import { NounDetail } from './screens/NounDetail'
 import { Nouns } from './screens/Nouns'
 import { PrepositionDetail } from './screens/PrepositionDetail'
@@ -32,6 +36,8 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   prepositionsGuide: 'prepositions',
   adverbs: 'adverbs',
   adverbsGuide: 'adverbs',
+  conjunctions: 'conjunctions',
+  conjunctionsGuide: 'conjunctions',
   saved: 'saved',
 }
 
@@ -47,6 +53,10 @@ export default function App() {
     route.name === 'preposition' ? getPreposition(route.prep) : undefined
   const foundAdverb =
     route.name === 'adverb' ? getAdverb(route.adv) : undefined
+  const foundConjunction =
+    route.name === 'conjunction'
+      ? getConjunction(route.konj)
+      : undefined
   const savedVerbs = saved
     .map((inf) => getVerb(inf))
     .filter((verb): verb is Verb => Boolean(verb))
@@ -78,7 +88,13 @@ export default function App() {
                             ? 'دليل الظروف — f3i'
                             : route.name === 'adverb'
                               ? `${foundAdverb?.lemma ?? route.adv} — f3i`
-                              : 'f3i — مرجع الألمانية اليومية'
+                              : route.name === 'conjunctions'
+                                ? 'أدوات الربط — f3i'
+                                : route.name === 'conjunctionsGuide'
+                                  ? 'دليل الربط — f3i'
+                                  : route.name === 'conjunction'
+                                    ? `${foundConjunction?.lemma ?? route.konj} — f3i`
+                                    : 'f3i — مرجع الألمانية اليومية'
   }, [
     route,
     found,
@@ -86,6 +102,7 @@ export default function App() {
     foundNoun,
     foundPreposition,
     foundAdverb,
+    foundConjunction,
   ])
 
   function openVerb(inf: string) {
@@ -111,6 +128,11 @@ export default function App() {
   function openAdverb(id: string) {
     haptic(6)
     go(`/adverb/${encodeURIComponent(id)}`)
+  }
+
+  function openConjunction(id: string) {
+    haptic(6)
+    go(`/conjunction/${encodeURIComponent(id)}`)
   }
 
   return (
@@ -188,6 +210,25 @@ export default function App() {
           />
         )}
 
+        {route.name === 'conjunctions' && (
+          <Konjunktionen onOpen={openConjunction} />
+        )}
+
+        {route.name === 'conjunctionsGuide' && (
+          <KonjunktionGuide
+            onBack={() => go('/conjunctions')}
+            onOpen={openConjunction}
+          />
+        )}
+
+        {route.name === 'conjunction' && foundConjunction && (
+          <KonjunktionDetail
+            key={foundConjunction.id}
+            conjunction={foundConjunction}
+            onBack={() => go('/conjunctions')}
+          />
+        )}
+
         {route.name === 'preposition' && !foundPreposition && (
           <main className="screen screen--missing">
             <div className="missing">
@@ -225,6 +266,26 @@ export default function App() {
               </button>
             </div>
             <TabBar current="adverbs" savedCount={saved.length} />
+          </main>
+        )}
+
+        {route.name === 'conjunction' && !foundConjunction && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذه الأداة</h1>
+              <p>ربما تغيّر الرابط، أو أن الأداة خارج المرجع بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/conjunctions')}
+              >
+                العودة إلى أدوات الربط
+              </button>
+            </div>
+            <TabBar current="conjunctions" savedCount={saved.length} />
           </main>
         )}
 

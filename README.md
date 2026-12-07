@@ -2,7 +2,7 @@
 
 # f3i
 
-**مرجع عربي تفاعلي للألمانية اليومية — من الفعل إلى الظرف.**
+**مرجع عربي تفاعلي للألمانية اليومية — من الفعل إلى الربط.**
 
 [![الموقع](https://img.shields.io/badge/live_site-de.freebuff.site-1F6F5C?style=for-the-badge)](https://de.freebuff.site)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
@@ -12,11 +12,11 @@
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://de.freebuff.site)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-2E7D32)](https://de.freebuff.site)
 
-[الموقع](https://de.freebuff.site) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
+[الموقع](https://de.freebuff.site) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, 42 prepositions, and 39 adverbs — with translated examples, pronunciation, search, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, 42 prepositions, 39 adverbs, and 46 conjunctions — with translated examples, pronunciation, search, a grammar guide for connectors, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -34,7 +34,7 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 42 حرف جر · 39 ظرفًا |
+| **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 42 حرف جر · 39 ظرفًا · 46 أداة ربط |
 | **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
@@ -91,8 +91,11 @@
 ### الظروف
 39 ظرفًا في تسع مجموعات: الزمان، المكان، الطريقة، التكرار، الدرجة، السبب، الربط، ظروف الجملة، والضمائر الظرفية. مع 88 معنى و90 مثالًا و160 تركيبًا، وخمس سلاسل مقارنة، وأربعة ضمائر ظرفية. تشرح الصفحات الوظيفة والموقع والنطاق، وتفرّق بين الظرف والصفة الظرفية والجسيم وأداة الربط.
 
+### أدوات الربط
+46 أداة وتركيبًا في أربع عائلات نحوية صريحة: 6 عاطفة، 22 تابعة، 7 تراكيب مزدوجة، و11 ظرف ربط. تشرح كل بطاقة الوظيفة والعلاقة المنطقية وترتيب الفعل والترقيم، مع 98 مثالًا و94 فرقًا دقيقًا. ويضم الدليل مقارنات weil/denn، obwohl/trotzdem، als/wenn/wann، damit/um…zu، والفرق بين Konjunktion وKonjunktionaladverb، وقيود entweder…oder وweder…noch وsowohl…als auch وnicht nur…sondern auch.
+
 ### تجربة الاستخدام
-ستة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الحروف، الظروف، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. ودليل قسم مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+سبعة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الحروف، الربط، الظروف، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. ودليل قسم مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
 ## لماذا f3i؟
 
@@ -117,7 +120,7 @@ npm run dev
 
 ```bash
 npm run typecheck   # TypeScript
-npm run validate    # مدققات الأفعال والصفات والأسماء والحروف والظروف
+npm run validate    # مدققات الأفعال والصفات والأسماء والحروف والظروف وأدوات الربط
 npm run assets      # توليد حروف المشهد وأيقونات PWA
 npm run build       # assets + tsc + Vite + PWA
 npm run check       # validate + build
@@ -138,13 +141,14 @@ npx tsx scripts/validate-adjectives.ts
 npx tsx scripts/validate-nouns.ts
 npx tsx scripts/validate-prepositions.ts
 npx tsx scripts/validate-adverbs.ts
+npx tsx scripts/validate-conjunctions.ts
 ```
 
 ## بنية المشروع
 
 ```text
 src/
-  data/        بيانات الأفعال والصفات والأسماء والحروف والظروف
+  data/        بيانات الأفعال والصفات والأسماء والحروف والظروف وأدوات الربط
   screens/     شاشات الفهرس والتفصيل
   components/  التنقل، الأيقونات، ومكوّن المقدمة
   features/startup/  مشهد WebGL2، الشيدرات، التسلسل الزمني، والهندسة
@@ -164,6 +168,7 @@ docs/          صور README ووثائق المقدمة
 | الأسماء | 72 | 288 مثالًا · 166 معنى · 216 تلازمًا · 216 اشتقاقًا |
 | حروف الجر | 42 | 95 معنى · 151 مثالًا · 123 حكمًا إعرابيًا · 12 اندماجًا |
 | الظروف | 39 | 88 معنى · 90 مثالًا · 160 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
+| أدوات الربط | 46 | 98 مثالًا · 94 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
 
 ## المزامنة
 
@@ -177,7 +182,7 @@ docs/          صور README ووثائق المقدمة
 
 ## In English
 
-f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, 42 prepositions, and 39 adverbs. Every entry is paired with Arabic translations and contextual examples; the UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, 42 prepositions, 39 adverbs, and 46 conjunctions. Every entry is paired with Arabic translations and contextual examples; a dedicated guide explains verb position, punctuation, paired structures and the boundary between conjunctions and conjunctional adverbs. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 

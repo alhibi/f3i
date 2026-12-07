@@ -343,6 +343,7 @@ html.is-locked .detail-scroll {
 .screen--nouns::after,
 .screen--prepositions::after,
 .screen--adverbs::after,
+.screen--conjunctions::after,
 .screen--missing::after {
   content: '';
   position: absolute;
@@ -428,7 +429,7 @@ html.is-locked .detail-scroll {
 }
 
 .tab[aria-current='page'] {
-  flex-grow: 1.85;
+  flex-grow: 2.05;
   padding: 0 10px;
   background: var(--ink);
   color: var(--paper);

@@ -11,8 +11,11 @@ export type Route =
   | { name: 'preposition'; prep: string }
   | { name: 'adverbs' }
   | { name: 'adverb'; adv: string }
+  | { name: 'conjunctions' }
+  | { name: 'conjunction'; konj: string }
   | { name: 'prepositionsGuide' }
   | { name: 'adverbsGuide' }
+  | { name: 'conjunctionsGuide' }
   | { name: 'verb'; inf: string }
 
 export function parseHash(hash: string): Route {
@@ -69,6 +72,19 @@ export function parseHash(hash: string): Route {
       }
     } catch {
       return { name: 'adverbs' }
+    }
+  }
+  if (clean === '/conjunctions') return { name: 'conjunctions' }
+  if (clean === '/conjunctions/guide') return { name: 'conjunctionsGuide' }
+  if (clean === '/conjunction/') return { name: 'conjunctions' }
+  if (clean.startsWith('/conjunction/')) {
+    try {
+      return {
+        name: 'conjunction',
+        konj: decodeURIComponent(clean.slice('/conjunction/'.length)),
+      }
+    } catch {
+      return { name: 'conjunctions' }
     }
   }
   if (clean === '/saved') return { name: 'saved' }
