@@ -14,7 +14,7 @@ function TabIcon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -26,134 +26,101 @@ function TabIcon({
   )
 }
 
-/** Verb forms: a conjugation card with one filled cell. */
+/** Verbs: a speech bubble with a form-changing arrow. */
 export function VerbsTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <rect x="4.35" y="4.55" width="15.3" height="14.9" rx="2.7" />
-      <path d="M4.6 9.05h14.8M9.55 9.05v10.1" />
-      <path d="M12.35 12.55h4.5M12.35 15.45h2.9" />
-      <rect
-        x="6.25"
-        y="6.05"
-        width="2.3"
-        height="1.45"
-        rx="0.7"
-        fill="currentColor"
-        stroke="none"
-      />
+      <path d="M4.7 5.3h14.6a2.4 2.4 0 0 1 2.4 2.4v6.7a2.4 2.4 0 0 1-2.4 2.4h-8.1l-4.7 3.1v-3.1H4.7a2.4 2.4 0 0 1-2.4-2.4V7.7a2.4 2.4 0 0 1 2.4-2.4Z" />
+      <path d="M8.4 12.7a3.7 3.7 0 0 1 6.2-2.3M14.6 10.4V8.1M14.6 10.4h-2.3" />
     </TabIcon>
   )
 }
 
-/** Adjective + comparative arrow. */
+/** Adjectives: a descriptive tag marked with a small sparkle. */
 export function AdjectivesTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <path d="M3.9 19.25 8.45 5.1h1.2l4.55 14.15" />
-      <path d="M5.65 14.55h6.85" />
-      <path d="M18.65 18.65V9.5" />
+      <path d="M20.1 13.2 13.2 20.1a2 2 0 0 1-2.8 0L3.9 13.6a2 2 0 0 1-.6-1.4V5.4c0-1 .8-1.8 1.8-1.8h6.8c.5 0 1 .2 1.4.6l6.8 6.8a2 2 0 0 1 0 2.2Z" />
+      <circle cx="7.6" cy="7.6" r="1.05" fill="currentColor" stroke="none" />
       <path
-        d="M18.65 7.15 21.4 10.15h-5.5Z"
+        d="m16.1 6.4.75 1.75 1.75.75-1.75.75-.75 1.75-.75-1.75-1.75-.75 1.75-.75Z"
         fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="0.5"
+        stroke="none"
       />
     </TabIcon>
   )
 }
 
-/** Noun: a capital N grounded on a baseline, with a case marker. */
+/** Nouns: a book, for the names of things. */
 export function NounsTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <path d="M6.2 18.4V5.75l11.6 12.65V5.75" />
-      <path d="M4.15 20.75h15.7" strokeWidth="1.45" />
-      <circle cx="19.95" cy="3.95" r="1.15" fill="currentColor" stroke="none" />
+      <path d="M19.2 4.4H7.1A2.6 2.6 0 0 0 4.5 7v11.7a2.2 2.2 0 0 0 2.2 2.2h12.5Z" />
+      <path d="M19.2 4.4v16.5H6.7a2.2 2.2 0 0 1 0-4.4h12.5" />
+      <path d="M8 7.4h7.1M8 10.2h5.2" />
     </TabIcon>
   )
 }
 
-/** Determiner card: a filled spine plus article lines. */
+/** Articles: a determiner card holding the article "A". */
 export function ArticlesTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <rect x="4.35" y="7.55" width="15.3" height="12.1" rx="2.7" />
-      <path d="M8.2 5.1h7.6" />
-      <path d="M8.05 11.9h7.5M8.05 15.5h4.6" />
-      <rect
-        x="4.35"
-        y="7.55"
-        width="3.5"
-        height="12.1"
-        rx="1.75"
-        fill="currentColor"
-        opacity="0.14"
-        stroke="none"
-      />
+      <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.2" />
+      <path d="M8.2 16.2 12 8.1l3.8 8.1M9.6 13.3h4.8" />
     </TabIcon>
   )
 }
 
-/** Pronoun: a person replacing a name, with a filled head. */
+/** Pronouns: a person, standing in for a name. */
 export function PronounsTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <circle cx="8" cy="7.35" r="2.75" />
-      <circle cx="8" cy="7.35" r="0.95" fill="currentColor" stroke="none" />
-      <path d="M3.2 18.65c0.5-3.75 2.3-5.6 4.8-5.6 2.6 0 4.35 1.85 4.85 5.6" />
-      <path d="M15.15 8.35h4.55M15.15 12.05h4.55M15.15 15.75h2.95" />
+      <circle cx="12" cy="12" r="8.7" />
+      <circle cx="12" cy="9.6" r="2.6" />
+      <path d="M7.1 17.9c.6-3.2 2.4-4.8 4.9-4.8s4.3 1.6 4.9 4.8" />
     </TabIcon>
   )
 }
 
-/** Preposition: P linked to a solid relation node. */
+/** Prepositions: a place pin, for where a word sits in the sentence. */
 export function PrepositionsTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <path d="M5.65 19V5.15h4.8a3.95 3.95 0 0 1 0 7.9H5.65" />
-      <path d="M14.85 16.7h3.15" />
-      <circle cx="19.6" cy="16.7" r="1.55" fill="currentColor" stroke="none" />
+      <path d="M12 20.8s6.3-5.2 6.3-10.1a6.3 6.3 0 0 0-12.6 0C5.7 15.6 12 20.8 12 20.8Z" />
+      <circle cx="12" cy="10.5" r="2.1" />
     </TabIcon>
   )
 }
 
-/** Conjunction: two linked rings with a central rivet. */
+/** Conjunctions: two linked rings. */
 export function ConjunctionsTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <path d="M9.85 14.15 14.15 9.85" />
-      <path d="M11.65 7.15 13.35 5.45a3.6 3.6 0 0 1 5.1 5.1l-1.7 1.7" />
-      <path d="m12.35 16.85-1.7 1.7a3.6 3.6 0 0 1-5.1-5.1l1.7-1.7" />
-      <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
+      <path d="M9.9 14.1 14.1 9.9" />
+      <path d="M11.7 7.2 13.4 5.5a3.5 3.5 0 0 1 5 5l-1.7 1.7" />
+      <path d="m12.3 16.8-1.7 1.7a3.5 3.5 0 0 1-5-5l1.7-1.7" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
     </TabIcon>
   )
 }
 
-/** Adverb: an A with a manner wave and a small accent. */
+/** Adverbs: a clock, for time and manner. */
 export function AdverbsTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <path d="M3.75 19 8.35 5.1h1.2L14.15 19" />
-      <path d="M5.55 14.35h6.55" />
-      <path d="M15.65 18.2c0.8-1.95 1.9-2.9 3.15-2.9 1.25 0 2.35 0.95 3.15 2.9" />
-      <circle cx="18.8" cy="13.25" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M12 7.1V12l3.2 2" />
     </TabIcon>
   )
 }
 
-/** Saved: a bookmark with a softly inked tail. */
+/** Saved: a bookmark. */
 export function SavedTabIcon(props: IconProps) {
   return (
     <TabIcon {...props}>
-      <path d="M6.95 4.55h10.1a1.3 1.3 0 0 1 1.3 1.3V20l-6.35-4.1L5.65 20V5.85a1.3 1.3 0 0 1 1.3-1.3Z" />
-      <path
-        d="M5.65 11.9h12.7V20l-6.35-4.1L5.65 20Z"
-        fill="currentColor"
-        opacity="0.13"
-        stroke="none"
-      />
-      <path d="M9.25 8.65h5.5" />
+      <path d="M6.5 4.4h11a1.5 1.5 0 0 1 1.5 1.5v14.8L12 16.2l-7 4.5V5.9a1.5 1.5 0 0 1 1.5-1.5Z" />
+      <path d="M9.2 8.2h5.6" />
     </TabIcon>
   )
 }
