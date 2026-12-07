@@ -195,7 +195,7 @@ export function Nouns({ onOpen }: Props) {
             <div className="brand">
               <div className="brand-line">
                 <h1>
-                  جُعبة<span className="brand-dot">.</span>
+                  f3i<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>أسماء ألمانية للحياة والعمل</p>
@@ -261,7 +261,7 @@ export function Nouns({ onOpen }: Props) {
             <>
               <div className="section-head">
                 <span className="eyebrow">
-                  جُعبة · {num(NOUNS.length)} اسمًا
+                  f3i · {num(NOUNS.length)} اسمًا
                 </span>
                 <h2 className="section-title">خريطة الأسماء</h2>
                 <p className="section-sub">

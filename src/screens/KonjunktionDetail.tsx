@@ -291,7 +291,7 @@ export function KonjunktionDetail({ conjunction, onBack }: Props) {
             {contrastCountLabel(conjunction.contrasts.length)} ·{' '}
             {conjunction.level}
           </span>
-          <span>جُعبة</span>
+          <span>f3i</span>
         </footer>
       </div>
     </main>

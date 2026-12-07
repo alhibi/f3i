@@ -17,7 +17,7 @@ export function Saved({ verbs, onOpen, onToggle }: Props) {
       <div className="top-scrim" aria-hidden="true" />
       <div className="saved-scroll">
         <header className="saved-head">
-          <span className="eyebrow">الجعبة</span>
+          <span className="eyebrow">f3i</span>
           <h1>محفوظاتي</h1>
           <p>
             {verbs.length > 0
@@ -57,7 +57,7 @@ export function Saved({ verbs, onOpen, onToggle }: Props) {
         ) : (
           <div className="saved-empty">
             <div className="empty-watermark" aria-hidden="true">
-              جُعبة
+              f3i
             </div>
             <h2>جعبتك فارغة</h2>
             <p>

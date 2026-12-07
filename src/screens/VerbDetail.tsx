@@ -373,7 +373,7 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
           <span>
             {num(total)} صيغة · {num(14)} زمنًا
           </span>
-          <span>جُعبة</span>
+          <span className="brand-signature">f3i</span>
         </footer>
       </div>
 

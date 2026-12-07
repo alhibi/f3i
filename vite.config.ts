@@ -10,8 +10,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon.svg'],
       manifest: {
-        name: 'جُعبة — مرجع الألمانية اليومية',
-        short_name: 'جُعبة',
+        name: 'f3i — مرجع الألمانية اليومية',
+        short_name: 'f3i',
         description:
           'مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٦٠ صفة، ٧٢ اسمًا، ٤٢ حرف جر، ٣٩ ظرفًا، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت.',
         lang: 'ar',

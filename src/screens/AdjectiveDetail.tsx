@@ -341,7 +341,7 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
           <span>
             {num(examples)} مثالًا · {num(forms)} صيغ
           </span>
-          <span>جُعبة</span>
+          <span className="brand-signature">f3i</span>
         </footer>
       </div>
     </main>

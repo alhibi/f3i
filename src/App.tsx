@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { getAdjective } from './data/adjectives'
 import { getAdverb } from './data/adverbs'
 import { getConjunction } from './data/conjunctions'
@@ -9,6 +9,7 @@ import { go, goBack, useRoute, type Route } from './lib/route'
 import { haptic } from './lib/speech'
 import { useSaved } from './lib/storage'
 import type { Verb } from './lib/types'
+import { StartupExperience } from './components/StartupExperience'
 import { TabBar, type TabId } from './components/TabBar'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
@@ -42,6 +43,7 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
 
 export default function App() {
   const route = useRoute()
+  const appFrameRef = useRef<HTMLDivElement>(null)
   const { saved, toggleSaved } = useSaved()
   const found = route.name === 'verb' ? getVerb(route.inf) : undefined
   const foundAdjective =
@@ -63,36 +65,36 @@ export default function App() {
   useEffect(() => {
     document.title =
       route.name === 'verb'
-        ? `${found?.inf ?? route.inf} — جُعبة`
+        ? `${found?.inf ?? route.inf} — f3i`
         : route.name === 'saved'
-          ? 'محفوظاتي — جُعبة'
+          ? 'محفوظاتي — f3i'
           : route.name === 'adjectives'
-            ? 'الصفات — جُعبة'
+            ? 'الصفات — f3i'
             : route.name === 'adjective'
-              ? `${foundAdjective?.id ?? route.adj} — جُعبة`
+              ? `${foundAdjective?.id ?? route.adj} — f3i`
               : route.name === 'nouns'
-                ? 'الأسماء — جُعبة'
+                ? 'الأسماء — f3i'
                 : route.name === 'noun'
-                  ? `${foundNoun?.lemma ?? route.noun} — جُعبة`
+                  ? `${foundNoun?.lemma ?? route.noun} — f3i`
                   : route.name === 'prepositions'
-                    ? 'حروف الجر — جُعبة'
+                    ? 'حروف الجر — f3i'
                     : route.name === 'prepositionsGuide'
-                      ? 'دليل الحروف — جُعبة'
+                      ? 'دليل الحروف — f3i'
                       : route.name === 'preposition'
-                        ? `${foundPreposition?.lemma ?? route.prep} — جُعبة`
+                        ? `${foundPreposition?.lemma ?? route.prep} — f3i`
                         : route.name === 'adverbs'
-                          ? 'الظروف — جُعبة'
+                          ? 'الظروف — f3i'
                           : route.name === 'adverbsGuide'
-                            ? 'دليل الظروف — جُعبة'
+                            ? 'دليل الظروف — f3i'
                             : route.name === 'adverb'
-                              ? `${foundAdverb?.lemma ?? route.adv} — جُعبة`
+                              ? `${foundAdverb?.lemma ?? route.adv} — f3i`
                               : route.name === 'conjunctions'
-                                ? 'أدوات الربط — جُعبة'
+                                ? 'أدوات الربط — f3i'
                                 : route.name === 'conjunctionsGuide'
-                                  ? 'دليل الربط — جُعبة'
+                                  ? 'دليل الربط — f3i'
                                   : route.name === 'conjunction'
-                                    ? `${foundConjunction?.lemma ?? route.konj} — جُعبة`
-                                    : 'جُعبة — مرجع الألمانية اليومية'
+                                    ? `${foundConjunction?.lemma ?? route.konj} — f3i`
+                                    : 'f3i — مرجع الألمانية اليومية'
   }, [
     route,
     found,
@@ -135,7 +137,7 @@ export default function App() {
 
   return (
     <div className="stage">
-      <div className="app-frame" id="app-frame">
+      <div className="app-frame" id="app-frame" ref={appFrameRef}>
         <div className="grain" aria-hidden="true" />
 
         {route.name === 'home' && <Home onOpen={openVerb} />}
@@ -234,7 +236,7 @@ export default function App() {
                 ؟
               </span>
               <h1>لم نجد هذا الحرف</h1>
-              <p>ربما تغيّر الرابط، أو أن الحرف خارج الجعبة بعد.</p>
+              <p>ربما تغيّر الرابط، أو أن الحرف خارج f3i بعد.</p>
               <button
                 type="button"
                 className="btn btn--ink"
@@ -254,7 +256,7 @@ export default function App() {
                 ؟
               </span>
               <h1>لم نجد هذا الظرف</h1>
-              <p>ربما تغيّر الرابط، أو أن الظرف خارج الجعبة بعد.</p>
+              <p>ربما تغيّر الرابط، أو أن الظرف خارج f3i بعد.</p>
               <button
                 type="button"
                 className="btn btn--ink"
@@ -274,7 +276,7 @@ export default function App() {
                 ؟
               </span>
               <h1>لم نجد هذه الأداة</h1>
-              <p>ربما تغيّر الرابط، أو أن الأداة خارج الجعبة بعد.</p>
+              <p>ربما تغيّر الرابط، أو أن الأداة خارج المرجع بعد.</p>
               <button
                 type="button"
                 className="btn btn--ink"
@@ -294,7 +296,7 @@ export default function App() {
                 ؟
               </span>
               <h1>لم نجد هذا الاسم</h1>
-              <p>ربما تغيّر الرابط، أو أن الاسم خارج الجعبة بعد.</p>
+              <p>ربما تغيّر الرابط، أو أن الاسم خارج f3i بعد.</p>
               <button
                 type="button"
                 className="btn btn--ink"
@@ -314,7 +316,7 @@ export default function App() {
                 ؟
               </span>
               <h1>لم نجد هذه الصفة</h1>
-              <p>ربما تغيّر الرابط، أو أن الصفة خارج الجعبة بعد.</p>
+              <p>ربما تغيّر الرابط، أو أن الصفة خارج f3i بعد.</p>
               <button
                 type="button"
                 className="btn btn--ink"
@@ -344,7 +346,7 @@ export default function App() {
                 ؟
               </span>
               <h1>لم نجد هذا الفعل</h1>
-              <p>ربما تغيّر الرابط، أو أن الفعل خارج الجعبة بعد.</p>
+              <p>ربما تغيّر الرابط، أو أن الفعل خارج f3i بعد.</p>
               <button
                 type="button"
                 className="btn btn--ink"
@@ -363,8 +365,10 @@ export default function App() {
       </div>
 
       <p className="stage-caption" aria-hidden="true">
-        جُعبة · تجربة مصممة للهاتف
+        f3i · تجربة مصممة للهاتف
       </p>
+
+      <StartupExperience appFrameRef={appFrameRef} />
     </div>
   )
 }

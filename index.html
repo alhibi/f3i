@@ -3,19 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>جُعبة — مرجع الألمانية اليومية</title>
+    <title>f3i — مرجع الألمانية اليومية</title>
     <meta
       name="description"
       content="مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٦٠ صفة، ٧٢ اسمًا، ٤٢ حرف جر، ٣٩ ظرفًا، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت."
     />
-    <meta name="theme-color" content="#F3EDE2" />
+    <meta name="theme-color" content="#17130F" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="جُعبة" />
+    <meta name="apple-mobile-web-app-title" content="f3i" />
     <link
       rel="preload"
       href="/fonts/thmanyah-sans-Regular.woff2"
@@ -42,13 +43,114 @@
       body {
         background: #f3ede2;
       }
+      html.intro-seen,
+      html.intro-seen body {
+        background: #f3ede2;
+      }
       body {
         margin: 0;
       }
     </style>
+    <script>
+      // The intro lives on warm paper, so the document and the browser chrome
+      // share that colour from the first frame.
+      (function () {
+        var IVORY = '#F3EDE2'
+        var meta = document.querySelector('meta[name="theme-color"]')
+        try {
+          // A path deep link is served as the app document (with or without a
+          // service worker). Normalize it to the hash route before the app
+          // reads the location; an explicit hash always wins.
+          var path = window.location.pathname
+          var hash = window.location.hash
+          if (path && path !== '/') {
+            path = path.replace(/\/+$/, '')
+            if (path && !/\.[a-z0-9]+$/i.test(path) && (!hash || hash === '#')) {
+              window.history.replaceState(
+                null,
+                '',
+                '/' + window.location.search + '#' + path,
+              )
+            }
+          }
+          var params = new URLSearchParams(window.location.search)
+          var seen =
+            sessionStorage.getItem('f3i:intro:v1') === '1'
+          var home =
+            !window.location.hash ||
+            window.location.hash === '#' ||
+            window.location.hash === '#/'
+          var play =
+            params.get('introDebug') === '1' ||
+            params.get('intro') === '1' ||
+            (!seen && params.get('intro') !== '0' && home)
+          document.documentElement.dataset.intro = play ? 'play' : 'skip'
+          if (play) {
+            document.documentElement.classList.add('intro-pending')
+            if (meta) meta.setAttribute('content', IVORY)
+          } else {
+            document.documentElement.classList.add('intro-seen')
+            if (meta) meta.setAttribute('content', IVORY)
+          }
+        } catch (error) {
+          if (meta) meta.setAttribute('content', IVORY)
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // When a new service worker takes control after a deploy, reload once so
+      // the document and its hashed assets always come from the same build.
+      // A running intro finishes first, and the reload skips it, so an update
+      // never replays the cinematic from the top.
+      (function () {
+        if (!('serviceWorker' in navigator)) return
+        if (!navigator.serviceWorker.controller) return
+        var reloading = false
+        function reload() {
+          if (reloading) return
+          reloading = true
+          var target = window.location.href
+          try {
+            sessionStorage.setItem('f3i:intro:v1', '1')
+            var url = new URL(window.location.href)
+            url.searchParams.delete('intro')
+            url.searchParams.delete('introDebug')
+            url.searchParams.delete('hud')
+            target = url.toString()
+          } catch (error) {
+            /* private mode or malformed URL */
+          }
+          window.location.replace(target)
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          // Keep the paused timeline inspector stable during QA.
+          try {
+            if (new URLSearchParams(window.location.search).get('introDebug') === '1') return
+          } catch (error) {
+            /* malformed URL */
+          }
+          var root = document.documentElement
+          if (!root.classList.contains('intro-active')) {
+            reload()
+            return
+          }
+          var observer = new MutationObserver(function () {
+            if (!root.classList.contains('intro-seen')) return
+            observer.disconnect()
+            reload()
+          })
+          observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+          // A paused or hidden intro never reaches intro-seen; update anyway.
+          window.setTimeout(function () {
+            observer.disconnect()
+            if (root.classList.contains('intro-active') && !root.classList.contains('intro-seen')) reload()
+          }, 12000)
+        })
+      })()
+    </script>
   </body>
 </html>

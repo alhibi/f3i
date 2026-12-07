@@ -35,7 +35,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  background: #17130f;
+  background: #f3ede2;
 }
 
 body {
@@ -43,7 +43,7 @@ body {
   min-width: 320px;
   font-family: var(--font-ar);
   color: var(--ink);
-  background: #17130f;
+  background: #f3ede2;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

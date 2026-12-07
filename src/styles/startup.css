@@ -1,0 +1,491 @@
+/* ── f3i · cinematic start-up ─────────────────────────────────────────────
+   The overlay is a portal on <body>, above the entire application. Its canvas
+   is the only opaque surface until the shader aperture starts to open; at that
+   moment `.intro-host.is-revealing` drops the CSS backdrop so the transparent
+   pixels of the final composite expose the real React document underneath. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.intro-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f3ede2;
+  pointer-events: none;
+  transition: background-color 1ms linear;
+}
+
+.intro-host.is-revealing {
+  background-color: transparent;
+}
+
+.intro-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.intro-canvas.is-ready {
+  opacity: 1;
+}
+
+.intro.is-leaving {
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+/* ── Skip ──────────────────────────────────────────────────────────────── */
+.intro-audio-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 13px 0 11px;
+  border: 1px solid rgba(164, 127, 69, 0.32);
+  border-radius: 999px;
+  background: rgba(243, 237, 226, 0.78);
+  box-shadow: 0 6px 18px rgba(51, 37, 27, 0.06);
+  color: rgba(23, 19, 15, 0.7);
+  font-family: var(--font-ar);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  backdrop-filter: blur(10px) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  animation: intro-audio-in 460ms 1.25s ease forwards;
+}
+
+.intro-audio-hint svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.82;
+}
+
+.intro.audio-ready .intro-audio-hint,
+.intro.intro--dark .intro-audio-hint {
+  animation: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+@keyframes intro-audio-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(3px);
+  }
+  to {
+    opacity: 0.92;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.intro-skip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  transform: translateX(-50%);
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid rgba(23, 19, 15, 0.14);
+  border-radius: 999px;
+  background: rgba(243, 237, 226, 0.72);
+  color: rgba(23, 19, 15, 0.62);
+  font-family: var(--font-ar);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 380ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.intro-skip.is-ready {
+  opacity: 0.86;
+  pointer-events: auto;
+}
+
+.intro-skip:active {
+  color: var(--ink);
+  border-color: rgba(164, 127, 69, 0.6);
+}
+
+.intro-skip:focus-visible {
+  color: var(--ink);
+  border-color: rgba(164, 127, 69, 0.7);
+  outline: 2px solid rgba(164, 127, 69, 0.8);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-audio-hint {
+    display: none;
+  }
+}
+
+/* ── Reduced-motion alternative ────────────────────────────────────────── */
+.intro--reduced {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(164, 127, 69, 0.16), transparent 52%),
+    #f3ede2;
+}
+
+.intro--reduced .intro-host {
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.intro--reduced.is-leaving {
+  transition-duration: 480ms !important;
+}
+
+.intro-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding: 24px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.intro-mark__word {
+  position: relative;
+  display: inline-block;
+  padding-inline-end: 20px;
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.intro-mark__three {
+  display: inline-block;
+}
+
+.intro-mark__dot {
+  position: absolute;
+  right: 1px;
+  bottom: 10px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.intro-mark__rule {
+  display: block;
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgba(164, 127, 69, 0),
+    rgba(164, 127, 69, 0.85),
+    rgba(164, 127, 69, 0)
+  );
+}
+
+.intro-mark__tag {
+  font-family: var(--font-ar);
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  color: rgba(23, 19, 15, 0.55);
+}
+
+html.intro-active,
+html.intro-active body {
+  overflow: hidden;
+}
+
+.intro-failure {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: min(360px, calc(100vw - 40px));
+  padding: 18px 20px;
+  border: 1px solid rgba(153, 43, 36, 0.45);
+  border-radius: 14px;
+  background: rgba(23, 19, 15, 0.94);
+  color: rgba(243, 237, 226, 0.85);
+  font-family: var(--font-ar);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.intro-failure strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #e8b5a6;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.intro-failure p {
+  margin: 0 0 14px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: rgba(243, 237, 226, 0.55);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.intro-failure button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid rgba(243, 237, 226, 0.22);
+  border-radius: 999px;
+  background: rgba(243, 237, 226, 0.08);
+  color: var(--paper);
+  font-family: var(--font-ar);
+  font-size: 11px;
+}
+
+/* ── Development inspector (?introDebug=1) ─────────────────────────────── */
+.intro-debug {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  width: min(300px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(164, 127, 69, 0.34);
+  border-radius: 14px;
+  background: rgba(11, 9, 7, 0.88);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+  color: #e7ddcb;
+  font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.45;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  scrollbar-width: thin;
+}
+
+.intro-debug__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #c79a55;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.intro-debug__head span {
+  padding: 1px 6px;
+  border: 1px solid rgba(199, 154, 85, 0.36);
+  border-radius: 99px;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.intro-debug__time {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 9px;
+  color: rgba(243, 237, 226, 0.55);
+}
+
+.intro-debug__time b {
+  color: #f3ede2;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-debug__time em {
+  margin-left: auto;
+  color: #c79a55;
+  font-style: normal;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.intro-debug__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.intro-debug button {
+  min-height: 23px;
+  padding: 0 7px;
+  border: 1px solid rgba(243, 237, 226, 0.14);
+  border-radius: 6px;
+  background: rgba(243, 237, 226, 0.05);
+  color: inherit;
+  font-family: inherit;
+  font-size: 9.5px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.intro-debug button:hover {
+  background: rgba(199, 154, 85, 0.16);
+  border-color: rgba(199, 154, 85, 0.45);
+}
+
+.intro-debug button.is-active {
+  background: rgba(199, 154, 85, 0.24);
+  border-color: rgba(199, 154, 85, 0.7);
+  color: #fff6e6;
+}
+
+.intro-debug__scrub {
+  width: 100%;
+  margin: 0 0 8px;
+  accent-color: #c79a55;
+  cursor: ew-resize;
+}
+
+.intro-debug__points {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin-bottom: 9px;
+}
+
+.intro-debug__points button {
+  padding: 0 2px;
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-debug__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  margin: 0 0 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(243, 237, 226, 0.1);
+}
+
+.intro-debug__stats > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 1px 0;
+}
+
+.intro-debug__stats > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.intro-debug__stats dt {
+  color: rgba(243, 237, 226, 0.42);
+  text-transform: uppercase;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.intro-debug__stats dd {
+  margin: 0;
+  overflow: hidden;
+  color: rgba(243, 237, 226, 0.9);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-debug__beats {
+  margin: 0;
+  padding-top: 7px;
+  border-top: 1px solid rgba(243, 237, 226, 0.1);
+}
+
+.intro-debug__beats button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(243, 237, 226, 0.55);
+  text-align: left;
+}
+
+.intro-debug__beats li.is-passed button {
+  color: #d8b177;
+}
+
+.intro-debug__beats span {
+  color: rgba(243, 237, 226, 0.32);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-debug__error {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(214, 82, 43, 0.4);
+  border-radius: 6px;
+  background: rgba(153, 43, 36, 0.16);
+  color: #f0b5a4;
+}
+
+.intro-debug__hint {
+  margin: 8px 0 0;
+  color: rgba(243, 237, 226, 0.3);
+  font-size: 8.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .intro-debug {
+    top: 6px;
+    left: 6px;
+    width: calc(100vw - 12px);
+    padding: 10px;
+    font-size: 10px;
+  }
+
+  .intro-debug__points {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .intro-debug__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}

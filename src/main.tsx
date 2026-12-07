@@ -12,6 +12,7 @@ import './styles/prepositions.css'
 import './styles/adverbs.css'
 import './styles/conjunctions.css'
 import './styles/guide.css'
+import './styles/startup.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

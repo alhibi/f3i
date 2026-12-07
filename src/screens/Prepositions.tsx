@@ -191,7 +191,7 @@ export function Prepositions({ onOpen }: Props) {
             <div className="brand">
               <div className="brand-line">
                 <h1>
-                  جُعبة<span className="brand-dot">.</span>
+                  f3i<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>حروف الجر: علاقات لا ترجمة</p>

@@ -192,7 +192,7 @@ export function Konjunktionen({ onOpen }: Props) {
             <div className="brand">
               <div className="brand-line">
                 <h1>
-                  جُعبة<span className="brand-dot">.</span>
+                  f3i<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>الربط: علاقة وترتيب</p>

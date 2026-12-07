@@ -1,6 +1,6 @@
 <div align="center">
 
-# جُعبة · Ju'ba
+# f3i
 
 **مرجع عربي تفاعلي للألمانية اليومية — من الفعل إلى الربط.**
 
@@ -8,6 +8,7 @@
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://de.freebuff.site)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-2E7D32)](https://de.freebuff.site)
 
@@ -15,16 +16,16 @@
 
 </div>
 
-> **English:** Ju'ba is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, 42 prepositions, 39 adverbs, and 46 conjunctions — with translated examples, pronunciation, search, a grammar guide for connectors, and a warm RTL interface.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, 42 prepositions, 39 adverbs, and 46 conjunctions — with translated examples, pronunciation, search, a grammar guide for connectors, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/verbs.png" width="280" alt="خريطة الأفعال في جُعبة"><br><sub>خريطة الأفعال — الحضور يقود إلى المعنى</sub></td>
-    <td align="center"><img src="docs/screenshots/adverbs.png" width="280" alt="فهرس الظروف في جُعبة"><br><sub>الظروف — تسع مجموعات ووظائف واضحة</sub></td>
+    <td align="center"><img src="docs/screenshots/verbs.png" width="280" alt="خريطة الأفعال في f3i"><br><sub>خريطة الأفعال — الحضور يقود إلى المعنى</sub></td>
+    <td align="center"><img src="docs/screenshots/adverbs.png" width="280" alt="فهرس الظروف في f3i"><br><sub>الظروف — تسع مجموعات ووظائف واضحة</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/prepositions.png" width="280" alt="حروف الجر في جُعبة"><br><sub>حروف الجر — الحالة والإعراب والاندماج</sub></td>
-    <td align="center"><img src="docs/screenshots/adverb-gern.png" width="280" alt="صفحة gern في جُعبة"><br><sub>gern — lieber — am liebsten</sub></td>
+    <td align="center"><img src="docs/screenshots/prepositions.png" width="280" alt="حروف الجر في f3i"><br><sub>حروف الجر — الحالة والإعراب والاندماج</sub></td>
+    <td align="center"><img src="docs/screenshots/adverb-gern.png" width="280" alt="صفحة gern في f3i"><br><sub>gern — lieber — am liebsten</sub></td>
   </tr>
 </table>
 
@@ -38,8 +39,42 @@
 | **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
 | **الإنترنت** | PWA مع precache كامل؛ قابلة للتثبيت على الشاشة الرئيسية |
+| **المقدمة** | مشهد مرح على ورقة دافئة 5.4 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
 
-## ما داخل الجعبة
+## المقدمة
+
+تفتح الصفحة الرئيسية على مشهد عنوان حقيقي بالزمن الحقيقي، لا فيديو ولا صورة متحركة: حروف `f3i` بحبر داكن على ورقة كريمية، تهبط حرفًا بعد حرف، تقفز في ممراتها، ثم تتجمع وتتحول إلى طاقة لحظة الاصطدام، فتتفتح فتحة عضوية على الواجهة الفعلية (DOM حقيقي) وتنسحب الطبقة ثلاثية الأبعاد.
+
+| الزمن | الحركة |
+|---|---|
+| 0 – 1500ms | الهبوط: الحروف تهبط على الورق واحدًا بعد الآخر، بضغط وارتداد، وتستقر ككلمة |
+| 1500 – 2100ms | النطّ: قفزة قصيرة في المكان، بحافة نحاسية دافئة وظلال ورقية |
+| 2100 – 3500ms | الحجلة: ثلاث قفزات في ممرات لا تتقاطع، لكل حرف إيقاعه وارتفاعه |
+| 3500 – 3900ms | التجمع: الورق يخفت، والحروف تقترب ثم تتحول إلى طاقة قبل الاصطدام |
+| 3900 – 4200ms | الاصطدام: نواة ساخنة، شرارات، وموجة صدمة (كما هو) |
+| 4200 – 5400ms | الفتحة: حافة عضوية تتسع خارج الإطار وتكشف الواجهة، ثم تُزال الطبقة |
+
+- **WebGL2 + Three.js** بـ `ShaderMaterial` مخصص: حبر مطبوع على ورق كريمي، حافة نحاسية، ظل تلامس ناعم، ثم جسم معدني داكن وبلوم انتقائي في عالم الاصطدام.
+- **صوت اختياري للاصطدام**: طرققة خشبية وورقية مُولّدة بـ Web Audio بعد أول لمسة أو ضغطة مفتاح، مع تلميح صغير «اضغط للصوت» يظهر بعد الإشعال ويختفي عند فتح الصوت أو بدء المشهد الداكن؛ لا صوت قبل تفاعل المستخدم، ولا تعطّل الحركة إن مُنع الصوت.
+- **GSAP 3** هو مصدر الحقيقة الزمني: كل الحركات على خط زمني واحد، والرسم يقرأ حالة واحدة كل إطار.
+- **حروف مبنية وقت البناء** من خط Thmanyah Sans Medium المستضاف محليًا عبر Fontkit، فلا يعتمد المشهد على خطوط المتصفح.
+- **أداء وتكيّف**: DPR متكيف، تراجع في الجودة عند بطء الإطارات، معالجة فقدان السياق، وتنظيف كامل لموارد GPU بعد النهاية.
+- **احترام الحركة المخففة**: عند `prefers-reduced-motion` تُعرض علامة ثابتة بدل المشهد، ثم تدخل الواجهة.
+- **احتياط آمن**: إن غاب WebGL2 أو فشل التهيئة، تُكشف الواجهة مباشرة دون تعطيل التطبيق.
+
+### التحكم بالمقدمة
+
+| الرابط | الأثر |
+|---|---|
+| `/` | المقدمة مرة واحدة في الجلسة (مفتاح `f3i:intro:v1`) |
+| `/?intro=1` | إعادة المقدمة حتى لو شوهدت في الجلسة |
+| `/?intro=0` | تجاوز المقدمة |
+| `/?introDebug=1` | مختبر الزمن: شريط تمرير، زر تشغيل/إيقاف، إحصاءات الجودة، ونقاط الفحص الـ14 |
+| `/?introDebug=1&hud=0` | المختبر دون لوحة المعلومات (للقطات) |
+
+في وضع المختبر يتاح `window.__f3iIntro` مع `seek(ms)` و`play()` و`pause()` و`stats()` و`snapshot()`؛ ونقاط الفحص هي 0، 500، 1000، 1490، 1600، 2200، 2800، 3400، 3700، 4000، 4200، 4700، 5200، 5400ms. التفاصيل الكاملة في [docs/startup.md](docs/startup.md).
+
+## ما داخل f3i
 
 ### الأفعال
 210 أفعال يومية، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، وأمثلة، ونطق. تبلغ الصيغ المولّدة 18,252 صيغة، وتشمل المستويات A1 إلى B2.
@@ -62,11 +97,11 @@
 ### تجربة الاستخدام
 سبعة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الحروف، الربط، الظروف، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. ودليل قسم مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
-## لماذا جُعبة؟
+## لماذا f3i؟
 
-لأن مرجع اللغة لا يحتاج إلى قواعد جامدة بقدر ما يحتاج إلى سياق. كل مدخل يشرح الوظيفة والموقع والنطاق والتراكيب، ويضع أمثلة قابلة للاستخدام، بدل أن يترك المتعلم يحفظ قائمة.
+لأن المرجع اللغوي لا يحتاج إلى قواعد جامدة بقدر ما يحتاج إلى سياق. كل مدخل يشرح الوظيفة والموقع والنطاق والتراكيب، ويضع أمثلة قابلة للاستخدام، بدل أن يترك المتعلم يحفظ قائمة.
 
-صُمّمت الواجهة للهاتف أولًا: خط عربي مريح، تباين هادئ، ومساحات لمس واضحة. والبيانات نفسها تمرّ عبر مدققات قبل كل بناء، حتى لا يدخل خطأ لغوي أو بنيوي إلى الجعبة.
+صُمّمت الواجهة للهاتف أولًا: خط عربي مريح، تباين هادئ، ومساحات لمس واضحة. والبيانات نفسها تمرّ عبر مدققات قبل كل بناء، حتى لا يدخل خطأ لغوي أو بنيوي إلى f3i.
 
 ## التشغيل محليًا
 
@@ -85,9 +120,17 @@ npm run dev
 
 ```bash
 npm run typecheck   # TypeScript
-npm run validate    # مدققات الأفعال والصفات والأسماء والحروف والظروف
-npm run build       # tsc + Vite + توليد PWA
+npm run validate    # مدققات الأفعال والصفات والأسماء والحروف والظروف وأدوات الربط
+npm run assets      # توليد حروف المشهد وأيقونات PWA
+npm run build       # assets + tsc + Vite + PWA
 npm run check       # validate + build
+```
+
+توليد الأصول منفصلًا:
+
+```bash
+npm run glyphs      # يستخرج حدود f 3 i من خط Thmanyah Sans
+npm run icons       # يبني أيقونات 192/512/maskable/apple/favicon/svg
 ```
 
 كل مدقق مستقل أيضًا:
@@ -98,6 +141,7 @@ npx tsx scripts/validate-adjectives.ts
 npx tsx scripts/validate-nouns.ts
 npx tsx scripts/validate-prepositions.ts
 npx tsx scripts/validate-adverbs.ts
+npx tsx scripts/validate-conjunctions.ts
 ```
 
 ## بنية المشروع
@@ -106,12 +150,13 @@ npx tsx scripts/validate-adverbs.ts
 src/
   data/        بيانات الأفعال والصفات والأسماء والحروف والظروف وأدوات الربط
   screens/     شاشات الفهرس والتفصيل
-  components/  التنقل والأيقونات والعناصر المشتركة
+  components/  التنقل، الأيقونات، ومكوّن المقدمة
+  features/startup/  مشهد WebGL2، الشيدرات، التسلسل الزمني، والهندسة
   lib/         التصريف، البحث، التوجيه، التخزين، النطق
-  styles/      نظام التصميم العربي RTL
-scripts/       مدققات البيانات
+  styles/      نظام التصميم العربي RTL وأنماط المقدمة
+scripts/       مدققات البيانات ومولّدات الحروف والأيقونات
 public/        الأيقونات والخطوط
-docs/          صور README
+docs/          صور README ووثائق المقدمة
 ```
 
 ## البيانات والأعداد
@@ -137,10 +182,12 @@ docs/          صور README
 
 ## In English
 
-Ju'ba is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, 42 prepositions, 39 adverbs, and 46 conjunctions. Every entry is paired with Arabic translations and contextual examples; a dedicated guide explains verb position, punctuation, paired structures and the boundary between conjunctions and conjunctional adverbs. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, 42 prepositions, 39 adverbs, and 46 conjunctions. Every entry is paired with Arabic translations and contextual examples; a dedicated guide explains verb position, punctuation, paired structures and the boundary between conjunctions and conjunctional adverbs. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+
+The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 
 ---
 
 <div align="center">
-<sub>صُنع بعناية للعربية والألمانية · جُعبة · 2026</sub>
+<sub>صُنع بعناية للعربية والألمانية · f3i · 2026</sub>
 </div>
