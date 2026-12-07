@@ -66,7 +66,7 @@ The aperture is an SDF in `composite.ts`: a radial field with time-varying harmo
 - The intro plays only on the home route (`#/`), and only once per session.
 - `?intro=1` replays it; `?intro=0` skips it.
 - Deep links always skip it.
-- Path links such as `/verb/sein` are redirected by the deploy Worker to their hash form `/#/verb/sein`, so they skip the intro and open the right screen. Missing hashed assets return 404 rather than the app document.
+- Path links such as `/verb/sein` are redirected by the deploy Worker to their hash form `/#/verb/sein`, so they skip the intro and open the right screen. The inline bootstrap applies the same normalization when a cached PWA shell serves the path first. Missing hashed assets return 404 rather than the app document.
 - `prefers-reduced-motion: reduce` shows a static DOM wordmark for a short beat, then reveals the app. No WebGL is created.
 - If WebGL2 is unavailable, the module fails to initialise, or the first shader fails to compile, the overlay is removed and a small diagnostic panel is shown in debug mode only. The app remains usable.
 

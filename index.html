@@ -59,6 +59,16 @@
         var IVORY = '#F3EDE2'
         var meta = document.querySelector('meta[name="theme-color"]')
         try {
+          // The PWA shell can serve a path deep link before the edge sees it.
+          // Normalize it to the hash route before the app reads the location.
+          var path = window.location.pathname
+          if (path && path !== '/' && !/\.[a-z0-9]+$/i.test(path)) {
+            window.history.replaceState(
+              null,
+              '',
+              '/' + window.location.search + '#' + path,
+            )
+          }
           var params = new URLSearchParams(window.location.search)
           var seen =
             sessionStorage.getItem('f3i:intro:v1') === '1'
