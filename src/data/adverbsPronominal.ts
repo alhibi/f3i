@@ -11,7 +11,7 @@ export const PRONOMINAL_ADVERBIEN: Adverb[] = [
     wordClass: 'adverb',
     gloss: 'به أو بذلك، أو «كي» كأداة ربط',
     semantic:
-      'ضمير ظرفي يشير إلى شيء أو وسيلة سبق ذكرها، أو أداة ربط غرضية بمعنى «كي».',
+      'ضمير ظرفي يشير إلى شيء أو وسيلة سبق ذكرهما، أو أداة ربط غرضية بمعنى «كي».',
     syntax:
       'ضمير ظرفي (da + mit)، أو أداة ربط تابعة (damit + Nebensatz مع الفعل في نهاية الجملة). السياق يحدد.',
     position:
@@ -178,9 +178,9 @@ export const PRONOMINAL_ADVERBIEN: Adverb[] = [
     ],
     structures: [
       t('womit + Verb', 'بماذا، في السؤال المباشر.'),
-      t('womit ich ...', 'بما أنا ...، في الجملة التابعة.'),
+      t('womit ich ...', 'بما ...، لربط جملة تابعة.'),
       t('womit anfangen', 'بماذا يبدأ.'),
-      t('womit zusammenhängt', 'بماذا يرتبط.'),
+      t('womit zusammenhängt', 'بما يرتبط به.'),
     ],
     contrasts: [
       c(
@@ -261,9 +261,9 @@ export const PRONOMINAL_ADVERBIEN: Adverb[] = [
     ],
     mistakes: [
       m(
-        'Über wen sprichst du das Buch?',
-        'Worüber sprichst du? / Über welches Buch sprichst du?',
-        'السؤال عن موضوع (الكتاب) يحتاج worüber أو über welches Buch. «über wen» للأشخاص.',
+        'Über was sprichst du?',
+        'Worüber sprichst du?',
+        'في الألمانية الفصيحة لا نقول «über was» في السؤال عن شيء؛ الصيغة القياسية worüber. أما السؤال عن شخص فيستخدم über wen.',
       ),
     ],
   },

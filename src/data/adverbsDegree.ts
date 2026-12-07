@@ -67,9 +67,9 @@ export const GRAD_ADVERBIEN: Adverb[] = [
     semantic:
       'تبرز عنصرًا أو ترفع درجته فوق غيره. قد تعني «على وجه الخصوص» أو «بشكل خاص».',
     syntax:
-      'ظرف درجة وتركيز أصلي، لا يُقارن عادةً. يعدّل صفة أو عبارة أو اسمًا مجرورًا.',
+      'ظرف درجة وتركيز، لا يُقارن. يعدّل صفة أو عبارة جار ومجرور.',
     position:
-      'قبل العنصر المبرز: besonders im Winter. في Vorfeld: Besonders hat mich das Ende gestört.',
+      'قبل العنصر المبرز: besonders im Winter. وفي Vorfeld مع العنصر المبرز: Besonders die Kinder freuen sich.',
     scope:
       'تبرز عنصرًا داخل مجموعة أو ترفع درجة. ليست «فقط»، بل «خاصةً».',
     note: 'الفرق بين besonders وvor allem: الأولى قد ترفع الدرجة، والثانية تقدم عنصرًا في قائمة.',
@@ -91,7 +91,7 @@ export const GRAD_ADVERBIEN: Adverb[] = [
       t('besonders + Adjektiv', 'بشكل خاص، قبل الصفة.'),
       t('besonders + Präpositionalphrase', 'خاصةً في ...، لإبراز ظرف.'),
       t('nicht besonders', 'ليس بذاك، بتخفيف.'),
-      t('besonders gern', 'بشكل خاص، مع gern.'),
+      t('besonders gern', 'بحب خاص، أكثر من غيره.'),
     ],
     contrasts: [
       c(
@@ -137,8 +137,8 @@ export const GRAD_ADVERBIEN: Adverb[] = [
       s(
         'بمجرد أن (kaum ... als)',
         'sobald',
-        'Kaum war er da, klingelte das Telefon.',
-        'بمجرد أن وصل، رنّ الهاتف.',
+        'Kaum war er eingeschlafen, als das Telefon klingelte.',
+        'بمجرد أن نام، رنّ الهاتف.',
       ),
     ],
     structures: [
@@ -189,7 +189,7 @@ export const GRAD_ADVERBIEN: Adverb[] = [
         'أنا تقريبًا جاهز.',
       ),
       s(
-        'يكاد مع العدد',
+        'ما يقارب، مع العدد',
         'ungefähr',
         'Fast hundert Leute kamen.',
         'حضر ما يقارب مئة شخص.',
@@ -215,7 +215,7 @@ export const GRAD_ADVERBIEN: Adverb[] = [
       m(
         'Fast ich habe alles verstanden.',
         'Ich habe fast alles verstanden.',
-        'fast تعدّل «alles»، ولا تفتح الجملة عادةً. موقعها قبل العنصر الذي تقرّبه.',
+        'fast تقف قبل العنصر الذي تقرّبه، لا قبل الفاعل. ومع صيغة الشرط يمكن أن تفتح الجملة: Fast hätte ich es vergessen.',
       ),
     ],
   },

@@ -58,7 +58,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
       m(
         'Jetzt bin ich in Berlin angekommen.',
         'Gerade bin ich in Berlin angekommen.',
-        'للحدث الذي وقع قبل لحظات نستخدم gerade أو eben. jetzt تفيد «الآن»، لا «للتو».',
+        'الجملة صحيحة نحويًا، لكن jetzt تعني «الآن/أخيرًا» لا «قبل لحظات». لمعنى «للتو» نستخدم gerade أو eben.',
       ),
     ],
   },
@@ -74,7 +74,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
     syntax:
       'ظرف زمان أصلي قابل للدرجات: bald – eher – am ehesten. لكن eher تعني أيضًا «بالأحرى»، فالسياق يفصل.',
     position:
-      'في Vorfeld أو Mittelfeld: Bald kommt der Bus / Der Bus kommt bald. مع «je ... desto» تدخل في التركيب المقارن.',
+      'في Vorfeld أو Mittelfeld: Bald kommt der Bus / Der Bus kommt bald. في البداية تبرز قرب الحدث أو انتظاره.',
     scope:
       'قرب زمني غير محدد بدقة. مع «so bald wie möglich» تصبح أقرب إلى «في أقرب وقت».',
     note: 'لا تخلط bald (قريبًا) مع schnell (بسرعة) ولا مع gleich (بعد قليل جدًا/حالًا).',
@@ -92,10 +92,10 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
         'سأعود بعد قليل.',
       ),
       s(
-        'يكاد (مع مدة أو عدد)',
+        'ما يقارب (مع مدة أو عدد)',
         'beinahe, fast',
         'Es ist bald zehn Jahre her.',
-        'كادت تمر عشر سنوات.',
+        'مرّت قرابة عشر سنوات.',
       ),
     ],
     gradation: grade(
@@ -207,7 +207,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
     position:
       'في Vorfeld شائع: Damals war alles anders. أو في Mittelfeld: Ich war damals jung.',
     scope:
-      'تشير إلى فترة لا لحظة؛ قد تكون سنة أو حقبة. لا تصلح للمستقبل ولا للحاضر.',
+      'تشير عادةً إلى فترة ماضية، وقد تخص مناسبة محددة؛ قد تكون سنة أو حقبة. لا تصلح للمستقبل ولا للحاضر.',
     note: 'damals تحتاج سياقًا يحدد الفترة. إن لم يكن المرجع واضحًا، أضف «damals, als ...».',
     senses: [
       s(
@@ -268,7 +268,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
         'في أثناء ذلك',
         'währenddessen',
         'Ich koche; inzwischen deckt er den Tisch.',
-        'أنا أطبخ؛ وفي الأثناء يمدّ الطاولة.',
+        'أنا أطبخ؛ وفي الأثناء يجهّز الطاولة.',
       ),
       s(
         'منذ ذلك الحين حتى الآن',
@@ -280,7 +280,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
     structures: [
       t('inzwischen + Verb', 'في الأثناء أو بحلول الآن.'),
       t('inzwischen ... geworden', 'تغيّر الحال حتى الآن.'),
-      t('seitdem', 'منذ ذلك الحين، مع تركيز على نقطة البداية.'),
+      t('inzwischen nicht mehr', 'لم يعد ... الآن.'),
     ],
     contrasts: [
       c(

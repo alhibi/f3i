@@ -8,12 +8,12 @@ export const SATZ_ADVERBIEN: Adverb[] = [
     lemma: 'eigentlich',
     group: 'sentence',
     level: 'B1',
-    wordClass: 'adverb',
+    wordClass: 'adjective-adverb',
     gloss: 'في الأصل أو في الحقيقة، أو «بالمناسبة» للتخفيف',
     semantic:
       'تعيد الشيء إلى حقيقته أو أصله، أو تخفف سؤالًا وملاحظة. قد تفيد «في الواقع» مع تحفظ.',
     syntax:
-      'ظرف جملة أصلي لا يُقارن. يمكن أن يعمل كجسيم تخفيف في السؤال، وهذا موقع حدودي بين الظرف والجسيم.',
+      'صفة تُستعمل ظرف جملة: die eigentliche Frage / Eigentlich wollte ich kommen. تتصرف قبل الاسم، ويمكن أن تعمل جسيم تخفيف في السؤال.',
     position:
       'في Vorfeld: Eigentlich wollte ich kommen. أو في Mittelfeld: Was machst du eigentlich?',
     scope:
@@ -30,7 +30,7 @@ export const SATZ_ADVERBIEN: Adverb[] = [
       ),
       s(
         'بالمناسبة، لتخفيف سؤال',
-        'übrigens, nebenbei',
+        'im Grunde, nebenbei gefragt',
         'Was machst du eigentlich gerade?',
         'ماذا تفعل بالمناسبة الآن؟',
       ),
@@ -70,12 +70,12 @@ export const SATZ_ADVERBIEN: Adverb[] = [
     lemma: 'wahrscheinlich',
     group: 'sentence',
     level: 'A2',
-    wordClass: 'adverb',
+    wordClass: 'adjective-adverb',
     gloss: 'على الأرجح أو محتمل',
     semantic:
       'تعبّر عن احتمال مرتفع من غير يقين، وتؤطر المعلومة كلها.',
     syntax:
-      'ظرف جملة يعبّر عن الاحتمال. لا يتصرف ولا يتبع الاسم حين يعمل ظرفًا.',
+      'صفة تُستعمل ظرف جملة: die wahrscheinliche Lösung / Wahrscheinlich regnet es. تتصرف قبل الاسم، وتبقى بلا تصريف حين تؤطر الجملة.',
     position:
       'في Vorfeld: Wahrscheinlich kommt sie später. أو في Mittelfeld: Sie kommt wahrscheinlich später.',
     scope:
@@ -182,12 +182,12 @@ export const SATZ_ADVERBIEN: Adverb[] = [
     lemma: 'angeblich',
     group: 'sentence',
     level: 'B1',
-    wordClass: 'adverb',
+    wordClass: 'adjective-adverb',
     gloss: 'زعمًا أو بحسب الادعاء',
     semantic:
       'تنسب المعلومة إلى مصدر خارجي مع تشكيك ضمني، أو تفيد «المزعوم».',
     syntax:
-      'ظرف جملة إبلاغي (evidential) لا يُقارن. يفصل المتكلم عن مسؤولية المعلومة.',
+      'صفة تُستعمل ظرف جملة إبلاغي: die angebliche Lösung / Angeblich ist der Plan geheim. تتصرف قبل الاسم، وتفصل المتكلم عن مسؤولية المعلومة.',
     position:
       'في Vorfeld: Angeblich ist der Plan geheim. أو في Mittelfeld: Der Plan ist angeblich geheim.',
     scope:

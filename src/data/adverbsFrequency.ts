@@ -76,7 +76,7 @@ export const HAEUFIGKEIT_ADVERBIEN: Adverb[] = [
     syntax:
       'ظرف تكرار أصلي مطلق، لا يُقارن. يدخل في تراكيب immer noch وimmer wieder.',
     position:
-      'في Mittelfeld: Er kommt immer zu spät. أو في Vorfeld: Immer ist er müde.',
+      'في Mittelfeld: Er kommt immer zu spät. أو في Vorfeld: Immer kommt er zu spät.',
     scope:
       'كل المرات أو طوال الوقت. مع الصفة المقارنة تعني «أكثر فأكثر» (immer besser).',
     note: 'immer لا تستثني «manchmal». إذا أردت الغالبية لا الشمول، استخدم meistens.',
@@ -159,7 +159,7 @@ export const HAEUFIGKEIT_ADVERBIEN: Adverb[] = [
       t('manchmal + Verb', 'أحيانًا، مع الفعل المصرّف.'),
       t('manchmal ... manchmal ...', 'تارة ... وتارة ...'),
       t('nur manchmal', 'أحيانًا فقط.'),
-      t('ab und zu', 'بين الحين والآخر، تعبير مرادف.'),
+      t('manchmal auch', 'أحيانًا أيضًا.'),
     ],
     contrasts: [
       c(
@@ -275,7 +275,7 @@ export const HAEUFIGKEIT_ADVERBIEN: Adverb[] = [
       t('nie wieder', 'لن أكررها أبدًا.'),
       t('noch nie', 'لم يحدث قط حتى الآن.'),
       t('fast nie', 'تقريبًا أبدًا.'),
-      t('nie mehr', 'لم يعد أبدًا.'),
+      t('nie mehr', 'لن يتكرر أبدًا.'),
     ],
     contrasts: [
       c(
