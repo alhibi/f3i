@@ -183,9 +183,9 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
               <li>
                 <span>المصدر مع zu</span>
                 <p>
-                  um … zu وohne … zu وanstatt … zu تُفصل بفاصلة عند امتداد
-                  المصدر أو تقدّمه. المصدر القصير الملتصق بالفعل قد يبقى بلا
-                  فاصلة.
+                  um … zu وohne … zu وanstatt … zu تلزمها الفاصلة دائمًا.
+                  أما المصدر البسيط مع zu فيمكن أن يبقى بلا فاصلة إذا كان
+                  قصيرًا وملتصقًا بالفعل.
                 </p>
                 <code dir="ltr" lang="de">
                   Ich lerne Deutsch, um in Berlin zu arbeiten.
@@ -776,7 +776,8 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                   <li>weder تحمل النفي، فلا تضف nicht قبلها.</li>
                   <li>لا فاصلة بين الكلمتين أو المجموعتين.</li>
                   <li>
-                    إذا كان الطرفان فاعلين مفردين، يجوز إفراد الفعل أو جمعه.
+                    إذا كان الطرفان فاعلين مفردين، يجوز إفراد الفعل أو جمعه،
+                    والإفراد مفضّل.
                   </li>
                 </ul>
               </article>
@@ -820,7 +821,10 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                 <ul className="konj-constraints">
                   <li>الطرفان متساويان؛ لا ترجّح أحدهما.</li>
                   <li>لا فاصلة بين الكلمات أو المجموعات.</li>
-                  <li>الفعل جمع إذا كان الطرفان فاعلين.</li>
+                  <li>
+                    إذا كان الطرفان جمعين فالفعل جمع؛ ومع المفردين يُفضَّل
+                    الإفراد.
+                  </li>
                 </ul>
               </article>
 

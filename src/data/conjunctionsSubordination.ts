@@ -57,7 +57,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     examples: [
       {
         de: 'Da es stark regnet, bleiben wir heute zu Hause.',
-        ar: 'بما أنه تمطر بغزارة، نبقى اليوم في البيت.',
+        ar: 'بما أن المطر ينزل بغزارة، نبقى اليوم في البيت.',
         order: 'da: الفعل في النهاية',
       },
       {
@@ -146,7 +146,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
       },
       {
         de: 'Immer wenn er in Berlin ist, besucht er uns.',
-        ar: 'كلما كان في برلين، زارنا.',
+        ar: 'كلما كان في برلين، يزورنا.',
         order: 'شرط متكرر مع immer',
       },
     ],
@@ -180,7 +180,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     relation: 'temporal',
     level: 'A2',
     gloss: 'عندما: حدث ماضٍ منفرد، أو مقارنة تفاضلية',
-    job: 'تؤشر إلى حدث ماضٍ واحد لا يتكرر، أو تدخل مقارنة بعد صيغة تفضيل.',
+    job: 'تشير إلى حدث ماضٍ واحد لا يتكرر، أو تدخل مقارنة بعد صيغة تفضيل.',
     logic: 'علاقة زمن ماضٍ منفرد، أو مقارنة تفاضلية بين طرفين.',
     order: 'في الجملة الزمنية: الفعل المصرّف في النهاية. وفي المقارنة القصيرة لا جملة ولا فعل: größer als ich.',
     punctuation: 'فاصلة قبل الجملة الزمنية. ولا فاصلة في المقارنة القصيرة غير الجملية.',
@@ -268,7 +268,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     relation: 'complement',
     level: 'A1',
     gloss: 'أنّ: محتوى جملة متممة',
-    job: 'تنقل جملة كاملة لتكون فاعلًا أو مفعولًا أو خبرًا لفعل مثل glauben, sagen, wissen, hoffen.',
+    job: 'تنقل جملة كاملة لتكون فاعلًا أو مفعولًا أو متممًا لفعل مثل glauben, sagen, wissen, hoffen، أو خبرًا بعد sein.',
     logic: 'علاقة متمم محتوى: الجملة التابعة تملأ موضعًا يحتاجه الفعل الرئيسي.',
     order: 'الفعل المصرّف في نهاية الجملة التابعة: ..., dass er kommt. وإذا تقدمت، يأتي فعل الرئيسية ثانيًا.',
     punctuation: 'فاصلة قبل الجملة التابعة. وإذا تقدمت الجملة التابعة، فاصلة بعدها.',
@@ -343,7 +343,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
         why: 'السؤال غير المباشر بلا أداة استفهام يأخذ ob. wenn ستُفهم شرطًا أو تكرارًا.',
       },
     ],
-    note: 'ob لها أيضًا استعمال حرف جر بمعنى «فوق/بخصوص»، لكنها هنا أداة ربط تابعة.',
+    note: 'ob لها أيضًا استعمال قديم في الحرف الجار بالجر بمعنى «بسبب/بشأن»: ob des Wetters. لكنها هنا أداة ربط تابعة.',
   },
   {
     id: 'damit',
@@ -418,7 +418,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     contrasts: [
       {
         other: 'so … dass',
-        diff: 'so … dass توزّع الدرجة على الجزء الأول: Er war so müde, dass er einschlief. أما sodass فتربط النتيجة كوحدة.',
+        diff: 'so … dass تحمل درجة الصفة في الجزء الأول: Er war so müde, dass er einschlief. أما sodass فتربط النتيجة كوحدة.',
       },
       {
         other: 'damit',
@@ -590,7 +590,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
       },
       {
         other: 'bis zu',
-        diff: 'bis مع اسم تحتاج غالبًا bis zu: bis zum Abend. أما bis أداة الربط فتأخذ جملة كاملة.',
+        diff: 'bis مع الاسم تأخذ حالة النصب غالبًا بلا حرف إضافي: bis morgen / bis nächste Woche. أما الحدود مثل «حتى المساء» فتأتي bis zu + Dativ: bis zum Abend. وبصفتها أداة ربط تأخذ bis جملة كاملة.',
       },
     ],
     mistakes: [
@@ -904,7 +904,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
         why: 'الجملة التابعة المتقدمة تفرض انقلابًا في الرئيسية: الفعل المصرّف أولًا.',
       },
     ],
-    note: 'statt dass بديل مسموح، وأنستات التركيب الرسمي أوضح في الكتابة.',
+    note: 'statt dass بديل مسموح، و«anstatt dass» أوضح في الكتابة الرسمية.',
   },
   {
     id: 'als-ob',

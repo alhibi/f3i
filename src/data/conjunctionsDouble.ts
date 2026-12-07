@@ -43,7 +43,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
         why: 'oder لا تسبب انقلابًا في الجملة التابعة لها؛ الفاعل يبقى قبل الفعل.',
       },
     ],
-    note: 'قد تُحذف entweder في الكلام السريع، لكن إبقاءها يمنع التباس الاختيار بالإضافة أو التخيير المفتوح.',
+    note: 'قد تُحذف entweder في الكلام السريع، لكن إبقاءها يمنع التباس البديل المفتوح.',
   },
   {
     id: 'weder-noch',
@@ -54,7 +54,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
     gloss: 'لا… ولا: نفي مزدوج',
     job: 'تنفي طرفين معًا، وتصل بينهما بعلاقة إضافة سلبية.',
     logic: 'علاقة نفي مزدوج: لا الأول ولا الثاني. النفي موزّع على الطرفين.',
-    order: 'weder في بداية الوحدة الأولى وnoch في بداية الثانية. الفعل ثانٍ في الجمل. وإذا كان الطرفان فاعلين، يجوز إفراد الفعل أو جمعه.',
+    order: 'weder في بداية الوحدة الأولى وnoch في بداية الثانية. الفعل ثانٍ في الجمل. وإذا كان الطرفان فاعلين مفردين، يجوز إفراد الفعل أو جمعه.',
     punctuation: 'لا فاصلة بين الكلمات أو المجموعات. وفاصلة قبل noch فقط إذا ربطت جملتين كاملتين.',
     pattern: 'weder + [الوحدة الأولى] + noch + [الوحدة الثانية]',
     parts: ['weder', 'noch'],
@@ -87,7 +87,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
         why: 'weder تحمل النفي في داخلها، فلا نضيف nicht قبلها. الجمع بين النفيين غير معياري.',
       },
     ],
-    note: 'إذا كان الطرفان فاعلين مفردين، يجوز: Weder Peter noch Paul war/waren da. الجمع أكثر شيوعًا، والإفراد ممكن.',
+    note: 'إذا كان الطرفان فاعلين مفردين، يجوز: Weder Peter noch Paul war/waren da. الإفراد هو المفضّل أسلوبيًا، والجمع شائع أيضًا.',
   },
   {
     id: 'sowohl-als-auch',
@@ -95,7 +95,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
     kind: 'double',
     relation: 'additive',
     level: 'B1',
-    gloss: 'سواء… أو/و: إضافة مؤكدة',
+    gloss: 'كلاهما معًا: إضافة مؤكدة',
     job: 'تؤكد إضافة طرفين على قدم المساواة، من غير ترجيح أحدهما.',
     logic: 'علاقة إضافة مؤكدة: الأول والثاني معًا، وكلاهما مشمول.',
     order: 'sowohl يفتح الوحدة الأولى وals auch الثانية. لا تغيّر ترتيب الفعل في الجملة الرئيسية.',
@@ -128,7 +128,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
       {
         wrong: 'Sowohl die Eltern als auch die Kinder war begeistert.',
         right: 'Sowohl die Eltern als auch die Kinder waren begeistert.',
-        why: 'الفاعل المركب بـ sowohl … als auch يجمع طرفين، فالفعل يأتي جمعًا. الإفراد ممكن فقط في حالات ضيقة.',
+        why: 'الطرفان هنا جمعان (die Eltern / die Kinder)، فالفعل يأتي جمعًا. مع طرفين مفردين يُفضَّل الإفراد أسلوبيًا، والجمع جائز.',
       },
     ],
     note: 'في الكلام تسمع sowohl … wie auch، لكن الصيغة المعيارية في هذا التركيب هي als auch.',
@@ -143,7 +143,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
     job: 'تضيف طرفًا ثانيًا أهم أو مفاجئًا بعد نفي الاقتصار على الأول.',
     logic: 'علاقة إضافة تصاعدية: ليس الأول فقط، بل الثاني أيضًا.',
     order: 'nicht nur يفتح الوحدة الأولى وsondern auch الثانية. عند ربط الجمل، sondern في Position 0 والفعل ثانٍ.',
-    punctuation: 'فاصلة قبل sondern واجبة. لا فاصلة بين الطرفين إذا كانا كلمتين، مع بقاء الفاصلة قبل sondern هي الأوضح.',
+    punctuation: 'فاصلة قبل sondern عند ربط الجمل، وتُكتب عادةً أيضًا في هذا التركيب بين الكلمات. ولا فاصلة داخل الطرف الواحد.',
     pattern: 'nicht nur + [الأول] + sondern auch + [الثاني]',
     parts: ['nicht nur', 'sondern auch'],
     examples: [
@@ -175,7 +175,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
         why: 'بعد nicht nur يأتي sondern auch لا aber auch، لأن الثاني امتداد للأول لا استدراك عليه.',
       },
     ],
-    note: 'يمكن أن يقع nicht nur في مواضع مختلفة داخل الجملة: Er spricht Deutsch nicht nur, sondern ... وهذا أقل شيوعًا. الأوضح أن يفتح الوحدة الأولى.',
+    note: 'يمكن أن تقع nicht nur قبل الفاعل أو المفعول بحسب ما تريد إبرازه: Nicht nur die Schüler, sondern auch die Lehrer freuten sich. والأوضح عادةً أن تفتح الوحدة الأولى.',
   },
   {
     id: 'je-desto',
@@ -183,7 +183,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
     kind: 'double',
     relation: 'comparative',
     level: 'B2',
-    gloss: 'بقدر ما… كلما: تناسب متوازٍ',
+    gloss: 'كلما… كلما: تناسب متوازٍ',
     job: 'تربط زيادة في جملة بزيادة موازية في جملة أخرى.',
     logic: 'علاقة تناسب: بقدر ما يزيد الأول، يزيد الثاني أو ينقص.',
     order: 'je في بداية الجملة التابعة والفعل في نهايتها؛ desto في بداية الرئيسية والفعل ثانٍ بعد الصفة المقارنة: Je mehr ich lerne, desto besser verstehe ich.',
@@ -193,12 +193,12 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
     examples: [
       {
         de: 'Je mehr ich übe, desto sicherer werde ich.',
-        ar: 'بقدر ما أتمرن أكثر، أصبح أكثر ثقة.',
+        ar: 'كلما تمرنت أكثر، ازددت ثقة.',
         order: 'je: الفعل في النهاية، desto: الفعل ثانٍ',
       },
       {
         de: 'Je länger wir warten, desto teurer wird es.',
-        ar: 'كلما انتظرنا أطول، صار أغلى.',
+        ar: 'كلما انتظرنا أطول، صار الثمن أغلى.',
         order: 'شقان: تابعة ثم رئيسية',
       },
     ],
@@ -281,7 +281,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
     examples: [
       {
         de: 'Einerseits ist das Angebot günstig, andererseits ist die Qualität schlecht.',
-        ar: 'من جهة العرض رخيص، ومن جهة أخرى الجودة سيئة.',
+        ar: 'من جهة، العرض رخيص، ومن جهة أخرى، الجودة سيئة.',
         order: 'كلاهما في Vorfeld، الفعل ثانٍ',
       },
       {

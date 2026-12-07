@@ -57,7 +57,7 @@ export const COORDINATING_CONJUNCTIONS: Conjunction[] = [
     job: 'تعرض بديلًا أو أكثر، وقد تكون بين كلمتين أو بين جملتين كاملتين.',
     logic: 'علاقة تخيير: أحد الطرفين، أو احتمال مفتوح لا يشترط الحصر.',
     order: 'Position 0، والفعل المصرّف يبقى ثانيًا في كل جملة. لا تنقل الفعل إلى النهاية.',
-    punctuation: 'فاصلة قبل oder بين جملتين كاملتين، ولا فاصلة بين كلمتين أو مجموعتين.',
+    punctuation: 'الفاصلة قبل oder بين جملتين كاملتين جائزة وليست لازمة، ولا فاصلة بين كلمتين أو مجموعتين.',
     examples: [
       {
         de: 'Wir gehen ins Kino, oder wir bleiben zu Hause.',
@@ -87,7 +87,7 @@ export const COORDINATING_CONJUNCTIONS: Conjunction[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich habe nicht Zeit oder Geld.',
+        wrong: 'Ich habe weder Zeit oder Geld.',
         right: 'Ich habe weder Zeit noch Geld.',
         why: 'نفي الطرفين معًا يحتاج weder … noch، لأن oder بعد النفي قد تُفهم كاختيار لا كنفي مزدوج.',
       },
@@ -144,7 +144,7 @@ export const COORDINATING_CONJUNCTIONS: Conjunction[] = [
     job: 'تصحّح معلومة سابقة منفية، وتضع البديل الصحيح مكانها.',
     logic: 'استدراك تصحيحي: النفي يلغي الأول، وsondern يثبت الثاني بدلًا منه.',
     order: 'Position 0، والفعل ثانٍ عند ربط الجمل. لا تبدأ بها جملة من غير نفي سابق.',
-    punctuation: 'فاصلة قبلها دائمًا. ويسبقها نفي صريح مثل nicht أو kein أو nie، أو نفي ضمني واضح.',
+    punctuation: 'فاصلة قبلها عند ربط الجملتين، وتُكتب عادةً أيضًا بين الكلمتين المصحَّحتين: nicht Lehrer, sondern Arzt. ويسبقها نفي صريح مثل nicht أو kein أو nie، أو نفي ضمني واضح.',
     examples: [
       {
         de: 'Er ist nicht Lehrer, sondern Arzt.',
@@ -220,7 +220,7 @@ export const COORDINATING_CONJUNCTIONS: Conjunction[] = [
         why: 'denn لا تفرض ترتيب الجملة التابعة. الفعل يبقى في الموضع الثاني بعد الفاعل.',
       },
     ],
-    note: 'denn لها أيضًا استعمال جسيمي في السؤال: Was ist denn los? وهناك معنى قديم بمعنى «إلا» في المقارنة، لكنه ليس أداة الربط اليومية.',
+    note: 'denn لها أيضًا استعمال جسيمي في السؤال: Was ist denn los? وهناك استعمال أدبي قديم بمعنى «من» في المقارنة: besser denn je. لكنه ليس أداة الربط اليومية.',
   },
   {
     id: 'doch',
