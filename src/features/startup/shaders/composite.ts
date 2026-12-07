@@ -3,7 +3,6 @@ import { HASH, SIMPLEX_3D, TONE_MAPPING } from './common'
 // The final compositing stage. It owns:
 //   · heat refraction around the ignited glyphs and the impact shockwave,
 //   · selective bloom (emissive-only render) + temporal energy trails,
-//   · a resolving focus during the emergence,
 //   · ACES tone mapping and the colour grade,
 //   · the organic signed-density aperture, including the alpha that reveals the
 //     real React document underneath the canvas.
@@ -34,7 +33,6 @@ uniform float uTime;
 uniform float uExposure;
 uniform float uBloomStrength;
 uniform float uTrailStrength;
-uniform float uSoftFocus;
 uniform float uStage;
 uniform float uDebugMode;
 uniform float uFlash;
@@ -111,17 +109,6 @@ void main() {
   if (uDebugMode > 0.5) {
     outColor = vec4(pow(clamp(color * 0.55, 0.0, 1.0), vec3(0.4545)), 1.0);
     return;
-  }
-
-  // Resolving focus: restrained for the first second and a half only.
-  if (uSoftFocus > 0.003) {
-    vec2 texel = (1.0 / uResolution) * (0.6 + uSoftFocus * 3.6);
-    vec3 blur = color * 0.4;
-    blur += sampleBeauty(uv + vec2(texel.x, texel.y)) * 0.15;
-    blur += sampleBeauty(uv - vec2(texel.x, texel.y)) * 0.15;
-    blur += sampleBeauty(uv + vec2(texel.x, -texel.y)) * 0.15;
-    blur += sampleBeauty(uv - vec2(texel.x, -texel.y)) * 0.15;
-    color = mix(color, blur, 0.9);
   }
 
   // The wavefront is a distortion, not a drawn ring: no border graphic.

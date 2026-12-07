@@ -434,7 +434,6 @@ export class StartupScene {
         uExposure: { value: 0.86 },
         uBloomStrength: { value: 0.7 },
         uTrailStrength: { value: 0 },
-        uSoftFocus: { value: 1 },
         uStage: { value: 0 },
         uDebugMode: { value: 0 },
         uFlash: { value: 0 },
@@ -853,6 +852,8 @@ export class StartupScene {
     this.paused = true
     this.stopLoop()
     this.elapsed = clamp(ms, 0, INTRO_DURATION_MS)
+    // Replaying the collision in the inspector must replay its sound too.
+    this.impactSoundPlayed = false
     this.clearTrails()
 
     if (preRoll) {
@@ -1059,12 +1060,7 @@ export class StartupScene {
       rig.glow.position.copy(this.scratchPosition)
       this.glyphPositions[i].copy(this.scratchPosition)
 
-      if (timeMs < 2100) {
-        rig.mesh.quaternion.copy(rig.homeQuaternion)
-        if (orientationBlend > 0.0001) {
-          rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
-        }
-      } else {
+      if (timeMs >= 2100) {
         // Playful banking around the hop direction, never a full tumble.
         const depthBias = 1.55 + Math.abs(rig.tangent.z) * 2.1
         const yaw = clamp(Math.atan2(rig.tangent.x, depthBias) * 0.12, -0.06, 0.06)
@@ -1076,10 +1072,10 @@ export class StartupScene {
 
         this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
         this.scratchQuaternion.setFromEuler(this.scratchEuler)
-        rig.mesh.quaternion.copy(rig.homeQuaternion)
-        if (orientationBlend > 0.0001) {
-          rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
-        }
+      }
+      rig.mesh.quaternion.copy(rig.homeQuaternion)
+      if (orientationBlend > 0.0001) {
+        rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
       }
       rig.glow.quaternion.copy(rig.mesh.quaternion)
 
@@ -1227,7 +1223,6 @@ export class StartupScene {
     composite.uExposure.value = state.exposure
     composite.uBloomStrength.value = state.bloom * 0.3 * this.bloomScale
     composite.uTrailStrength.value = state.trail * 0.2 * this.trailScale
-    composite.uSoftFocus.value = state.softFocus
     composite.uStage.value = state.stage
     composite.uFlash.value = state.flash
     composite.uHeat.value = this.heatUniforms
