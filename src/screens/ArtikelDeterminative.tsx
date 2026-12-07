@@ -234,8 +234,9 @@ export function ArtikelDeterminative() {
                 <h3>أدوات الاستفهام</h3>
                 <p>
                   welcher وwas für ein تسبقان اسماً في السؤال: welcher Film؟
-                  / was für ein Buch؟ وحدهما تصبح welcher ضميراً، وwas für ein
-                  يبقى أداة قبل اسم. التفاصيل في عائلة الاستفهام.
+                  / was für ein Buch؟ وwelcher وحده ضمير. أما was für einer/eins
+                  فيمكن أن يقف ضميراً أيضاً، بينما يبقى was für ein أداة قبل
+                  الاسم. التفاصيل في عائلة الاستفهام.
                 </p>
               </article>
               <article className="art-family">

@@ -18,7 +18,7 @@ export const DEMONSTRATIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير الإشاري المنفصل يقع في موضع الاسم: Der ist neu. / Ich nehme den. / Mit dem arbeite ich. أداة الإشارة تسبق الاسم مباشرة: dieser Mann. لا تجمع بين الأداة والضمير المنفصل في البنية نفسها.',
   determinerBoundary:
-    'der/dieser/jener قبل الاسم أداة تحديد، ووحدها ضمير. جداول أدوات الإشارة قبل الاسم في Artikel & Determinative؛ هنا الضمائر المنفصلة.',
+    'der/dieser/jener قبل الاسم أداة تحديد، ووحدها ضمير. قواعد أدوات الإشارة قبل الاسم وحدودها مع أداة التعريف موضحة في Artikel & Determinative؛ هنا الضمائر المنفصلة.',
   forms: [
     'der',
     'die',
@@ -262,7 +262,7 @@ export const DEMONSTRATIVE_PRONOUN: PronounCategory = {
     { kind: 'possessive', reason: 'كلاهما يواجه الحد بين الأداة قبل الاسم والضمير المنفصل.' },
   ],
   articleLink:
-    'أدوات الإشارة قبل الاسم (dieser Mann, der Mann) وجداولها في Artikel & Determinative. هنا الضمائر الإشارية المنفصلة.',
+    'أدوات الإشارة قبل الاسم (dieser Mann, der Mann) تأخذ نهايات أداة التعريف. جدول أداة التعريف المرجعي في Artikel & Determinative؛ هنا الضمائر الإشارية المنفصلة.',
 }
 
 export const RELATIVE_PRONOUN: PronounCategory = {
@@ -407,7 +407,7 @@ export const RELATIVE_PRONOUN: PronounCategory = {
     },
     {
       de: 'Die Kinder, deren Eltern arbeiten, sind bei der Oma.',
-      ar: 'الأطفال الذين يعمل والداهم عند الجدة.',
+      ar: 'الأطفال الذين يعمل والداهم موجودون عند الجدة.',
       focus: 'deren للجمع؛ لو كان المرجع مفرداً مذكراً لكان dessen.',
     },
     {
@@ -528,7 +528,7 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير الاستفهامي أول السؤال عادةً. إذا كان مع حرف جر، يتقدم الحرف: Mit wem…؟ / Für wen…؟ ومع was تندمج بعض حروف الجر: womit، worüber، woran. لا تضع الضمير في نهاية السؤال.',
   determinerBoundary:
-    'welcher وwas für ein قبل الاسم أداتا استفهام، وwelcher وحده ضمير. جداول الأدوات والفرق بينها وبين الضمير في Artikel & Determinative.',
+    'welcher وwas für ein قبل الاسم أداتا استفهام، وwelcher وحده ضمير. الفرق بين الأداة والضمير موضح في Artikel & Determinative؛ هنا الضمائر الاستفهامية.',
   forms: [
     'wer',
     'wen',
@@ -631,7 +631,7 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
     },
     {
       de: 'Wessen Buch ist das?',
-      ar: 'كتاب من هذا؟',
+      ar: 'كتابُ مَن هذا؟',
       focus: 'wessen Genitiv يسأل عن المالك؛ يتبعه الاسم المملوك.',
     },
     {
@@ -679,7 +679,7 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
       diff: 'wessen استفهامية تسأل «لمن؟». dessen/deren موصولة تحمل الملكية داخل جملة موصولة. wessen تفتح سؤالاً، وdessen/deren تعودان على مرجع سابق.',
       example: {
         de: 'Wessen Auto ist das? / Der Mann, dessen Auto das ist…',
-        ar: 'سيارة من هذه؟ / الرجل الذي هذه سيارته…',
+        ar: 'سيارة مَن هذه؟ / الرجل الذي سيارته هذه…',
         focus: 'سؤال عن المالك مقابل ربط ملكية بمرجع.',
       },
     },
@@ -721,5 +721,5 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
     { kind: 'demonstrative', reason: 'welcher يشارك أدوات الإشارة في الاختيار من مجموعة.' },
   ],
   articleLink:
-    'welcher وwas für ein قبل الاسم أداتا استفهام؛ الفرق بين الأداة والضمير وجداول الأدوات في Artikel & Determinative.',
+    'welcher وwas für ein قبل الاسم أداتا استفهام؛ الفرق بين الأداة والضمير في Artikel & Determinative. هنا الضمائر الاستفهامية.',
 }

@@ -216,8 +216,9 @@ export function PronomenGuide({ onBack, onOpen }: Props) {
                 <span className="pron-trio-tag">man</span>
                 <h3>يعمّم الفاعل</h3>
                 <p>
-                  man لا تخاطب أحداً بعينه، وتأخذ فعل الثالث المفرد. لا تصلح
-                  مفعولاً ولا بعد حرف جر؛ للمفعول استخدم jemanden.
+                  man لا تخاطب أحداً بعينه، وتأخذ فعل الثالث المفرد. صيغة man
+                  نفسها لا تقع مفعولاً ولا بعد حرف جر؛ للمفعول العام استخدم
+                  einen/einem، ولشخص غير محدد jemanden/jemandem.
                 </p>
                 <p className="pron-trio-de" dir="ltr" lang="de">
                   Man kann hier gut essen.

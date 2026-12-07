@@ -139,7 +139,7 @@ export const PERSONAL_PRONOUN: PronounCategory = {
     {
       de: 'Kommen Sie morgen?',
       ar: 'هل تحضرون غداً؟',
-      focus: 'Sie كبيرة = مخاطبة رسمية؛ الفعل kommt بصيغة الجمع، وتصلح لمفرد أو جمع.',
+      focus: 'Sie كبيرة = مخاطبة رسمية؛ الفعل kommen بصيغة الجمع، وتصلح لمفرد أو جمع.',
     },
     {
       de: 'Das Buch ist neu. Ich habe es gestern gekauft.',
@@ -228,7 +228,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير المنفصل يقف وحده ولا يتبعه اسم. إذا تبعه اسم فهو أداة ملكية (Possessivartikel) وتأخذ نهايات ein-words. لا تخلط بين «هذا كتابي» (Das ist mein Buch) و«هذا لي/كتابي» (Das ist meiner).',
   determinerBoundary:
-    'هذه الصفحة تملك الضمير المنفصل. جداول أداة الملكية قبل الاسم ونهايات ein-words تبقى في قسم Artikel & Determinative، حتى لا يتكرر الجدول نفسه في مكانين.',
+    'هذه الصفحة تملك الضمير المنفصل. أداة الملكية قبل الاسم ونهايات ein-words تبقى في قسم Artikel & Determinative، حتى لا يتكرر الجدول نفسه في مكانين.',
   forms: [
     'mein',
     'meine',
@@ -270,8 +270,9 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
     'euren',
     'eurem',
     'eurer',
+    'euerer',
     'eures',
-    'eures',
+    'eueres',
     'Ihr',
     'Ihre',
     'Ihren',
@@ -412,8 +413,8 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
       other: 'mein / meiner / meins',
       diff: 'mein قبل اسم مذكر أو محايد في Nominativ؛ meiner ضمير منفصل مذكر؛ meins ضمير منفصل محايد شائع. الشكل يتبع الشيء المملوك، والمعنى يتبع المالك.',
       example: {
-        de: 'Mein Hund ist alt; meiner ist noch älter. Mein Buch ist neu; meins ist das größte.',
-        ar: 'كلبي عجوز، وكلبي أقدم. كتابي جديد، وكتابي هو الأكبر.',
+        de: 'Mein Hund ist alt; meiner ist noch älter. Mein Buch ist neu; meins ist das neueste.',
+        ar: 'كلبي عجوز، وكلبي أقدم. كتابي جديد، وكتابي هو الأحدث.',
         focus: 'الجذر واحد mein-، والاسم المملوك يغيّر النهاية والضمير.',
       },
     },
@@ -438,9 +439,9 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
   ],
   mistakes: [
     {
-      wrong: 'Das ist meinem Bruder.',
+      wrong: 'Das ist meinen Bruder.',
       right: 'Das ist mein Bruder.',
-      why: 'وظيفة الخبر هنا Nominativ، والاسم مذكر؛ meinem حالة Dativ ولا تصلح هنا.',
+      why: 'وظيفة الخبر هنا Nominativ، والاسم مذكر؛ meinen حالة Akkusativ ولا تصلح هنا.',
     },
     {
       wrong: 'Ich helfe meinen Bruder.',
@@ -464,7 +465,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
     { kind: 'interrogative', reason: 'wessen يسأل عن المالك، وwelcher يختار من مجموعة.' },
   ],
   articleLink:
-    'أداة الملكية قبل الاسم (mein Bruder) ونهايات ein-words وجدولها الكامل في Artikel & Determinative. هنا الضمير المنفصل فقط.',
+    'أداة الملكية قبل الاسم (mein Bruder) ونهايات ein-words في Artikel & Determinative. هنا الضمير المنفصل فقط، بلا جدول أداة مكرر.',
 }
 
 export const REFLEXIVE_PRONOUN: PronounCategory = {
@@ -479,7 +480,7 @@ export const REFLEXIVE_PRONOUN: PronounCategory = {
   intro:
     'الضمير الانعكاسي يشبه المرآة: من يقوم بالفعل هو من يقع عليه. لكن المرآة قد تكون مباشرة (Ich wasche mich) أو غير مباشرة (Ich wasche mir die Hände). الفرق بين mich وmir ليس أسلوباً؛ إنه فرق بين مفعولين.',
   caseLogic:
-    'اختر Akkusativ إذا كان الفعل يحتاج مفعولاً مباشراً يعود على الفاعل: sich waschen, sich freuen, sich erinnern. اختر Dativ إذا كان هناك مفعول مباشر آخر، أو كان الفعل يتطلب Dativ: Ich wasche mir die Hände، Ich sehe mir den Film an. بعض الأفعال تطلب Dativ فقط: helfen (ولكنه ليس انعكاسياً بالضرورة)، danken، folgen.',
+    'اختر Akkusativ إذا كان الفعل يحتاج مفعولاً مباشراً يعود على الفاعل: sich waschen, sich freuen, sich erinnern. اختر Dativ إذا كان هناك مفعول مباشر آخر: Ich wasche mir die Hände، Ich sehe mir den Film an. لا تخلط بين Dativ الانعكاسي وDativ المفعول العادي في أفعال مثل helfen وdanken.',
   agreement:
     'الصيغة تتبع الشخص والعدد: mich/dich/sich/uns/euch/sich. الغائب المفرد والجمع والمخاطب الرسمي يشتركون في sich؛ لذلك لا يظهر جنس الفاعل في الضمير نفسه.',
   position:
@@ -556,7 +557,7 @@ export const REFLEXIVE_PRONOUN: PronounCategory = {
   contrasts: [
     {
       other: 'mich / mir',
-      diff: 'mich مفعول مباشر، وmir مفعول غير مباشر. مع أعضاء الجسم والممتلكات نستخدم غالباً mir + أداة التعريف بدل ضمير الملكية: Ich wasche mir die Hände، لا Ich wasche meine Hände.',
+      diff: 'mich مفعول مباشر، وmir مفعول غير مباشر. مع أعضاء الجسم نستخدم غالباً mir + أداة التعريف: Ich wasche mir die Hände. وIch wasche meine Hände صحيحة أيضاً، لكن التركيب الأول أكثر طبيعية هنا.',
       example: {
         de: 'Ich wasche mich. / Ich wasche mir das Gesicht.',
         ar: 'أغسل نفسي. / أغسل وجهي.',
