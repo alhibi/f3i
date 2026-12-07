@@ -190,7 +190,7 @@ export const VERKNUEPFUNG_ADVERBIEN: Adverb[] = [
     scope:
       'شرط سلبي («وإلا»)، أو حال بديل («عدا ذلك»)، أو عادة («عادةً»).',
     cohesion:
-      'sonst تربط جملتين بعلاقة «إن لم يحدث الأول، يحدث الثاني». لا تخلطها بـoder الحرف العاطف.',
+      'sonst تربط جملتين بعلاقة «إن لم يحدث الأول، يحدث الثاني». لا تخلطها بـoder حرف العطف.',
     note: 'sonst يمكن أن تعني «عادةً» أيضًا: Sonst trinke ich Kaffee, heute Tee.',
     senses: [
       s(

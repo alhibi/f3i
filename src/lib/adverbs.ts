@@ -37,7 +37,7 @@ export const ADVERB_GROUP_META: Record<
     de: 'Art und Weise',
     title: 'ظروف الطريقة',
     short: 'طريقة',
-    sub: 'تجيب عن «كيف؟» أو «بأي وسيلة؟»، وتشمل gern وschnell، أي الصفة التي تعمل ظرفًا بلا تصريف.',
+    sub: 'تجيب عن «كيف؟» أو «بأي وسيلة؟»، وتشمل gern، وschnell التي أصلها صفة تعمل ظرفًا بلا تصريف.',
   },
   frequency: {
     de: 'Häufigkeit',
@@ -86,6 +86,9 @@ export function wordClassLabel(adverb: Adverb): string {
 
 export function wordClassNote(adverb: Adverb): string {
   if (adverb.wordClass === 'adjective-adverb') {
+    if (adverb.group === 'sentence') {
+      return 'صفة تُستعمل ظرف جملة: تتصرف إذا وصفت اسمًا، وتؤطر المعلومة كلها بلا تصريف.'
+    }
     return 'أصلها صفة: تتصرف إذا وصفت اسمًا، وتبقى بلا تصريف إذا عدّلت فعلًا أو صفة.'
   }
   if (adverb.group === 'pronominal') {

@@ -78,7 +78,7 @@ export const ORT_ADVERBIEN: Adverb[] = [
         'هناك البعيد',
         'an jenem Ort',
         'Dort steht ein altes Haus.',
-        'هناك يقف بيت قديم.',
+        'هناك بيت قديم.',
       ),
       s(
         'هناك، في تلك النقطة',
@@ -229,7 +229,7 @@ export const ORT_ADVERBIEN: Adverb[] = [
     semantic:
       'تشير إلى شمول المكان أو انتشار الشيء في كل الأماكن، وقد تتسع مجازًا إلى كل المجالات.',
     syntax:
-      'ظرف مكان أصلي لا يُقارن. يدل على كمية مكانية شاملة، لا على مكان واحد.',
+      'ظرف مكان أصلي لا يُقارن. يدل على شمول مكاني، لا على مكان واحد.',
     position:
       'في Mittelfeld شائع: Ich habe überall gesucht. أو في Vorfeld: Überall lagen Blätter.',
     scope:

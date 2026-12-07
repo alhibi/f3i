@@ -15,7 +15,7 @@ export const ART_ADVERBIEN: Adverb[] = [
     syntax:
       'ظرف طريقة أصلي، غير قابل للوصف الاسمي. له درجات شاذة: gern – lieber – am liebsten.',
     position:
-      'في Mittelfeld بعد الفعل والضمائر: Ich trinke gern Tee. لا تفتح الجملة عادةً في الأسلوب المحايد.',
+      'في Mittelfeld بعد الفعل والضمائر: Ich trinke gern Tee. ويمكن أن تفتح الجملة لتركيز الميل: Gern trinke ich Tee.',
     scope:
       'تعدّل الفعل أو الجملة: «أحب أن أفعل». مع gern haben تعني «يحب شخصًا» لا «يفعل شيئًا بسرور».',
     note: 'gern صيغة مختصرة شائعة، وgerne بديل مكافئ. لا توجد صيغة «am gernsten».',
