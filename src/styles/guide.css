@@ -10,6 +10,7 @@
   justify-content: center;
   gap: 7px;
   width: fit-content;
+  min-height: 44px;
   margin: 3px auto 18px;
   padding: 8px 13px;
   border: 1px solid var(--line);

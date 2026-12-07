@@ -60,7 +60,8 @@ export function InstallHelp({ open, onClose, ios }: Props) {
             </li>
           </ol>
         ) : (
-          <ol className="install-steps">
+          <>
+            <ol className="install-steps">
             <li>
               <span className="step-num">١</span>
               <div>
@@ -84,7 +85,13 @@ export function InstallHelp({ open, onClose, ios }: Props) {
                 <p>ستجد f3i بعدها بين تطبيقات هاتفك، جاهزًا للفتح.</p>
               </div>
             </li>
-          </ol>
+            </ol>
+            <p className="install-platform-note">
+              في Chrome على أندرويد قد يظهر زر «تثبيت» في شريط العنوان، أو تجد
+              الخيار في قائمة <bdi>⋮</bdi> باسم «تثبيت التطبيق» أو «إضافة إلى
+              الشاشة الرئيسية».
+            </p>
+          </>
         )}
 
         <div className="install-benefits">
