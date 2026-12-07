@@ -39,7 +39,7 @@ export class IntroAudio {
 
     const now = context.currentTime
     const master = context.createGain()
-    master.gain.value = 0.52
+    master.gain.value = 0.7
     master.connect(context.destination)
 
     // Body: a soft low thump that falls away quickly.

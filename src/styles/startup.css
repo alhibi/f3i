@@ -52,16 +52,33 @@
   left: 50%;
   bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
-  transform: translateX(-50%);
-  color: rgba(23, 19, 15, 0.58);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 13px 0 11px;
+  border: 1px solid rgba(164, 127, 69, 0.32);
+  border-radius: 999px;
+  background: rgba(243, 237, 226, 0.78);
+  box-shadow: 0 6px 18px rgba(51, 37, 27, 0.06);
+  color: rgba(23, 19, 15, 0.7);
   font-family: var(--font-ar);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  backdrop-filter: blur(10px) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
-  animation: intro-audio-in 420ms 1.65s ease forwards;
+  animation: intro-audio-in 460ms 1.25s ease forwards;
+}
+
+.intro-audio-hint svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.82;
 }
 
 .intro.audio-ready .intro-audio-hint,
@@ -72,11 +89,15 @@
 }
 
 @keyframes intro-audio-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(3px);
+  }
   to {
     opacity: 0.92;
+    transform: translateX(-50%) translateY(0);
   }
 }
-
 
 .intro-skip {
   position: absolute;

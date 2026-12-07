@@ -127,6 +127,12 @@
           window.location.replace(target)
         }
         navigator.serviceWorker.addEventListener('controllerchange', function () {
+          // Keep the paused timeline inspector stable during QA.
+          try {
+            if (new URLSearchParams(window.location.search).get('introDebug') === '1') return
+          } catch (error) {
+            /* malformed URL */
+          }
           var root = document.documentElement
           if (!root.classList.contains('intro-active')) {
             reload()

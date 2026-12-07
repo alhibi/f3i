@@ -13,7 +13,6 @@ export type IntroState = {
   ambient: number
   exposure: number
   bloom: number
-  softFocus: number
   trail: number
 
   revealF: number
@@ -76,7 +75,6 @@ export function createIntroState(): IntroState {
     ambient: 0.94,
     exposure: 1.0,
     bloom: 0.45,
-    softFocus: 0,
     trail: 0,
 
     revealF: 0,

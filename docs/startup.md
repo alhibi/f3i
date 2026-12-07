@@ -64,7 +64,7 @@ The environment shader has two complete worlds and a `uStage` crossfade. The pap
 
 ### Sound
 
-`audio.ts` synthesises a short wooden thump, a filtered paper crackle, and two quiet copper partials at 3900 ms. Browsers block audio without a gesture, so the context is armed at scene creation and resumed on the first `pointerdown` or `keydown`; if there is no interaction the impact is silent and the visual is unaffected. The sound is deliberately quiet and has no UI toggle or external asset.
+`audio.ts` synthesises a short wooden thump, a filtered paper crackle, and two quiet copper partials at 3900 ms. Browsers block audio without a gesture, so the context is armed at scene creation and resumed on the first `pointerdown` or `keydown`. A small ink-and-copper speaker pill (“اضغط للصوت”) fades in at 1.25 s above the skip control and disappears once audio is unlocked or the dark stage begins; the whole screen is the tap target, so the pill never traps the gesture. If there is no interaction the impact is silent and the visual is unaffected. The sound has no external asset and no persistent toggle.
 
 ### Aperture and DOM reveal
 
