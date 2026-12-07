@@ -115,7 +115,7 @@ export const ADVERBIAL_CONJUNCTIONS: Conjunction[] = [
       },
       {
         other: 'obwohl',
-        diff: 'obwohl تابعة؛ dennoch ظرف مستقل. لا تجمع بين obwohl وdennoch في الجملة نفسها.',
+        diff: 'obwohl تابعة؛ dennoch ظرف مستقل. ويمكن أن يرد dennoch في الرئيسية مع جملة obwohl للتوكيد: Obwohl es regnete, gingen wir dennoch spazieren.',
       },
     ],
     mistakes: [

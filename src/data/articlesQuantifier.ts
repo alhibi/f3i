@@ -230,13 +230,13 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
   level: 'A2',
   gloss: 'jeder، alle، beide، einige، mehrere: تحدد كمية أو توزيعاً قبل الاسم.',
   job: 'تحدد كمياً غير دقيق: كل فرد على حدة، أو الجميع، أو الاثنين، أو بعضاً، أو عدة. وهي تحمل الحالة مثل أي أداة، وتصبح شبه صفة إذا سبقها تعريف: die vielen Leute.',
-  core: 'jeder للمفرد فقط؛ alle وbeide وeinige وmehrere للجمع فقط. كلها تأخذ نهايات der-words عندما تسبق الاسم، وتأخذ النهاية الضعيفة إذا سبقها تعريف.',
+  core: 'jeder للمفرد فقط، وbeide/einige/mehrere للجمع. alle للجمع في الأصل، لكنها تلزم المفرد مع اسم غير معدود أو مجرد في تراكيب فصيحة: aller Wein، alle Geduld. كلها تأخذ نهايات der-words عندما تسبق الاسم، وتأخذ النهاية الضعيفة إذا سبقها تعريف.',
   intro:
     'أدوات الكمية ليست كلها من النوع نفسه. jeder توزّع على الأفراد وتلزم المفرد: jeder Tag. alle تجمع الجمع: alle Tage. beide تختص بالاثنين، وeinige/mehrere لا تحدد عدداً دقيقاً. اختيار المفرد أو الجمع هو أول قرار، ويأتي قبل الإعراب.',
   caseLogic:
     'jeder: jeden/jedem/jedes. alle: alle/allen/aller. beide: beide/beiden/beider. einige/mehrere/viele/wenige: einige/einigen/einiger. الحالة من وظيفة العبارة الاسمية في الجملة، لا من الكلمة نفسها.',
   agreement:
-    'jeder مفرد دائماً، ويأخذ جنس الاسم: jeder Mann/jede Frau/jedes Kind. alle وbeide وeinige وmehrere جمع دائماً. alle وbeide يمكن أن يسبقهما تعريف: die beiden Kinder، all die Leute. أما einige/mehrere فلا تأتي بعد تعريف بالمعنى نفسه.',
+    'jeder مفرد دائماً، ويأخذ جنس الاسم: jeder Mann/jede Frau/jedes Kind. alle وbeide وeinige وmehrere جمع في الاستعمال العادي، ويأتي قبلها تعريف فيصيران شبه صفة: die beiden Kinder، all die Leute. وتلزم alle المفرد مع غير المعدود: aller Wein. أما einige/mehrere فلا تأتي بعد تعريف بالمعنى نفسه.',
   position:
     'قبل الاسم: jeder Student. ومع الصفة: jeder gute Student (نهاية ضعيفة). بعد تعريف: die beiden kleinen Kinder، وفي هذه الحالة تعمل beide شبه صفة لا أداة.',
   use:
@@ -290,11 +290,11 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
     },
     {
       id: 'quantifier-alle-beide',
-      title: 'alle وbeide: الجمع فقط',
+      title: 'alle وbeide: الجمع في الاستعمال العادي',
       de: 'alle und beide',
       columns: ['الحالة', 'alle', 'beide', 'مثال'],
       note:
-        'alle وbeide جمعان دائماً. Dativen allen/beiden، وGenitiv aller/beider. مع تعريف قبلهما تصبحان شبه صفة: die beiden Kinder، all die Leute (لا alle die Leute في الأسلوب الفصيح).',
+        'alle وbeide جمعان في الاستعمال العادي. Dativ allen/beiden، وGenitiv aller/beider. مع تعريف قبلهما تصبحان شبه صفة: die beiden Kinder، all die Leute (all بلا نهاية قبل أداة التعريف). وتأتي alle مع مفرد غير معدود في تراكيب فصيحة: aller Wein، alle Geduld.',
       rows: [
         {
           label: 'Nominativ',
@@ -451,7 +451,7 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
       diff: 'beide وحدها أداة كمية، وdie beiden تركيب معرفة يؤكد الاثنين المعروفين. كلاهما صحيح، لكن الثاني أكثر تحديداً.',
       example: {
         de: 'Beide Kinder kommen. / Die beiden Kinder kommen.',
-        ar: 'الطفلان كلاهما يأتيان. / الطفلان المعروفان يأتيان.',
+        ar: 'الطفلان يأتيان كلاهما. / الطفلان المعروفان يأتيان.',
         focus: 'التعريف يضيف معرفة سابقة، لا عدداً جديداً.',
       },
     },
@@ -492,7 +492,7 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
     {
       wrong: 'Alle Kind spielt.',
       right: 'Alle Kinder spielen.',
-      why: 'alle لا تأتي إلا مع الجمع، والفعل يجب أن يطابق الجمع.',
+      why: 'مع الاسم المعدود تأتي alle مع الجمع ويطابقه الفعل؛ أما غير المعدود فيأتي مفردًا في تراكيب فصيحة: aller Wein، alle Geduld.',
     },
     {
       wrong: 'Beide Hand war kalt.',

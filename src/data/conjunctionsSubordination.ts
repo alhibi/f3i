@@ -111,7 +111,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     contrasts: [
       {
         other: 'trotzdem',
-        diff: 'obwohl تابعة تُخضع الفعل؛ trotzdem ظرف ربط يعلن التنازل ويأتي بعده الفعل ثانيًا. لا تجمعهما في الجملة نفسها.',
+        diff: 'obwohl تبدأ جملة تابعة بفعل نهائي؛ trotzdem ظرف في الرئيسية وقد يقع بعد الفعل: Obwohl es regnet, gehen wir trotzdem.',
       },
       {
         other: 'obgleich',
@@ -120,9 +120,9 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     ],
     mistakes: [
       {
-        wrong: 'Obwohl es regnet, trotzdem gehen wir spazieren.',
+        wrong: 'Obwohl es regnet, wir gehen spazieren.',
         right: 'Obwohl es regnet, gehen wir spazieren.',
-        why: 'obwohl تضمّن معنى التنازل، فلا حاجة إلى trotzdem في الجملة الرئيسية. الجمع بينهما خطأ شائع.',
+        why: 'في هذا الترتيب تأتي التابعة أولًا فيتبعها فعل الرئيسية. يجوز توكيد التنازل داخل الرئيسية: Obwohl es regnet, gehen wir trotzdem spazieren.',
       },
     ],
     note: 'إذا أردت إبراز التنازل في جملتين مستقلتين، استخدم trotzdem وحده: Es regnet, trotzdem gehen wir spazieren.',
@@ -352,7 +352,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     relation: 'final',
     level: 'A2',
     gloss: 'كي: غرض بفاعلين مختلفين',
-    job: 'تفتح جملة غرضية تُبيّن الهدف من الفعل الرئيسي، عندما يكون فاعل الجملتين مختلفين.',
+    job: 'تفتح جملة غرضية تُبيّن الهدف من الفعل الرئيسي، وغالبًا حين يختلف فاعل الجملتين أو لا يمكن استخدام المصدر.',
     logic: 'علاقة غرض: الجملة التابعة تجيب عن «لماذا؟» بمعنى القصد والهدف.',
     order: 'الفعل المصرّف في نهاية الجملة التابعة: ..., damit du mich verstehst. وإذا تقدمت، يأتي فعل الرئيسية ثانيًا.',
     punctuation: 'فاصلة بين الجملتين. وإذا وقعت الجملة الغرضية أولًا، فاصلة بعدها.',
@@ -371,7 +371,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     contrasts: [
       {
         other: 'um … zu',
-        diff: 'إذا اتحد الفاعلان، استخدم um … zu بدل damit: Ich spreche langsam, um verstanden zu werden. مع فاعلين مختلفين يبقى damit.',
+        diff: 'مع الفاعل نفسه يُفضَّل um … zu، ويجوز damit أيضًا: Ich spreche langsam, um verstanden zu werden. مع فاعلين مختلفين يلزم damit.',
         example: {
           de: 'Ich lerne Deutsch, um in Berlin zu arbeiten.',
           ar: 'أتعلم الألمانية كي أعمل في برلين.',
@@ -390,7 +390,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
         why: 'damit تابعة، فالفعل المصرّف في نهاية الجملة والمفعول قبله.',
       },
     ],
-    note: 'القاعدة العملية: فاعل واحد ← um … zu؛ فاعلان مختلفان ← damit. وdamit الظرفية لا تخلط بأداة الربط.',
+    note: 'القاعدة العملية: مع الفاعل نفسه يُفضَّل um … zu ويجوز damit؛ ومع اختلاف الفاعلين يلزم damit. وdamit الظرفية لا تخلط بأداة الربط.',
   },
   {
     id: 'sodass',
@@ -943,7 +943,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
       {
         wrong: 'Er tut, als ob er ist krank.',
         right: 'Er tut, als ob er krank wäre.',
-        why: 'als ob تفترض غير الواقع، فتأخذ Konjunktiv II، والفعل المصرّف في النهاية.',
+        why: 'في المقارنة الافتراضية يأتي الفعل في النهاية، ويشيع Konjunktiv II؛ ويجوز أيضًا Konjunktiv I.',
       },
     ],
     note: 'الفرق بين als ob وals: als ob يفتح جملة بفعل في النهاية؛ als + Konjunktiv II يعطي ترتيبًا ثانيًا. كلاهما يفترض غير الواقع.',

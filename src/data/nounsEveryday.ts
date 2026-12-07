@@ -214,7 +214,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Miete des Zimmers ist fair.',
         ar: 'إيجار الغرفة معقول.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -301,7 +301,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
       { de: 'der Schlüssel zum Erfolg', ar: 'مفتاح النجاح' },
     ],
     derivations: [
-      { de: 'aufschließen', ar: 'يفتح بالقفل', kind: 'فعل' },
+      { de: 'aufschließen', ar: 'يفتح بالمفتاح', kind: 'فعل' },
       { de: 'der Schlüsselbund', ar: 'حلقة المفاتيح', kind: 'اسم مركب' },
       { de: 'schlüssig', ar: 'محكم ومقنع', kind: 'صفة' },
     ],
@@ -548,7 +548,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Kosten des Einkaufs trägt die Firma.',
         ar: 'الشركة تتحمل تكاليف الشراء.',
-        sense: 3,
+        sense: 1,
       },
     ],
     collocations: [
@@ -564,7 +564,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
     confusions: [
       {
         other: 'der Kauf',
-        diff: 'عملية شراء واحدة أو عقد بيع، لا التسوق كله.',
+        diff: 'عملية شراء واحدة أو الشراء عمومًا، لا التسوق كله.',
       },
       {
         other: 'das Geschäft',
@@ -728,7 +728,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         other: 'das Gleis',
-        diff: 'سكة أو رصيف القطار، لا المحطة كلها.',
+        diff: 'مسار القطار على السكة، لا المحطة كلها؛ رصيف المحطة اسمه Bahnsteig.',
       },
     ],
     mistakes: [
@@ -777,8 +777,8 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Wegen der Verspätung verpasse ich den Anschluss.',
-        ar: 'بسبب التأخير يفوتني القطار الموصل.',
+        de: 'Mit dieser Verspätung verpasse ich den Anschluss.',
+        ar: 'مع هذا التأخير يفوتني القطار الموصل.',
         sense: 1,
       },
       {
@@ -1033,7 +1033,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
       { de: 'Mahlzeit!', ar: 'تحية وقت الغداء' },
     ],
     derivations: [
-      { de: 'das Essen', ar: 'الطعام', kind: 'اسم' },
+      { de: 'das Mahl', ar: 'مأدبة أو وجبة فصيحة', kind: 'اسم' },
       { de: 'die Hauptmahlzeit', ar: 'الوجبة الرئيسية', kind: 'اسم مركب' },
       { de: 'die Zwischenmahlzeit', ar: 'وجبة خفيفة', kind: 'اسم مركب' },
     ],
@@ -1420,7 +1420,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Im Schrank liegen die Handtücher.',
         ar: 'المناشف في الخزانة.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',

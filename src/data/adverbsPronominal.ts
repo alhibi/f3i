@@ -234,7 +234,7 @@ export const PRONOMINAL_ADVERBIEN: Adverb[] = [
         'حول ماذا، لموضوع كتاب أو بحث',
         'mit welchem Inhalt',
         'Worüber handelt das Buch?',
-        'عمّ يتناول الكتاب؟',
+        'ما موضوع الكتاب؟',
       ),
       s(
         'بسبب ماذا، لموقف',

@@ -18,7 +18,7 @@ export const GRAD_ADVERBIEN: Adverb[] = [
       'قبل الصفة أو الظرف: sehr gut. بعد الفعل: Ich freue mich sehr. لا تبدأ الجملة عادةً.',
     scope:
       'شدة الصفة أو الفعل، لا كمية الاسم. مع الاسم نستخدم viel.',
-    note: 'sehr لا تصلح لكل فعل: «Ich sehr mag» خطأ. مع الأفعال العادية تحتاج ظرفًا آخر أو صياغة مختلفة.',
+    note: 'يمكن أن تعدّل sehr أفعالًا مثل mögen وsich freuen: Ich mag das sehr. موضع الظرف والفعل يتبع ترتيب الجملة.',
     senses: [
       s(
         'جدًا مع الصفة',

@@ -27,7 +27,7 @@ export const DEFINITE_ARTICLE: ArticleCategory = {
     'dem',
     'des',
     'die',
-    'denen',
+    'den',
     'der',
   ],
   tables: [
@@ -198,7 +198,7 @@ export const INDEFINITE_ARTICLE: ArticleCategory = {
   level: 'A1',
   gloss: 'ein/eine: تُدخل شيئاً غير محدد في الكلام، أو تعني «واحد من نوعه».',
   job: 'تقدّم اسماً جديداً لم يذكره المستمع من قبل، أو فرداً واحداً من فئة. لا جمع لها: في الجمع إما أن يقف الاسم بلا أداة (Äpfel)، أو تأخذ أداة نفي/ملكية (keine Äpfel، meine Äpfel).',
-  core: 'ein يحمل علامة الجنس في Nominativ المذكر والمحايد فقط، ولا يحملها في Akkusativ المحايد؛ هناك تنتقل العلامة إلى الصفة: ein guter Wein، ein gutes Bier.',
+  core: 'ein لا يحمل نهاية في Nominativ المذكر والمحايد ولا في Akkusativ المحايد؛ لذلك لا يكشف الجنس وحده في هذه الخانات، بل تعمل الصفة عملها: ein guter Wein، ein gutes Bier. أما المؤنث فتظهر فيه النهاية: eine Stadt.',
   intro:
     'ein ليس «واحداً» فقط، بل هو الأداة التي تفتح اسماً جديداً. لذلك أول ذكر للاسم يأخذ ein، والذكر التالي يأخذ der: Ein Mann kommt. Der Mann trägt einen Hut. هذا الانتقال من التنكير إلى التعريف هو جوهر استعماله.',
   caseLogic:
@@ -293,7 +293,7 @@ export const INDEFINITE_ARTICLE: ArticleCategory = {
     },
     {
       de: 'Es gibt einen Park in der Nähe.',
-      ar: 'هناك حديقة قريبة.',
+      ar: 'هناك منتزه قريب.',
       focus: 'es gibt يطلب Akkusativ، وPark مذكر: einen.',
     },
     {
@@ -395,7 +395,7 @@ export const NEGATIVE_ARTICLE: ArticleCategory = {
   job: 'تنفي ما كان سيأخذ ein أو ما كان سيقف بلا أداة. فلا تقال لاسم معرفة، ولا لفعل أو صفة؛ هناك يأتي nicht. وهي تحمل نهايات ein-words نفسها التي تحملها ein وmein.',
   core: 'اختر kein إذا كان الاسم سيأخذ ein أو لا أداة، وnicht إذا كان الاسم معرفة أو كان النفي للفعل أو الصفة. العبرة بالأداة الأصلية، لا بنوع الجملة.',
   intro:
-    'أكثر خطأ شائع في النفي ليس صيغة kein، بل اختياره في الموضع الخطأ. «Ich habe nicht Zeit» تبدو ترجمة مباشرة لـ«ليست لدي وقت»، لكن الألمانية تريد keine Zeit. السؤال قبل النفي: هل الاسم نكرة؟ إذا نعم، فلا مكان لـnicht.',
+    'أكثر خطأ شائع في النفي ليس صيغة kein، بل اختياره في الموضع الخطأ. «Ich habe nicht Zeit» تبدو ترجمة مباشرة لـ«ليس لديّ وقت»، لكن الألمانية تريد keine Zeit. السؤال قبل النفي: هل الاسم نكرة؟ إذا نعم، فلا مكان لـnicht.',
   caseLogic:
     'keinen للمذكر في Akkusativ، keinem للمذكر والمحايد في Dativ، keines لهما في Genitiv. المؤنث والجمع keine/keiner/keiner. الحالة تأتي من وظيفة الاسم كأي أداة أخرى.',
   agreement:
@@ -472,7 +472,7 @@ export const NEGATIVE_ARTICLE: ArticleCategory = {
     },
     {
       de: 'Ich habe keine Zeit.',
-      ar: 'ليست لدي وقت.',
+      ar: 'ليس لديّ وقت.',
       focus: 'Zeit اسم غير معدود بلا أداة، ونفيه بـkeine لا بـnicht.',
     },
     {
@@ -482,7 +482,7 @@ export const NEGATIVE_ARTICLE: ArticleCategory = {
     },
     {
       de: 'Wir haben keine Kinder.',
-      ar: 'ليست لدينا أطفال.',
+      ar: 'ليس لدينا أطفال.',
       focus: 'الجمع keine هو نفي الجمع بلا أداة.',
     },
     {

@@ -41,6 +41,8 @@ export type BankNoun = {
   arGender: 'm' | 'f'
   /** Human plurals take a masculine plural adjective in Arabic. */
   human?: boolean
+  /** A human too young for an adult-only agreement (Kind, Mädchen). */
+  child?: boolean
 }
 
 export type AdjPair = {
@@ -67,6 +69,18 @@ export type Adjective = {
   sup: string
   /** Arabic positive agreement: masculine, feminine, human plural. */
   arAgree: { m: string; f: string; p: string }
+  /**
+   * Arabic agreement for people when the positive meaning differs from the
+   * general one: jung is «صغير» for things and animals, but «شاب» for adults.
+   * Only used when the bank noun is marked human; children keep arAgree.
+   */
+  arHuman?: { m: string; f: string; p: string }
+  /**
+   * Per-noun Arabic predicate when one German adjective covers two senses:
+   * weit is «بعيد» for a way, but «واسع» for a sea or a landscape. Keyed by
+   * the bank noun, and only used for the positive agreement.
+   */
+  arNoun?: Record<string, string>
   /** Arabic comparative = superlative (the elative), e.g. “أكبر”. */
   compAr: string
   /** Inflection stem when the positive drops letters (teuer → teur). */

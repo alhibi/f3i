@@ -67,8 +67,9 @@ export function PrepositionGuide({ onBack, onOpen }: Props) {
               أين؟ أم إلى أين؟
             </h2>
             <p className="prep-q-lede">
-              لا تسأل عن ترجمة الحرف، بل عن العلاقة: موقع ثابت أم حركة إلى هدف؟
-              السؤال هو الذي يغيّر الحالة.
+              في المعنى المكاني، ميّز بين الموقع (Wo?) والوجهة (Wohin?):
+              الموقع داخل مكان يأخذ Dativ، أما الانتقال إلى هدف أو اتجاه
+              فيأخذ Akkusativ. وقد يفرض الفعل الحالة في التراكيب غير المكانية.
             </p>
             <div className="prep-q-pair">
               <div className="prep-q-side is-wo">

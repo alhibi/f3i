@@ -587,8 +587,8 @@ export const CULTURE_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Brauch wird jedes Jahr im Dorf gefeiert.',
-        ar: 'يُحتفل بهذا التقليد كل عام في القرية.',
+        de: 'Der Brauch wird jedes Jahr im Dorf gepflegt.',
+        ar: 'يُحافظ على هذا التقليد كل عام في القرية.',
         sense: 1,
       },
       {
@@ -744,7 +744,7 @@ export const CULTURE_NOUNS: Noun[] = [
         de: 'Menschen, die eine Veranstaltung verfolgen',
       },
       {
-        ar: 'قراء أو مشاهدة أو جمهور مستهدف',
+        ar: 'قراء أو مشاهدون، أو جمهور مستهدف',
         de: 'Leserschaft, Zielgruppe',
       },
     ],
@@ -922,7 +922,7 @@ export const CULTURE_NOUNS: Noun[] = [
         kasus: 'akk',
         de: 'Sie hat den Einfluss ihrer Familie unterschätzt.',
         ar: 'قلّلت من تأثير عائلتها.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'dat',
@@ -1051,12 +1051,12 @@ export const CULTURE_NOUNS: Noun[] = [
     genitive: 'Interesses',
     declension: 'mixed',
     declensionNote:
-      'اسم مختلط: des Interesses بلامين، لكن النصب والجر Interesse؛ الجمع Interessen.',
+      'اسم مختلط: des Interesses في المضاف إليه، لكن النصب والجر Interesse؛ الجمع Interessen.',
     level: 'A2',
     domain: 'culture',
     countability: 'count',
     ar: 'اهتمام',
-    note: 'محايد، والمضاف إليه Interesses بلامين. الحرف الثابت: Interesse an + Dativ.',
+    note: 'محايد، والمضاف إليه Interesses. حرف الجر الثابت: Interesse an + Dativ.',
     senses: [
       {
         ar: 'اهتمام بشيء',
@@ -1100,7 +1100,7 @@ export const CULTURE_NOUNS: Noun[] = [
       { de: 'im Interesse von', ar: 'لمصلحة' },
     ],
     derivations: [
-      { de: 'interessieren', ar: 'يهتم', kind: 'فعل' },
+      { de: 'sich interessieren', ar: 'يهتم', kind: 'فعل' },
       { de: 'interessant', ar: 'مثير للاهتمام', kind: 'صفة' },
       { de: 'der Interessent', ar: 'المهتم أو الراغب', kind: 'اسم' },
     ],
@@ -1251,8 +1251,8 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Ich habe das Herz auf der Zunge.',
-        ar: 'أقول ما في قلبي بلا تحفظ.',
+        de: 'Sie trägt das Herz auf der Zunge.',
+        ar: 'تقول ما في قلبها بلا تحفظ.',
         sense: 3,
       },
       {

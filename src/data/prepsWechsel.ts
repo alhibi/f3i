@@ -45,7 +45,7 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
       ),
     ],
     government: [
-      g('فعل', 'sich verlieben in + Akk', 'يقع في حب'),
+      g('فعل', 'sich verlieben in + Akk', 'يقع في حبّ شخص'),
       g('فعل', 'sich irren in + Dat', 'يخطئ في'),
       g('اسم', 'der Einblick in + Akk', 'نظرة داخلية أو فهم لـ'),
     ],
@@ -61,9 +61,9 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
     ],
     mistakes: [
       m(
-        'Ich gehe in der Schule.',
-        'Ich gehe in die Schule.',
-        'الحركة إلى الداخل تأخذ Akkusativ: die Schule. أما der Schule فحالة جرّ، وتحتاج سياق موقع لا اتجاه.',
+        'Ich gehe in der Schule, um am Unterricht teilzunehmen.',
+        'Ich gehe in die Schule, um am Unterricht teilzunehmen.',
+        'إذا كان المقصود الذهاب إلى المدرسة فالوجهة تأخذ Akkusativ. أما in der Schule فتعني داخل المدرسة ويمكن أن تصح مع حركة داخلها.',
       ),
     ],
     contractions: [k('im', 'in + dem'), k('ins', 'in + das')],
@@ -435,8 +435,8 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
         'موقف السيارات خلف المبنى.',
       ),
       wohin: e(
-        'Ich parke das Auto hinter das Gebäude.',
-        'أوقف السيارة خلف المبنى.',
+        'Ich stelle das Auto hinter das Gebäude.',
+        'أضع السيارة خلف المبنى.',
       ),
     },
     senses: [
@@ -448,8 +448,8 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
         'موقف السيارات خلف المبنى.',
         {
           label: 'حركة إلى الخلف',
-          de: 'Ich parke das Auto hinter das Gebäude.',
-          ar: 'أوقف السيارة خلف المبنى.',
+          de: 'Ich stelle das Auto hinter das Gebäude.',
+          ar: 'أضع السيارة خلف المبنى.',
         },
       ),
       s(

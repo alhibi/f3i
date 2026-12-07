@@ -19,7 +19,7 @@ export const GRUND_ADVERBIEN: Adverb[] = [
     scope:
       'تربط الجملة السابقة بالنتيجة. ليست أداة ربط تابعة مثل weil، ولا حرف عطف مثل denn.',
     cohesion:
-      'deshalb تعلن النتيجة وتترك السبب في الجملة السابقة. لا تكرر weil معها في البناء نفسه؛ كل واحدة تبني العلاقة بطريقتها.',
+      'deshalb تعلن النتيجة بعد سبب. ويمكن أن تعود على جملة سبب مع weil، لكن موضع الفعل في الرئيسية يظل محكومًا بالترتيب الألماني.',
     note: 'deshalb وdeswegen وdarum متقاربة جدًا. deshalb محايدة، وdeswegen أكثر شيوعًا في الكلام.',
     senses: [
       s(
@@ -57,9 +57,9 @@ export const GRUND_ADVERBIEN: Adverb[] = [
     ],
     mistakes: [
       m(
-        'Weil es regnet, deshalb bleiben wir drinnen.',
+        'Es regnet, deshalb wir bleiben drinnen.',
         'Es regnet, deshalb bleiben wir drinnen.',
-        'لا نجمع weil وdeshalb في البناء نفسه. كل واحدة تعلن العلاقة السببية بطريقة مختلفة.',
+        'عندما تشغل deshalb الموضع الأول في الجملة الرئيسية، يأتي الفعل المصرّف بعدها مباشرة.',
       ),
     ],
   },

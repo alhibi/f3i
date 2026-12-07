@@ -142,7 +142,7 @@ export const DEMONSTRATIVE_PRONOUN: PronounCategory = {
   examples: [
     {
       de: 'Der hier ist mir zu teuer.',
-      ar: 'هذا هنا غالٍ عليّ.',
+      ar: 'هذا الذي هنا غالٍ جدًا بالنسبة لي.',
       focus: 'der ضمير إشاري منفصل مذكر في Nominativ؛ ليس أداة قبل اسم.',
     },
     {

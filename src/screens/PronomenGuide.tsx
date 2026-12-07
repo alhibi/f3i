@@ -194,7 +194,7 @@ export function PronomenGuide({ onBack, onOpen }: Props) {
             <span className="pron-guide-kicker" lang="de">
               es, man, Sie
             </span>
-            <h2 id="pron-es-man-sie">ثلاثة تخرج من دائرة الشخص الواضح</h2>
+            <h2 id="pron-es-man-sie">ثلاثة ضمائر تخرج من دائرة الشخص الواضح</h2>
 
             <div className="pron-trio">
               <article className="pron-trio-card pron-trio-card--es">

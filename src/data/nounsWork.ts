@@ -194,7 +194,7 @@ export const WORK_NOUNS: Noun[] = [
       {
         kasus: 'nom',
         de: 'Die Bewerbung muss bis Freitag eingehen.',
-        ar: 'يجب أن يصل الطلب قبل الجمعة.',
+        ar: 'يجب أن يصل الطلب بحلول الجمعة.',
         sense: 1,
       },
       {
@@ -211,15 +211,15 @@ export const WORK_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Die Frist der Bewerbung ist kurz.',
-        ar: 'مدة تقديم الطلب قصيرة.',
+        de: 'Die Frist der Bewerbung für das Stipendium ist kurz.',
+        ar: 'مهلة التقديم للمنحة قصيرة.',
         sense: 2,
       },
     ],
     collocations: [
       { de: 'eine Bewerbung einreichen', ar: 'يقدم طلبًا' },
       { de: 'eine Bewerbung abschicken', ar: 'يرسل الطلب' },
-      { de: 'eine Bewerbung absagen', ar: 'يرفض الطلب' },
+      { de: 'eine Bewerbung zurückziehen', ar: 'يسحب الطلب' },
     ],
     derivations: [
       { de: 'sich bewerben', ar: 'يتقدم لوظيفة', kind: 'فعل' },
@@ -592,7 +592,7 @@ export const WORK_NOUNS: Noun[] = [
       {
         kasus: 'akk',
         de: 'Ich frage den Chef um Erlaubnis.',
-        ar: 'أسأل المدير عن الإذن.',
+        ar: 'أطلب الإذن من المدير.',
         sense: 1,
       },
       {
@@ -675,15 +675,15 @@ export const WORK_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Innerhalb der Frist müssen alle Unterlagen da sein.',
-        ar: 'خلال المهلة يجب أن تكون كل الأوراق موجودة.',
-        sense: 2,
+        de: 'Mit dieser Frist kommen wir gut aus.',
+        ar: 'هذه المهلة تكفينا.',
+        sense: 1,
       },
       {
         kasus: 'gen',
         de: 'Das Ende der Frist ist bekannt.',
         ar: 'نهاية المهلة معروفة.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1116,7 +1116,7 @@ export const WORK_NOUNS: Noun[] = [
     domain: 'work',
     countability: 'count',
     ar: 'شهادة',
-    note: 'محايد، والجمع Zeugnisse بلامين. des Zeugnisses بلامين أيضًا.',
+    note: 'محايد، والجمع Zeugnisse. يُكتب الجمع والمضاف إليه des Zeugnisses بحرفي s متتاليين.',
     senses: [
       {
         ar: 'شهادة عمل أو تقرير أداء',
@@ -1386,8 +1386,8 @@ export const WORK_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Während der Ausbildung wohnt er bei seinen Eltern.',
-        ar: 'أثناء التدريب يسكن عند والديه.',
+        de: 'Mit der Ausbildung beginnt sie im September.',
+        ar: 'تبدأ التدريب المهني في سبتمبر.',
         sense: 1,
       },
       {

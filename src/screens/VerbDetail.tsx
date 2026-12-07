@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Mood, Tense } from '../lib/grammar'
 import { conjugate } from '../lib/grammar'
 import type { Verb } from '../lib/types'
+import { reflexiveImperative, verbLemma } from '../lib/reflexive'
 import { haptic, useSpeaker } from '../lib/speech'
 import { num } from '../lib/text'
 import {
@@ -34,6 +35,7 @@ type Props = {
 export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
   const c = useMemo(() => conjugate(verb), [verb])
   const { supported, speaking, speak } = useSpeaker()
+  const lemma = verbLemma(verb)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [lens, setLens] = useState<{ tenseId: string; person: number } | null>(null)
@@ -58,12 +60,12 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
   }, [c])
 
   const titleSize = useMemo(() => {
-    const length = verb.inf.length
+    const length = lemma.length
     if (length >= 14) return 31
     if (length >= 11) return 38
     if (length >= 9) return 43
     return 52
-  }, [verb.inf])
+  }, [lemma])
 
   const active = lens ? tenseIndex.get(lens.tenseId) : undefined
 
@@ -87,21 +89,21 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             ar: 'أنت',
             hint: 'غير رسمي',
             de: 'du',
-            value: c.imperative.du,
+            value: reflexiveImperative(verb, c.imperative.du, 'du'),
             translation: c.imperativeAr.du,
           },
           {
             ar: 'أنتم',
             hint: 'غير رسمي',
             de: 'ihr',
-            value: c.imperative.ihr,
+            value: reflexiveImperative(verb, c.imperative.ihr, 'ihr'),
             translation: c.imperativeAr.ihr,
           },
           {
             ar: 'أنتم',
             hint: 'رسمي',
             de: 'Sie',
-            value: c.imperative.sie,
+            value: reflexiveImperative(verb, c.imperative.sie, 'sie'),
             translation: c.imperativeAr.sie,
           },
         ]
@@ -127,14 +129,14 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             <ChevronRightIcon size={21} />
           </button>
           <span className="appbar-title" aria-hidden={!scrolled}>
-            {verb.inf}
+            {lemma}
           </span>
           <div className="appbar-actions">
             {supported && (
               <button
                 type="button"
                 className={`icon-btn${speaking ? ' is-speaking' : ''}`}
-                onClick={() => speak(verb.inf)}
+                onClick={() => speak(lemma)}
                 aria-label="اسمع نطق الفعل"
               >
                 <SpeakerIcon size={20} />
@@ -178,7 +180,7 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             lang="de"
             style={{ '--title-size': `${titleSize}px` } as CSSProperties}
           >
-            {verb.inf}
+            {lemma}
           </h1>
           <p className="verb-gloss">{verb.ar}</p>
           <div className="hero-rule" aria-hidden="true" />
@@ -188,7 +190,7 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
           <div>
             <span>المصدر</span>
             <strong dir="ltr" lang="de">
-              {verb.inf}
+              {lemma}
             </strong>
           </div>
           <div>
@@ -381,7 +383,7 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
         <Sheet
           open={sheetOpen}
           onClose={() => setSheetOpen(false)}
-          label={`${active.tense.ar} — ${verb.inf}`}
+          label={`${active.tense.ar} — ${lemma}`}
         >
           <FormLens
             verb={verb}

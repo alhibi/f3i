@@ -60,7 +60,7 @@ export const ZERO_ARTICLE: ArticleCategory = {
         },
         {
           label: 'لغة',
-          cells: ['das Deutsch', 'Sie spricht Deutsch.', 'اسم اللغة، لا مهارة محددة.'],
+          cells: ['das Deutsche', 'Sie spricht Deutsch.', 'اسم اللغة معرفاً، لا مهارة محددة.'],
         },
         {
           label: 'اسم مجرد',
@@ -317,7 +317,7 @@ export const ZERO_ARTICLE: ArticleCategory = {
       diff: 'الجمع بلا أداة يثبت وجود بعض التفاح. ولا ينفيه إلا kein: keine Äpfel. لا تستخدم nicht وحدها لنفي الاسم.',
       example: {
         de: 'Ich habe Äpfel. / Ich habe keine Äpfel.',
-        ar: 'لدي تفاح. / ليست لدي تفاحة.',
+        ar: 'لدي تفاح. / ليست لدي تفاحات.',
         focus: 'الإثبات بلا أداة، والنفي بأداة.',
       },
     },

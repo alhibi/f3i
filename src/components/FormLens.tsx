@@ -3,6 +3,7 @@ import type { Mood, Tense } from '../lib/grammar'
 import { PERSONS } from '../lib/grammar'
 import type { Verb } from '../lib/types'
 import { matchingExample } from '../lib/exampleFrames'
+import { reflexiveAlternative, reflexiveForm, verbLemma, withoutReflexiveForm } from '../lib/reflexive'
 import { haptic, useSpeaker } from '../lib/speech'
 import { CloseIcon, SpeakerIcon } from './Icons'
 import { GermanForm } from './GermanForm'
@@ -27,8 +28,8 @@ export function FormLens({
   const { supported, speaking, speak } = useSpeaker()
   const panelId = useId()
   const current = PERSONS[person]
-  const form = tense.forms[person]
-  const matched = matchingExample(verb, tense.id, person, form)
+  const form = reflexiveForm(verb, tense.forms[person], person)
+  const matched = matchingExample(verb, tense.id, person, withoutReflexiveForm(verb, form, person))
   const example = matched ?? { de: verb.ex[0], ar: verb.ex[1] }
 
   return (
@@ -40,7 +41,7 @@ export function FormLens({
           </p>
           <h2 className="sheet-title">{tense.ar}</h2>
           <p className="sheet-sub">
-            {mood.ar} · <bdi dir="ltr" lang="de">{verb.inf}</bdi>
+            {mood.ar} · <bdi dir="ltr" lang="de">{verbLemma(verb)}</bdi>
           </p>
         </div>
         <button
@@ -125,7 +126,7 @@ export function FormLens({
             <dd>
               {verb.ar}
               <span className="meta-sub" dir="ltr" lang="de">
-                {verb.inf}
+                {verbLemma(verb)}
               </span>
             </dd>
           </div>
@@ -136,7 +137,7 @@ export function FormLens({
           <p>{tense.note}</p>
           {tense.alt && (
             <p className="alt">
-              البديل الشائع: <bdi dir="ltr" lang="de">{tense.alt}</bdi>
+              البديل الشائع: <bdi dir="ltr" lang="de">{reflexiveAlternative(verb, tense.alt, person)}</bdi>
             </p>
           )}
         </div>
@@ -150,7 +151,13 @@ export function FormLens({
 
         <div className="example-card">
           <span className="example-label">
-            {matched ? 'مثال على الصيغة' : 'مثال على الفعل'}
+            {matched
+              ? tense.id.startsWith('k2.')
+                ? 'مثال في سياق افتراضي'
+                : 'مثال على الصيغة'
+              : tense.id.startsWith('k2.')
+                ? 'مثال الفعل (لا يوجد مثال افتراضي لهذه الصيغة)'
+                : 'مثال على الفعل'}
           </span>
           <p className="example-de" dir="ltr" lang="de">
             {example.de}

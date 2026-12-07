@@ -12,7 +12,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
   intro:
     'النكرة في الألمانية ليست كلمة واحدة. man يعمّم الفاعل، jemand يترك الهوية مفتوحة، etwas يترك الشيء مفتوحاً، nichts ينفي وجوده، jeder يوزّع الشمول على الأفراد. لا تخلط بين ein كأداة نكرة قبل اسم، وeiner كضمير منفصل بمعنى «واحد من…».',
   caseLogic:
-    'jemand/niemand تتصرّف: jemanden في Akkusativ، jemandem في Dativ، jemandes في Genitiv. jeder/jede/jedes تتصرّف بحسب الجنس والحالة. etwas/nichts لا تأخذان نهايات إعرابية. man نفسها في Nominativ فقط؛ وإذا احتجت مفعولاً عاماً استخدم einen/einem، أو jemanden/jemandem لشخص غير محدد. alles يأخذ allem في Dativ.',
+    'jemand/niemand تتصرّف غالبًا: jemanden في Akkusativ، jemandem في Dativ، jemandes في Genitiv. ويجيز المعيار الشكل بلا نهاية (jemand/niemand) في Akkusativ وDativ أيضًا، خصوصًا في Akkusativ. jeder/jede/jedes تتصرّف بحسب الجنس والحالة. etwas/nichts لا تأخذان نهايات إعرابية. man نفسها في Nominativ فقط؛ وإذا احتجت مفعولاً عاماً استخدم einen/einem، أو jemanden/jemandem لشخص غير محدد. alles يأخذ allem في Dativ.',
   agreement:
     'man مفرد دائماً ويأخذ فعل الثالث المفرد، حتى لو كان المعنى جمعاً؛ وصيغ المفعول العام einen/einem لا تغيّر ذلك. jemand/niemand مفردان. jeder مفرد ويطابق جنس الاسم. alle/beide/viele/einige جمع، وأفعالها جمع. etwas/nichts مفردان محايدان.',
   position:
@@ -62,7 +62,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
       de: 'man, jemand, etwas, nichts',
       columns: ['الضمير', 'Nominativ', 'Akkusativ', 'Dativ', 'Genitiv'],
       note:
-        'man نفسها في Nominativ فقط؛ لا نقول *mich man أو *mit man. للمفعول العام: einen/einem (Ich habe einen gesehen / mit einem). etwas/nichts لا تأخذان نهايات إعرابية، لكنهما تظهران بعد حروف الجر: mit etwas، ohne etwas. Genitiv jemandes/niemandes نادر. alles في Dativ يتحول إلى allem.',
+        'man نفسها في Nominativ فقط؛ لا نقول *mich man أو *mit man. للمفعول العام: einen/einem (Ich habe einen gesehen / mit einem). etwas/nichts لا تأخذان نهايات إعرابية، لكنهما تظهران بعد حروف الجر: mit etwas، ohne etwas. Genitiv jemandes/niemandes نادر. ويجيز Duden في Akkusativ وDativ الشكل بلا نهاية أيضًا: Ich habe niemand gesehen. alles في Dativ يتحول إلى allem.',
       rows: [
         {
           label: 'العموم',
@@ -236,9 +236,10 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
       why: 'man فاعل عام في Nominativ فقط. للمفعول العام نستخدم einen، ولشخص غير محدد jemanden.',
     },
     {
-      wrong: 'Ich habe niemand gesehen.',
+      wrong: 'Ich habe niemandem gesehen.',
       right: 'Ich habe niemanden gesehen.',
-      why: 'niemand مفعول مباشر، فيأخذ Akkusativ niemanden.',
+      why:
+        'sehen يطلب Akkusativ، فيأتي niemanden لا niemandem. الشكل بلا نهاية (niemand) يجيزه Duden أيضًا في Akkusativ، لكن niemandem خطأ هنا لأنه Dativ.',
     },
     {
       wrong: 'Man können hier essen.',
@@ -459,7 +460,7 @@ export const IMPERSONAL_PRONOUN: PronounCategory = {
       wrap: true,
       columns: ['الوظيفة', 'النمط', 'مثال', 'الترجمة'],
       note:
-        'es ليست دائماً «هو/هي» لشيء محايد. في الطقس والوجود والمبني للمجهول تكون فاعلاً صورياً. في التمهيد تشير إلى جملة أو مصدر لاحق. حدد الوظيفة أولاً، ثم ترجم.',
+        'es ليست دائماً «هو/هي» لشيء محايد. في الطقس والوجود والمبني للمجهول تكون فاعلاً صورياً. في التمهيد تشير إلى جملة أو مصدر لاحق. مع أفعال مثل finden يظهر es عادةً قبل جملة dass: Ich finde es gut, dass …؛ وحذفه أسلوب غير رسمي. حدد الوظيفة أولاً، ثم ترجم.',
       rows: [
         {
           label: 'ضمير محايد',
@@ -630,9 +631,10 @@ export const IMPERSONAL_PRONOUN: PronounCategory = {
   ],
   mistakes: [
     {
-      wrong: 'Ich finde gut, dass du kommst.',
-      right: 'Ich finde es gut, dass du kommst.',
-      why: 'في المعيار المكتوب يحتاج finden إلى المفعول/التمهيد es قبل جملة dass. حذفه شائع في الكلام العامي، لكنه ليس الخيار الفصيح.',
+      wrong: 'Es handelt sich ein Problem.',
+      right: 'Es handelt sich um ein Problem.',
+      why:
+        'sich handeln تعبير ثابت يطلب um + Akkusativ. حذف um يترك الفعل بلا حرف الجر الذي يكمله.',
     },
     {
       wrong: 'Es gibt ein Park.',
