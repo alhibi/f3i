@@ -7,6 +7,10 @@ export type Route =
   | { name: 'adjective'; adj: string }
   | { name: 'nouns' }
   | { name: 'noun'; noun: string }
+  | { name: 'pronouns' }
+  | { name: 'pronoun'; pronoun: string }
+  | { name: 'pronounsGuide' }
+  | { name: 'pronounArticles' }
   | { name: 'prepositions' }
   | { name: 'preposition'; prep: string }
   | { name: 'adverbs' }
@@ -46,6 +50,20 @@ export function parseHash(hash: string): Route {
       }
     } catch {
       return { name: 'nouns' }
+    }
+  }
+  if (clean === '/pronouns') return { name: 'pronouns' }
+  if (clean === '/pronouns/guide') return { name: 'pronounsGuide' }
+  if (clean === '/pronouns/articles') return { name: 'pronounArticles' }
+  if (clean === '/pronoun/') return { name: 'pronouns' }
+  if (clean.startsWith('/pronoun/')) {
+    try {
+      return {
+        name: 'pronoun',
+        pronoun: decodeURIComponent(clean.slice('/pronoun/'.length)),
+      }
+    } catch {
+      return { name: 'pronouns' }
     }
   }
   if (clean === '/prepositions') return { name: 'prepositions' }

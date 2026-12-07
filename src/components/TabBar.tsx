@@ -7,6 +7,7 @@ import {
   LayersIcon,
   NounIcon,
   PrepositionIcon,
+  PronounIcon,
 } from './Icons'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
@@ -16,6 +17,7 @@ export type TabId =
   | 'home'
   | 'adjectives'
   | 'nouns'
+  | 'pronouns'
   | 'prepositions'
   | 'conjunctions'
   | 'adverbs'
@@ -37,6 +39,12 @@ const TABS: TabItem[] = [
   { id: 'home', label: 'الأفعال', path: '/', Icon: LayersIcon },
   { id: 'adjectives', label: 'الصفات', path: '/adjectives', Icon: AdjectiveIcon },
   { id: 'nouns', label: 'الأسماء', path: '/nouns', Icon: NounIcon },
+  {
+    id: 'pronouns',
+    label: 'الضمائر',
+    path: '/pronouns',
+    Icon: PronounIcon,
+  },
   {
     id: 'prepositions',
     label: 'حروف',

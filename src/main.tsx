@@ -11,6 +11,7 @@ import './styles/nouns.css'
 import './styles/prepositions.css'
 import './styles/adverbs.css'
 import './styles/conjunctions.css'
+import './styles/pronouns.css'
 import './styles/guide.css'
 import './styles/startup.css'
 

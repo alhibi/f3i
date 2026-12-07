@@ -116,6 +116,18 @@ export function AdverbIcon(props: IconProps) {
   )
 }
 
+export function PronounIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="7.5" r="2.5" />
+      <path d="M3.5 18c.5-3.3 2.1-5 4.5-5s4 1.7 4.5 5" />
+      <path d="M15 8.5h4.5" />
+      <path d="M15 12h4.5" />
+      <path d="M15 15.5h3" />
+    </Icon>
+  )
+}
+
 export function BookmarkIcon(props: IconProps) {
   return (
     <Icon {...props}>
