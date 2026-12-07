@@ -13,17 +13,75 @@ export default defineConfig({
         name: 'f3i — مرجع الألمانية اليومية',
         short_name: 'f3i',
         description:
-          'مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٦٠ صفة، ٧٢ اسمًا، ٤٢ حرف جر، ٣٩ ظرفًا، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت.',
+          'مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٦٠ صفة، ٧٢ اسمًا، ٤٢ حرف جر، ٣٩ ظرفًا، ٤٦ أداة ربط، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت.',
         lang: 'ar',
         dir: 'rtl',
+        id: '/',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         display_override: ['standalone', 'minimal-ui'],
-        orientation: 'portrait',
+        // A foldable must be able to rotate and resize around its hinge.
+        orientation: 'any',
+        launch_handler: { client_mode: 'navigate-existing' },
+        prefer_related_applications: false,
         background_color: '#F3EDE2',
         theme_color: '#F3EDE2',
         categories: ['education', 'productivity', 'reference'],
+        screenshots: [
+          {
+            src: '/screenshots/verbs.png',
+            sizes: '430x932',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'خريطة الأفعال في f3i',
+          },
+          {
+            src: '/screenshots/prepositions.png',
+            sizes: '430x932',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'حروف الجر وحالاتها في f3i',
+          },
+        ],
+        shortcuts: [
+          {
+            name: 'الأفعال',
+            short_name: 'الأفعال',
+            description: 'خريطة الأفعال والتصريف الكامل',
+            url: '/',
+            icons: [
+              { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            ],
+          },
+          {
+            name: 'أدوات الربط',
+            short_name: 'الربط',
+            description: 'العائلات الأربع ودليل ترتيب الفعل',
+            url: '/#/conjunctions',
+            icons: [
+              { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            ],
+          },
+          {
+            name: 'الظروف',
+            short_name: 'الظروف',
+            description: 'المعنى والموقع والنطاق',
+            url: '/#/adverbs',
+            icons: [
+              { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            ],
+          },
+          {
+            name: 'المحفوظات',
+            short_name: 'محفوظات',
+            description: 'الأفعال التي حفظتها على هذا الجهاز',
+            url: '/#/saved',
+            icons: [
+              { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            ],
+          },
+        ],
         icons: [
           {
             src: '/icons/icon-192.png',
@@ -47,6 +105,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        // Install screenshots are fetched by Chrome on demand, not precached.
+        globIgnores: ['screenshots/**'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

@@ -121,8 +121,8 @@
 }
 
 .sheet-close {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex: none;
   background: var(--surface-2);
 }
@@ -435,6 +435,24 @@
   font-weight: 300;
   line-height: 1.9;
   color: var(--ink-2);
+}
+
+.install-platform-note {
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.install-platform-note bdi {
+  font-family: var(--font-de);
+  font-weight: 500;
+  color: var(--gold-ink);
 }
 
 .install-steps {
