@@ -377,43 +377,15 @@ html.is-locked .detail-scroll {
 
 .tabbar-inner {
   pointer-events: auto;
-  position: relative;
   display: flex;
   gap: 2px;
-  padding: 5px;
-  border: 1px solid rgba(164, 127, 69, 0.22);
-  border-radius: 25px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 252, 246, 0.95) 0%,
-    rgba(249, 243, 233, 0.91) 55%,
-    rgba(242, 233, 219, 0.91) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.82),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
-    0 20px 42px -26px rgba(29, 24, 18, 0.62),
-    0 4px 12px -8px rgba(29, 24, 18, 0.32);
-  backdrop-filter: blur(20px) saturate(1.18);
-  -webkit-backdrop-filter: blur(20px) saturate(1.18);
-}
-
-.tabbar-inner::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 50%;
-  width: 30px;
-  height: 1px;
-  border-radius: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(164, 127, 69, 0.52),
-    transparent
-  );
-  transform: translateX(-50%);
-  pointer-events: none;
+  padding: 4px;
+  border: 1px solid rgba(29, 24, 18, 0.09);
+  border-radius: 22px;
+  background: rgba(251, 247, 239, 0.94);
+  box-shadow: 0 14px 30px -22px rgba(29, 24, 18, 0.55);
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
 }
 
 .tab {
@@ -424,10 +396,10 @@ html.is-locked .detail-scroll {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 50px;
-  padding: 0 2px;
+  height: 48px;
+  padding: 0 4px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 14px;
   background: transparent;
   color: var(--muted);
   font-family: var(--font-ar);
@@ -435,26 +407,19 @@ html.is-locked .detail-scroll {
   font-weight: 500;
   line-height: 1.1;
   transition:
-    flex-grow 0.34s var(--ease),
-    background 0.24s ease,
-    color 0.24s ease,
-    padding 0.34s var(--ease),
+    background 0.2s ease,
+    color 0.2s ease,
     transform 0.16s var(--ease);
 }
 
 .tab:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 @media (hover: hover) {
   .tab:not([aria-current='page']):hover {
-    background: rgba(164, 127, 69, 0.075);
+    background: rgba(164, 127, 69, 0.07);
     color: var(--ink-2);
-  }
-
-  .tab:not([aria-current='page']):hover svg {
-    background: rgba(164, 127, 69, 0.1);
-    box-shadow: inset 0 0 0 1px rgba(164, 127, 69, 0.18);
   }
 }
 
@@ -472,88 +437,32 @@ html.is-locked .detail-scroll {
   opacity: 0;
   white-space: nowrap;
   transition:
-    max-width 0.34s var(--ease),
-    margin-inline-start 0.34s var(--ease),
-    opacity 0.18s ease;
+    max-width 0.24s var(--ease),
+    margin-inline-start 0.24s var(--ease),
+    opacity 0.16s ease;
 }
 
 .tab svg {
   width: 18px;
   height: 18px;
   flex: none;
-  padding: 4px;
-  box-sizing: content-box;
-  border-radius: 10px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px transparent;
-  overflow: visible;
-  transition:
-    background 0.24s ease,
-    box-shadow 0.24s ease,
-    transform 0.28s var(--spring),
-    color 0.24s ease;
+  transition: color 0.2s ease;
 }
 
 .tab[aria-current='page'] {
-  flex-grow: 2.8;
-  padding: 0 10px;
-  background:
-    radial-gradient(120% 160% at 18% 0%, rgba(164, 127, 69, 0.22) 0%, transparent 52%),
-    linear-gradient(145deg, #241d16 0%, #171310 58%, #201812 100%);
+  flex: 0 0 auto;
+  background: var(--ink);
   color: var(--paper);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(164, 127, 69, 0.24),
-    0 10px 20px -14px rgba(23, 19, 15, 0.72);
 }
 
 .tab[aria-current='page'] .tab-label {
-  max-width: 58px;
-  margin-inline-start: 5px;
+  max-width: 44px;
+  margin-inline-start: 4px;
   opacity: 1;
-  font-weight: 600;
 }
 
 .tab[aria-current='page'] svg {
   color: var(--gold);
-  background:
-    radial-gradient(80% 80% at 28% 20%, rgba(255, 249, 236, 0.16), transparent 70%),
-    rgba(164, 127, 69, 0.16);
-  box-shadow:
-    inset 0 0 0 1px rgba(164, 127, 69, 0.4),
-    0 0 12px -4px rgba(164, 127, 69, 0.55);
-  animation: tab-icon-arrive 0.34s var(--spring) both;
-}
-
-@keyframes tab-icon-arrive {
-  0% {
-    transform: scale(0.86);
-  }
-  62% {
-    transform: scale(1.06);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.tab[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  bottom: 5px;
-  left: 50%;
-  width: 18px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gold) 28%,
-    var(--gold) 72%,
-    transparent
-  );
-  transform: translateX(-50%);
-  pointer-events: none;
 }
 
 .tab-count {
@@ -573,7 +482,6 @@ html.is-locked .detail-scroll {
   font-weight: 600;
   color: #fff8ec;
   pointer-events: none;
-  box-shadow: 0 2px 5px -2px rgba(29, 24, 18, 0.4);
 }
 
 .tab[aria-current='page'] .tab-count {
@@ -687,39 +595,23 @@ html.is-locked .detail-scroll {
 
   .tabbar-inner {
     padding: 4px;
-    border-radius: 23px;
-  }
-
-  .tabbar-inner::before {
-    top: 2px;
-    width: 26px;
+    border-radius: 21px;
   }
 
   .tab {
-    height: 48px;
-    padding: 0 1px;
+    height: 46px;
+    padding: 0 3px;
     font-size: 9px;
   }
 
   .tab svg {
     width: 17px;
     height: 17px;
-    padding: 3px;
-    border-radius: 9px;
-  }
-
-  .tab[aria-current='page'] {
-    padding: 0 8px;
   }
 
   .tab[aria-current='page'] .tab-label {
-    max-width: 46px;
+    max-width: 40px;
     margin-inline-start: 4px;
-  }
-
-  .tab[aria-current='page']::after {
-    bottom: 4px;
-    width: 15px;
   }
 
   .tab-count {
@@ -738,38 +630,23 @@ html.is-locked .detail-scroll {
 
   .tabbar-inner {
     padding: 3px;
-    border-radius: 20px;
-  }
-
-  .tabbar-inner::before {
-    top: 1px;
-    width: 22px;
+    border-radius: 19px;
   }
 
   .tab {
-    height: 47px;
-    padding: 0;
-    font-size: 8.5px;
+    height: 44px;
+    padding: 0 3px;
+    font-size: 8px;
   }
 
   .tab svg {
     width: 16px;
     height: 16px;
-    padding: 3px;
-  }
-
-  .tab[aria-current='page'] {
-    padding: 0 6px;
   }
 
   .tab[aria-current='page'] .tab-label {
-    max-width: 38px;
+    max-width: 36px;
     margin-inline-start: 3px;
-  }
-
-  .tab[aria-current='page']::after {
-    bottom: 3px;
-    width: 13px;
   }
 
   .tab-count {
