@@ -133,6 +133,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     }
     document.documentElement.classList.remove('intro-pending')
     document.documentElement.classList.remove('intro-active')
+    document.documentElement.classList.add('intro-seen')
     document.getElementById('root')?.removeAttribute('inert')
     setThemeColor(IVORY)
 
