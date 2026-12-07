@@ -22,6 +22,10 @@ export type Route =
   | { name: 'prepositionsGuide' }
   | { name: 'adverbsGuide' }
   | { name: 'conjunctionsGuide' }
+  | { name: 'encyclopedia' }
+  | { name: 'encyclopediaEntry'; entry: string }
+  | { name: 'encyclopediaScenario'; scene: string }
+  | { name: 'encyclopediaGuide' }
   | { name: 'verb'; inf: string }
 
 export function parseHash(hash: string): Route {
@@ -119,6 +123,29 @@ export function parseHash(hash: string): Route {
       }
     } catch {
       return { name: 'conjunctions' }
+    }
+  }
+  if (clean === '/encyclopedia') return { name: 'encyclopedia' }
+  if (clean === '/encyclopedia/') return { name: 'encyclopedia' }
+  if (clean === '/encyclopedia/guide') return { name: 'encyclopediaGuide' }
+  if (clean.startsWith('/encyclopedia/scene/')) {
+    try {
+      return {
+        name: 'encyclopediaScenario',
+        scene: decodeURIComponent(clean.slice('/encyclopedia/scene/'.length)),
+      }
+    } catch {
+      return { name: 'encyclopedia' }
+    }
+  }
+  if (clean.startsWith('/encyclopedia/')) {
+    try {
+      return {
+        name: 'encyclopediaEntry',
+        entry: decodeURIComponent(clean.slice('/encyclopedia/'.length)),
+      }
+    } catch {
+      return { name: 'encyclopedia' }
     }
   }
   if (clean === '/saved') return { name: 'saved' }

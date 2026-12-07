@@ -2,7 +2,7 @@
 
 # f3i
 
-**مرجع عربي تفاعلي للألمانية اليومية — من الفعل إلى الربط.**
+**مرجع عربي تفاعلي للألمانية اليومية — من الفعل إلى الموسوعة.**
 
 [![الموقع](https://img.shields.io/badge/live_site-de.freebuff.site-1F6F5C?style=for-the-badge)](https://de.freebuff.site)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
@@ -12,11 +12,11 @@
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://de.freebuff.site)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-2E7D32)](https://de.freebuff.site)
 
-[الموقع](https://de.freebuff.site) · [الأدوات والمحددات](https://de.freebuff.site/#/articles) · [الضمائر](https://de.freebuff.site/#/pronouns) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
+[الموقع](https://de.freebuff.site) · [الموسوعة](https://de.freebuff.site/#/encyclopedia) · [الأدوات والمحددات](https://de.freebuff.site/#/articles) · [الضمائر](https://de.freebuff.site/#/pronouns) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, and 46 conjunctions — with translated examples, pronunciation, search, grammar guides, a full Artikel & Determinative section, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,381-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, lexicon, contrasts and errors, plus 37 real-life scenarios — with translated examples, pronunciation, search, grammar guides, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -34,7 +34,7 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط |
+| **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط · 1,381 مدخلًا في الموسوعة |
 | **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
@@ -100,8 +100,13 @@
 ### أدوات الربط
 46 أداة وتركيبًا في أربع عائلات نحوية صريحة: 6 عاطفة، 22 تابعة، 7 تراكيب مزدوجة، و11 ظرف ربط. تشرح كل بطاقة الوظيفة والعلاقة المنطقية وترتيب الفعل والترقيم، مع 98 مثالًا و94 فرقًا دقيقًا. ويضم الدليل مقارنات weil/denn، obwohl/trotzdem، als/wenn/wann، damit/um…zu، والفرق بين Konjunktion وKonjunktionaladverb، وقيود entweder…oder وweder…noch وsowohl…als auch وnicht nur…sondern auch.
 
+### الموسوعة
+الموسوعة ليست قائمة أمثال تقليدية، بل طبقات لغوية حيّة لما يُقال فعلًا في ألمانيا. تضم **1,381 مدخلًا** في تسع طبقات صريحة: 222 تعبيرًا اصطلاحيًا، و220 تلازمًا لفظيًا، و161 عبارة ثابتة، و306 صيغ تواصل جاهزة، و320 مفردة، و60 مصطلحًا، و40 اختصارًا، و27 فرقًا دقيقًا، و25 خطأً شائعًا. لكل مدخل المعنى المقصود لا الحرفي، والوظيفة التواصلية، والمواقف، ودرجة الرسمية والنبرة، والقيود النحوية، والمتغيرات وما لا يجوز تغييره، مع أمثلة وحوار قصير وترجمة عربية فصيحة.
+
+إلى جانب المداخل، تضم الموسوعة **37 موقفًا كاملًا** و**338 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواقف غير المتوقعة، مع **1,866 مثالًا** و**3,295 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**. البحث العربي والألماني محلي، وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
+
 ### تجربة الاستخدام
-تسعة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. ودليل قسم مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+عشرة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
 ### التثبيت والتوافق
 - **Chrome على أندرويد:** زر التثبيت يستدعي نافذة Chrome الأصلية عند توفرها، ويبقى الحدث محفوظًا عند التنقل بين التبويبات؛ وإذا لم يتوفر العرض التلقائي يظهر دليل التثبيت بخطوات قائمة المتصفح.
@@ -157,13 +162,14 @@ npx tsx scripts/validate-pronouns.ts
 npx tsx scripts/validate-prepositions.ts
 npx tsx scripts/validate-adverbs.ts
 npx tsx scripts/validate-conjunctions.ts
+npx tsx scripts/validate-encyclopedia.ts
 ```
 
 ## بنية المشروع
 
 ```text
 src/
-  data/        بيانات الأفعال والصفات والأسماء والضمائر والحروف والظروف وأدوات الربط
+  data/        بيانات الأفعال والصفات والأسماء والضمائر والحروف والظروف وأدوات الربط، وطبقات الموسوعة
   screens/     شاشات الفهرس والتفصيل
   components/  التنقل، الأيقونات، ومكوّن المقدمة
   features/startup/  مشهد WebGL2، الشيدرات، التسلسل الزمني، والهندسة
@@ -186,6 +192,7 @@ docs/          صور README ووثائق المقدمة
 | حروف الجر | 42 | 95 معنى · 151 مثالًا · 123 حكمًا إعرابيًا · 12 اندماجًا |
 | الظروف | 39 | 88 معنى · 90 مثالًا · 160 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
 | أدوات الربط | 46 | 98 مثالًا · 94 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
+| الموسوعة | 1,381 مدخلًا | 1,866 مثالًا · 3,295 سطر حوار · 37 موقفًا · 338 سطر حوار · 33 مجالًا · 9 طبقات |
 
 ## المزامنة
 
@@ -199,7 +206,7 @@ docs/          صور README ووثائق المقدمة
 
 ## In English
 
-f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, and 46 conjunctions. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,381-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds contrasts, common errors, a practical lexicon, 37 full scenarios, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 

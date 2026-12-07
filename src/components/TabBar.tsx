@@ -11,6 +11,7 @@ import {
   AdverbsTabIcon,
   ArticlesTabIcon,
   ConjunctionsTabIcon,
+  EncyclopediaTabIcon,
   NounsTabIcon,
   PrepositionsTabIcon,
   PronounsTabIcon,
@@ -30,6 +31,7 @@ export type TabId =
   | 'prepositions'
   | 'conjunctions'
   | 'adverbs'
+  | 'encyclopedia'
   | 'saved'
 
 type Props = {
@@ -63,6 +65,12 @@ const TABS: TabItem[] = [
     Icon: ConjunctionsTabIcon,
   },
   { id: 'adverbs', label: 'الظروف', path: '/adverbs', Icon: AdverbsTabIcon },
+  {
+    id: 'encyclopedia',
+    label: 'الموسوعة',
+    path: '/encyclopedia',
+    Icon: EncyclopediaTabIcon,
+  },
   { id: 'saved', label: 'محفوظات', path: '/saved', Icon: SavedTabIcon },
 ]
 

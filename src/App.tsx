@@ -3,6 +3,10 @@ import { getAdjective } from './data/adjectives'
 import { getAdverb } from './data/adverbs'
 import { getArticleCategory } from './data/articles'
 import { getConjunction } from './data/conjunctions'
+import {
+  getEncyclopediaEntry,
+  getEncyclopediaScenario,
+} from './data/encyclopedia'
 import { getNoun } from './data/nouns'
 import { getPreposition } from './data/prepositions'
 import { getPronounCategory } from './data/pronouns'
@@ -15,6 +19,10 @@ import { StartupExperience } from './components/StartupExperience'
 import { TabBar, type TabId } from './components/TabBar'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
+import { Encyclopedia } from './screens/Encyclopedia'
+import { EncyclopediaDetail } from './screens/EncyclopediaDetail'
+import { EncyclopediaGuide } from './screens/EncyclopediaGuide'
+import { EncyclopediaScenarioDetail } from './screens/EncyclopediaScenarioDetail'
 import { Artikel } from './screens/Artikel'
 import { ArtikelDetail } from './screens/ArtikelDetail'
 import { ArtikelGuide } from './screens/ArtikelGuide'
@@ -51,6 +59,10 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   adverbsGuide: 'adverbs',
   conjunctions: 'conjunctions',
   conjunctionsGuide: 'conjunctions',
+  encyclopedia: 'encyclopedia',
+  encyclopediaEntry: 'encyclopedia',
+  encyclopediaScenario: 'encyclopedia',
+  encyclopediaGuide: 'encyclopedia',
   saved: 'saved',
 }
 
@@ -75,6 +87,14 @@ export default function App() {
   const foundConjunction =
     route.name === 'conjunction'
       ? getConjunction(route.konj)
+      : undefined
+  const foundEncyclopediaEntry =
+    route.name === 'encyclopediaEntry'
+      ? getEncyclopediaEntry(route.entry)
+      : undefined
+  const foundEncyclopediaScenario =
+    route.name === 'encyclopediaScenario'
+      ? getEncyclopediaScenario(route.scene)
       : undefined
   const savedVerbs = saved
     .map((inf) => getVerb(inf))
@@ -125,7 +145,15 @@ export default function App() {
                                         ? 'دليل الأدوات — f3i'
                                         : route.name === 'article'
                                           ? `${foundArticle?.de ?? route.article} — f3i`
-                                          : 'f3i — مرجع الألمانية اليومية'
+                                          : route.name === 'encyclopedia'
+                                            ? 'الموسوعة — f3i'
+                                            : route.name === 'encyclopediaGuide'
+                                              ? 'دليل الأنواع — f3i'
+                                              : route.name === 'encyclopediaEntry'
+                                                ? `${foundEncyclopediaEntry?.de ?? route.entry} — f3i`
+                                                : route.name === 'encyclopediaScenario'
+                                                  ? `${foundEncyclopediaScenario?.title ?? route.scene} — f3i`
+                                                  : 'f3i — مرجع الألمانية اليومية'
   }, [
     route,
     found,
@@ -136,6 +164,8 @@ export default function App() {
     foundPreposition,
     foundAdverb,
     foundConjunction,
+    foundEncyclopediaEntry,
+    foundEncyclopediaScenario,
   ])
 
   function openVerb(inf: string) {
@@ -178,6 +208,16 @@ export default function App() {
     go(`/conjunction/${encodeURIComponent(id)}`)
   }
 
+  function openEncyclopediaEntry(id: string) {
+    haptic(6)
+    go(`/encyclopedia/${encodeURIComponent(id)}`)
+  }
+
+  function openEncyclopediaScenario(id: string) {
+    haptic(6)
+    go(`/encyclopedia/scene/${encodeURIComponent(id)}`)
+  }
+
   return (
     <div className="stage">
       <div className="app-frame" id="app-frame" ref={appFrameRef}>
@@ -191,6 +231,71 @@ export default function App() {
             onOpen={openVerb}
             onToggle={(inf) => toggleSaved(inf)}
           />
+        )}
+
+        {route.name === 'encyclopedia' && (
+          <Encyclopedia
+            onOpenEntry={openEncyclopediaEntry}
+            onOpenScenario={openEncyclopediaScenario}
+          />
+        )}
+
+        {route.name === 'encyclopediaGuide' && <EncyclopediaGuide />}
+
+        {route.name === 'encyclopediaEntry' && foundEncyclopediaEntry && (
+          <EncyclopediaDetail
+            key={foundEncyclopediaEntry.id}
+            entry={foundEncyclopediaEntry}
+            onBack={() => go('/encyclopedia')}
+          />
+        )}
+
+        {route.name === 'encyclopediaEntry' && !foundEncyclopediaEntry && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذا المدخل</h1>
+              <p>ربما تغيّر الرابط، أو أن المدخل خارج الموسوعة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/encyclopedia')}
+              >
+                العودة إلى الموسوعة
+              </button>
+            </div>
+            <TabBar current="encyclopedia" savedCount={saved.length} />
+          </main>
+        )}
+
+        {route.name === 'encyclopediaScenario' && foundEncyclopediaScenario && (
+          <EncyclopediaScenarioDetail
+            key={foundEncyclopediaScenario.id}
+            scenario={foundEncyclopediaScenario}
+            onBack={() => go('/encyclopedia')}
+          />
+        )}
+
+        {route.name === 'encyclopediaScenario' && !foundEncyclopediaScenario && (
+          <main className="screen screen--missing">
+            <div className="missing">
+              <span className="empty-mark" aria-hidden="true">
+                ؟
+              </span>
+              <h1>لم نجد هذا الموقف</h1>
+              <p>ربما تغيّر الرابط، أو أن الموقف خارج الموسوعة بعد.</p>
+              <button
+                type="button"
+                className="btn btn--ink"
+                onClick={() => go('/encyclopedia')}
+              >
+                العودة إلى المواقف
+              </button>
+            </div>
+            <TabBar current="encyclopedia" savedCount={saved.length} />
+          </main>
         )}
 
         {route.name === 'adjectives' && (

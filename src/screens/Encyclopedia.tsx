@@ -1,0 +1,760 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import {
+  ENCYCLOPEDIA_ENTRIES,
+  ENCYCLOPEDIA_SCENARIOS,
+  FEATURED_ENTRIES,
+  TOTAL_DIALOGUE_LINES,
+  TOTAL_EXAMPLES,
+  TOTAL_SCENARIO_LINES,
+  TYPE_COUNTS,
+} from '../data/encyclopedia'
+import {
+  DOMAIN_META,
+  ENCYCLOPEDIA_TYPE_ORDER,
+  REGISTER_META,
+  TYPE_META,
+} from '../lib/encyclopedia'
+import type {
+  EncyclopediaEntry,
+  EncyclopediaScenario,
+  EncyclopediaType,
+} from '../lib/encyclopediaTypes'
+import { useInstall } from '../lib/install'
+import { go } from '../lib/route'
+import { haptic } from '../lib/speech'
+import { normalize, num } from '../lib/text'
+import { InstallHelp } from '../components/InstallHelp'
+import {
+  ChevronLeftIcon,
+  CloseIcon,
+  InfoIcon,
+  InstallIcon,
+  LayersIcon,
+  SearchIcon,
+} from '../components/Icons'
+
+type View = 'entries' | 'scenes'
+type Filter = 'all' | EncyclopediaType
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'الكل' },
+  ...ENCYCLOPEDIA_TYPE_ORDER.map((type) => ({
+    id: type,
+    label: TYPE_META[type].short,
+  })),
+]
+
+const SEARCH_INDEX = ENCYCLOPEDIA_ENTRIES.map((entry) => {
+  const type = TYPE_META[entry.type]
+  const domains = entry.domains.map((domain) => DOMAIN_META[domain].title)
+  const forms = [
+    entry.de,
+    entry.ar,
+    entry.literal ?? '',
+    entry.function,
+    entry.tone,
+    ...entry.situations,
+    ...domains,
+    entry.grammar,
+    entry.fixed,
+    ...entry.variants.flatMap((variant) => [variant.form, variant.note]),
+    ...entry.examples.flatMap((example) => [example.de, example.ar]),
+    ...entry.dialogue.flatMap((line) => [line.de, line.ar]),
+    ...(entry.contrasts ?? []).flatMap((item) => [item.other, item.diff]),
+    ...(entry.mistake
+      ? [entry.mistake.wrong, entry.mistake.right, entry.mistake.why]
+      : []),
+    entry.regional ?? '',
+    entry.time ?? '',
+    entry.note ?? '',
+    ...entry.tags,
+    type.title,
+    type.de,
+    REGISTER_META[entry.register].title,
+  ]
+  return { entry, haystack: normalize(forms.join(' ')) }
+})
+
+const SCENE_SEARCH_INDEX = ENCYCLOPEDIA_SCENARIOS.map((scenario) => {
+  const forms = [
+    scenario.title,
+    scenario.titleDe,
+    scenario.goal,
+    scenario.situation,
+    scenario.register,
+    ...scenario.lines.flatMap((line) => [line.de, line.ar, line.note ?? '']),
+    ...scenario.keyPhrases.flatMap((phrase) => [phrase.de, phrase.ar, phrase.note ?? '']),
+    ...scenario.after,
+    DOMAIN_META[scenario.domain].title,
+    DOMAIN_META[scenario.domain].de,
+  ]
+  return { scenario, haystack: normalize(forms.join(' ')) }
+})
+
+const indexCache: {
+  query: string
+  filter: Filter
+  view: View
+  browseAll: boolean
+  scroll: number
+  visible: number
+} = {
+  query: '',
+  filter: 'all',
+  view: 'entries',
+  browseAll: false,
+  scroll: 0,
+  visible: 24,
+}
+
+function typeLabel(type: EncyclopediaType): string {
+  return TYPE_META[type].title
+}
+
+function countLabel(count: number, singular: string, plural: string): string {
+  return count === 1 ? singular : `${num(count)} ${plural}`
+}
+
+function resultCount(count: number, query: string): string {
+  if (count === 1) return `مدخل واحد يطابق «${query}»`
+  if (count === 2) return `مدخلان يطابقان «${query}»`
+  if (count <= 10) return `${num(count)} مداخل تطابق «${query}»`
+  return `${num(count)} مدخلًا يطابق «${query}»`
+}
+
+function sceneCount(count: number): string {
+  return count === 1 ? 'موقف واحد' : `${num(count)} موقفًا`
+}
+
+type Props = {
+  onOpenEntry: (id: string) => void
+  onOpenScenario: (id: string) => void
+}
+
+export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
+  const [query, setQuery] = useState(indexCache.query)
+  const [filter, setFilter] = useState<Filter>(indexCache.filter)
+  const [view, setView] = useState<View>(indexCache.view)
+  const [browseAll, setBrowseAll] = useState(indexCache.browseAll)
+  const [visible, setVisible] = useState(indexCache.visible)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const { installed, ios, requestInstall } = useInstall()
+
+  useLayoutEffect(() => {
+    const element = scrollRef.current
+    if (element) element.scrollTop = indexCache.scroll
+  }, [])
+
+  useEffect(() => {
+    indexCache.query = query
+  }, [query])
+
+  useEffect(() => {
+    indexCache.filter = filter
+  }, [filter])
+
+  useEffect(() => {
+    indexCache.view = view
+  }, [view])
+
+  useEffect(() => {
+    indexCache.browseAll = browseAll
+  }, [browseAll])
+
+  useEffect(() => {
+    indexCache.visible = visible
+  }, [visible])
+
+  const trimmedQuery = query.trim()
+  const isSearching = trimmedQuery.length > 0
+
+  function sceneResultCount(count: number, search: string): string {
+    if (!search) return sceneCount(count)
+    return `${num(count)} ${count === 1 ? 'موقف' : 'مواقف'} تطابق «${search}»`
+  }
+  const normalizedQuery = normalize(trimmedQuery)
+
+  const entryResults = useMemo(() => {
+    if (!isSearching) {
+      if (filter === 'all') return browseAll ? ENCYCLOPEDIA_ENTRIES : []
+      return ENCYCLOPEDIA_ENTRIES.filter((entry) => entry.type === filter)
+    }
+    return SEARCH_INDEX.filter(
+      (item) =>
+        (filter === 'all' || item.entry.type === filter) &&
+        item.haystack.includes(normalizedQuery),
+    ).map((item) => item.entry)
+  }, [isSearching, normalizedQuery, filter, browseAll])
+
+  const sceneResults = useMemo(() => {
+    if (!isSearching) return ENCYCLOPEDIA_SCENARIOS
+    return SCENE_SEARCH_INDEX.filter((item) =>
+      item.haystack.includes(normalizedQuery),
+    ).map((item) => item.scenario)
+  }, [isSearching, normalizedQuery])
+
+  const showMap = view === 'entries' && !isSearching && filter === 'all' && !browseAll
+  const list = view === 'scenes' ? sceneResults : entryResults
+  const shown = list.slice(0, visible)
+  const hasMore = list.length > shown.length
+  const activeType = filter === 'all' ? null : filter
+
+  const heading =
+    view === 'scenes'
+      ? isSearching
+        ? {
+            eyebrow: 'بحث في المواقف',
+            title: 'مواقف تطابق بحثك',
+            sub: sceneResultCount(sceneResults.length, trimmedQuery),
+          }
+        : {
+            eyebrow: 'الحياة الحقيقية',
+            title: 'مواقف كاملة، لا عبارات معلّقة',
+            sub: `${sceneCount(ENCYCLOPEDIA_SCENARIOS.length)} · ${num(TOTAL_SCENARIO_LINES)} سطر حوار · ترجمة عربية`,
+          }
+      : isSearching
+        ? {
+            eyebrow: activeType ? typeLabel(activeType) : 'بحث',
+            title: 'نتائج البحث',
+            sub: resultCount(entryResults.length, trimmedQuery),
+          }
+        : browseAll
+          ? {
+              eyebrow: 'كل الطبقات',
+              title: 'كل المداخل',
+              sub: `${num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا · ${num(TYPE_COUNTS.redemittel + TYPE_COUNTS.fixed)} صيغة تواصل وثابتة · ${num(TYPE_COUNTS.idiom + TYPE_COUNTS.collocation)} تعبيرًا وتلازمًا`,
+            }
+          : filter === 'all'
+            ? {
+                eyebrow: 'الموسوعة',
+                title: 'كل المداخل',
+                sub: '',
+              }
+            : {
+                eyebrow: typeLabel(filter),
+                title: TYPE_META[filter].title,
+                sub: `${countLabel(entryResults.length, 'مدخل واحد', 'مدخلًا')} · ${TYPE_META[filter].definition}`,
+              }
+
+  function revealResults() {
+    const element = scrollRef.current
+    const masthead = document.querySelector<HTMLElement>('.masthead')
+    if (!element || !masthead) return
+    if (element.scrollTop > masthead.offsetHeight) {
+      element.scrollTop = masthead.offsetHeight
+    }
+  }
+
+  function changeQuery(value: string) {
+    setQuery(value)
+    setVisible(24)
+    if (value.trim() && filter !== 'all') setFilter('all')
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeFilter(next: Filter) {
+    haptic(5)
+    setFilter(next)
+    setBrowseAll(false)
+    setView('entries')
+    setVisible(24)
+    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeView(next: View) {
+    haptic(5)
+    setView(next)
+    setQuery('')
+    setVisible(24)
+    requestAnimationFrame(revealResults)
+  }
+
+  function browseEverything() {
+    haptic(5)
+    setFilter('all')
+    setBrowseAll(true)
+    setView('entries')
+    setVisible(24)
+    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  async function handleInstall() {
+    haptic(8)
+    const result = await requestInstall()
+    if (result === 'help') setHelpOpen(true)
+  }
+
+  return (
+    <main className="screen screen--encyclopedia">
+      <div className="top-scrim" aria-hidden="true" />
+      <div
+        className="home-scroll"
+        ref={scrollRef}
+        onScroll={(event) => {
+          indexCache.scroll = event.currentTarget.scrollTop
+        }}
+      >
+        <header className="masthead">
+          <div className="masthead-row">
+            <div className="brand">
+              <div className="brand-line">
+                <h1>
+                  f3i<span className="brand-dot">.</span>
+                </h1>
+              </div>
+              <p>موسوعة الألمانية الحية</p>
+            </div>
+            {!installed && (
+              <button
+                type="button"
+                className="mast-install"
+                onClick={() => void handleInstall()}
+                aria-label="تثبيت التطبيق"
+              >
+                <InstallIcon size={18} />
+              </button>
+            )}
+          </div>
+        </header>
+
+        <div className="controls">
+          <div className="search-field">
+            <SearchIcon size={19} className="search-icon" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => changeQuery(event.target.value)}
+              placeholder={
+                view === 'scenes'
+                  ? 'ابحث عن موقف أو عبارة داخل الحوار…'
+                  : 'ابحث بالألمانية أو العربية أو بالوظيفة…'
+              }
+              aria-label={
+                view === 'scenes'
+                  ? 'ابحث في مواقف الموسوعة'
+                  : 'ابحث في الموسوعة'
+              }
+              enterKeyHint="search"
+              inputMode="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={50}
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => changeQuery('')}
+                aria-label="مسح البحث"
+              >
+                <CloseIcon size={15} />
+              </button>
+            )}
+          </div>
+
+          <div className="enc-view-switch" role="tablist" aria-label="نوع العرض">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'entries'}
+              className={view === 'entries' ? 'is-active' : ''}
+              onClick={() => changeView('entries')}
+            >
+              المداخل
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'scenes'}
+              className={view === 'scenes' ? 'is-active' : ''}
+              onClick={() => changeView('scenes')}
+            >
+              المواقف
+            </button>
+          </div>
+
+          {view === 'entries' && (
+            <div
+              className="chips enc-chips"
+              role="group"
+              aria-label="تصفية الموسوعة"
+            >
+              {FILTERS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`chip${filter === item.id ? ' is-active' : ''}`}
+                  aria-pressed={filter === item.id}
+                  onClick={() => changeFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="home-body">
+          {showMap ? (
+            <div className="enc-map">
+              <div className="section-head">
+                <span className="eyebrow">
+                  f3i · {num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا حيًّا
+                </span>
+                <h2 className="section-title">موسوعة لا قاموس</h2>
+                <p className="section-sub">
+                  تسع طبقات لغوية، من التعبير الاصطلاحي إلى صيغة التواصل
+                  الجاهزة. كل مدخل يشرح «كيف يُقال» و«متى يُقال»، وليس
+                  ترجمةً فقط.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="guide-link enc-guide-link"
+                onClick={() => go('/encyclopedia/guide')}
+              >
+                <InfoIcon size={15} />
+                <span>دليل الأنواع: كيف تفرّق بين الاصطلاحي والتلازم والثابت؟</span>
+                <ChevronLeftIcon size={14} />
+              </button>
+
+              <section className="enc-section" aria-labelledby="enc-types-title">
+                <div className="enc-section-head">
+                  <div>
+                    <span className="eyebrow" lang="de">
+                      Bausteine
+                    </span>
+                    <h3 id="enc-types-title" className="enc-section-title">
+                      الطبقات التسع
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="enc-text-btn"
+                    onClick={browseEverything}
+                  >
+                    تصفّح كل المداخل
+                    <ChevronLeftIcon size={14} />
+                  </button>
+                </div>
+
+                <div className="enc-type-grid">
+                  {ENCYCLOPEDIA_TYPE_ORDER.map((type) => {
+                    const meta = TYPE_META[type]
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        className={`enc-type-card enc-type--${type}`}
+                        onClick={() => changeFilter(type)}
+                      >
+                        <span className="enc-type-top">
+                          <span className="enc-type-de" lang="de">
+                            {meta.de}
+                          </span>
+                          <span className="enc-type-count">
+                            {num(TYPE_COUNTS[type])}
+                          </span>
+                        </span>
+                        <span className="enc-type-title">{meta.title}</span>
+                        <span className="enc-type-def">{meta.definition}</span>
+                        <span className="enc-type-boundary">
+                          {meta.boundary}
+                        </span>
+                        <ChevronLeftIcon
+                          size={14}
+                          className="enc-type-arrow"
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+
+              <section className="enc-section" aria-labelledby="enc-featured-title">
+                <div className="enc-section-head">
+                  <div>
+                    <span className="eyebrow">مختارات</span>
+                    <h3 id="enc-featured-title" className="enc-section-title">
+                      ابدأ من هنا
+                    </h3>
+                  </div>
+                  <span className="enc-section-note">
+                    {num(FEATURED_ENTRIES.length)} مدخلًا مختارًا
+                  </span>
+                </div>
+                <div className="enc-entry-list">
+                  {FEATURED_ENTRIES.map((entry) => (
+                    <EntryCard
+                      key={entry.id}
+                      entry={entry}
+                      onOpen={() => onOpenEntry(entry.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+
+              <section className="enc-section" aria-labelledby="enc-scenes-title">
+                <div className="enc-section-head">
+                  <div>
+                    <span className="eyebrow" lang="de">
+                      Szenen
+                    </span>
+                    <h3 id="enc-scenes-title" className="enc-section-title">
+                      مواقف الحياة
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="enc-text-btn"
+                    onClick={() => changeView('scenes')}
+                  >
+                    كل المواقف
+                    <ChevronLeftIcon size={14} />
+                  </button>
+                </div>
+                <p className="enc-section-lede">
+                  حوارات كاملة مع موظف، جار، زميل أو صديق. كل موقف يحمل
+                  عباراته المفتاحية وما ينبغي تجنّبه.
+                </p>
+                <div className="enc-scene-grid">
+                  {ENCYCLOPEDIA_SCENARIOS.slice(0, 6).map((scenario) => (
+                    <ScenarioCard
+                      key={scenario.id}
+                      scenario={scenario}
+                      onOpen={() => onOpenScenario(scenario.id)}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="enc-wide-link"
+                  onClick={() => changeView('scenes')}
+                >
+                  افتح {sceneCount(ENCYCLOPEDIA_SCENARIOS.length)}
+                  <ChevronLeftIcon size={15} />
+                </button>
+              </section>
+
+              <footer className="home-footer enc-footer">
+                <div className="footer-mark" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <p className="footer-stat">
+                  {num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا ·{' '}
+                  {num(TOTAL_EXAMPLES)} مثالًا · {num(TOTAL_DIALOGUE_LINES)} سطر حوار
+                </p>
+                <p className="footer-note">
+                  {num(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا ·{' '}
+                  {num(TOTAL_SCENARIO_LINES)} سطرًا في الحوارات
+                </p>
+                <p className="footer-credit">
+                  العربية والألمانية، بلا ترجمة حرفية.
+                </p>
+              </footer>
+            </div>
+          ) : (
+            <section
+              className="enc-results"
+              aria-label={heading.title}
+              aria-live="polite"
+            >
+              <div className="section-head results-head">
+                <span className="eyebrow">{heading.eyebrow}</span>
+                <h2 className="section-title">{heading.title}</h2>
+                <p className="section-sub">{heading.sub}</p>
+              </div>
+
+              {activeType && !isSearching && (
+                <div className={`enc-type-note enc-type--${activeType}`}>
+                  <LayersIcon size={16} />
+                  <p>{TYPE_META[activeType].boundary}</p>
+                </div>
+              )}
+
+              {shown.length > 0 ? (
+                view === 'scenes' ? (
+                  <div className="enc-scene-grid enc-scene-grid--full">
+                    {shown.map((scenario) => (
+                      <ScenarioCard
+                        key={(scenario as EncyclopediaScenario).id}
+                        scenario={scenario as EncyclopediaScenario}
+                        onOpen={() =>
+                          onOpenScenario((scenario as EncyclopediaScenario).id)
+                        }
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="enc-entry-list">
+                    {shown.map((entry) => (
+                      <EntryCard
+                        key={(entry as EncyclopediaEntry).id}
+                        entry={entry as EncyclopediaEntry}
+                        onOpen={() => onOpenEntry((entry as EncyclopediaEntry).id)}
+                      />
+                    ))}
+                  </div>
+                )
+              ) : (
+                <div className="empty">
+                  <span className="empty-mark" aria-hidden="true">
+                    ؟
+                  </span>
+                  <h2>
+                    {view === 'scenes' ? 'لا موقف بهذا البحث' : 'لا مدخل بهذا البحث'}
+                  </h2>
+                  <p>
+                    جرّب كلمة ألمانية، أو معنى عربيًا، أو وظيفة مثل «اعتذار»،
+                    «استفسار»، «تسوق»، أو «رفض».
+                  </p>
+                  <div className="suggestions">
+                    {['Termin', 'اعتذار', 'auf dem Schlauch', 'تسوق'].map(
+                      (suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => changeQuery(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {hasMore && (
+                <button
+                  type="button"
+                  className="enc-more"
+                  onClick={() => setVisible((value) => value + 24)}
+                >
+                  {view === 'scenes'
+                    ? 'اعرض المزيد من المواقف'
+                    : `اعرض ${num(Math.min(24, list.length - shown.length))} مداخل أخرى`}
+                  <ChevronLeftIcon size={15} />
+                </button>
+              )}
+
+              <footer className="home-footer enc-footer">
+                <div className="footer-mark" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <p className="footer-stat">
+                  {view === 'scenes'
+                    ? `${sceneCount(ENCYCLOPEDIA_SCENARIOS.length)} · ${num(TOTAL_SCENARIO_LINES)} سطر حوار`
+                    : `${num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا · ${num(TOTAL_EXAMPLES)} مثالًا`}
+                </p>
+                <p className="footer-note">
+                  كل ترجمة هنا تنقل المقصود والنبرة، لا الكلمات وحدها.
+                </p>
+              </footer>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <InstallHelp
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        ios={ios}
+      />
+    </main>
+  )
+}
+
+function EntryCard({
+  entry,
+  onOpen,
+}: {
+  entry: EncyclopediaEntry
+  onOpen: () => void
+}) {
+  const meta = TYPE_META[entry.type]
+  const domain = DOMAIN_META[entry.domains[0]]
+  return (
+    <button
+      type="button"
+      className={`enc-entry enc-type--${entry.type}`}
+      onClick={() => {
+        haptic(5)
+        onOpen()
+      }}
+    >
+      <span className="enc-entry-main">
+        <span className="enc-entry-top">
+          <span className="enc-type-badge">{meta.short}</span>
+          <span className={`level level--${entry.level.toLowerCase()}`}>
+            {entry.level}
+          </span>
+          <span className="enc-register">
+            {REGISTER_META[entry.register].short}
+          </span>
+          <span className="enc-domain">{domain.short}</span>
+        </span>
+        <span className="enc-entry-de" dir="ltr" lang="de">
+          {entry.de}
+        </span>
+        <span className="enc-entry-ar">{entry.ar}</span>
+        <span className="enc-entry-fn">{entry.function}</span>
+      </span>
+      <ChevronLeftIcon size={16} className="enc-entry-arrow" />
+    </button>
+  )
+}
+
+function ScenarioCard({
+  scenario,
+  onOpen,
+}: {
+  scenario: EncyclopediaScenario
+  onOpen: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="enc-scene"
+      onClick={() => {
+        haptic(5)
+        onOpen()
+      }}
+    >
+      <span className="enc-scene-top">
+        <span className="enc-scene-domain">
+          {DOMAIN_META[scenario.domain].short}
+        </span>
+        <span className={`level level--${scenario.level.toLowerCase()}`}>
+          {scenario.level}
+        </span>
+        <span className="enc-scene-lines">
+          {num(scenario.lines.length)} أسطر
+        </span>
+      </span>
+      <span className="enc-scene-title">{scenario.title}</span>
+      <span className="enc-scene-de" dir="ltr" lang="de">
+        {scenario.titleDe}
+      </span>
+      <span className="enc-scene-copy">{scenario.situation}</span>
+      <span className="enc-scene-foot">
+        <span>{scenario.goal}</span>
+        <ChevronLeftIcon size={15} />
+      </span>
+    </button>
+  )
+}

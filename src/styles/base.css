@@ -348,6 +348,10 @@ html.is-locked .detail-scroll {
 .screen--adverbs::after,
 .screen--conjunctions::after,
 .screen--pronouns::after,
+.screen--encyclopedia::after,
+.screen--enc-detail::after,
+.screen--enc-scene::after,
+.screen--enc-guide::after,
 .screen--missing::after {
   content: '';
   position: absolute;
@@ -632,14 +636,14 @@ html.is-locked .detail-scroll {
   .tabbar {
     --bar-h: 60px;
     --medallion: 48px;
-    --edge-pad: 35px;
+    --edge-pad: 30px;
     inset-inline: 8px;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   }
 
   .tab svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
 
   .tab[aria-current='page'] svg {
