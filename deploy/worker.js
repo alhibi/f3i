@@ -14,15 +14,8 @@ export default {
     const response = await env.ASSETS.fetch(request)
     if (response.status !== 404 || !isNavigation(request, url)) return response
 
-    // The app is hash-routed. A path deep link belongs at its hash form, not
-    // at a 200 home page: /verb/sein -> /#/verb/sein.
-    if (url.pathname !== '/') {
-      const target = new URL('/', url)
-      target.search = url.search
-      target.hash = url.pathname
-      return Response.redirect(target.toString(), 302)
-    }
-
+    // The hash-routed shell canonicalizes path links itself, which keeps the
+    // client hash (never sent to the server) intact. The edge only boots it.
     const index = await env.ASSETS.fetch(
       new Request(new URL('/index.html', url), {
         method: 'GET',
