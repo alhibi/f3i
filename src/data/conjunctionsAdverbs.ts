@@ -225,7 +225,7 @@ export const ADVERBIAL_CONJUNCTIONS: Conjunction[] = [
     examples: [
       {
         de: 'Beeil dich, sonst verpassen wir den Zug.',
-        ar: 'أسرع، وإلا فوّتنا القطار.',
+        ar: 'أسرع، وإلا فسيفوتنا القطار.',
         order: 'sonst في Vorfeld، الفعل ثانٍ',
       },
       {
