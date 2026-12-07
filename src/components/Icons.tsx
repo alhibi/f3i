@@ -96,6 +96,16 @@ export function PrepositionIcon(props: IconProps) {
   )
 }
 
+export function ConjunctionIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9.6 14.4 14.4 9.6" />
+      <path d="M11.3 7.4 13 5.7a3.6 3.6 0 0 1 5.1 5.1l-1.7 1.7" />
+      <path d="m12.7 16.6-1.7 1.7a3.6 3.6 0 0 1-5.1-5.1l1.7-1.7" />
+    </Icon>
+  )
+}
+
 export function AdverbIcon(props: IconProps) {
   return (
     <Icon {...props}>

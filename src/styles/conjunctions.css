@@ -1,0 +1,1674 @@
+/* ─────────────────────────────────────────────────────────────
+   Conjunctions
+   Four grammatical families share one paper. The family colour
+   marks the syntax, the relation pill marks the meaning, and the
+   guide owns the long explanation: verb position, punctuation,
+   the requested pairs, doubles and the adverb boundary.
+   ───────────────────────────────────────────────────────────── */
+
+.screen--conjunctions {
+  background: var(--paper);
+}
+
+/* ── Family pills and colours ───────────────────────────────── */
+.konj-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ar);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.konj-kind-pill--coordinating {
+  color: #3c5a45;
+  border-color: rgba(66, 90, 75, 0.26);
+  background: rgba(66, 90, 75, 0.07);
+}
+
+.konj-kind-pill--subordinating {
+  color: var(--red);
+  border-color: rgba(153, 43, 36, 0.24);
+  background: rgba(153, 43, 36, 0.06);
+}
+
+.konj-kind-pill--double {
+  color: var(--gold-ink);
+  border-color: rgba(164, 127, 69, 0.3);
+  background: rgba(164, 127, 69, 0.09);
+}
+
+.konj-kind-pill--adverbial {
+  color: #4a3d5c;
+  border-color: rgba(74, 61, 92, 0.24);
+  background: rgba(74, 61, 92, 0.07);
+}
+
+/* ── Index intro ─────────────────────────────────────────────── */
+.konj-intro {
+  margin: 0 0 14px;
+  padding: 14px 15px 13px;
+  border: 1px solid rgba(164, 127, 69, 0.22);
+  border-radius: 18px;
+  background: linear-gradient(150deg, #f8f2e8, #efe6d6);
+}
+
+.konj-intro h2 {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.konj-intro p {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+/* ── Family overview cards ──────────────────────────────────── */
+.konj-families {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.konj-family-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 128px;
+  padding: 11px 11px 10px;
+  border: 1px solid var(--line);
+  border-top-width: 3px;
+  border-radius: 15px;
+  background: var(--surface);
+  text-align: right;
+  transition:
+    transform 0.16s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.konj-family-card:active {
+  transform: scale(0.975);
+  background: var(--surface-2);
+}
+
+.konj-family-card--coordinating {
+  border-top-color: rgba(66, 90, 75, 0.55);
+}
+
+.konj-family-card--subordinating {
+  border-top-color: rgba(153, 43, 36, 0.55);
+}
+
+.konj-family-card--double {
+  border-top-color: rgba(164, 127, 69, 0.66);
+}
+
+.konj-family-card--adverbial {
+  border-top-color: rgba(74, 61, 92, 0.55);
+}
+
+.konj-family-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+}
+
+.konj-family-card-count {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.konj-family-card-title {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.konj-family-card-de {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-de);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--faint);
+  direction: ltr;
+  text-align: left;
+}
+
+.konj-family-card-rule {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 7.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--gold-ink);
+}
+
+/* ── Filter banner ──────────────────────────────────────────── */
+.konj-filter-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -12px 0 22px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 8.5px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.konj-filter-banner--coordinating {
+  border-color: rgba(66, 90, 75, 0.22);
+  background: rgba(66, 90, 75, 0.05);
+}
+
+.konj-filter-banner--subordinating {
+  border-color: rgba(153, 43, 36, 0.2);
+  background: rgba(153, 43, 36, 0.04);
+}
+
+.konj-filter-banner--double {
+  border-color: rgba(164, 127, 69, 0.26);
+  background: rgba(164, 127, 69, 0.06);
+}
+
+.konj-filter-banner--adverbial {
+  border-color: rgba(74, 61, 92, 0.22);
+  background: rgba(74, 61, 92, 0.05);
+}
+
+.konj-filter-banner button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--gold-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Family sections ────────────────────────────────────────── */
+.konj-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.konj-family-head {
+  margin-bottom: 10px;
+  padding: 0 2px 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.konj-family-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.konj-family-count {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.konj-family-num {
+  margin-inline-start: auto;
+  font-family: var(--font-de);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  direction: ltr;
+}
+
+.konj-family-head h2 {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.konj-family-sub {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.konj-family-rule {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+}
+
+.konj-family-rule--coordinating {
+  color: #3c5a45;
+  background: rgba(66, 90, 75, 0.07);
+}
+
+.konj-family-rule--subordinating {
+  color: var(--red);
+  background: rgba(153, 43, 36, 0.055);
+}
+
+.konj-family-rule--double {
+  color: var(--gold-ink);
+  background: rgba(164, 127, 69, 0.1);
+}
+
+.konj-family-rule--adverbial {
+  color: #4a3d5c;
+  background: rgba(74, 61, 92, 0.06);
+}
+
+/* ── Tiles ───────────────────────────────────────────────────── */
+.konj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 7px;
+}
+
+.konj-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 92px;
+  padding: 9px 10px 8px;
+  border: 1px solid var(--line);
+  border-top-width: 2px;
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: right;
+  transition:
+    background 0.2s ease,
+    transform 0.16s ease,
+    border-color 0.2s ease;
+}
+
+.konj-tile--coordinating {
+  border-top-color: rgba(66, 90, 75, 0.38);
+}
+
+.konj-tile--subordinating {
+  border-top-color: rgba(153, 43, 36, 0.34);
+}
+
+.konj-tile--double {
+  border-top-color: rgba(164, 127, 69, 0.48);
+}
+
+.konj-tile--adverbial {
+  border-top-color: rgba(74, 61, 92, 0.38);
+}
+
+.konj-tile:active {
+  transform: scale(0.975);
+  background: var(--surface-2);
+}
+
+.konj-tile-lemma {
+  font-family: var(--font-de);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-tile--double .konj-tile-lemma {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+
+.konj-tile-gloss {
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.konj-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 7px;
+}
+
+.konj-relation {
+  display: inline-flex;
+  align-items: center;
+  min-height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 7.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gold-ink);
+  background: rgba(164, 127, 69, 0.09);
+  white-space: nowrap;
+}
+
+.konj-tile-level {
+  font-family: var(--font-de);
+  font-size: 7.5px;
+  font-weight: 600;
+  color: var(--faint);
+  direction: ltr;
+}
+
+.konj-tile-examples {
+  display: none;
+}
+
+.konj-index-note {
+  margin: 22px 4px 0;
+  font-size: 9px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--faint);
+  text-align: center;
+}
+
+/* ── Result rows ─────────────────────────────────────────────── */
+.konj-rows {
+  border-top: 1px solid var(--line);
+}
+
+.konj-row-de {
+  font-size: 17px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.konj-row-ar {
+  overflow-wrap: anywhere;
+}
+
+.konj-row-meta {
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.konj-row-relation {
+  font-size: 8px;
+  font-weight: 400;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* ── Detail hero ─────────────────────────────────────────────── */
+.konj-hero {
+  padding-bottom: 18px;
+}
+
+.konj-title {
+  margin-top: 17px;
+}
+
+.konj-gloss {
+  max-width: 330px;
+  font-size: 16px;
+}
+
+.konj-hero-family {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  font-family: var(--font-de);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--gold-ink);
+  direction: ltr;
+  text-align: left;
+}
+
+/* ── Effect card ─────────────────────────────────────────────── */
+.konj-effect {
+  margin: 0 16px;
+  padding: 14px 15px 13px;
+  border: 1px solid rgba(164, 127, 69, 0.24);
+  border-radius: 17px;
+  background: linear-gradient(
+    160deg,
+    rgba(251, 247, 239, 0.84),
+    rgba(247, 241, 230, 0.92)
+  );
+  box-shadow: var(--shadow-soft);
+}
+
+.konj-effect--coordinating {
+  border-color: rgba(66, 90, 75, 0.24);
+}
+
+.konj-effect--subordinating {
+  border-color: rgba(153, 43, 36, 0.22);
+}
+
+.konj-effect--double {
+  border-color: rgba(164, 127, 69, 0.3);
+}
+
+.konj-effect--adverbial {
+  border-color: rgba(74, 61, 92, 0.24);
+}
+
+.konj-effect-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.konj-class-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-2);
+  background: rgba(29, 24, 18, 0.06);
+}
+
+.konj-effect-de {
+  font-family: var(--font-de);
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.konj-effect-list {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.konj-effect-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.konj-effect-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.konj-effect-row dt {
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--gold-ink);
+}
+
+.konj-effect-row dd {
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.konj-pattern {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px dashed rgba(164, 127, 69, 0.42);
+  border-radius: 12px;
+  background: rgba(164, 127, 69, 0.06);
+}
+
+.konj-pattern-kicker {
+  display: block;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--gold-ink);
+}
+
+.konj-pattern-de {
+  margin-top: 2px;
+  font-family: var(--font-de);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.konj-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  direction: ltr;
+}
+
+.konj-part {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 7px;
+  border: 1px solid rgba(164, 127, 69, 0.34);
+  border-radius: 7px;
+  background: var(--surface);
+  font-family: var(--font-de);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.konj-part-plus {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.konj-class-note {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 9px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--faint);
+}
+
+.konj-lang-note {
+  margin-top: 10px;
+}
+
+/* ── Detail sections ─────────────────────────────────────────── */
+.konj-section {
+  padding-top: 25px;
+}
+
+.konj-section .section-head {
+  padding: 0 18px;
+  margin-bottom: 11px;
+}
+
+.konj-example-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 16px;
+}
+
+.konj-example {
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.konj-example-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.konj-example-index {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.konj-example-order {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+}
+
+.konj-example-de {
+  font-family: var(--font-de);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-example-ar {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+/* ── Contrasts ───────────────────────────────────────────────── */
+.konj-contrast-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 16px;
+}
+
+.konj-contrast {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.konj-contrast-other {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: var(--font-de);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--red);
+  background: rgba(153, 43, 36, 0.05);
+  direction: ltr;
+  text-align: left;
+}
+
+.konj-contrast-diff {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.konj-contrast-example {
+  margin-top: 7px;
+  padding: 7px 8px;
+  border-inline-start: 2px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  background: rgba(164, 127, 69, 0.06);
+}
+
+.konj-contrast-example-de {
+  font-family: var(--font-de);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-contrast-example-ar {
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.konj-contrast-example-order {
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--faint);
+}
+
+/* ── Mistakes ────────────────────────────────────────────────── */
+.konj-mistake-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 16px;
+}
+
+.konj-mistake {
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.konj-mistake-wrong {
+  font-family: var(--font-de);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--red);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(153, 43, 36, 0.45);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-mistake-right-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.konj-mistake-arrow {
+  flex: none;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.konj-mistake-right {
+  font-family: var(--font-de);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-mistake-why {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+/* ── Golden rule ─────────────────────────────────────────────── */
+.konj-golden {
+  margin: 24px 16px 0;
+  padding: 13px 14px 14px;
+  border: 1px solid rgba(164, 127, 69, 0.24);
+  border-radius: 15px;
+  background: linear-gradient(
+    150deg,
+    rgba(164, 127, 69, 0.1),
+    rgba(251, 247, 239, 0.55)
+  );
+}
+
+.konj-golden-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.konj-golden p {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+/* ── Guide: ladder ───────────────────────────────────────────── */
+.konj-eyebrow {
+  display: block;
+  font-family: var(--font-de);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--gold-ink);
+}
+
+.konj-ladder-card,
+.konj-guide-card {
+  margin: 2px 0 24px;
+  padding: 17px 15px 14px;
+  border: 1px solid rgba(164, 127, 69, 0.24);
+  border-radius: 20px;
+  background: linear-gradient(155deg, #f8f2e8, #eee5d5);
+  box-shadow: var(--shadow-soft);
+}
+
+.konj-ladder-card {
+  border-color: rgba(74, 61, 92, 0.22);
+}
+
+.konj-guide-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.konj-guide-lede {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.konj-ladder {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.konj-ladder-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.konj-ladder-tag {
+  flex: none;
+  width: 54px;
+  padding-top: 1px;
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.konj-ladder-row--coordinating .konj-ladder-tag {
+  color: #3c5a45;
+}
+
+.konj-ladder-row--subordinating .konj-ladder-tag {
+  color: var(--red);
+}
+
+.konj-ladder-row--double .konj-ladder-tag {
+  color: var(--gold-ink);
+}
+
+.konj-ladder-row--adverbial .konj-ladder-tag {
+  color: #4a3d5c;
+}
+
+.konj-ladder-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.konj-ladder-de {
+  font-family: var(--font-de);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-ladder-de b {
+  font-weight: 600;
+}
+
+.konj-ladder-row--coordinating .konj-ladder-de b {
+  color: #3c5a45;
+}
+
+.konj-ladder-row--subordinating .konj-ladder-de b {
+  color: var(--red);
+}
+
+.konj-ladder-row--double .konj-ladder-de b {
+  color: var(--gold-ink);
+}
+
+.konj-ladder-row--adverbial .konj-ladder-de b {
+  color: #4a3d5c;
+}
+
+.konj-ladder-ar {
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.konj-ladder-hint {
+  margin-top: 1px;
+  font-size: 8.5px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+.konj-ladder-note {
+  margin-top: 9px;
+  font-size: 9px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--faint);
+}
+
+/* ── Guide: punctuation ──────────────────────────────────────── */
+.konj-punct-list {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.konj-punct-list li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.konj-punct-list li > span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.konj-punct-list p {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.konj-punct-list code {
+  display: block;
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(29, 24, 18, 0.045);
+  font-family: var(--font-de);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--red);
+  direction: ltr;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ── Guide: pair duels ───────────────────────────────────────── */
+.konj-duels .section-head {
+  padding: 0 2px;
+}
+
+.konj-duel {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.konj-duel-head {
+  padding: 12px 13px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.konj-duel-head h3 {
+  font-family: var(--font-de);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+}
+
+.konj-duel-head h3 span {
+  font-family: var(--font-ar);
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.konj-duel-head p {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.konj-duel-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.konj-duel-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: right;
+}
+
+.konj-duel-row:last-child {
+  border-bottom: 0;
+}
+
+.konj-duel-row.is-static {
+  cursor: default;
+}
+
+.konj-duel-tag {
+  flex: none;
+  width: 58px;
+  padding: 3px 4px;
+  border-radius: 7px;
+  font-family: var(--font-de);
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  direction: ltr;
+  overflow-wrap: anywhere;
+}
+
+.konj-duel-tag--subordinating {
+  color: var(--red);
+  background: rgba(153, 43, 36, 0.06);
+  border: 1px solid rgba(153, 43, 36, 0.18);
+}
+
+.konj-duel-tag--coordinating {
+  color: #3c5a45;
+  background: rgba(66, 90, 75, 0.06);
+  border: 1px solid rgba(66, 90, 75, 0.18);
+}
+
+.konj-duel-tag--adverbial {
+  color: #4a3d5c;
+  background: rgba(74, 61, 92, 0.06);
+  border: 1px solid rgba(74, 61, 92, 0.18);
+}
+
+.konj-duel-tag--infinitive {
+  color: var(--gold-ink);
+  background: rgba(164, 127, 69, 0.08);
+  border: 1px solid rgba(164, 127, 69, 0.22);
+}
+
+.konj-duel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.konj-duel-de {
+  font-family: var(--font-de);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-duel-de b {
+  font-weight: 600;
+  color: var(--red);
+}
+
+.konj-duel-ar {
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.konj-duel-order {
+  font-size: 8px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--faint);
+}
+
+.konj-duel-chevron {
+  flex: none;
+  margin-top: 2px;
+  color: var(--faint);
+}
+
+.konj-duel-diff {
+  padding: 9px 12px 11px;
+  border-top: 1px dashed var(--line);
+  background: rgba(164, 127, 69, 0.055);
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.konj-duel-diff bdi {
+  font-family: var(--font-de);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--red);
+}
+
+/* ── Guide: Konjunktion vs adverb ───────────────────────────── */
+.konj-vs-section {
+  border-color: rgba(74, 61, 92, 0.24);
+}
+
+.konj-vs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.konj-vs-pair {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.konj-vs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.konj-vs-tag {
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-family: var(--font-de);
+  font-size: 7.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  direction: ltr;
+  white-space: nowrap;
+}
+
+.konj-vs-tag.is-konj {
+  color: #3c5a45;
+  background: rgba(66, 90, 75, 0.08);
+}
+
+.konj-vs-tag.is-adv {
+  color: #4a3d5c;
+  background: rgba(74, 61, 92, 0.08);
+}
+
+.konj-vs-arrow {
+  font-size: 11px;
+  color: var(--gold);
+}
+
+.konj-vs-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.konj-vs-row:last-child {
+  border-bottom: 0;
+}
+
+.konj-vs-row.is-adv {
+  background: rgba(74, 61, 92, 0.035);
+}
+
+.konj-vs-de {
+  font-family: var(--font-de);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-vs-de b {
+  font-weight: 600;
+  color: var(--red);
+}
+
+.konj-vs-row.is-adv .konj-vs-de b {
+  color: #4a3d5c;
+}
+
+.konj-vs-ar {
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.konj-vs-hint {
+  font-size: 8px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--faint);
+}
+
+.konj-test {
+  margin-top: 12px;
+  padding: 10px 11px;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  background: rgba(164, 127, 69, 0.08);
+}
+
+.konj-test-kicker {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--gold-ink);
+}
+
+.konj-test p {
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+/* ── Guide: doubles ──────────────────────────────────────────── */
+.konj-double-section {
+  margin-top: 26px;
+}
+
+.konj-double-section .section-head {
+  padding: 0 2px;
+}
+
+.konj-double-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.konj-double {
+  padding: 12px 13px 13px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+}
+
+.konj-double--special {
+  border-color: rgba(164, 127, 69, 0.34);
+  background: linear-gradient(
+    155deg,
+    rgba(164, 127, 69, 0.08),
+    var(--surface)
+  );
+}
+
+.konj-double-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.konj-double-num {
+  flex: none;
+  padding-top: 2px;
+  font-family: var(--font-de);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+  direction: ltr;
+}
+
+.konj-double-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.konj-double-head h3 {
+  font-family: var(--font-de);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-double-head p {
+  margin-top: 1px;
+  font-size: 9px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--gold-ink);
+}
+
+.konj-double-head button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.konj-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+  padding: 7px 8px;
+  border: 1px dashed var(--line-2);
+  border-radius: 9px;
+  background: var(--surface-2);
+  font-size: 8.5px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.konj-formula-part {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  font-family: var(--font-de);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.konj-double-example {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.konj-double-example p {
+  font-family: var(--font-de);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.konj-double-example p b {
+  font-weight: 600;
+  color: var(--red);
+}
+
+.konj-double-example > span {
+  display: block;
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.konj-constraints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.konj-constraints li {
+  position: relative;
+  padding-inline-start: 11px;
+  font-size: 9px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.konj-constraints li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.65em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ── Guide: closing ──────────────────────────────────────────── */
+.konj-guide-golden {
+  margin: 24px 0 0;
+}
+
+.konj-guide-golden ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.konj-guide-golden li {
+  position: relative;
+  padding-inline-start: 12px;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+
+.konj-guide-golden li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.7em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.konj-guide-golden b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ── 320px phones ────────────────────────────────────────────── */
+@media (max-width: 359px) {
+  .konj-intro {
+    padding-inline: 12px;
+  }
+
+  .konj-intro h2 {
+    font-size: 20px;
+  }
+
+  .konj-family-card {
+    min-height: 124px;
+    padding-inline: 9px;
+  }
+
+  .konj-family-card-title {
+    font-size: 15px;
+  }
+
+  .konj-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 6px;
+  }
+
+  .konj-tile {
+    min-height: 88px;
+    padding-inline: 9px;
+  }
+
+  .konj-tile-lemma {
+    font-size: 16px;
+  }
+
+  .konj-tile--double .konj-tile-lemma {
+    font-size: 13.5px;
+  }
+
+  .konj-effect {
+    padding: 13px 13px 12px;
+  }
+
+  .konj-effect-row {
+    grid-template-columns: 68px 1fr;
+    gap: 6px;
+  }
+
+  .konj-effect-row dd {
+    font-size: 9.5px;
+  }
+
+  .konj-section .section-head {
+    padding-inline: 16px;
+  }
+
+  .konj-example-list,
+  .konj-contrast-list,
+  .konj-mistake-list {
+    margin-inline: 13px;
+  }
+
+  .konj-example {
+    padding: 11px 11px 12px;
+  }
+
+  .konj-ladder-card,
+  .konj-guide-card {
+    padding: 15px 13px 12px;
+  }
+
+  .konj-guide-title {
+    font-size: 22px;
+  }
+
+  .konj-ladder-tag {
+    width: 48px;
+    font-size: 8px;
+  }
+
+  .konj-ladder-de {
+    font-size: 11.5px;
+  }
+
+  .konj-duel-row {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .konj-duel-tag {
+    width: 52px;
+    font-size: 8px;
+  }
+
+  .konj-duel-de {
+    font-size: 11.5px;
+  }
+
+  .konj-vs-de {
+    font-size: 11.5px;
+  }
+
+  .konj-double {
+    padding-inline: 11px;
+  }
+
+  .konj-double-head h3 {
+    font-size: 13.5px;
+  }
+
+  .konj-double-example p {
+    font-size: 11.5px;
+  }
+
+  .konj-golden {
+    margin-inline: 13px;
+  }
+
+  .konj-guide-golden {
+    margin-inline: 0;
+  }
+}

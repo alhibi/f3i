@@ -3,6 +3,7 @@ import {
   AdjectiveIcon,
   AdverbIcon,
   BookmarkIcon,
+  ConjunctionIcon,
   LayersIcon,
   NounIcon,
   PrepositionIcon,
@@ -16,6 +17,7 @@ export type TabId =
   | 'adjectives'
   | 'nouns'
   | 'prepositions'
+  | 'conjunctions'
   | 'adverbs'
   | 'saved'
 
@@ -40,6 +42,12 @@ const TABS: TabItem[] = [
     label: 'حروف',
     path: '/prepositions',
     Icon: PrepositionIcon,
+  },
+  {
+    id: 'conjunctions',
+    label: 'الربط',
+    path: '/conjunctions',
+    Icon: ConjunctionIcon,
   },
   { id: 'adverbs', label: 'الظروف', path: '/adverbs', Icon: AdverbIcon },
   { id: 'saved', label: 'محفوظات', path: '/saved', Icon: BookmarkIcon },
