@@ -115,6 +115,18 @@ export function AdverbsTabIcon(props: IconProps) {
   )
 }
 
+/** Encyclopedia: an open living book with a small spark. */
+export function EncyclopediaTabIcon(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <path d="M12 6.2C10.1 4.9 7.7 4.4 4.5 4.7v13.1c3.2-.3 5.6.2 7.5 1.5 1.9-1.3 4.3-1.8 7.5-1.5V4.7C16.3 4.4 13.9 4.9 12 6.2Z" />
+      <path d="M12 6.2v13.1" />
+      <path d="M7.2 8.2c1.1 0 2 .2 2.7.5M7.2 10.9c1.1 0 2 .2 2.7.5" />
+      <path d="m17.7 7.1.55 1.25 1.25.55-1.25.55-.55 1.25-.55-1.25-1.25-.55 1.25-.55Z" fill="currentColor" stroke="none" />
+    </TabIcon>
+  )
+}
+
 /** Saved: a bookmark. */
 export function SavedTabIcon(props: IconProps) {
   return (
