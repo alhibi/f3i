@@ -1,7 +1,21 @@
-import type { PronounTable } from '../lib/pronounTypes'
+type TableRow = {
+  label: string
+  labelDe?: string
+  cells: string[]
+  key?: boolean
+}
+
+type Table = {
+  title: string
+  de?: string
+  columns: string[]
+  rows: TableRow[]
+  note?: string
+  wrap?: boolean
+}
 
 type Props = {
-  table: PronounTable
+  table: Table
 }
 
 export function DeclensionTable({ table }: Props) {

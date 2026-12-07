@@ -12,11 +12,11 @@
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://de.freebuff.site)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-2E7D32)](https://de.freebuff.site)
 
-[الموقع](https://de.freebuff.site) · [الضمائر](https://de.freebuff.site/#/pronouns) · [Artikel & Determinative](https://de.freebuff.site/#/pronouns/articles) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
+[الموقع](https://de.freebuff.site) · [الأدوات والمحددات](https://de.freebuff.site/#/articles) · [الضمائر](https://de.freebuff.site/#/pronouns) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, and 46 conjunctions — with translated examples, pronunciation, search, grammar guides, an Artikel & Determinative bridge, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 60 adjectives, 72 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, and 46 conjunctions — with translated examples, pronunciation, search, grammar guides, a full Artikel & Determinative section, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -34,7 +34,7 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط |
+| **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط |
 | **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
@@ -88,8 +88,8 @@
 ### الضمائر
 تسع عائلات في 23 جدولًا: الشخصية، الملكية، الانعكاسية، الإشارية، الموصولة، الاستفهامية، النكرة، المتبادلة، والإحالة غير الشخصية. 73 مثالًا مباشرًا و32 مثالًا داخل الفروق (105 إجمالًا)، و43 خطأً شائعًا. تشرح كل عائلة وظيفتها، واختيار الحالة، ومطابقة الجنس والعدد، والفرق بين الضمير وأداة التحديد. وتغطي الصفحات ich/mich/mir، وsich، وder/die/das/dessen/deren، وes وman وصيغة المخاطبة الرسمية Sie. قاعدة الموصولة صريحة: الجنس والعدد من الاسم الذي يعود عليه الضمير، والحالة من وظيفته داخل الجملة الموصولة.
 
-### Artikel & Determinative
-صفحة مرجعية مستقلة تربط الضمائر بأدوات التحديد: أداة التعريف، ونهايات ein-words التي تستخدمها الملكية والنكرة والنفي، والحد بين «mein Bruder» و«meiner». لا تكرر جداول الضمائر المنفصلة؛ صفحات الملكية والإشارة والاستفهام والنكرة تشير إليها، والصفحة تشير إليها بدورها. هكذا يبقى لكل باب مصدر واحد.
+### الأدوات والمحددات
+ثماني عائلات تحدد الاسم قبل ذكره: التعريف، والتنكير، والنفي، والملكية، والإشارة، والاستفهام، والكمية، وحذف الأداة. 25 جدولًا للتصريف حسب الجنس والعدد والحالات الأربع، مع 109 أمثلة و38 فرقًا دقيقًا و40 خطأً شائعًا. يشرح القسم نظام التصريف القوي والضعيف والمختلط، وقاعدة الإشارة الواحدة، وأثر الأداة في نهاية الصفة، وحذف الأداة في المهن والجنسيات واللغات والأسماء المجردة والأعلام والتعبيرات الثابتة. وكل عائلة تفصل بين الأداة قبل الاسم والضمير المستقل، وتشير إلى عائلة الضمير المناسبة بدل نسخ جدولها؛ هكذا يبقى لكل باب مصدر واحد.
 
 ### حروف الجر
 42 حرف جر موزعة على النصب والجر والمضاف إليه والحروف ذات الحالين، مع 95 معنى و151 مثالًا و123 حكمًا إعرابيًا و12 اندماجًا (an + dem ← am).
@@ -101,7 +101,7 @@
 46 أداة وتركيبًا في أربع عائلات نحوية صريحة: 6 عاطفة، 22 تابعة، 7 تراكيب مزدوجة، و11 ظرف ربط. تشرح كل بطاقة الوظيفة والعلاقة المنطقية وترتيب الفعل والترقيم، مع 98 مثالًا و94 فرقًا دقيقًا. ويضم الدليل مقارنات weil/denn، obwohl/trotzdem، als/wenn/wann، damit/um…zu، والفرق بين Konjunktion وKonjunktionaladverb، وقيود entweder…oder وweder…noch وsowohl…als auch وnicht nur…sondern auch.
 
 ### تجربة الاستخدام
-ثمانية تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الضمائر، الحروف، الربط، الظروف، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. ودليل قسم مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+تسعة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. ودليل قسم مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
 ### التثبيت والتوافق
 - **Chrome على أندرويد:** زر التثبيت يستدعي نافذة Chrome الأصلية عند توفرها، ويبقى الحدث محفوظًا عند التنقل بين التبويبات؛ وإذا لم يتوفر العرض التلقائي يظهر دليل التثبيت بخطوات قائمة المتصفح.
@@ -133,7 +133,7 @@ npm run dev
 
 ```bash
 npm run typecheck   # TypeScript
-npm run validate    # مدققات الأفعال والصفات والأسماء والضمائر والحروف والظروف وأدوات الربط
+npm run validate    # مدققات الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف وأدوات الربط
 npm run assets      # توليد حروف المشهد وأيقونات PWA
 npm run build       # assets + tsc + Vite + PWA
 npm run check       # validate + build
@@ -152,6 +152,7 @@ npm run icons       # يبني أيقونات 192/512/maskable/apple/favicon/svg
 npx tsx scripts/validate.ts
 npx tsx scripts/validate-adjectives.ts
 npx tsx scripts/validate-nouns.ts
+npx tsx scripts/validate-articles.ts
 npx tsx scripts/validate-pronouns.ts
 npx tsx scripts/validate-prepositions.ts
 npx tsx scripts/validate-adverbs.ts
@@ -180,6 +181,7 @@ docs/          صور README ووثائق المقدمة
 | الأفعال | 210 | 18,252 صيغة · 14 زمنًا/صيغة · 6 ضمائر |
 | الصفات | 60 | 1,320 مثالًا · 169 اسمًا مستخدمًا |
 | الأسماء | 72 | 288 مثالًا · 166 معنى · 216 تلازمًا · 216 اشتقاقًا |
+| الأدوات والمحددات | 8 عائلات | 25 جدولًا · 109 أمثلة · 38 فرقًا · 40 خطأً شائعًا |
 | الضمائر | 9 عائلات | 23 جدولًا · 73 مثالًا مباشرًا · 32 مثال فرق · 43 خطأً شائعًا |
 | حروف الجر | 42 | 95 معنى · 151 مثالًا · 123 حكمًا إعرابيًا · 12 اندماجًا |
 | الظروف | 39 | 88 معنى · 90 مثالًا · 160 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
@@ -197,7 +199,7 @@ docs/          صور README ووثائق المقدمة
 
 ## In English
 
-f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, and 46 conjunctions. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. An Artikel & Determinative bridge owns the determiner tables and links back to the standalone pronoun paradigms, so the two sides do not duplicate each other. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, and 46 conjunctions. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 

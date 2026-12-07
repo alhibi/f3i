@@ -10,7 +10,9 @@ export type Route =
   | { name: 'pronouns' }
   | { name: 'pronoun'; pronoun: string }
   | { name: 'pronounsGuide' }
-  | { name: 'pronounArticles' }
+  | { name: 'articles' }
+  | { name: 'article'; article: string }
+  | { name: 'articlesGuide' }
   | { name: 'prepositions' }
   | { name: 'preposition'; prep: string }
   | { name: 'adverbs' }
@@ -54,7 +56,21 @@ export function parseHash(hash: string): Route {
   }
   if (clean === '/pronouns') return { name: 'pronouns' }
   if (clean === '/pronouns/guide') return { name: 'pronounsGuide' }
-  if (clean === '/pronouns/articles') return { name: 'pronounArticles' }
+  if (clean === '/articles') return { name: 'articles' }
+  if (clean === '/articles/guide') return { name: 'articlesGuide' }
+  // The old bridge URL stays valid and now opens the full section.
+  if (clean === '/pronouns/articles') return { name: 'articles' }
+  if (clean === '/article/') return { name: 'articles' }
+  if (clean.startsWith('/article/')) {
+    try {
+      return {
+        name: 'article',
+        article: decodeURIComponent(clean.slice('/article/'.length)),
+      }
+    } catch {
+      return { name: 'articles' }
+    }
+  }
   if (clean === '/pronoun/') return { name: 'pronouns' }
   if (clean.startsWith('/pronoun/')) {
     try {

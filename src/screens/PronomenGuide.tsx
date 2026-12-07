@@ -156,24 +156,26 @@ export function PronomenGuide({ onBack, onOpen }: Props) {
 
             <p className="pron-guide-note">
               لا نكرر هنا جداول أدوات التعريف والملكية والإشارة. مكانها قسم
-              Artikel &amp; Determinative، وهو يشرح نهايات ein-words وأدوات
-              التعريف، بينما تحتفظ صفحات الضمائر بجداول الصيغ المنفصلة.
+              الأدوات والمحددات، وهو يشرح نهايات ein-words وأدوات التعريف
+              وتأثيرها في الصفة، بينما تحتفظ صفحات الضمائر بجداول الصيغ
+              المنفصلة.
             </p>
 
             <button
               type="button"
               className="pron-article-bridge pron-article-bridge--guide"
-              onClick={() => go('/pronouns/articles')}
+              onClick={() => go('/articles')}
             >
               <span className="pron-article-bridge-main">
                 <span className="pron-article-bridge-kicker">
                   مثال تطبيقي
                 </span>
                 <span className="pron-article-bridge-title">
-                  Artikel &amp; Determinative
+                  الأدوات والمحددات
                 </span>
                 <span className="pron-article-bridge-copy">
-                  جداول أدوات التعريف ونهايات ein-words، من دون تكرارها هنا.
+                  ثماني عائلات من التعريف إلى حذف الأداة، وجداول الصفة التي
+                  تتبعها، من دون تكرارها هنا.
                 </span>
               </span>
               <ChevronLeftIcon size={15} />

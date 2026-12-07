@@ -132,14 +132,14 @@ export function PronomenDetail({ category, onBack }: Props) {
           <button
             type="button"
             className={`pron-article-bridge pron--${category.id}`}
-            onClick={() => go('/pronouns/articles')}
+            onClick={() => go('/articles')}
           >
             <span className="pron-article-bridge-main">
               <span className="pron-article-bridge-kicker">
                 القسم المرتبط
               </span>
               <span className="pron-article-bridge-title">
-                Artikel &amp; Determinative
+                الأدوات والمحددات
               </span>
               <span className="pron-article-bridge-copy">
                 {category.articleLink}

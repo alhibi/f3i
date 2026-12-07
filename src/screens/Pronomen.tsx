@@ -393,10 +393,10 @@ export function Pronomen({ onOpen }: Props) {
                 <button
                   type="button"
                   className="guide-link pron-guide-link"
-                  onClick={() => go('/pronouns/articles')}
+                  onClick={() => go('/articles')}
                 >
                   <LayersIcon size={15} />
-                  <span>Artikel &amp; Determinative</span>
+                  <span>الأدوات والمحددات: من يحمل الحالة؟</span>
                   <ChevronLeftIcon size={14} />
                 </button>
               </div>
