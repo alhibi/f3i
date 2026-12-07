@@ -12,13 +12,13 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
   intro:
     'النكرة في الألمانية ليست كلمة واحدة. man يعمّم الفاعل، jemand يترك الهوية مفتوحة، etwas يترك الشيء مفتوحاً، nichts ينفي وجوده، jeder يوزّع الشمول على الأفراد. لا تخلط بين ein كأداة نكرة قبل اسم، وeiner كضمير منفصل بمعنى «واحد من…».',
   caseLogic:
-    'jemand/niemand تتصرّف: jemanden في Akkusativ، jemandem في Dativ، jemandes في Genitiv. jeder/jede/jedes تتصرّف بحسب الجنس والحالة. etwas/nichts/man ثابتة أو محدودة: man في Nominativ فقط، وetwas/nichts لا تأخذان نهايات إعرابية. alles يأخذ allem في Dativ.',
+    'jemand/niemand تتصرّف: jemanden في Akkusativ، jemandem في Dativ، jemandes في Genitiv. jeder/jede/jedes تتصرّف بحسب الجنس والحالة. etwas/nichts لا تأخذان نهايات إعرابية. man نفسها في Nominativ فقط؛ وإذا احتجت مفعولاً عاماً استخدم einen/einem، أو jemanden/jemandem لشخص غير محدد. alles يأخذ allem في Dativ.',
   agreement:
-    'man مفرد دائماً ويأخذ فعل الثالث المفرد، حتى لو كان المعنى جمعاً. jemand/niemand مفردان. jeder مفرد ويطابق جنس الاسم. alle/beide/viele/einige جمع، وأفعالها جمع. etwas/nichts مفردان محايدان.',
+    'man مفرد دائماً ويأخذ فعل الثالث المفرد، حتى لو كان المعنى جمعاً؛ وصيغ المفعول العام einen/einem لا تغيّر ذلك. jemand/niemand مفردان. jeder مفرد ويطابق جنس الاسم. alle/beide/viele/einige جمع، وأفعالها جمع. etwas/nichts مفردان محايدان.',
   position:
-    'تقع في موضع الاسم: الفاعل أو المفعول. man لا تقع بعد حرف جر؛ إن احتجت معنى «شخصاً ما» بعد حرف جر فاستخدم jemanden/jemandem. etwas/nichts تصلح بعد حروف الجر: mit etwas، ohne nichts (أو besser: ohne etwas).',
+    'تقع في موضع الاسم: الفاعل أو المفعول. man نفسها لا تقع بعد حرف جر؛ للمعنى العام بعد حرف الجر استخدم einem (mit einem)، ولشخص غير محدد jemandem (mit jemandem). etwas/nichts تصلح بعد حروف الجر: mit etwas، ohne etwas.',
   determinerBoundary:
-    'ein/eine قبل الاسم أداة نكرة؛ einer/eine/eines وحده ضمير. kein/keine قبل الاسم أداة نفي؛ keiner/keine/keines وحده ضمير. الجدول الكامل لأدوات النكرة والنفي في Artikel & Determinative.',
+    'ein/eine قبل الاسم أداة نكرة؛ einer/eine/eines وحده ضمير. kein/keine قبل الاسم أداة نفي؛ keiner/keine/keines وحده ضمير. نهايات ein-words وجدولها في Artikel & Determinative.',
   forms: [
     'man',
     'jemand',
@@ -62,13 +62,18 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
       de: 'man, jemand, etwas, nichts',
       columns: ['الضمير', 'Nominativ', 'Akkusativ', 'Dativ', 'Genitiv'],
       note:
-        'man في Nominativ فقط؛ لا نقول *mich man أو *mit man. etwas/nichts لا تأخذان نهايات إعرابية، لكنهما تظهران بعد حروف الجر: mit etwas، ohne etwas. Genitiv jemandes/niemandes نادر. alles في Dativ يتحول إلى allem.',
+        'man نفسها في Nominativ فقط؛ لا نقول *mich man أو *mit man. للمفعول العام: einen/einem (Ich habe einen gesehen / mit einem). etwas/nichts لا تأخذان نهايات إعرابية، لكنهما تظهران بعد حروف الجر: mit etwas، ohne etwas. Genitiv jemandes/niemandes نادر. alles في Dativ يتحول إلى allem.',
       rows: [
         {
           label: 'العموم',
           labelDe: 'man',
           cells: ['man', '—', '—', '—'],
           key: true,
+        },
+        {
+          label: 'العموم (بدل المفعول)',
+          labelDe: 'man → einen/einem',
+          cells: ['—', 'einen', 'einem', '—'],
         },
         {
           label: 'شخص ما',
@@ -172,12 +177,12 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     },
     {
       de: 'Einer von uns muss gehen.',
-      ar: 'واحد منا يجب أن يذهب.',
+      ar: 'يجب أن يذهب واحد منا.',
       focus: 'einer ضمير نكرة منفصل مذكر في Nominativ؛ ليس أداة قبل اسم.',
     },
     {
       de: 'Beide kommen später.',
-      ar: 'كلاهما سيأتي لاحقاً.',
+      ar: 'سيأتيان لاحقاً.',
       focus: 'beide جمع/مثنى، والفعل kommen جمع.',
     },
     {
@@ -207,7 +212,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     },
     {
       other: 'etwas / was',
-      diff: 'etwas ضمير نكرة في جملة خبرية. was استفهامية أو موصولة. لا تضع was مكان etwas في الخبر.',
+      diff: 'etwas ضمير نكرة في جملة خبرية. was استفهامية أو موصولة. في المعيار المكتوب نستخدم etwas؛ was العامية شائعة في الخبر، لكنها ليست الخيار الرسمي.',
       example: {
         de: 'Ich habe etwas gesehen. / Was hast du gesehen?',
         ar: 'رأيت شيئاً. / ماذا رأيت؟',
@@ -228,7 +233,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     {
       wrong: 'Ich habe man gesehen.',
       right: 'Ich habe jemanden gesehen.',
-      why: 'man فاعل عام في Nominativ فقط. للمفعول نستخدم jemanden.',
+      why: 'man فاعل عام في Nominativ فقط. للمفعول العام نستخدم einen، ولشخص غير محدد jemanden.',
     },
     {
       wrong: 'Ich habe niemand gesehen.',
@@ -253,7 +258,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     {
       wrong: 'Mit man kann das machen.',
       right: 'Mit jemandem kann man das machen.',
-      why: 'man لا تقع بعد حرف جر. استخدم jemandem في Dativ.',
+      why: 'man نفسها لا تقع بعد حرف جر. للمعنى العام استخدم einem، ولشخص غير محدد jemandem في Dativ.',
     },
   ],
   related: [
@@ -262,7 +267,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     { kind: 'personal', reason: 'einer/keiner يقفان وحدهما حيث يقف الضمير الشخصي.' },
   ],
   articleLink:
-    'ein/eine وkein/keine قبل الاسم أدوات تحديد ونفي. جداولها والفرق بينها وبين einer/keiner في Artikel & Determinative.',
+    'ein/eine وkein/keine قبل الاسم أدوات تحديد ونفي. نهايات ein-words والفرق بينها وبين einer/keiner في Artikel & Determinative.',
 }
 
 export const RECIPROCAL_PRONOUN: PronounCategory = {
@@ -272,16 +277,16 @@ export const RECIPROCAL_PRONOUN: PronounCategory = {
   short: 'متبادلة',
   level: 'B1',
   gloss: 'بعضهم ببعض، كل منهم الآخر… ضمير يوزّع الفعل بين طرفين.',
-  job: 'يدل على أن الفاعل الجمعي يمارس الفعل على أفراده بالتبادل: كل طرف فاعل وموضوع في الوقت نفسه. einander ثابت الشكل، ويتحد مع حروف الجر في كلمة واحدة: miteinander، füreinander.',
+  job: 'يدل على أن الفاعل الجمعي يمارس الفعل على أفراده بالتبادل: كل طرف فاعل وموضوع في الوقت نفسه. einander ثابت الشكل، وغالباً يتحد مع حرف الجر في كلمة واحدة: miteinander، füreinander؛ ohne يبقى منفصلاً.',
   core: 'einander لا يتصرف؛ حرف الجر يتحد معه، والفاعل يجب أن يكون جمعاً أو طرفين.',
   intro:
     'التبادل ليس مجرد انعكاس. في «هم يغسلون أنفسهم» قد يغسل كل واحد نفسه، وفي «هم يغسلون بعضهم» كل واحد يغسل الآخر. sich قد تحمل المعنيين، أما einander فتصّرح بالتبادل وتزيل الالتباس.',
   caseLogic:
     'einander لا يأخذ نهايات حالة. الحالة كلها في حرف الجر الذي يتحد معه: mit + einander = miteinander، für + einander = füreinander، von + einander = voneinander. إذا لم يوجد حرف جر، يبقى einander كما هو.',
   agreement:
-    'يحتاج فاعلاً جمعاً أو طرفين على الأقل: wir، ihr، sie، die beiden. لا يصلح مع فاعل مفرد إلا إذا كان الطرف الآخر مفهوماً من السياق، وهو استثناء سياقي لا قاعدة.',
+    'يحتاج فاعلاً جمعاً أو طرفين صريحين على الأقل: wir، ihr، sie، die beiden. الفاعل المفرد لا يتبادل وحده؛ وإذا ذُكر الطرف الآخر صار الفاعل مركباً.',
   position:
-    'يقع بعد الفعل المصرّف أو في نهاية المجموعة الفعلية. في الجملة التابعة يبقى قريباً من الفعل. لا تضع حرف الجر منفصلاً عن einander في الاستخدام المعياري: نقول miteinander لا mit einander.',
+    'يقع بعد الفعل المصرّف أو في نهاية المجموعة الفعلية. في الجملة التابعة يبقى قريباً من الفعل. معظم حروف الجر تندمج مع einander: miteinander، füreinander. ohne يبقى منفصلاً: ohne einander. لا تفصل ما هو مركب.',
   forms: [
     'einander',
     'miteinander',
@@ -440,7 +445,7 @@ export const IMPERSONAL_PRONOUN: PronounCategory = {
   intro:
     'ليست كل جملة ألمانية لها فاعل شخصي واضح. es قد تملأ مكان الفاعل للطقس أو الوقت أو الوجود، أو تمهد لجملة. man تجعل الفاعل «المرء» عموماً. Sie الرسمية تخاطبك أنت أو أنتم، لكنها تستعير صيغة الجمع الغائب. هذه ليست تفاصيل تجميلية؛ إنها تحدد من المسؤول عن الفعل ومن المخاطب.',
   caseLogic:
-    'es قد تكون Nominativ (Es regnet) أو Akkusativ (Ich habe es gelesen). man في Nominativ فقط. Sie الرسمية تتصرّف كضمير شخصي: Sie (Nom/Akk)، Ihnen (Dat)، Ihrer (Gen)، وIhr صيغة الملكية الرسمية. es في es gibt ليست فاعلاً بالمعنى الدلالي، لكنها تملأ موضع الفاعل، والاسم بعدها في Akkusativ.',
+    'es قد تكون Nominativ (Es regnet) أو Akkusativ (Ich habe es gelesen). man نفسها في Nominativ فقط، وللمفعول العام einen/einem. Sie الرسمية تتصرّف كضمير شخصي: Sie (Nom/Akk)، Ihnen (Dat)، Ihrer (Gen)، وIhr صيغة الملكية الرسمية. es في es gibt ليست فاعلاً بالمعنى الدلالي، لكنها تملأ موضع الفاعل، والاسم بعدها في Akkusativ.',
   agreement:
     'es وman مفردان دائماً: Es regnet، Man kann. Sie الرسمية تأخذ فعل الجمع دائماً، حتى عند مخاطبة شخص واحد: Kommen Sie? أما sie الصغيرة فتعني هي أو هم/هن، وتأخذ الفعل بحسب العدد.',
   position:
@@ -627,7 +632,7 @@ export const IMPERSONAL_PRONOUN: PronounCategory = {
     {
       wrong: 'Ich finde gut, dass du kommst.',
       right: 'Ich finde es gut, dass du kommst.',
-      why: 'الفعل finden يحتاج مفعولاً/تمهيداً es قبل جملة dass. حذف es يجعل الجملة ناقصة.',
+      why: 'في المعيار المكتوب يحتاج finden إلى المفعول/التمهيد es قبل جملة dass. حذفه شائع في الكلام العامي، لكنه ليس الخيار الفصيح.',
     },
     {
       wrong: 'Es gibt ein Park.',
@@ -652,7 +657,7 @@ export const IMPERSONAL_PRONOUN: PronounCategory = {
     {
       wrong: 'Ich habe man gesehen.',
       right: 'Ich habe jemanden gesehen.',
-      why: 'man لا تصلح مفعولاً؛ استخدم jemanden في Akkusativ.',
+      why: 'man نفسها لا تصلح مفعولاً؛ للمعنى العام استخدم einen، ولشخص غير محدد jemanden في Akkusativ.',
     },
   ],
   related: [
