@@ -292,7 +292,6 @@ export class StartupScene {
     this.canvas = document.createElement('canvas')
     this.canvas.className = 'intro-canvas'
     this.canvas.setAttribute('aria-hidden', 'true')
-    options.host.appendChild(this.canvas)
 
     this.renderer = new WebGLRenderer({
       canvas: this.canvas,
@@ -303,6 +302,9 @@ export class StartupScene {
       stencil: false,
       depth: true,
     })
+    // Only expose the canvas once the renderer exists; a throw above must not
+    // leave an orphaned element in the stage.
+    options.host.appendChild(this.canvas)
     this.renderer.setClearColor(0x000000, 0)
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.toneMapping = NoToneMapping
@@ -1080,7 +1082,11 @@ export class StartupScene {
     composite.tBloom.value = this.bloomResult.texture
     composite.tTrail.value = this.trailRead.texture
     composite.uTime.value = time
-    composite.uExposure.value = state.exposure
+    // The narrow opening frame needs a little more light so the inner `3`
+    // keeps its edge on 320px screens; later beats already carry their own.
+    const narrowEmergence =
+      timeMs < 2100 && this.view.halfWidth / this.view.halfHeight < 0.62
+    composite.uExposure.value = state.exposure * (narrowEmergence ? 1.16 : 1)
     composite.uBloomStrength.value = state.bloom * 0.3 * this.bloomScale
     composite.uTrailStrength.value = state.trail * 0.2 * this.trailScale
     composite.uSoftFocus.value = state.softFocus
@@ -1310,7 +1316,10 @@ export class StartupScene {
 export function isWebGL2Available(): boolean {
   try {
     const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2'))
+    const gl = canvas.getContext('webgl2')
+    const available = Boolean(gl)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return available
   } catch {
     return false
   }

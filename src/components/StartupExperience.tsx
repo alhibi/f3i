@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   StartupScene,
@@ -72,8 +72,10 @@ function setThemeColor(value: string) {
 function shouldPlay() {
   if (typeof window === 'undefined') return false
   const params = new URLSearchParams(window.location.search)
-  if (params.get('intro') === '0') return false
+  // Keep this order in sync with the inline bootstrap in index.html: the
+  // inspector wins, then the explicit opt-out, then the replay flag.
   if (params.get('introDebug') === '1') return true
+  if (params.get('intro') === '0') return false
   if (params.get('intro') === '1') return true
   try {
     if (sessionStorage.getItem(SESSION_KEY) === '1') return false
@@ -156,9 +158,9 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       setFailure(reason)
       if (debug) {
         // The inspector keeps the stage dark and reports the failure instead
-        // of silently removing the canvas while it is being diagnosed.
+        // of silently removing the canvas while it is being diagnosed. The
+        // scene reference stays so the reveal button can dispose it.
         setLeaving(false)
-        sceneRef.current = null
         return
       }
       setLeaving(true)
@@ -227,6 +229,10 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
         onStats: debug ? (next) => statsRef.current(next) : undefined,
       })
     } catch (error) {
+      // The constructor may fail after appending its canvas but before the
+      // scene exists to dispose it, so clear the stage here.
+      host.querySelector('.intro-canvas')?.remove()
+      host.classList.remove('is-revealing')
       fatalRef.current(
         error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error),
       )
@@ -298,7 +304,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     </div>
   ) : null
 
-  const beats = useMemo(() => INTRO_BEATS, [])
+  const beats = INTRO_BEATS
 
   if (!active || !visible) return null
 
@@ -332,6 +338,8 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
         <button
           type="button"
           className={`intro-skip${skipReady ? ' is-ready' : ''}`}
+          tabIndex={skipReady ? 0 : -1}
+          aria-hidden={!skipReady}
           onClick={handleSkip}
         >
           {SKIP_LABEL}

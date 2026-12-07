@@ -40,7 +40,7 @@ src/features/startup/
 
 ### One state, one frame loop
 
-`StartupTimeline` writes a single `IntroState` through GSAP tweens. `StartupScene` owns exactly one `requestAnimationFrame` loop, computes motion from the **elapsed timeline time** (not frame deltas), updates the view matrices, uploads the uniforms, and renders. Seeking for the debug inspector uses the same path: pause the timeline, set its time, let the scene recompute its view geometry (`computeFrame()`), and render once.
+`StartupTimeline` writes a single `IntroState` through GSAP tweens. `StartupScene` owns exactly one `requestAnimationFrame` loop, computes motion from the **elapsed timeline time** (not frame deltas), updates the view matrices, uploads the uniforms, and renders. Seeking for the debug inspector uses the same path: pause the timeline, set its time, apply the timeline state, and render once. View geometry (`computeFrame()`) is recomputed only on resize, since it depends on the viewport, not on time.
 
 There is no second animation loop, no per-object timer, and no CSS animation driving the 3D. The DOM skip button and reduced-motion mark are CSS only.
 
@@ -71,7 +71,7 @@ The aperture is an SDF in `composite.ts`: a radial field with time-varying harmo
 
 ## Debug inspector
 
-`?introDebug=1` enables the inspector (dev builds and the deployed site both honour it; it is inert without the query parameter). Playing through in debug mode finishes normally, like a user run; seeking or scrubbing holds a frame for inspection.
+`?introDebug=1` enables the inspector (dev builds and the deployed site both honour it; it is inert without the query parameter). Debug mode opens paused on the first frame; pressing play runs through and finishes normally, like a user run. Seeking or scrubbing holds a frame for inspection. `introDebug` takes precedence over `intro=0`, matching the inline bootstrap.
 
 - Timeline position, play/pause, scrub, and 14 quick-seek points: 0, 500, 1000, 1490, 1600, 2200, 2800, 3400, 3700, 4000, 4200, 4700, 5200, 5400ms.
 - Quality information: tier, DPR, frame time, draw calls, triangles.
@@ -87,13 +87,14 @@ The inspector is gated behind the `debug` flag in `StartupExperience`; the extra
 - Adaptive DPR: the renderer starts at `min(devicePixelRatio, 2)` and steps down on sustained slow frames; the quality tier lowers the DPR and trail resolution first, then disables optional particles.
 - The canvas is `powerPreference: 'high-performance'`, `antialias: false` (the composite is already soft), and `alpha: true` so the aperture can reveal the DOM.
 - `webglcontextlost` is prevented from destroying the page; the sequence stops and falls over to the application (or to the debug failure panel when the inspector is open). `webglcontextrestored` is treated as terminal rather than attempting a partial GPU re-upload, so the app is never left behind a dark stage.
-- `visibilitychange` pauses the timeline; `pagehide` stops the loop; `resize` and `orientationchange` update the render size and the aperture origin.
-- `dispose()` cancels the frame, kills tweens, removes listeners, disposes geometries, materials, textures, render targets, and the renderer, and drops the debug API.
+- `visibilitychange` pauses the timeline and `pageshow` resumes it. A persisted `pagehide` stops the loop and resumes on `pageshow`; a non-persisted `pagehide` disposes the scene. `resize` and `orientationchange` update the render size and the aperture origin.
+- `dispose()` cancels the frame, kills tweens, removes listeners, disposes geometries, materials, textures, render targets and the renderer, and releases the WebGL context; the React effect removes the debug API.
+- A new service worker reloads an open tab once when it takes control, so the document and its hashed assets stay in one build after a deploy.
 - React StrictMode is supported: the live scene is adopted across the double mount rather than created twice.
 
 ## Visual QA
 
-The sequence was inspected at 430×932 in Chromium through the cloud preview, at every inspection point, using `?introDebug=1&hud=0&v=N` and `window.__f3iIntro.seek(ms)`. Captures are development artefacts in `artifacts/intro/` (ignored by Git) and are not shipped.
+The sequence was inspected at 430×932 in Chromium through the cloud preview, at every inspection point, using `?introDebug=1&hud=0&v=N` and `window.__f3iIntro.seek(ms)`. The emergence frame was also checked at 320×568, where a small exposure lift keeps the inner `3` legible; the 430×932 framing remains the reference for composition. Captures are development artefacts in `artifacts/intro/` (ignored by Git) and are not shipped.
 
 What was checked:
 

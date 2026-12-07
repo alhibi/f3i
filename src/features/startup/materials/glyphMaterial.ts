@@ -11,7 +11,6 @@ import {
 } from 'three'
 import { GLYPH_FRAGMENT, GLYPH_VERTEX } from '../shaders/glyph'
 import { PALETTE } from '../shaders/common'
-import { WORDMARK } from '../glyphOutlines.generated'
 import { WORDMARK_METRICS, type GlyphAsset } from '../glyphGeometry'
 
 export type GlyphUniforms = Record<string, IUniform>
@@ -71,10 +70,3 @@ export function createGlyphMaterial(
   })
 }
 
-export type GrainPalette = typeof palette
-
-export function glyphPalette() {
-  return palette
-}
-
-export const FONT_UNITS_PER_EM = WORDMARK.unitsPerEm
