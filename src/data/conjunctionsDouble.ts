@@ -66,7 +66,7 @@ export const DOUBLE_CONJUNCTIONS: Conjunction[] = [
       },
       {
         de: 'Weder er noch sie war zu Hause.',
-        ar: 'لا هو ولا هي كان في البيت.',
+        ar: 'لم يكن هو ولا هي في البيت.',
         order: 'فاعلان منفيان، الفعل ثانٍ',
       },
     ],
