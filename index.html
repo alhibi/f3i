@@ -85,5 +85,18 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // When a new service worker takes control after a deploy, reload once so
+      // the document and its hashed assets always come from the same build.
+      (function () {
+        if (!('serviceWorker' in navigator)) return
+        var hadController = Boolean(navigator.serviceWorker.controller)
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController) return
+          hadController = false
+          window.location.reload()
+        })
+      })()
+    </script>
   </body>
 </html>

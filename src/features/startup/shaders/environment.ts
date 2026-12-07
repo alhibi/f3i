@@ -1,14 +1,5 @@
 import { HASH, SIMPLEX_3D } from './common'
 
-export const ENVIRONMENT_VERTEX = /* glsl */ `
-out vec2 vUv;
-
-void main() {
-  vUv = uv;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
-}
-`
-
 export const ENVIRONMENT_FRAGMENT = /* glsl */ `
 ${SIMPLEX_3D}
 ${HASH}
