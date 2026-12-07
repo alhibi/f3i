@@ -491,7 +491,7 @@ export function KonjunktionGuide({ onBack, onOpen }: Props) {
                       werden.
                     </span>
                     <span className="konj-duel-ar">
-                      أتحدث ببطء كي أفهم.
+                      أتحدث ببطء كي يفهمني الآخرون.
                     </span>
                     <span className="konj-duel-order">
                       فاعل واحد · مصدر مع zu
