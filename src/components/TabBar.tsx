@@ -1,15 +1,15 @@
 import type { ComponentType } from 'react'
 import {
-  AdjectiveIcon,
-  AdverbIcon,
-  ArticleIcon,
-  BookmarkIcon,
-  ConjunctionIcon,
-  LayersIcon,
-  NounIcon,
-  PrepositionIcon,
-  PronounIcon,
-} from './Icons'
+  AdjectivesTabIcon,
+  AdverbsTabIcon,
+  ArticlesTabIcon,
+  ConjunctionsTabIcon,
+  NounsTabIcon,
+  PrepositionsTabIcon,
+  PronounsTabIcon,
+  SavedTabIcon,
+  VerbsTabIcon,
+} from './TabIcons'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
 import { num } from '../lib/text'
@@ -38,35 +38,35 @@ type TabItem = {
 }
 
 const TABS: TabItem[] = [
-  { id: 'home', label: 'الأفعال', path: '/', Icon: LayersIcon },
-  { id: 'adjectives', label: 'الصفات', path: '/adjectives', Icon: AdjectiveIcon },
-  { id: 'nouns', label: 'الأسماء', path: '/nouns', Icon: NounIcon },
+  { id: 'home', label: 'الأفعال', path: '/', Icon: VerbsTabIcon },
+  { id: 'adjectives', label: 'الصفات', path: '/adjectives', Icon: AdjectivesTabIcon },
+  { id: 'nouns', label: 'الأسماء', path: '/nouns', Icon: NounsTabIcon },
   {
     id: 'articles',
     label: 'الأدوات',
     path: '/articles',
-    Icon: ArticleIcon,
+    Icon: ArticlesTabIcon,
   },
   {
     id: 'pronouns',
     label: 'الضمائر',
     path: '/pronouns',
-    Icon: PronounIcon,
+    Icon: PronounsTabIcon,
   },
   {
     id: 'prepositions',
     label: 'حروف',
     path: '/prepositions',
-    Icon: PrepositionIcon,
+    Icon: PrepositionsTabIcon,
   },
   {
     id: 'conjunctions',
     label: 'الربط',
     path: '/conjunctions',
-    Icon: ConjunctionIcon,
+    Icon: ConjunctionsTabIcon,
   },
-  { id: 'adverbs', label: 'الظروف', path: '/adverbs', Icon: AdverbIcon },
-  { id: 'saved', label: 'محفوظات', path: '/saved', Icon: BookmarkIcon },
+  { id: 'adverbs', label: 'الظروف', path: '/adverbs', Icon: AdverbsTabIcon },
+  { id: 'saved', label: 'محفوظات', path: '/saved', Icon: SavedTabIcon },
 ]
 
 export function TabBar({ current, savedCount }: Props) {
