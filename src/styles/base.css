@@ -347,6 +347,7 @@ html.is-locked .detail-scroll {
 .screen--prepositions::after,
 .screen--adverbs::after,
 .screen--conjunctions::after,
+.screen--pronouns::after,
 .screen--missing::after {
   content: '';
   position: absolute;
@@ -434,7 +435,7 @@ html.is-locked .detail-scroll {
 }
 
 .tab[aria-current='page'] {
-  flex-grow: 2.05;
+  flex-grow: 2.6;
   padding: 0 10px;
   background: var(--ink);
   color: var(--paper);
@@ -582,8 +583,8 @@ html.is-locked .detail-scroll {
   }
 
   .tab[aria-current='page'] {
-    flex-grow: 2.35;
-    padding: 0 8px;
+    flex-grow: 2.9;
+    padding: 0 7px;
   }
 
   .tab[aria-current='page'] .tab-label {
