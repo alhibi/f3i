@@ -40,6 +40,9 @@ export type IntroState = {
   dim3: number
   dimI: number
 
+  /** 0 = warm paper stage, 1 = the dark collision stage. */
+  stage: number
+
   tension: number
   core: number
   flash: number
@@ -69,10 +72,11 @@ export const INSPECTION_POINTS = [
 
 export function createIntroState(): IntroState {
   return {
-    ambient: 0,
-    exposure: 0.86,
-    bloom: 0.7,
-    softFocus: 1,
+    // The first painted frame is already paper, never a black canvas.
+    ambient: 0.94,
+    exposure: 1.0,
+    bloom: 0.45,
+    softFocus: 0,
     trail: 0,
 
     revealF: 0,
@@ -99,6 +103,8 @@ export function createIntroState(): IntroState {
     dim3: 1,
     dimI: 1,
 
+    stage: 0,
+
     tension: 0,
     core: 0,
     flash: 0,
@@ -123,57 +129,65 @@ export function phaseAt(ms: number): string {
 export function createIntroTimeline(state: IntroState): gsap.core.Timeline {
   const master = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
 
-  // ── 0 – 1500 ms · restrained emergence ───────────────────────────────────
+  // ── 0 – 1500 ms · the letters pop onto a sheet of paper ──────────────────
   const emergence = gsap.timeline()
-  emergence.to(state, { ambient: 1.16, duration: 1.42, ease: 'sine.out' }, 0)
-  emergence.to(state, { exposure: 1.04, duration: 1.5, ease: 'sine.out' }, 0)
-  emergence.to(state, { softFocus: 0, duration: 0.95, ease: 'power2.inOut' }, 0.55)
+  emergence.to(state, { ambient: 1.0, duration: 1.35, ease: 'sine.out' }, 0)
+  emergence.to(state, { exposure: 1.0, duration: 1.4, ease: 'sine.out' }, 0)
+  emergence.to(state, { bloom: 0.45, duration: 1.2, ease: 'sine.out' }, 0)
 
-  emergence.to(state, { revealF: 1, duration: 0.94, ease: 'power2.inOut' }, 0.08)
-  emergence.to(state, { reveal3: 1, duration: 0.94, ease: 'power2.inOut' }, 0.22)
-  emergence.to(state, { revealI: 1, duration: 0.94, ease: 'power2.inOut' }, 0.36)
+  emergence.to(state, { revealF: 1, duration: 0.7, ease: 'power2.out' }, 0.08)
+  emergence.to(state, { reveal3: 1, duration: 0.7, ease: 'power2.out' }, 0.22)
+  emergence.to(state, { revealI: 1, duration: 0.7, ease: 'power2.out' }, 0.36)
 
-  // ── 1500 – 2100 ms · ignition (the mandatory 1500 ms event) ──────────────
+  // ── 1500 – 2100 ms · ignition: a happy bounce in place ───────────────────
   const ignition = gsap.timeline()
-  ignition.to(state, { igniteF: 1, duration: 0.42, ease: 'power2.in' }, 0)
-  ignition.to(state, { ignite3: 1, duration: 0.4, ease: 'power2.in' }, 0.06)
-  ignition.to(state, { igniteI: 1, duration: 0.36, ease: 'power2.in' }, 0.11)
-  ignition.to(state, { ambient: 1.55, duration: 0.5, ease: 'sine.inOut' }, 0)
-  ignition.to(state, { exposure: 1.08, duration: 0.46, ease: 'sine.inOut' }, 0)
-  ignition.to(state, { bloom: 1.15, duration: 0.5, ease: 'sine.inOut' }, 0)
-  ignition.to(state, { ambient: 1.3, duration: 0.35, ease: 'sine.inOut' }, 0.45)
+  ignition.to(state, { igniteF: 1, duration: 0.34, ease: 'power2.in' }, 0)
+  ignition.to(state, { ignite3: 1, duration: 0.32, ease: 'power2.in' }, 0.05)
+  ignition.to(state, { igniteI: 1, duration: 0.3, ease: 'power2.in' }, 0.1)
+  ignition.to(state, { ambient: 1.12, duration: 0.4, ease: 'sine.inOut' }, 0)
+  ignition.to(state, { exposure: 1.05, duration: 0.38, ease: 'sine.inOut' }, 0)
+  ignition.to(state, { bloom: 0.38, duration: 0.42, ease: 'sine.inOut' }, 0)
+  ignition.to(state, { ambient: 1.02, duration: 0.3, ease: 'sine.inOut' }, 0.45)
 
-  // ── 2100 – 3500 ms · independent flight ──────────────────────────────────
+  // ── 2100 – 3500 ms · hopscotch ───────────────────────────────────────────
   const flight = gsap.timeline()
-  flight.to(state, { flightF: 1, duration: 1.4, ease: 'power2.inOut' }, 0)
-  flight.to(state, { flight3: 1, duration: 1.38, ease: 'power3.inOut' }, 0.06)
-  flight.to(state, { flightI: 1, duration: 1.36, ease: 'power4.inOut' }, 0.04)
-  flight.to(state, { trail: 1, duration: 0.36, ease: 'power2.out' }, 0)
-  flight.to(state, { bloom: 1.42, duration: 0.4, ease: 'sine.out' }, 0)
-  flight.to(state, { exposure: 1.14, duration: 0.42, ease: 'sine.out' }, 0)
-  flight.to(state, { ambient: 1.46, duration: 0.4, ease: 'sine.out' }, 0)
+  flight.to(state, { flightF: 1, duration: 1.4, ease: 'none' }, 0)
+  flight.to(state, { flight3: 1, duration: 1.32, ease: 'none' }, 0.08)
+  flight.to(state, { flightI: 1, duration: 1.24, ease: 'none' }, 0.16)
+  flight.to(state, { trail: 0.42, duration: 0.36, ease: 'power2.out' }, 0)
+  flight.to(state, { bloom: 0.45, duration: 0.4, ease: 'sine.out' }, 0)
+  flight.to(state, { exposure: 1.04, duration: 0.42, ease: 'sine.out' }, 0)
+  flight.to(state, { ambient: 1.04, duration: 0.4, ease: 'sine.out' }, 0)
 
   // ── 3500 – 3900 ms · geometry becomes energy ─────────────────────────────
   const transformation = gsap.timeline()
-  transformation.to(state, { morph3: 1, duration: 0.3, ease: 'power2.in' }, 0)
-  transformation.to(state, { morphF: 1, duration: 0.3, ease: 'power2.in' }, 0.03)
-  transformation.to(state, { morphI: 1, duration: 0.28, ease: 'power2.in' }, 0.06)
-  transformation.to(state, { convergeF: 1, duration: 0.38, ease: 'power3.in' }, 0)
-  transformation.to(state, { converge3: 1, duration: 0.38, ease: 'power3.in' }, 0)
-  transformation.to(state, { convergeI: 1, duration: 0.38, ease: 'power3.in' }, 0)
+  // The letters stay whole while they gather: a run-up, not a shatter. Only
+  // the last 100 ms turn them into energy, immediately before the collision.
+  transformation.to(state, { morph3: 1, duration: 0.1, ease: 'power2.in' }, 0.3)
+  transformation.to(state, { morphF: 1, duration: 0.1, ease: 'power2.in' }, 0.31)
+  transformation.to(state, { morphI: 1, duration: 0.09, ease: 'power2.in' }, 0.32)
+  transformation.to(state, { convergeF: 1, duration: 0.32, ease: 'power2.in' }, 0.03)
+  transformation.to(state, { converge3: 1, duration: 0.32, ease: 'power2.in' }, 0.03)
+  transformation.to(state, { convergeI: 1, duration: 0.32, ease: 'power2.in' }, 0.03)
   transformation.to(state, { trail: 0.85, duration: 0.16, ease: 'sine.out' }, 0)
   transformation.to(state, { trail: 0, duration: 0.16, ease: 'power2.in' }, 0.32)
-  transformation.to(state, { bloom: 0.8, duration: 0.26, ease: 'sine.in' }, 0)
-  transformation.to(state, { bloom: 1.05, duration: 0.16, ease: 'power2.in' }, 0.3)
-  transformation.to(state, { exposure: 0.98, duration: 0.3, ease: 'sine.in' }, 0)
-  transformation.to(state, { ambient: 1.3, duration: 0.3, ease: 'sine.in' }, 0)
-  transformation.to(state, { tension: 1, duration: 0.18, ease: 'power3.in' }, 0.18)
-  transformation.to(state, { dimF: 0, duration: 0.09, ease: 'power2.in' }, 0.28)
-  transformation.to(state, { dim3: 0, duration: 0.09, ease: 'power2.in' }, 0.28)
-  transformation.to(state, { dimI: 0, duration: 0.09, ease: 'power2.in' }, 0.28)
+  transformation.to(state, { bloom: 0.6, duration: 0.26, ease: 'sine.in' }, 0)
+  transformation.to(state, { bloom: 1.05, duration: 0.14, ease: 'power2.in' }, 0.3)
+  // The paper world has done its job; it dims to ink while the letters gather,
+  // so the collision lands in the dark world it was written for.
+  transformation.to(state, { exposure: 0.98, duration: 0.14, ease: 'sine.in' }, 0)
+  transformation.to(state, { ambient: 1.3, duration: 0.14, ease: 'sine.in' }, 0)
+  // A quick dim, not a slow dissolve through brown: the paper world is switched
+  // off and the stage lights come up in about a tenth of a second.
+  transformation.to(state, { stage: 1, duration: 0.12, ease: 'power2.in' }, 0)
+  transformation.to(state, { tension: 1, duration: 0.18, ease: 'power3.in' }, 0.15)
+  transformation.to(state, { dimF: 0, duration: 0.07, ease: 'power2.in' }, 0.31)
+  transformation.to(state, { dim3: 0, duration: 0.07, ease: 'power2.in' }, 0.32)
+  transformation.to(state, { dimI: 0, duration: 0.07, ease: 'power2.in' }, 0.32)
 
   // ── 3900 – 4200 ms · collision ───────────────────────────────────────────
   const impact = gsap.timeline()
+  impact.set(state, { stage: 1 }, 0)
   impact.fromTo(state, { core: 0 }, { core: 1, duration: 0.075, ease: 'expo.out' }, 0)
   impact.to(state, { core: 0.34, duration: 0.24, ease: 'power3.out' }, 0.075)
   impact.to(state, { core: 0.1, duration: 0.2, ease: 'power2.inOut' }, 0.32)

@@ -39,22 +39,23 @@
 | **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
 | **الإنترنت** | PWA مع precache كامل؛ قابلة للتثبيت على الشاشة الرئيسية |
-| **المقدمة** | مشهد سينمائي حقيقي 5.4 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
+| **المقدمة** | مشهد مرح على ورقة دافئة 5.4 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
 
-## المقدمة السينمائية
+## المقدمة
 
-تفتح الصفحة الرئيسية على مشهد عنوان حقيقي بالزمن الحقيقي، لا فيديو ولا صورة متحركة: حروف `f3i` مجسّمة تُضاء وتطير ثم تتحول إلى تيارات ضوئية وتصطدم، فتتفتح فتحة عضوية على الواجهة الفعلية (DOM حقيقي) وتنسحب الطبقة ثلاثية الأبعاد.
+تفتح الصفحة الرئيسية على مشهد عنوان حقيقي بالزمن الحقيقي، لا فيديو ولا صورة متحركة: حروف `f3i` بحبر داكن على ورقة كريمية، تهبط حرفًا بعد حرف، تقفز في ممراتها، ثم تتجمع وتتحول إلى طاقة لحظة الاصطدام، فتتفتح فتحة عضوية على الواجهة الفعلية (DOM حقيقي) وتنسحب الطبقة ثلاثية الأبعاد.
 
 | الزمن | الحركة |
 |---|---|
-| 0 – 1500ms | ظهور الحروف من العتمة، وتجمعها في الكلمة |
-| 1500 – 2100ms | الإشعال الإلزامي: حرارة تنتشر في الجسم المعدني |
-| 2100 – 3500ms | الطيران: الحروف تنفصل، تناور، وتقترب من الكاميرا |
-| 3500 – 3900ms | التحول: كل حرف يتمدد إلى شكل ضوئي رفيع ويتجه إلى مركز واحد |
-| 3900 – 4200ms | الاصطدام: نواة ساخنة، شرارات، وموجة صدمة |
+| 0 – 1500ms | الهبوط: الحروف تهبط على الورق واحدًا بعد الآخر، بضغط وارتداد، وتستقر ككلمة |
+| 1500 – 2100ms | النطّ: قفزة قصيرة في المكان، بحافة نحاسية دافئة وظلال ورقية |
+| 2100 – 3500ms | الحجلة: ثلاث قفزات في ممرات لا تتقاطع، لكل حرف إيقاعه وارتفاعه |
+| 3500 – 3900ms | التجمع: الورق يخفت، والحروف تقترب ثم تتحول إلى طاقة قبل الاصطدام |
+| 3900 – 4200ms | الاصطدام: نواة ساخنة، شرارات، وموجة صدمة (كما هو) |
 | 4200 – 5400ms | الفتحة: حافة عضوية تتسع خارج الإطار وتكشف الواجهة، ثم تُزال الطبقة |
 
-- **WebGL2 + Three.js** بـ `ShaderMaterial` مخصص: جسم معدني داكن، حواف ساخنة، بلوم انتقائي على طبقة انبعاث منفصلة، وتراكم حركة (trails) عبر مخزن HalfFloat.
+- **WebGL2 + Three.js** بـ `ShaderMaterial` مخصص: حبر مطبوع على ورق كريمي، حافة نحاسية، ظل تلامس ناعم، ثم جسم معدني داكن وبلوم انتقائي في عالم الاصطدام.
+- **صوت اختياري للاصطدام**: طرققة خشبية وورقية مُولّدة بـ Web Audio بعد أول لمسة أو ضغطة مفتاح؛ لا صوت قبل تفاعل المستخدم، ولا تعطّل الحركة إن مُنع الصوت.
 - **GSAP 3** هو مصدر الحقيقة الزمني: كل الحركات على خط زمني واحد، والرسم يقرأ حالة واحدة كل إطار.
 - **حروف مبنية وقت البناء** من خط Thmanyah Sans Medium المستضاف محليًا عبر Fontkit، فلا يعتمد المشهد على خطوط المتصفح.
 - **أداء وتكيّف**: DPR متكيف، تراجع في الجودة عند بطء الإطارات، معالجة فقدان السياق، وتنظيف كامل لموارد GPU بعد النهاية.
@@ -178,7 +179,7 @@ docs/          صور README ووثائق المقدمة
 
 f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, 42 prepositions, and 39 adverbs. Every entry is paired with Arabic translations and contextual examples; the UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
-The home page opens with a hand-built 5.4-second real-time title sequence: extruded glyphs extracted from Thmanyah Sans at build time, a custom WebGL2 shader, selective bloom, GSAP choreography, and an organic aperture that reveals the real DOM. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
+The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 
 ---
 

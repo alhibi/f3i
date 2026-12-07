@@ -35,6 +35,7 @@ uniform float uExposure;
 uniform float uBloomStrength;
 uniform float uTrailStrength;
 uniform float uSoftFocus;
+uniform float uStage;
 uniform float uDebugMode;
 uniform float uFlash;
 
@@ -131,12 +132,16 @@ void main() {
   color += texture(tTrail, vUv).rgb * uTrailStrength * vec3(1.04, 0.9, 0.76);
 
   // ---- grade --------------------------------------------------------------
-  color = acesFilmic(color * uExposure);
-  color = linearToSRGB(color);
-  color = mix(color, color * vec3(1.035, 0.985, 0.94), 0.55);
+  // Paper is a printed surface, not film: keep it luminous and ivory instead
+  // of crushing it through the cinematic ACES curve. The dark stage keeps the
+  // original grade untouched, and the two blend as the stage dims.
+  vec3 filmic = linearToSRGB(acesFilmic(color * uExposure));
+  vec3 printed = linearToSRGB(clamp(color, 0.0, 1.0));
+  color = mix(printed, filmic, smoothstep(0.0, 1.0, uStage));
+  color = mix(color, color * vec3(1.035, 0.985, 0.94), mix(0.2, 0.55, uStage));
 
   float vignette = 1.0 - smoothstep(0.34, 1.3, length((vUv - 0.5) * vec2(aspect, 1.0)));
-  color *= 0.84 + 0.16 * vignette;
+  color *= mix(0.975 + 0.025 * vignette, 0.84 + 0.16 * vignette, uStage);
 
   // ---- organic aperture ---------------------------------------------------
   vec2 centered = (vUv - uPortal.xy) * vec2(aspect, 1.0);

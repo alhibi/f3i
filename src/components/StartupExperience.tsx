@@ -12,7 +12,6 @@ import {
 } from '../features/startup/StartupTimeline'
 
 const SESSION_KEY = 'f3i:intro:v1'
-const DARK = '#17130F'
 const IVORY = '#F3EDE2'
 const SKIP_LABEL = 'تخطي المقدمة'
 const SKIP_DELAY_MS = 900
@@ -202,7 +201,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     document.documentElement.classList.add('intro-pending')
     document.documentElement.classList.add('intro-active')
     document.getElementById('root')?.setAttribute('inert', '')
-    setThemeColor(DARK)
+    setThemeColor(IVORY)
 
     if (reduced) {
       const revealTimer = window.setTimeout(() => setLeaving(true), 950)
@@ -343,15 +342,20 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       </div>
 
       {!reduced && !debug && (
-        <button
-          type="button"
-          className={`intro-skip${skipReady ? ' is-ready' : ''}`}
-          tabIndex={skipReady ? 0 : -1}
-          aria-hidden={!skipReady}
-          onClick={handleSkip}
-        >
-          {SKIP_LABEL}
-        </button>
+        <>
+          <span className="intro-audio-hint" aria-hidden="true">
+            اضغط للصوت
+          </span>
+          <button
+            type="button"
+            className={`intro-skip${skipReady ? ' is-ready' : ''}`}
+            tabIndex={skipReady ? 0 : -1}
+            aria-hidden={!skipReady}
+            onClick={handleSkip}
+          >
+            {SKIP_LABEL}
+          </button>
+        </>
       )}
 
       {failurePanel}

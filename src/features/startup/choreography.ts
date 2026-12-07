@@ -1,52 +1,40 @@
-import { CatmullRomCurve3, QuadraticBezierCurve3, Vector3 } from 'three'
-import type { GlyphAsset, GlyphKey } from './glyphGeometry'
+import { QuadraticBezierCurve3, Vector3 } from 'three'
+import type { GlyphKey } from './glyphGeometry'
 
 /**
- * Hand-authored flight choreography. Every coordinate is normalised against the
- * visible frame (x and y in half-viewport units, z in world units), so the same
- * composition holds on a 320px phone and a 1440px desktop without random
- * generation. The three tracks are deliberately different in character:
+ * A playful hopscotch, authored in half-viewport units. Each entry is the
+ * landing spot of one hop; `lift` is the arc height of the hop that ends there.
+ * The glyphs are small on purpose: the stage is a warm sheet of paper, and the
+ * letters are toys that bounce around it rather than a cinematic monolith.
  *
- *   f  a wide, confident sweeping arc that owns the frame's outer edge
- *   3  a tighter, more curved path with the deepest near/far crossing
- *   i  the agile one: a fast diagonal cut straight through the gap between them
+ *   f  stays left, bouncing with a low, heavy hop
+ *   3  bounces at the centre with the tallest arc
+ *   i  the smallest one hops highest on the right
  *
- * The first point is replaced by each glyph's actual wordmark home, so the
- * flight always begins exactly where the object was standing. The last point is
- * the staging position for the convergence into the collision.
+ * The lanes never cross: the wordmark stays readable while the letters jump.
  */
-export const FLIGHT_TRACKS: Record<GlyphKey, ReadonlyArray<readonly [number, number, number]>> = {
+export type HopWaypoint = {
+  x: number
+  y: number
+  lift: number
+}
+
+export const HOP_TRACKS: Record<GlyphKey, ReadonlyArray<HopWaypoint>> = {
   f: [
-    [0, 0, 0],
-    [-0.8, 0.52, -0.35],
-    [-1.02, -0.1, 0.6],
-    [-0.34, -0.7, 0.12],
-    [0.6, -0.32, -0.8],
-    [0.94, 0.36, 0.32],
-    [0.24, 0.74, -0.18],
-    [-0.44, 0.34, 0.22],
+    { x: -0.4, y: 0.07, lift: 0.1 },
+    { x: -0.32, y: 0.0, lift: 0.075 },
   ],
   '3': [
-    [0, 0, 0],
-    [-0.16, -0.6, 0.42],
-    [0.54, -0.26, -0.7],
-    [0.38, 0.5, 0.52],
-    [-0.3, 0.34, -0.36],
-    [-0.44, -0.2, 0.4],
-    [0.58, -0.1, -0.34],
+    { x: 0.02, y: 0.12, lift: 0.14 },
+    { x: 0.03, y: 0.0, lift: 0.08 },
   ],
   i: [
-    [0, 0, 0],
-    [-0.64, -0.3, 0.56],
-    [-0.04, 0.08, -0.52],
-    [0.46, 0.54, 0.24],
-    [0.08, -0.62, 0.16],
-    [-0.52, -0.3, -0.3],
-    [-0.08, -0.6, 0.2],
+    { x: 0.4, y: 0.16, lift: 0.16 },
+    { x: 0.36, y: 0.0, lift: 0.1 },
   ],
 }
 
-/** Home orientation, in radians. Just enough tilt to prove the objects are dimensional. */
+/** Home orientation, in radians. Just enough tilt to prove the objects are toys. */
 export const HOME_ROTATION: Record<GlyphKey, readonly [number, number, number]> = {
   f: [0.015, -0.075, -0.016],
   '3': [-0.02, 0.055, 0.02],
@@ -67,6 +55,13 @@ export const BREATH_PHASE: Record<GlyphKey, number> = {
   i: 4.3,
 }
 
+/** Per-glyph arrival delay, in milliseconds. */
+export const ARRIVAL_MS: Record<GlyphKey, number> = {
+  f: 90,
+  '3': 230,
+  i: 370,
+}
+
 export type ViewFrame = {
   halfWidth: number
   halfHeight: number
@@ -82,39 +77,105 @@ export type PathTable = {
   maxSpeed: number
 }
 
-function toWorld(
-  point: readonly [number, number, number],
-  frame: ViewFrame,
-  target: Vector3,
-): Vector3 {
+export type HopSample = {
+  position: Vector3
+  tangent: Vector3
+  /** 0 at take-off, 1 at the apex, 0 at landing. */
+  airborne: number
+  /** 1 exactly at contact, falling quickly after. */
+  land: number
+  /** 1 exactly at take-off, falling quickly after. */
+  takeoff: number
+  /** Position inside the current hop, 0..1. */
+  phase: number
+}
+
+const countOf = (key: GlyphKey) => HOP_TRACKS[key].length
+const HOP_DWELL = 0.16
+
+// Single-threaded scratch vectors: sampling must not allocate per frame.
+const scratchFrom = new Vector3()
+const scratchTo = new Vector3()
+
+/** World position of a hop landing, used as the start of the convergence. */
+export function hopEnd(key: GlyphKey, frame: ViewFrame, target: Vector3): Vector3 {
+  const track = HOP_TRACKS[key]
+  const end = track[track.length - 1]
   return target.set(
-    frame.origin.x + point[0] * frame.halfWidth,
-    frame.origin.y + point[1] * frame.halfHeight,
-    frame.origin.z + point[2],
+    frame.origin.x + end.x * frame.halfWidth,
+    frame.origin.y + end.y * frame.halfHeight,
+    frame.origin.z + 0.04,
   )
 }
 
-export function buildFlightCurve(
-  asset: GlyphAsset,
+const smooth = (value: number) => {
+  const t = Math.min(1, Math.max(0, value))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Samples the hop track. Horizontal travel eases in and out of each landing,
+ * while the vertical arc is a true parabola. The returned `land`/`takeoff`
+ * envelopes drive the squash and stretch in the renderer.
+ */
+export function sampleHopTrack(
+  key: GlyphKey,
+  progress: number,
+  home: Vector3,
   frame: ViewFrame,
-  /** World units per font unit (emWorld / unitsPerEm). */
-  fontUnit: number,
-): CatmullRomCurve3 {
-  const track = FLIGHT_TRACKS[asset.key]
-  const points: Vector3[] = []
+  out: HopSample,
+): HopSample {
+  const track = HOP_TRACKS[key]
+  const count = countOf(key)
+  const p = Math.min(1, Math.max(0, progress))
+  const scaled = p * count
+  const index = Math.min(count - 1, Math.floor(scaled))
+  const local = index === count - 1 && p >= 1 ? 1 : scaled - index
+  const previous = index === 0 ? home : worldAt(key, index - 1, frame, scratchFrom)
+  const target = worldAt(key, index, frame, scratchTo)
 
-  const home = new Vector3(
-    frame.origin.x + asset.offset.x * fontUnit,
-    frame.origin.y + asset.offset.y * fontUnit,
-    frame.origin.z + HOME_DEPTH[asset.key],
+  // Anticipation and recovery: a short crouch before every take-off and a
+  // short settle after every landing. Without this dwell the letters drift.
+  const flight = Math.min(1, Math.max(0, (local - HOP_DWELL) / (1 - HOP_DWELL * 2)))
+  const eased = smooth(flight)
+  const arc = Math.sin(Math.PI * flight)
+  const fromX = previous.x
+  const fromY = previous.y
+  const fromZ = previous.z
+  const x = fromX + (target.x - fromX) * eased
+  const y = fromY + (target.y - fromY) * eased + track[index].lift * frame.halfHeight * arc
+  const z = fromZ + (target.z - fromZ) * eased + arc * 0.16
+
+  out.position.set(x, y, z)
+
+  // Analytic-ish tangent: horizontal delta plus the vertical arc derivative.
+  const dx = target.x - fromX
+  const dy = target.y - fromY
+  const dz = target.z - fromZ
+  const slope = 6 * flight * (1 - flight)
+  const vertical = track[index].lift * frame.halfHeight * Math.PI * Math.cos(Math.PI * flight)
+  out.tangent.set(
+    dx * slope,
+    dy * slope + vertical,
+    dz * slope + 0.16 * Math.PI * Math.cos(Math.PI * flight),
   )
-  points.push(home)
+  if (out.tangent.lengthSq() < 1e-8) out.tangent.set(0, 0, 1)
+  else out.tangent.normalize()
 
-  for (let i = 1; i < track.length; i += 1) {
-    points.push(toWorld(track[i], frame, new Vector3()))
-  }
+  out.airborne = arc
+  out.land = Math.exp(-Math.pow((1 - flight) / 0.15, 2))
+  out.takeoff = Math.exp(-Math.pow(flight / 0.15, 2))
+  out.phase = flight
+  return out
+}
 
-  return new CatmullRomCurve3(points, false, 'catmullrom', 0.5)
+function worldAt(key: GlyphKey, index: number, frame: ViewFrame, target: Vector3): Vector3 {
+  const point = HOP_TRACKS[key][index]
+  return target.set(
+    frame.origin.x + point.x * frame.halfWidth,
+    frame.origin.y + point.y * frame.halfHeight,
+    frame.origin.z + 0.04,
+  )
 }
 
 export function buildConvergenceCurve(
@@ -135,7 +196,13 @@ export function buildConvergenceCurve(
 }
 
 /** Dense analytic table so per-frame motion reads velocity without allocating. */
-export function buildPathTable(curve: { getPoint(t: number, target: Vector3): Vector3; getTangent(t: number, target: Vector3): Vector3 }, samples = 160): PathTable {
+export function buildPathTable(
+  curve: {
+    getPoint(t: number, target: Vector3): Vector3
+    getTangent(t: number, target: Vector3): Vector3
+  },
+  samples = 160,
+): PathTable {
   const count = samples
   const points = new Float32Array(count * 3)
   const tangents = new Float32Array(count * 3)

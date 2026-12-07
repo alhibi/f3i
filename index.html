@@ -41,7 +41,7 @@
     <style>
       html,
       body {
-        background: #17130f;
+        background: #f3ede2;
       }
       html.intro-seen,
       html.intro-seen body {
@@ -52,10 +52,9 @@
       }
     </style>
     <script>
-      // Match the platform splash (dark ink) to the first rendered frame, and
-      // avoid a light flash when the cinematic is skipped or already seen.
+      // The intro lives on warm paper, so the document and the browser chrome
+      // share that colour from the first frame.
       (function () {
-        var DARK = '#17130F'
         var IVORY = '#F3EDE2'
         var meta = document.querySelector('meta[name="theme-color"]')
         try {
@@ -88,12 +87,13 @@
           document.documentElement.dataset.intro = play ? 'play' : 'skip'
           if (play) {
             document.documentElement.classList.add('intro-pending')
+            if (meta) meta.setAttribute('content', IVORY)
           } else {
             document.documentElement.classList.add('intro-seen')
             if (meta) meta.setAttribute('content', IVORY)
           }
         } catch (error) {
-          if (meta) meta.setAttribute('content', DARK)
+          if (meta) meta.setAttribute('content', IVORY)
         }
       })()
     </script>
