@@ -770,7 +770,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 18px calc(26px + env(safe-area-inset-bottom, 0px));
+  padding: 20px 18px calc(124px + env(safe-area-inset-bottom, 0px));
   font-size: 9px;
   font-weight: 300;
   color: var(--faint);
