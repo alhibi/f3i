@@ -528,7 +528,7 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
   position:
     'الضمير الاستفهامي أول السؤال عادةً. إذا كان مع حرف جر، يتقدم الحرف: Mit wem…؟ / Für wen…؟ ومع was تندمج بعض حروف الجر: womit، worüber، woran. لا تضع الضمير في نهاية السؤال.',
   determinerBoundary:
-    'welcher وwas für ein قبل الاسم أداتا استفهام، وwelcher وحده ضمير. الفرق بين الأداة والضمير موضح في Artikel & Determinative؛ هنا الضمائر الاستفهامية.',
+    'welcher وwas für ein قبل الاسم أداتا استفهام. welcher وحده ضمير، وكذلك was für einer/eins، بينما يبقى was für ein أداة قبل الاسم. الفرق بين الأداة والضمير موضح في Artikel & Determinative؛ هنا الضمائر الاستفهامية.',
   forms: [
     'wer',
     'wen',
@@ -544,6 +544,8 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
     'was für eine',
     'was für einen',
     'was für einem',
+    'was für einer',
+    'was für eins',
   ],
   tables: [
     {
@@ -591,7 +593,7 @@ export const INTERROGATIVE_PRONOUN: PronounCategory = {
       de: 'was für ein',
       columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
       note:
-        'ein يتصرف بعد was für بحسب جنس الاسم وحالته. في الجمع لا يظهر ein: Was für Bücher liest du? التركيب كله أداة استفهام قبل الاسم، وليس ضميراً منفصلاً.',
+        'ein يتصرف بعد was für بحسب جنس الاسم وحالته. في الجمع لا يظهر ein: Was für Bücher liest du? هذه الصيغ أدوات قبل الاسم. وإذا وقف التركيب وحده صار was für einer/eins ضميراً: Was für einer ist das?',
       rows: [
         {
           label: 'Nominativ',
