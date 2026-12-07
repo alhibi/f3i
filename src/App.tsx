@@ -16,7 +16,7 @@ import { haptic } from './lib/speech'
 import { useSaved } from './lib/storage'
 import type { Verb } from './lib/types'
 import { StartupExperience } from './components/StartupExperience'
-import { TabBar, type TabId } from './components/TabBar'
+import { ArcDial, type TabId } from './components/ArcDial'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
 import { Encyclopedia } from './screens/Encyclopedia'
@@ -63,6 +63,7 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   encyclopediaEntry: 'encyclopedia',
   encyclopediaScenario: 'encyclopedia',
   encyclopediaGuide: 'encyclopedia',
+  verb: 'home',
   saved: 'saved',
 }
 
@@ -266,7 +267,6 @@ export default function App() {
                 العودة إلى الموسوعة
               </button>
             </div>
-            <TabBar current="encyclopedia" savedCount={saved.length} />
           </main>
         )}
 
@@ -294,7 +294,6 @@ export default function App() {
                 العودة إلى المواقف
               </button>
             </div>
-            <TabBar current="encyclopedia" savedCount={saved.length} />
           </main>
         )}
 
@@ -367,7 +366,6 @@ export default function App() {
                 العودة إلى الأدوات
               </button>
             </div>
-            <TabBar current="articles" savedCount={saved.length} />
           </main>
         )}
 
@@ -387,7 +385,6 @@ export default function App() {
                 العودة إلى الضمائر
               </button>
             </div>
-            <TabBar current="pronouns" savedCount={saved.length} />
           </main>
         )}
 
@@ -464,7 +461,6 @@ export default function App() {
                 العودة إلى حروف الجر
               </button>
             </div>
-            <TabBar current="prepositions" savedCount={saved.length} />
           </main>
         )}
 
@@ -484,7 +480,6 @@ export default function App() {
                 العودة إلى الظروف
               </button>
             </div>
-            <TabBar current="adverbs" savedCount={saved.length} />
           </main>
         )}
 
@@ -504,7 +499,6 @@ export default function App() {
                 العودة إلى أدوات الربط
               </button>
             </div>
-            <TabBar current="conjunctions" savedCount={saved.length} />
           </main>
         )}
 
@@ -524,7 +518,6 @@ export default function App() {
                 العودة إلى الأسماء
               </button>
             </div>
-            <TabBar current="nouns" savedCount={saved.length} />
           </main>
         )}
 
@@ -544,7 +537,6 @@ export default function App() {
                 العودة إلى الصفات
               </button>
             </div>
-            <TabBar current="adjectives" savedCount={saved.length} />
           </main>
         )}
 
@@ -574,12 +566,11 @@ export default function App() {
                 العودة إلى الأفعال
               </button>
             </div>
-            <TabBar current="home" savedCount={saved.length} />
           </main>
         )}
 
         {currentTab && (
-          <TabBar current={currentTab} savedCount={saved.length} />
+          <ArcDial current={currentTab} savedCount={saved.length} />
         )}
       </div>
 

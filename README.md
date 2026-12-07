@@ -33,7 +33,7 @@
 
 | | |
 |---|---|
-| **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتجربة مصممة للهاتف من 320px |
+| **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
 | **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط · 1,381 مدخلًا في الموسوعة |
 | **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
@@ -106,7 +106,7 @@
 إلى جانب المداخل، تضم الموسوعة **37 موقفًا كاملًا** و**338 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواقف غير المتوقعة، مع **1,866 مثالًا** و**3,295 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**. البحث العربي والألماني محلي، وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
 
 ### تجربة الاستخدام
-عشرة تبويبات في شريط واحد: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، والمحفوظات. يظهر اسم التبويب النشط مع أيقونته، وتبقى بقية التبويبات أيقونات فقط، مع انتقال سلس يحفظ المساحة. روابط مباشرة لكل مدخل، وبحث فوري، وحالة واضحة للرابط غير الموجود، وتثبيت التطبيق، واحترام `prefers-reduced-motion`. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+عشرة أقسام على **Arc Dial**، قرص سفلي بقوس ضحل: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، والمحفوظات. يحمل القوس أيقونات على حلقة 766px، وتتمركز اللؤلؤة الذهبية على القسم النشط مع اسمه في شارة داكنة. السحب يتتبع الإصبع 1:1، ثم يتحرك القرص بقصور واحتكاك ويستقر على أقرب قسم بنابض مخمّد، مع مقاومة مطاطية عند الطرفين. يعمل الاتجاهان RTL وLTR من المصدر نفسه، ويدعم القرص الأسهم وHome وEnd وEnter، ويعلن القسم النشط لقارئ الشاشة، مع اهتزاز خفيف اختياري يمكن تعطيله بمفتاح H أو ضغط مطوّل على اللؤلؤة. عند `prefers-reduced-motion` تُستبدل الحركة بتلاشٍ قصير وانتقال مباشر، وتبقى الوظائف كاملة. المسار غير المعروف يعيد التطبيق إلى الرئيسية، وإذا غاب قسم عن عناصر القرص يبقى على أول قسم صالح بدل إخفاء اللؤلؤة. روابط مباشرة لكل مدخل، وبحث فوري، وتثبيت التطبيق. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
 ### التثبيت والتوافق
 - **Chrome على أندرويد:** زر التثبيت يستدعي نافذة Chrome الأصلية عند توفرها، ويبقى الحدث محفوظًا عند التنقل بين التبويبات؛ وإذا لم يتوفر العرض التلقائي يظهر دليل التثبيت بخطوات قائمة المتصفح.
@@ -142,7 +142,16 @@ npm run validate    # مدققات الأفعال والصفات والأسما�
 npm run assets      # توليد حروف المشهد وأيقونات PWA
 npm run build       # assets + tsc + Vite + PWA
 npm run test:reference # اختبارات مرجعية مختارة للتصريف والترجمات وأقسام الكلمات
+npm run test:arc-dial  # فيزياء Arc Dial: snap والاحتكاك والنابض والمطاطية وRTL
+npm run test:e2e:arc-dial # Playwright: السحب والإفلات والنقر والحواف ومزامنة المسار
 npm run check       # validate + test:reference + build
+```
+
+لاختبار E2E محليًا في المرة الأولى:
+
+```bash
+npx playwright install chromium
+npm run test:e2e:arc-dial
 ```
 
 توليد الأصول منفصلًا:
@@ -210,6 +219,8 @@ docs/          صور README ووثائق المقدمة
 f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 60 adjectives, 72 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,381-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds contrasts, common errors, a practical lexicon, 37 full scenarios, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
+
+The bottom navigation is an Arc Dial: ten sections sit on a shallow 800px arc under a fixed gold pearl. Pointer drags track 1:1 in RTL and LTR, release into exponential-friction inertia, and settle on the nearest section with a critically damped spring; the edges use rubber-band resistance. Keyboard navigation, a visible focus ring, a tablist with `aria-selected`, and a polite live region keep the control usable without gestures. Reduced motion replaces inertia and springs with a short fade and a direct snap. The motion model is isolated in `src/lib/arcDialPhysics.ts` and covered by unit fixtures plus a Playwright suite.
 
 ---
 
