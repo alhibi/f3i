@@ -257,6 +257,7 @@ export function searchEntries(
 
   const queryBase = normalize(trimmed)
   const queryTranslit = normalizeTranslit(trimmed)
+  if (!queryBase && !queryTranslit) return pool.map((index) => index.entry)
   const hits: { index: IndexedEntry; score: number }[] = []
   for (const index of pool) {
     const score = entryScore(index, queryBase, queryTranslit)
@@ -277,6 +278,9 @@ export function searchScenarios(query: string): EncyclopediaScenario[] {
 
   const queryBase = normalize(trimmed)
   const queryTranslit = normalizeTranslit(trimmed)
+  if (!queryBase && !queryTranslit) {
+    return SCENARIO_INDEX.map((index) => index.scenario)
+  }
   const hits: { index: IndexedScenario; score: number }[] = []
   for (const index of SCENARIO_INDEX) {
     const score = scenarioScore(index, queryBase, queryTranslit)

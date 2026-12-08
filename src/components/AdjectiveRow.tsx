@@ -10,7 +10,12 @@ type Props = {
 export function AdjectiveRow({ adjective, onOpen }: Props) {
   return (
     <div className="verb-row">
-      <button type="button" className="verb-row-main" onClick={onOpen}>
+      <button
+        type="button"
+        className="verb-row-main"
+        data-focus-key={`adjective:${adjective.id}`}
+        onClick={onOpen}
+      >
         <span className="verb-row-text">
           <span className="verb-row-de" dir="ltr" lang="de">
             {adjective.id}

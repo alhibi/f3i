@@ -11,7 +11,12 @@ type Props = {
 export function NounRow({ noun, onOpen }: Props) {
   return (
     <div className="verb-row noun-row">
-      <button type="button" className="verb-row-main" onClick={onOpen}>
+      <button
+        type="button"
+        className="verb-row-main"
+        data-focus-key={`noun:${noun.id}`}
+        onClick={onOpen}
+      >
         <span className="verb-row-text">
           <span className="verb-row-de noun-row-de" dir="ltr" lang="de">
             <span className="noun-row-art">{noun.article}</span> {noun.lemma}

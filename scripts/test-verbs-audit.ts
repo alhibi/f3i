@@ -349,11 +349,11 @@ for (const entry of VERBS) {
   assert.equal(tense(entry, 'k2.praeteritum').alt, `würde ${entry.inf}`, entry.inf)
 }
 
-// The hypothetical examples must be conditional in German and Arabic. Several
-// entries currently have no frame at all in src/lib/exampleFrames.ts; the UI
-// therefore falls back to their indicative example for every tense. This file
-// owns no shared code, so the gap is recorded here instead of hidden. werden is
-// a deliberate exception: a bare predicate after würde would be incomplete.
+// The hypothetical examples must be conditional in German and Arabic. Seven
+// verbs illustrated with a fixed subject (bedeuten, betreffen, entstehen,
+// erfordern, ergeben, gelten, vergehen) are covered by frames that name that
+// subject; a new gap still fails here. werden is the only deliberate exception:
+// a bare predicate after würde would be incomplete.
 const noFrame = new Set<string>()
 const k2Ids = ['k2.praeteritum', 'k2.plusquamperfekt', 'k2.futur1', 'k2.futur2'] as const
 const expectedGerman: Record<(typeof k2Ids)[number], RegExp> = {
@@ -362,16 +362,7 @@ const expectedGerman: Record<(typeof k2Ids)[number], RegExp> = {
   'k2.plusquamperfekt': /^Wenn es möglich gewesen wäre, /,
   'k2.futur2': /^Wenn es möglich gewesen wäre, /,
 }
-const knownFrameGaps = new Set([
-  'bedeuten',
-  'betreffen',
-  'entstehen',
-  'erfordern',
-  'ergeben',
-  'gelten',
-  'vergehen',
-  'werden',
-])
+const knownFrameGaps = new Set(['werden'])
 for (const entry of VERBS) {
   for (const id of k2Ids) {
     for (let person = 0; person < 6; person++) {
@@ -387,11 +378,12 @@ for (const entry of VERBS) {
     }
   }
 }
-// The allowlist may shrink when shared code is fixed; a new gap fails here.
+// The gap list must equal the allowlist exactly: filling a gap without updating
+// this audit is as visible as a new one.
 assert.deepEqual(
-  [...noFrame].filter((inf) => !knownFrameGaps.has(inf)),
-  [],
-  'new K II example gap; extend src/lib/exampleFrames.ts',
+  [...noFrame],
+  [...knownFrameGaps],
+  'K II frame gaps differ from the documented list; extend src/lib/exampleFrames.ts',
 )
 
 // Structural coverage of every entry, separate from the linguistic references.

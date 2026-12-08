@@ -1,5 +1,5 @@
 import type { Verb } from './types'
-import { PERSONS } from './grammar'
+import { PERSONS, conjugate } from './grammar'
 import { arabicForm } from './arabic'
 
 type Frame = {
@@ -7,6 +7,17 @@ type Frame = {
   de: string
   /** Arabic object/complement after the Arabic verb. */
   ar: string
+  /**
+   * A fixed German subject for verbs that do not take a person as subject in a
+   * natural example ("das betrifft alle", "die Zeit vergeht"). The example is
+   * then built in the third person singular for every cell, so it illustrates
+   * the tense rather than the pronoun.
+   */
+  subject?: string
+  /** Arabic rendering of `subject`; Arabic needs it only when it is explicit. */
+  arSubject?: string
+  /** `arSubject` is feminine, so the Arabic verb takes its feminine form. */
+  arSubjectFeminine?: boolean
   /** Add a German reflexive pronoun (accusative or dative). */
   reflexive?: 'acc' | 'dat'
   /** Add the Arabic reflexive pronoun (نفسي…); only where Arabic actually uses it. */
@@ -227,6 +238,57 @@ const FRAMES: Record<string, Frame> = {
   beeinflussen: { de: 'die Entscheidung', ar: 'القرار' },
   zunehmen: { de: '', ar: '' },
   abnehmen: { de: '', ar: '' },
+  // Seven verbs have no natural person-as-subject example: "ich betreffe alle",
+  // "ich entstehe ein Problem" and "ich gelte für alle" are not German. Each
+  // frame names a fixed subject, so all six person cells show the same correct
+  // sentence — it illustrates the tense, not the pronoun. werden stays without
+  // a frame on purpose: its K II is its own würde, and a bare predicate after
+  // it would be an incomplete clause ("Ich würde müde").
+  bedeuten: {
+    de: 'eine große Veränderung',
+    ar: 'تغييرًا كبيرًا',
+    subject: 'das',
+    arSubject: 'هذا',
+  },
+  betreffen: {
+    de: 'alle im Team',
+    ar: 'كل من في الفريق',
+    subject: 'das',
+    arSubject: 'هذا',
+  },
+  entstehen: {
+    de: 'schnell',
+    ar: 'بسرعة',
+    subject: 'das Problem',
+    arSubject: 'المشكلة',
+    arSubjectFeminine: true,
+  },
+  erfordern: {
+    de: 'viel Geduld',
+    ar: 'الكثير من الصبر',
+    subject: 'das',
+    arSubject: 'هذا',
+  },
+  ergeben: {
+    de: 'ein klares Ergebnis',
+    ar: 'نتيجة واضحة',
+    subject: 'das',
+    arSubject: 'هذا',
+  },
+  // The Arabic layer renders gelten as يُعتبر, so the frame uses the
+  // "gelten als" sense rather than "für alle gelten".
+  gelten: {
+    de: 'als zuverlässig',
+    ar: 'موثوقًا به',
+    subject: 'das',
+    arSubject: 'هذا',
+  },
+  vergehen: {
+    de: 'schnell',
+    ar: 'سريعًا',
+    subject: 'die Zeit',
+    arSubject: 'الوقت',
+  },
 }
 
 const ACC = ['mich', 'dich', 'sich', 'uns', 'euch', 'sich']
@@ -236,6 +298,35 @@ const PARTICIPLES = new Set(['gekonnt', 'gemusst', 'gedurft', 'gesollt', 'gewoll
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
+function lowercaseFirst(value: string): string {
+  return value.charAt(0).toLowerCase() + value.slice(1)
+}
+
+/**
+ * Place a fixed subject inside the Arabic predicate without breaking the
+ * construction the form already encodes:
+ *   لقد عنى        → لقد عنى هذا …        (the perfect particle keeps the verb first)
+ *   لكان يخصّ      → لكان هذا يخصّ …      (the unreal auxiliary takes its subject)
+ *   يعني / نشأ     → هذا يعني … / المشكلة نشأت …
+ */
+function arabicWithSubject(
+  form: string,
+  subject: string,
+  tail: string[],
+): string {
+  const words = form.split(' ').filter(Boolean)
+  const first = words[0] ?? ''
+  if (first === 'لقد') {
+    const [particle, verb, ...rest] = words
+    return [particle, verb, subject, ...rest, ...tail].filter(Boolean).join(' ')
+  }
+  if (/^لك(?:ان|ن)/.test(first)) {
+    const [auxiliary, ...rest] = words
+    return [auxiliary, subject, ...rest, ...tail].filter(Boolean).join(' ')
+  }
+  return [subject, ...words, ...tail].filter(Boolean).join(' ')
 }
 
 function subjectFor(person: number): string {
@@ -264,12 +355,21 @@ function isUnrealPast(tenseId: string): boolean {
   return tenseId === 'k2.plusquamperfekt' || tenseId === 'k2.futur2'
 }
 
-function arabicFirst(value: string): string {
-  return value.split(' / ')[0]
-}
-
 function adjectiveFor(base: string, person: number): string {
   return `${base}${person >= 3 ? 'ين' : 'ًا'}`
+}
+
+/**
+ * The German finite form of a fixed-subject frame: third person singular of the
+ * requested tense. Null when the tense is unknown, so a broken sentence is
+ * never emitted.
+ */
+function fixedSubjectForm(verb: Verb, tenseId: string): string | null {
+  for (const mood of conjugate(verb).moods) {
+    const tense = mood.tenses.find((item) => item.id === tenseId)
+    if (tense) return tense.forms[2] ?? null
+  }
+  return null
 }
 
 export function matchingExample(
@@ -284,7 +384,15 @@ export function matchingExample(
   // incomplete clause ("Ich würde müde"). The curated example is shown.
   if (tenseId.startsWith('k2.') && verb.inf === 'werden') return null
 
-  const tokens = form.split(/\s+/).filter(Boolean)
+  const unreal = tenseId.startsWith('k2.')
+  const fixedSubject = frame.subject
+  const sourceForm = fixedSubject ? fixedSubjectForm(verb, tenseId) : form
+  if (!sourceForm) return null
+  // A fixed subject is third person singular, so its pronoun-shaped material
+  // (reflexive, predicate adjective, Arabic agreement) uses that cell.
+  const agreement = fixedSubject ? 2 : person
+
+  const tokens = sourceForm.split(/\s+/).filter(Boolean)
   if (tokens.length === 0) return null
   const head = tokens[0]
   const tailTokens = tokens.slice(1)
@@ -293,8 +401,8 @@ export function matchingExample(
   // into the example body so it appears exactly once and in German word order.
   const reflexive = frame.reflexive
     ? frame.reflexive === 'dat'
-      ? DAT[person]
-      : ACC[person]
+      ? DAT[agreement]
+      : ACC[agreement]
     : ''
   if (reflexive && tailTokens[0] === reflexive) tailTokens.shift()
 
@@ -318,18 +426,33 @@ export function matchingExample(
   const rest = [body, tail].filter(Boolean).join(' ')
 
   // Konjunktiv II: the protasis precedes the clause, so the finite verb keeps
-  // second position and the subject moves behind it (inversion).
-  const unreal = tenseId.startsWith('k2.')
+  // second position and the subject moves behind it (inversion). A fixed
+  // subject stays lowercase there: "Wenn es möglich wäre, beträfe das alle."
+  const deSubject = fixedSubject
+    ? unreal
+      ? lowercaseFirst(fixedSubject)
+      : capitalize(fixedSubject)
+    : unreal
+      ? conjugateSubject(person)
+      : subjectFor(person)
   const de = unreal
-    ? `${isUnrealPast(tenseId) ? UNREAL_PAST : UNREAL_PRESENT}, ${head} ${conjugateSubject(person)}${rest ? ` ${rest}` : ''}.`
-    : `${subjectFor(person)} ${head}${rest ? ` ${rest}` : ''}.`
+    ? `${isUnrealPast(tenseId) ? UNREAL_PAST : UNREAL_PRESENT}, ${head} ${deSubject}${rest ? ` ${rest}` : ''}.`
+    : `${deSubject} ${head}${rest ? ` ${rest}` : ''}.`
 
-  const arForm = arabicFirst(arabicForm(verb, tenseId, person))
-  const arReflexive = frame.reflexive && frame.arReflexive ? AR_REF[person] : ''
-  let arBody = frame.arAdj ? adjectiveFor(frame.arAdj, person) : frame.ar
+  // The Arabic verb agrees with the subject, not with the selected person, when
+  // the frame supplies one. Feminine subjects take the second alternative form.
+  const arAlternatives = arabicForm(verb, tenseId, agreement).split(' / ')
+  const arForm =
+    (fixedSubject && frame.arSubjectFeminine
+      ? arAlternatives[1] ?? arAlternatives[0]
+      : arAlternatives[0]) ?? ''
+  const arReflexive = frame.reflexive && frame.arReflexive ? AR_REF[agreement] : ''
+  let arBody = frame.arAdj ? adjectiveFor(frame.arAdj, agreement) : frame.ar
   if (frame.arTo && /ضطر/.test(arForm)) arBody = `إلى ${arBody}`
-  const arClause = [arForm, arReflexive, arBody].filter(Boolean).join(' ') + '.'
-  const ar = unreal ? `${UNREAL_PRESENT_AR} ${arClause}` : arClause
+  const arClause = fixedSubject && frame.arSubject
+    ? arabicWithSubject(arForm, frame.arSubject, [arReflexive, arBody])
+    : [arForm, arReflexive, arBody].filter(Boolean).join(' ')
+  const ar = unreal ? `${UNREAL_PRESENT_AR} ${arClause}.` : `${arClause}.`
 
   return { de, ar }
 }

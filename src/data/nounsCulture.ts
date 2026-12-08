@@ -38,9 +38,9 @@ export const CULTURE_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die deutsche Sprache hat viele zusammengesetzte Wörter.',
-        ar: 'اللغة الألمانية فيها كلمات مركبة كثيرة.',
-        sense: 1,
+        de: 'Die juristische Sprache ist voller Fachbegriffe.',
+        ar: 'اللغة القانونية مليئة بالمصطلحات.',
+        sense: 3,
       },
       {
         kasus: 'akk',
@@ -50,9 +50,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'In dieser Sprache klingen die Vokale anders.',
-        ar: 'في هذه اللغة تبدو الحركات مختلفة.',
-        sense: 1,
+        de: 'In der Sprache der Werbung klingt alles einfacher.',
+        ar: 'بلغة الإعلانات يبدو كل شيء أبسط.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -134,9 +134,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'In der Geschichte geht es um Verlust.',
-        ar: 'القصة تتناول الفقد.',
-        sense: 1,
+        de: 'Mit dieser Geschichte habe ich nichts zu tun.',
+        ar: 'لا شأن لي بهذا الأمر.',
+        sense: 3,
       },
       {
         kasus: 'gen',
@@ -278,9 +278,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Ich habe die Ausstellung zweimal gesehen.',
-        ar: 'شاهدت المعرض مرتين.',
-        sense: 1,
+        de: 'Die Galerie übernimmt die Ausstellung der Bilder.',
+        ar: 'تتولى الصالة عرض اللوحات.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -352,9 +352,9 @@ export const CULTURE_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Roman spielt im Nachkriegsberlin.',
-        ar: 'تدور الرواية في برلين ما بعد الحرب.',
-        sense: 1,
+        de: 'Roman ist ein häufiger Vorname in Deutschland.',
+        ar: 'رومان اسم أول شائع في ألمانيا.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -436,9 +436,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Wir haben das Konzert leider verpasst.',
-        ar: 'للأسف فوّتنا الحفلة.',
-        sense: 1,
+        de: 'Der Solist spielte das Konzert für Klavier.',
+        ar: 'عزف العازف المنفرد كونشرتو البيانو.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -520,9 +520,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'An dieser Tradition halten wir fest.',
-        ar: 'نتمسك بهذا التقليد.',
-        sense: 1,
+        de: 'In der Tradition der Familie werden Werte weitergegeben.',
+        ar: 'في تقليد العائلة تنتقل القيم عبر الأجيال.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -672,15 +672,15 @@ export const CULTURE_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Kunst lebt von der Freiheit.',
-        ar: 'الفن يحيا بالحرية.',
-        sense: 1,
+        de: 'Die Kunst des Kochens besteht im richtigen Timing.',
+        ar: 'فن الطهو يقوم على التوقيت الصحيح.',
+        sense: 2,
       },
       {
         kasus: 'akk',
-        de: 'Sie studiert Kunst in Leipzig.',
-        ar: 'تدرس الفن في لايبزيغ.',
-        sense: 1,
+        de: 'Das Museum zeigt Kunst aus dem 20. Jahrhundert.',
+        ar: 'يعرض المتحف أعمالًا فنية من القرن العشرين.',
+        sense: 3,
       },
       {
         kasus: 'dat',
@@ -757,9 +757,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Die Band begeisterte das Publikum.',
-        ar: 'أثارت الفرقة حماس الجمهور.',
-        sense: 1,
+        de: 'Das Magazin erreicht ein junges Publikum.',
+        ar: 'تصل المجلة إلى جمهور شاب.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -997,9 +997,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Wir wechseln das Thema.',
-        ar: 'نغيّر الموضوع.',
-        sense: 1,
+        de: 'Der Regisseur wählte das Thema der Schuld für seinen Film.',
+        ar: 'اختار المخرج موضوع الذنب لفيلمه.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -1158,9 +1158,9 @@ export const CULTURE_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Name steht auf der Liste.',
-        ar: 'الاسم على القائمة.',
-        sense: 1,
+        de: 'Sein Name ist Müller, sein Vorname Hans.',
+        ar: 'اسم عائلته مولر واسمه الأول هانز.',
+        sense: 3,
       },
       {
         kasus: 'akk',
@@ -1170,9 +1170,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit dem Namen kann ich nichts anfangen.',
-        ar: 'هذا الاسم لا يذكرني بشيء.',
-        sense: 1,
+        de: 'Mit diesem Namen kann man in der Branche viel erreichen.',
+        ar: 'بهذا الاسم يمكن للمرء أن يحقق الكثير في المجال.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -1245,9 +1245,9 @@ export const CULTURE_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Das Herz klopft schneller.',
-        ar: 'يدق القلب أسرع.',
-        sense: 1,
+        de: 'Das Herz der Stadt ist der Marktplatz.',
+        ar: 'قلب المدينة هو ساحة السوق.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -1411,9 +1411,9 @@ export const CULTURE_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Wir lernen die Kultur des Landes kennen.',
-        ar: 'نتعرف على ثقافة البلد.',
-        sense: 1,
+        de: 'Das Labor untersucht die Kultur der Bakterien.',
+        ar: 'يفحص المختبر مزرعة البكتيريا.',
+        sense: 2,
       },
       {
         kasus: 'dat',

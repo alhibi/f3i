@@ -117,8 +117,8 @@ export function Nouns({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const isSearching = query.trim().length > 0
   const normalizedQuery = normalize(query)
+  const isSearching = normalizedQuery.length > 0
 
   const results = useMemo(() => {
     if (!isSearching) return []
@@ -163,7 +163,7 @@ export function Nouns({ onOpen }: Props) {
 
   function changeQuery(value: string) {
     setQuery(value)
-    if (value.trim() && filter !== 'all') setFilter('all')
+    if (normalize(value) && filter !== 'all') setFilter('all')
     requestAnimationFrame(revealResults)
   }
 
@@ -290,6 +290,7 @@ export function Nouns({ onOpen }: Props) {
                           key={noun.id}
                           type="button"
                           className="verb-token noun-token"
+                          data-focus-key={`noun:${noun.id}`}
                           onClick={() => onOpen(noun.id)}
                           aria-label={`${noun.article} ${noun.lemma} — ${noun.ar}`}
                         >

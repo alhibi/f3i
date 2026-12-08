@@ -185,11 +185,6 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
 
   // `current` is the route's section. The dial can temporarily show another
   // item during a drag; it only commits to the route after the motion settles.
-  const routeIndex = itemIndexForTab(current)
-  currentIndexRef.current = routeIndex
-  reducedMotionRef.current = reducedMotion
-  hapticsRef.current = hapticsEnabled
-
   function cancelFrame(): void {
     if (rafRef.current !== 0) {
       cancelAnimationFrame(rafRef.current)
@@ -734,6 +729,12 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
     return () => query.removeEventListener('change', onChange)
   }, [])
 
+  // Event handlers and animation frames read the latest preference from refs;
+  // the refs are synced after commit, never during render.
+  useEffect(() => {
+    hapticsRef.current = hapticsEnabled
+  }, [hapticsEnabled])
+
   useEffect(() => {
     reducedMotionRef.current = reducedMotion
     if (!reducedMotion) return
@@ -871,10 +872,11 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
   }, [])
 
   useEffect(() => {
+    const nav = navRef.current
     return () => {
       cancelFrame()
       cancelPointerSession()
-      navRef.current?.classList.remove('is-moving')
+      nav?.classList.remove('is-moving')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

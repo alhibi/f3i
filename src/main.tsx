@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import './styles/fonts.css'
 import './styles/base.css'
 import './styles/arcDial.css'
@@ -17,12 +18,15 @@ import './styles/conjunctions.css'
 import './styles/encyclopedia.css'
 import './styles/pronouns.css'
 import './styles/guide.css'
+import './styles/sources.css'
 import './styles/startup.css'
 
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

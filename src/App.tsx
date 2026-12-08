@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react'
 import { getAdjective } from './data/adjectives'
 import { getAdverb } from './data/adverbs'
 import { getArticleCategory } from './data/articles'
@@ -11,11 +11,16 @@ import { getNoun } from './data/nouns'
 import { getPreposition } from './data/prepositions'
 import { getPronounCategory } from './data/pronouns'
 import { getVerb } from './data/verbs'
-import { go, goBack, useRoute, type Route } from './lib/route'
+import {
+  focusKeyForRoute,
+  go,
+  goBack,
+  useRoute,
+  type Route,
+} from './lib/route'
 import { haptic } from './lib/speech'
 import { useSaved } from './lib/storage'
 import type { Verb } from './lib/types'
-import { StartupExperience } from './components/StartupExperience'
 import { ArcDial, type TabId } from './components/ArcDial'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
@@ -42,7 +47,21 @@ import { Pronomen } from './screens/Pronomen'
 import { PronomenDetail } from './screens/PronomenDetail'
 import { PronomenGuide } from './screens/PronomenGuide'
 import { Saved } from './screens/Saved'
+import { Sources } from './screens/Sources'
 import { VerbDetail } from './screens/VerbDetail'
+
+// The intro is the only consumer of three.js and GSAP. Loading it on demand
+// keeps a returning visit from downloading a scene it will never see.
+const StartupExperience = lazy(() =>
+  import('./components/StartupExperience').then((module) => ({
+    default: module.StartupExperience,
+  })),
+)
+
+/** The inline bootstrap in index.html decides this before the first paint. */
+function introRequested(): boolean {
+  return document.documentElement.dataset.intro === 'play'
+}
 
 const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   home: 'home',
@@ -70,6 +89,8 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
 export default function App() {
   const route = useRoute()
   const appFrameRef = useRef<HTMLDivElement>(null)
+  const lastRouteRef = useRef<string | null>(null)
+  const previousRouteRef = useRef<Route | null>(null)
   const { saved, toggleSaved } = useSaved()
   const found = route.name === 'verb' ? getVerb(route.inf) : undefined
   const foundAdjective =
@@ -154,7 +175,9 @@ export default function App() {
                                                 ? `${foundEncyclopediaEntry?.de ?? route.entry} — f3i`
                                                 : route.name === 'encyclopediaScenario'
                                                   ? `${foundEncyclopediaScenario?.title ?? route.scene} — f3i`
-                                                  : 'f3i — مرجع الألمانية اليومية'
+                                                  : route.name === 'sources'
+                                                    ? 'المصادر والمنهج — f3i'
+                                                    : 'f3i — مرجع الألمانية اليومية'
   }, [
     route,
     found,
@@ -168,6 +191,42 @@ export default function App() {
     foundEncyclopediaEntry,
     foundEncyclopediaScenario,
   ])
+
+  useLayoutEffect(() => {
+    const key = JSON.stringify(route)
+    if (lastRouteRef.current === key) return
+    const previous = previousRouteRef.current
+    lastRouteRef.current = key
+    previousRouteRef.current = route
+    if (!previous) return
+
+    // The dial survives a section change; a keyboard user browsing sections
+    // must keep focus on it instead of being thrown to the new heading.
+    const active = document.activeElement
+    if (active instanceof Element && active.closest('.arc-dial')) return
+
+    // Returning from a detail puts focus back on the card that opened it. Any
+    // other navigation lands on the heading of the screen that replaced the
+    // old one, so focus never silently falls back to <body>.
+    const returnKey = focusKeyForRoute(previous)
+    if (returnKey) {
+      const card = document.querySelector<HTMLElement>(
+        `[data-focus-key="${CSS.escape(returnKey)}"]`,
+      )
+      if (card) {
+        card.focus({ preventScroll: true })
+        return
+      }
+    }
+
+    const screen = document.querySelector<HTMLElement>('.app-frame main')
+    if (!screen) return
+    const target =
+      screen.querySelector<HTMLElement>('.section-title, h1') ?? screen
+    target.setAttribute('data-route-focus', '')
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+    target.focus({ preventScroll: true })
+  }, [route])
 
   function openVerb(inf: string) {
     haptic(6)
@@ -234,6 +293,8 @@ export default function App() {
           />
         )}
 
+        {route.name === 'sources' && <Sources />}
+
         {route.name === 'encyclopedia' && (
           <Encyclopedia
             onOpenEntry={openEncyclopediaEntry}
@@ -247,7 +308,7 @@ export default function App() {
           <EncyclopediaDetail
             key={foundEncyclopediaEntry.id}
             entry={foundEncyclopediaEntry}
-            onBack={() => go('/encyclopedia')}
+            onBack={() => goBack('/encyclopedia')}
           />
         )}
 
@@ -262,7 +323,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/encyclopedia')}
+                onClick={() => goBack('/encyclopedia')}
               >
                 العودة إلى الموسوعة
               </button>
@@ -274,7 +335,7 @@ export default function App() {
           <EncyclopediaScenarioDetail
             key={foundEncyclopediaScenario.id}
             scenario={foundEncyclopediaScenario}
-            onBack={() => go('/encyclopedia')}
+            onBack={() => goBack('/encyclopedia')}
           />
         )}
 
@@ -289,7 +350,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/encyclopedia')}
+                onClick={() => goBack('/encyclopedia')}
               >
                 العودة إلى المواقف
               </button>
@@ -305,7 +366,7 @@ export default function App() {
           <AdjectiveDetail
             key={foundAdjective.id}
             adjective={foundAdjective}
-            onBack={() => go('/adjectives')}
+            onBack={() => goBack('/adjectives')}
           />
         )}
 
@@ -315,7 +376,7 @@ export default function App() {
           <NounDetail
             key={foundNoun.id}
             noun={foundNoun}
-            onBack={() => go('/nouns')}
+            onBack={() => goBack('/nouns')}
           />
         )}
 
@@ -325,7 +386,7 @@ export default function App() {
 
         {route.name === 'pronounsGuide' && (
           <PronomenGuide
-            onBack={() => go('/pronouns')}
+            onBack={() => goBack('/pronouns')}
             onOpen={openPronoun}
           />
         )}
@@ -338,7 +399,7 @@ export default function App() {
           <ArtikelDetail
             key={foundArticle.id}
             category={foundArticle}
-            onBack={() => go('/articles')}
+            onBack={() => goBack('/articles')}
           />
         )}
 
@@ -346,7 +407,7 @@ export default function App() {
           <PronomenDetail
             key={foundPronoun.id}
             category={foundPronoun}
-            onBack={() => go('/pronouns')}
+            onBack={() => goBack('/pronouns')}
           />
         )}
 
@@ -361,7 +422,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/articles')}
+                onClick={() => goBack('/articles')}
               >
                 العودة إلى الأدوات
               </button>
@@ -380,7 +441,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/pronouns')}
+                onClick={() => goBack('/pronouns')}
               >
                 العودة إلى الضمائر
               </button>
@@ -394,7 +455,7 @@ export default function App() {
 
         {route.name === 'prepositionsGuide' && (
           <PrepositionGuide
-            onBack={() => go('/prepositions')}
+            onBack={() => goBack('/prepositions')}
             onOpen={openPreposition}
           />
         )}
@@ -403,7 +464,7 @@ export default function App() {
           <PrepositionDetail
             key={foundPreposition.id}
             prep={foundPreposition}
-            onBack={() => go('/prepositions')}
+            onBack={() => goBack('/prepositions')}
           />
         )}
 
@@ -413,7 +474,7 @@ export default function App() {
 
         {route.name === 'adverbsGuide' && (
           <AdverbGuide
-            onBack={() => go('/adverbs')}
+            onBack={() => goBack('/adverbs')}
             onOpen={openAdverb}
           />
         )}
@@ -422,7 +483,7 @@ export default function App() {
           <AdverbDetail
             key={foundAdverb.id}
             adverb={foundAdverb}
-            onBack={() => go('/adverbs')}
+            onBack={() => goBack('/adverbs')}
           />
         )}
 
@@ -432,7 +493,7 @@ export default function App() {
 
         {route.name === 'conjunctionsGuide' && (
           <KonjunktionGuide
-            onBack={() => go('/conjunctions')}
+            onBack={() => goBack('/conjunctions')}
             onOpen={openConjunction}
           />
         )}
@@ -441,7 +502,7 @@ export default function App() {
           <KonjunktionDetail
             key={foundConjunction.id}
             conjunction={foundConjunction}
-            onBack={() => go('/conjunctions')}
+            onBack={() => goBack('/conjunctions')}
           />
         )}
 
@@ -456,7 +517,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/prepositions')}
+                onClick={() => goBack('/prepositions')}
               >
                 العودة إلى حروف الجر
               </button>
@@ -475,7 +536,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/adverbs')}
+                onClick={() => goBack('/adverbs')}
               >
                 العودة إلى الظروف
               </button>
@@ -494,7 +555,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/conjunctions')}
+                onClick={() => goBack('/conjunctions')}
               >
                 العودة إلى أدوات الربط
               </button>
@@ -513,7 +574,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/nouns')}
+                onClick={() => goBack('/nouns')}
               >
                 العودة إلى الأسماء
               </button>
@@ -532,7 +593,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/adjectives')}
+                onClick={() => goBack('/adjectives')}
               >
                 العودة إلى الصفات
               </button>
@@ -546,7 +607,7 @@ export default function App() {
             verb={found}
             saved={saved.includes(found.inf)}
             onToggleSaved={() => toggleSaved(found.inf)}
-            onBack={goBack}
+            onBack={() => goBack('/')}
           />
         )}
 
@@ -561,7 +622,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn--ink"
-                onClick={() => go('/')}
+                onClick={() => goBack('/')}
               >
                 العودة إلى الأفعال
               </button>
@@ -578,7 +639,11 @@ export default function App() {
         f3i · تجربة مصممة للهاتف
       </p>
 
-      <StartupExperience appFrameRef={appFrameRef} />
+      {introRequested() && (
+        <Suspense fallback={null}>
+          <StartupExperience appFrameRef={appFrameRef} />
+        </Suspense>
+      )}
     </div>
   )
 }

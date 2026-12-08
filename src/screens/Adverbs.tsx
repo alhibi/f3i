@@ -121,8 +121,8 @@ export function Adverbs({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const isSearching = query.trim().length > 0
   const normalizedQuery = normalize(query)
+  const isSearching = normalizedQuery.length > 0
 
   const results = useMemo(() => {
     if (!isSearching) return []
@@ -185,7 +185,7 @@ export function Adverbs({ onOpen }: Props) {
 
   function changeQuery(value: string) {
     setQuery(value)
-    if (value.trim() && filter !== 'all') setFilter('all')
+    if (normalize(value) && filter !== 'all') setFilter('all')
     requestAnimationFrame(revealResults)
   }
 

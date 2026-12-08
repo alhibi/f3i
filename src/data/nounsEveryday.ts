@@ -50,9 +50,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit dem neuen Termin bin ich einverstanden.',
-        ar: 'أوافق على الموعد الجديد.',
-        sense: 1,
+        de: 'Bei unserem Termin am Samstag ging es nur um uns.',
+        ar: 'في لقائنا يوم السبت لم يكن الحديث إلا عنّا.',
+        sense: 3,
       },
       {
         kasus: 'gen',
@@ -194,9 +194,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Das Zimmer hat einen Balkon.',
-        ar: 'الغرفة لها شرفة.',
-        sense: 1,
+        de: 'Das Zimmer im Hotel war klein, aber sauber.',
+        ar: 'كانت غرفة الفندق صغيرة لكن نظيفة.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -272,9 +272,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Schlüssel steckt noch in der Tür.',
-        ar: 'المفتاح ما زال في الباب.',
-        sense: 1,
+        de: 'Dieser Kurs ist der Schlüssel zum Erfolg.',
+        ar: 'هذه الدورة مفتاح النجاح.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -361,15 +361,15 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Nimm die Tasche mit.',
-        ar: 'خذ الحقيبة معك.',
-        sense: 1,
+        de: 'Der Trainer wirtschaftete in die eigene Tasche.',
+        ar: 'دسّ المدرّب المال في جيبه.',
+        sense: 3,
       },
       {
         kasus: 'dat',
-        de: 'In der Tasche finde ich keinen Stift.',
-        ar: 'لا أجد قلمًا في الحقيبة.',
-        sense: 1,
+        de: 'In der Tasche meiner Jacke steckt noch ein Fahrschein.',
+        ar: 'ما زال في جيب سترتي تذكرة قديمة.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -445,15 +445,15 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Das Brot ist noch warm.',
-        ar: 'الخبز ما زال دافئًا.',
-        sense: 1,
+        de: 'Ein Brot aus Sauerteig hält länger frisch.',
+        ar: 'رغيف من العجين المخمّر يبقى طازجًا مدة أطول.',
+        sense: 2,
       },
       {
         kasus: 'akk',
-        de: 'Ich kaufe jeden Morgen ein Brot.',
-        ar: 'أشتري رغيفًا كل صباح.',
-        sense: 2,
+        de: 'Er verdient sein Brot als Koch.',
+        ar: 'يكسب رزقه من الطبخ.',
+        sense: 3,
       },
       {
         kasus: 'dat',
@@ -534,15 +534,15 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Ich erledige den Einkauf am Samstag.',
-        ar: 'أنجز التسوق يوم السبت.',
-        sense: 1,
+        de: 'Ich packe den Einkauf in den Kühlschrank.',
+        ar: 'أرتّب المشتريات في الثلاجة.',
+        sense: 2,
       },
       {
         kasus: 'dat',
-        de: 'Nach dem Einkauf trinken wir einen Kaffee.',
-        ar: 'بعد التسوق نشرب قهوة.',
-        sense: 1,
+        de: 'Im Einkauf der Firma arbeiten zwanzig Menschen.',
+        ar: 'يعمل في قسم المشتريات بالشركة عشرون شخصًا.',
+        sense: 3,
       },
       {
         kasus: 'gen',
@@ -611,15 +611,15 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Rechnung stimmt nicht.',
-        ar: 'الفاتورة غير صحيحة.',
-        sense: 1,
+        de: 'Am Ende ging die Rechnung auf.',
+        ar: 'في النهاية تحقّق ما كان متوقعًا.',
+        sense: 3,
       },
       {
         kasus: 'akk',
-        de: 'Bitte bringen Sie die Rechnung.',
-        ar: 'من فضلك أحضر الفاتورة.',
-        sense: 1,
+        de: 'Die Kinder lösen die Rechnung im Kopf.',
+        ar: 'يحل الأطفال العملية الحسابية ذهنيًا.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -847,9 +847,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Das Rezept klingt einfacher, als es ist.',
-        ar: 'الوصفة تبدو أبسط مما هي.',
-        sense: 1,
+        de: 'Geduld ist das beste Rezept gegen Stress.',
+        ar: 'الصبر أفضل وصفة ضد التوتر.',
+        sense: 3,
       },
       {
         kasus: 'akk',
@@ -859,9 +859,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Nach dem Rezept brauchst du nur drei Zutaten.',
-        ar: 'بحسب الوصفة تحتاج ثلاث مكونات فقط.',
-        sense: 1,
+        de: 'Mit dem Rezept aus der Apotheke bekommst du das Medikament.',
+        ar: 'بوصفة من الصيدلية تحصل على الدواء.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -938,9 +938,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Im Kühlschrank steht noch Milch.',
-        ar: 'ما زال هناك حليب في الثلاجة.',
-        sense: 1,
+        de: 'Im Kühlschrank ist nichts mehr, wir müssen einkaufen.',
+        ar: 'لم يبقَ شيء في الثلاجة، علينا أن نتسوق.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -1004,9 +1004,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Mahlzeit dauert bei uns eine Stunde.',
-        ar: 'الوجبة عندنا تستغرق ساعة.',
-        sense: 1,
+        de: 'Ein kurzes „Mahlzeit“ gehört in der Kantine zum guten Ton.',
+        ar: 'تحية سريعة وقت الطعام في الكانتين من آداب التعامل.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -1340,9 +1340,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit etwas Glück finden wir noch Karten.',
-        ar: 'ببعض الحظ سنجد تذاكر بعد.',
-        sense: 1,
+        de: 'Zum Glück haben wir noch Karten bekommen.',
+        ar: 'لحسن الحظ حصلنا على تذاكر بعد.',
+        sense: 3,
       },
       {
         kasus: 'gen',
@@ -1406,9 +1406,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Schrank passt nicht in die Nische.',
-        ar: 'الخزانة لا تناسب التجويف.',
-        sense: 1,
+        de: 'Der Schrank im Büro ist voller Akten.',
+        ar: 'خزانة المكتب مليئة بالملفات.',
+        sense: 2,
       },
       {
         kasus: 'akk',

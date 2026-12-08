@@ -10,7 +10,12 @@ type Props = {
 export function PrepRow({ prep, onOpen }: Props) {
   return (
     <div className="verb-row prep-row">
-      <button type="button" className="verb-row-main" onClick={onOpen}>
+      <button
+        type="button"
+        className="verb-row-main"
+        data-focus-key={`preposition:${prep.id}`}
+        onClick={onOpen}
+      >
         <span className="verb-row-text">
           <span className="verb-row-de prep-row-de" dir="ltr" lang="de">
             {prep.lemma}

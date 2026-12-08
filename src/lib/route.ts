@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 export type Route =
   | { name: 'home' }
   | { name: 'saved' }
+  | { name: 'sources' }
   | { name: 'adjectives' }
   | { name: 'adjective'; adj: string }
   | { name: 'nouns' }
@@ -149,33 +150,157 @@ export function parseHash(hash: string): Route {
     }
   }
   if (clean === '/saved') return { name: 'saved' }
+  if (clean === '/sources') return { name: 'sources' }
   return { name: 'home' }
 }
 
+type RouterState = {
+  f3iDepth?: number
+  focusKey?: string
+}
+
+const listeners = new Set<() => void>()
+
+let current: Route = parseHash(
+  typeof window === 'undefined' ? '' : window.location.hash,
+)
+/** In-app entries above the document the app was opened on. */
+let depth = 0
+/** Hash assignments we made that have not produced their hashchange yet. */
+let pendingPushes = 0
+
+function notify(): void {
+  for (const listener of listeners) listener()
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function readState(): RouterState {
+  if (typeof window === 'undefined') return {}
+  const state: unknown = window.history.state
+  return state && typeof state === 'object' ? (state as RouterState) : {}
+}
+
+function syncRoute(): void {
+  if (typeof window === 'undefined') return
+  current = parseHash(window.location.hash)
+  notify()
+}
+
+/**
+ * The card that opened a detail, addressed by the route it led to. Returning
+ * from that route can therefore put focus back where the user left it, without
+ * depending on which of popstate/hashchange the browser fires first.
+ */
+export function focusKeyForRoute(route: Route): string | null {
+  switch (route.name) {
+    case 'verb':
+      return `verb:${route.inf}`
+    case 'adjective':
+      return `adjective:${route.adj}`
+    case 'noun':
+      return `noun:${route.noun}`
+    case 'preposition':
+      return `preposition:${route.prep}`
+    case 'encyclopediaEntry':
+      return `entry:${route.entry}`
+    case 'encyclopediaScenario':
+      return `scenario:${route.scene}`
+    default:
+      return null
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // A reload preserves history.state, but the document is a fresh entry point.
+  // Restarting the depth at zero is what keeps Back from leaving f3i by accident
+  // when the app was opened from a deep link.
+  try {
+    window.history.replaceState(
+      { ...readState(), f3iDepth: 0, focusKey: undefined },
+      '',
+    )
+  } catch {
+    /* history can be restricted; the fallback path still works */
+  }
+
+  window.addEventListener('popstate', () => {
+    const state = readState()
+    // A traversal wins over a push still waiting for its hashchange.
+    pendingPushes = 0
+    depth = typeof state.f3iDepth === 'number' ? state.f3iDepth : 0
+    syncRoute()
+  })
+
+  // One native hashchange per navigation keeps external integrations working;
+  // the nested app navigations assign location.hash instead of pushing state.
+  window.addEventListener('hashchange', () => {
+    if (pendingPushes > 0) {
+      pendingPushes -= 1
+      depth += 1
+      try {
+        window.history.replaceState({ f3iDepth: depth }, '')
+      } catch {
+        /* depth stays in memory for this document */
+      }
+    }
+    syncRoute()
+  })
+
+}
+
 export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() =>
-    parseHash(typeof window === 'undefined' ? '' : window.location.hash),
+  return useSyncExternalStore(
+    subscribe,
+    () => current,
+    () => current,
   )
-
-  useEffect(() => {
-    const onChange = () => setRoute(parseHash(window.location.hash))
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
-  }, [])
-
-  return route
 }
 
 export function go(path: string) {
+  if (typeof window === 'undefined') return
   const next = `#${path}`
   if (window.location.hash === next) return
+  try {
+    // Annotate the entry we are leaving with its depth so Back can tell an
+    // in-app step from leaving the document.
+    window.history.replaceState({ ...readState(), f3iDepth: depth }, '')
+  } catch {
+    /* the hash still changes; only the depth annotation is lost */
+  }
+  pendingPushes += 1
   window.location.hash = path
 }
 
-export function goBack() {
-  if (window.history.length > 1) {
-    window.history.back()
-  } else {
-    go('/')
+/** Replace the current entry, leaving no history behind (used for fallbacks). */
+export function replace(path: string) {
+  if (typeof window === 'undefined') return
+  const next = `#${path}`
+  try {
+    window.history.replaceState({ f3iDepth: depth }, '', next)
+  } catch {
+    window.location.hash = path
+    return
   }
+  syncRoute()
 }
+
+/**
+ * Browser-style Back with an in-app guard: it only calls history.back() when
+ * there is an earlier entry inside f3i. A deep link opened from a chat or a
+ * search result therefore returns to its section instead of leaving the app.
+ */
+export function goBack(fallback: string) {
+  if (typeof window === 'undefined') return
+  if (depth > 0) {
+    window.history.back()
+    return
+  }
+  replace(fallback)
+}
+

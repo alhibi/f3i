@@ -288,9 +288,9 @@ export const WORK_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Die Laufzeit des Vertrags beträgt zwei Jahre.',
-        ar: 'مدة العقد سنتان.',
-        sense: 1,
+        de: 'Die Unterzeichnung des Vertrags zwischen den Staaten steht bevor.',
+        ar: 'توقيع الاتفاقية بين الدولتين وشيك.',
+        sense: 2,
       },
     ],
     collocations: [
@@ -348,9 +348,9 @@ export const WORK_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Besprechung beginnt um neun.',
-        ar: 'الاجتماع يبدأ الساعة التاسعة.',
-        sense: 1,
+        de: 'Ihre Besprechung des Romans erschien in der Zeitung.',
+        ar: 'ظهرت مراجعتها للرواية في الصحيفة.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -603,9 +603,9 @@ export const WORK_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Die Entscheidung des Chefs war richtig.',
-        ar: 'قرار المدير كان صحيحًا.',
-        sense: 1,
+        de: 'Die Rede des Chefs der Delegation war kurz.',
+        ar: 'كان خطاب رئيس الوفد قصيرًا.',
+        sense: 2,
       },
     ],
     collocations: [
@@ -663,9 +663,9 @@ export const WORK_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Frist läuft am Freitag ab.',
-        ar: 'تنتهي المهلة يوم الجمعة.',
-        sense: 1,
+        de: 'Die gesetzliche Frist endet am 31. März.',
+        ar: 'ينتهي الأجل القانوني في الحادي والثلاثين من مارس.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -899,9 +899,9 @@ export const WORK_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Antrag wurde genehmigt.',
-        ar: 'تمت الموافقة على الطلب.',
-        sense: 1,
+        de: 'Der Antrag der Opposition wurde abgelehnt.',
+        ar: 'رُفض اقتراح المعارضة.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -976,9 +976,9 @@ export const WORK_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Abteilung sucht eine neue Leitung.',
-        ar: 'القسم يبحث عن إدارة جديدة.',
-        sense: 1,
+        de: 'Die Abteilung für Herrenmode ist im ersten Stock.',
+        ar: 'قسم ملابس الرجال في الطابق الأول.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -1148,9 +1148,9 @@ export const WORK_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit dem Zeugnis bewirbt er sich bei mehreren Firmen.',
-        ar: 'بالشهادة يتقدم لعدة شركات.',
-        sense: 1,
+        de: 'Mit ihrem Zeugnis belastete die Zeugin den Angeklagten.',
+        ar: 'أدانت الشاهدة المتهم بشهادتها.',
+        sense: 3,
       },
       {
         kasus: 'gen',
@@ -1219,9 +1219,9 @@ export const WORK_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Aufgabe ist schwieriger als gedacht.',
-        ar: 'المهمة أصعب مما كان متوقعًا.',
-        sense: 1,
+        de: 'Die Aufgabe des Plans war ein Fehler.',
+        ar: 'كان التخلي عن الخطة خطأً.',
+        sense: 3,
       },
       {
         kasus: 'akk',

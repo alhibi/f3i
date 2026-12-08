@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -146,10 +145,9 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [activeKey, setActiveKey] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!speaking) setActiveKey(null)
-  }, [speaking])
+  // Derived, not cleared in an effect: the key only highlights while the
+  // speech it belongs to is actually playing.
+  const shownKey = speaking ? activeKey : null
 
   const titleSize = useMemo(() => {
     const length = adjective.id.length
@@ -258,7 +256,7 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
             <span className="panel-kicker">في جملة</span>
             <Say
               supported={supported}
-              active={activeKey === 'hero'}
+              active={shownKey === 'hero'}
               label={`اسمع المثال: ${detail.hero.de}`}
               onSay={() => say('hero', detail.hero.de)}
               size={15}
@@ -305,7 +303,7 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
                   key={block.id}
                   block={block}
                   supported={supported}
-                  activeKey={activeKey}
+                  activeKey={shownKey}
                   onSay={say}
                 />
               ))}
@@ -329,7 +327,7 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
                   key={block.id}
                   block={block}
                   supported={supported}
-                  activeKey={activeKey}
+                  activeKey={shownKey}
                   onSay={say}
                 />
               ))}

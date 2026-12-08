@@ -744,3 +744,20 @@
     column-gap: 4px;
   }
 }
+
+.footer-dot {
+  margin: 0 5px;
+  color: var(--faint);
+}
+
+.footer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
