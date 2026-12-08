@@ -6,7 +6,6 @@ import {
   directionSign,
   inertiaStep,
   itemVisual,
-  pearlScale,
   rubberBand,
   sampleVelocity,
   selectedItem,
@@ -55,13 +54,13 @@ assert.ok(ltr.rotation > 0 && rtl.rotation < 0, 'tangent rotation mirrors')
 assert.ok(Math.abs(ltr.x) > 41, 'a one-item offset is visible')
 
 // ── Visual derivation ─────────────────────────────────────────────────────
-assert.equal(pearlScale(3), 1, 'pearl is 52px at rest')
-assert.ok(pearlScale(3.5) < pearlScale(3.25))
 const centerItem = itemVisual(3, 3, C, -1)
-assert.ok(centerItem.opacity < 0.05, 'center item is hidden under the pearl')
+assert.ok(centerItem.opacity > 0.95, 'center item is visible as the active icon')
 const neighbour = itemVisual(4, 3, C, -1)
 assert.ok(neighbour.opacity > 0.5, 'neighbour stays legible')
-assert.ok(neighbour.scale >= 1 && neighbour.scale <= 1.18)
+assert.ok(centerItem.scale > neighbour.scale, 'active icon is larger than its neighbour')
+assert.ok(centerItem.scale >= 1.09 && centerItem.scale <= 1.11)
+assert.ok(neighbour.scale >= 1 && neighbour.scale <= 1.02)
 
 // ── Spring: critical damping, no oscillation, exact rest ──────────────────
 let spring = { position: 2.4, velocity: 0, settled: false }

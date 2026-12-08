@@ -15,7 +15,6 @@ import {
   inertiaStep,
   isPointVisible,
   itemVisual,
-  pearlScale,
   rubberBand,
   sampleVelocity,
   selectedItem,
@@ -107,8 +106,8 @@ type PointerSession = {
 
 function itemIndexForTab(tab: TabId): number {
   const index = ITEMS.findIndex((item) => item.id === tab)
-  // If a persisted or future route has no matching item, keep the pearl
-  // visible on a valid item instead of rendering an empty, broken dial.
+  // If a persisted or future route has no matching item, keep the active
+  // icon on a valid item instead of rendering an empty, broken dial.
   return index >= 0 ? index : 0
 }
 
@@ -162,7 +161,6 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
 
   const navRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const pearlRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
   const separatorRefs = useRef<Array<HTMLSpanElement | null>>([])
 
@@ -222,7 +220,6 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
     const nearest = selectedItem(displayPosition, ITEM_COUNT)
     const direction = directionRef.current
     const width = viewportWidthRef.current || 430
-    const pearl = pearlRef.current
 
     for (let index = 0; index < ITEM_COUNT; index += 1) {
       const visual = itemVisual(index, displayPosition, C, direction)
@@ -250,8 +247,6 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
       const visibility = visible ? 'visible' : 'hidden'
       if (element.style.visibility !== visibility) element.style.visibility = visibility
     }
-
-    if (pearl) pearl.style.transform = `scale(${pearlScale(displayPosition).toFixed(4)})`
 
     if (hapticPrimedRef.current && nearest !== lastHapticIndexRef.current) {
       lastHapticIndexRef.current = nearest
@@ -500,7 +495,7 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
         Math.abs(positionRef.current - targetIndex) < 0.02 &&
         modeRef.current === 'idle'
       ) {
-        // Tapping the already-active pearl is intentionally a no-op.
+        // Tapping the already-active item is intentionally a no-op.
         return
       }
       startSpring(targetIndex, true, 0)
@@ -792,8 +787,8 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
         modeRef.current === 'idle' &&
         Math.abs(positionRef.current - currentIndexRef.current) > 0.001
       ) {
-        // A resize/orientation change must never leave the pearl showing a
-        // different section from the route. A gesture that the browser has
+        // A resize/orientation change must never leave the active icon showing
+        // a different section from the route. A gesture that the browser has
         // already cancelled is restored to the route here.
         startSpring(currentIndexRef.current, false, 0)
       }
@@ -885,11 +880,10 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
   }, [])
 
   const activeItem = ITEMS[selectedIndex]
-  const ActiveIcon = activeItem.Icon
 
   const hint =
     'قرص الأقسام. استخدم الأسهم يمينًا ويسارًا، وHome وEnd، وEnter للفتح. ' +
-    'اضغط H أو اضغط مطولًا على اللؤلؤة لتبديل الاهتزاز.'
+    'اضغط H أو اضغط مطولًا على الأيقونة النشطة لتبديل الاهتزاز.'
 
   return (
     <nav
@@ -986,19 +980,9 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
           })}
         </div>
 
-        <div className="arc-dial__labels" aria-hidden="true">
-          <span key={selectedIndex} className="arc-dial__label">
-            {activeItem.label}
-          </span>
-        </div>
-
-          <div
-            className="arc-dial__pearl"
-            ref={pearlRef}
-            aria-hidden="true"
-          >
-            <span key={selectedIndex} className="arc-dial__pearl-icon">
-              <ActiveIcon size={23} />
+          <div className="arc-dial__labels" aria-hidden="true">
+            <span key={selectedIndex} className="arc-dial__label">
+              {activeItem.label}
             </span>
           </div>
         </div>

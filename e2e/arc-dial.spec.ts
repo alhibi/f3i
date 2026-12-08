@@ -52,20 +52,34 @@ async function expectSettled(page: Page): Promise<void> {
     .toBe(true)
 }
 
-async function pearlCenter(page: Page): Promise<{ x: number; y: number }> {
-  const box = await page.locator('.arc-dial__pearl').boundingBox()
-  if (!box) throw new Error('The Arc Dial pearl is not visible')
+async function activeItemCenter(page: Page): Promise<{ x: number; y: number }> {
+  const box = await page
+    .locator('.arc-dial [role="tab"][aria-selected="true"]')
+    .boundingBox()
+  if (!box) throw new Error('The active Arc Dial item is not visible')
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
 async function expectCentered(page: Page, index: number): Promise<void> {
-  const pearl = await pearlCenter(page)
-  const item = await page
-    .locator(`.arc-dial__item[data-arc-index="${index}"]`)
-    .boundingBox()
-  if (!item) throw new Error(`Arc Dial item ${index} is not visible`)
-  expect(Math.abs(pearl.x - (item.x + item.width / 2))).toBeLessThan(1)
-  expect(Math.abs(pearl.y - (item.y + item.height / 2))).toBeLessThan(1)
+  await expect
+    .poll(() => selectedIndex(page))
+    .toBe(index)
+  const center = await activeItemCenter(page)
+  const expected = await page.evaluate(() => {
+    const nav = document.querySelector('.arc-dial') as HTMLElement
+    const arc = document.querySelector('.arc-dial__arc') as HTMLElement
+    const navBox = nav.getBoundingClientRect()
+    const arcBox = arc.getBoundingClientRect()
+    const drop = Number.parseFloat(
+      getComputedStyle(nav).getPropertyValue('--dial-icon-drop'),
+    )
+    return {
+      x: navBox.left + navBox.width / 2,
+      y: arcBox.top + drop,
+    }
+  })
+  expect(Math.abs(center.x - expected.x)).toBeLessThan(1)
+  expect(Math.abs(center.y - expected.y)).toBeLessThan(1)
 }
 
 async function dragBy(
@@ -73,11 +87,11 @@ async function dragBy(
   dx: number,
   { steps = 7, stepDelay = 18, restMs = 120 } = {},
 ): Promise<void> {
-  const pearl = await pearlCenter(page)
-  await page.mouse.move(pearl.x, pearl.y)
+  const origin = await activeItemCenter(page)
+  await page.mouse.move(origin.x, origin.y)
   await page.mouse.down()
   for (let step = 1; step <= steps; step += 1) {
-    await page.mouse.move(pearl.x + (dx * step) / steps, pearl.y)
+    await page.mouse.move(origin.x + (dx * step) / steps, origin.y)
     await page.waitForTimeout(stepDelay)
   }
   if (restMs > 0) await page.waitForTimeout(restMs)
@@ -105,11 +119,11 @@ test('fast fling settles at one final section with a single navigation', async (
     })
   })
 
-  const pearl = await pearlCenter(page)
-  await page.mouse.move(pearl.x, pearl.y)
+  const origin = await activeItemCenter(page)
+  await page.mouse.move(origin.x, origin.y)
   await page.mouse.down()
   for (let step = 1; step <= 5; step += 1) {
-    await page.mouse.move(pearl.x + step * 28, pearl.y)
+    await page.mouse.move(origin.x + step * 28, origin.y)
     await page.waitForTimeout(8)
   }
   await page.mouse.up()
@@ -126,7 +140,7 @@ test('fast fling settles at one final section with a single navigation', async (
   expect(hash).toBe(PATHS[index])
 })
 
-test('tap centers an item and navigates once; tapping the active pearl is a no-op', async ({
+test('tap centers an item and navigates once; tapping the active item is a no-op', async ({
   page,
 }) => {
   await load(page)
@@ -136,8 +150,8 @@ test('tap centers an item and navigates once; tapping the active pearl is a no-o
   await expectCentered(page, 5)
 
   const before = await page.evaluate(() => location.hash)
-  const pearl = await pearlCenter(page)
-  await page.mouse.click(pearl.x, pearl.y)
+  const active = await activeItemCenter(page)
+  await page.mouse.click(active.x, active.y)
   await page.waitForTimeout(500)
   expect(await page.evaluate(() => location.hash)).toBe(before)
 })
@@ -150,11 +164,11 @@ test('edge overscroll is rubber-banded and returns to the first section', async 
   const resting = await homeItem.boundingBox()
   if (!resting) throw new Error('Home item is not visible')
 
-  const pearl = await pearlCenter(page)
-  await page.mouse.move(pearl.x, pearl.y)
+  const origin = await activeItemCenter(page)
+  await page.mouse.move(origin.x, origin.y)
   await page.mouse.down()
   for (let step = 1; step <= 6; step += 1) {
-    await page.mouse.move(pearl.x - step * 15, pearl.y)
+    await page.mouse.move(origin.x - step * 15, origin.y)
     await page.waitForTimeout(20)
   }
   const pulled = await homeItem.boundingBox()
@@ -174,10 +188,10 @@ test('edge overscroll is rubber-banded and returns to the first section', async 
 
 test('resize during a drag restores the dial to the current route', async ({ page }) => {
   await load(page)
-  const pearl = await pearlCenter(page)
-  await page.mouse.move(pearl.x, pearl.y)
+  const origin = await activeItemCenter(page)
+  await page.mouse.move(origin.x, origin.y)
   await page.mouse.down()
-  await page.mouse.move(pearl.x + 25, pearl.y)
+  await page.mouse.move(origin.x + 25, origin.y)
   await page.waitForTimeout(80)
 
   await page.setViewportSize({ width: 430, height: 900 })
@@ -217,6 +231,33 @@ test('LTR reverses the drag mapping', async ({ page }) => {
 
   await dragBy(page, 42)
   await expectRoute(page, '#/nouns')
+})
+
+test('active tab is icon-only and its label lives inside the arc', async ({ page }) => {
+  await load(page)
+  await expect(page.locator('.arc-dial__pearl')).toHaveCount(0)
+  const active = page.locator('.arc-dial [role="tab"][aria-selected="true"]')
+  await expect(active.locator('svg')).toHaveCSS('color', 'rgb(131, 95, 44)')
+  await expect(page.locator('.arc-dial__label')).toBeVisible()
+
+  const bounds = await page.evaluate(() => {
+    const nav = document.querySelector('.arc-dial') as HTMLElement
+    const label = document.querySelector('.arc-dial__label') as HTMLElement
+    const navBox = nav.getBoundingClientRect()
+    const labelBox = label.getBoundingClientRect()
+    return {
+      navTop: navBox.top,
+      navBottom: navBox.bottom,
+      labelTop: labelBox.top,
+      labelBottom: labelBox.bottom,
+      labelWidth: labelBox.width,
+      labelHeight: labelBox.height,
+    }
+  })
+  expect(bounds.labelWidth).toBeGreaterThan(12)
+  expect(bounds.labelHeight).toBeGreaterThan(10)
+  expect(bounds.labelTop).toBeGreaterThan(bounds.navTop + 30)
+  expect(bounds.labelBottom).toBeLessThanOrEqual(bounds.navBottom)
 })
 
 test('keyboard navigation is direction aware and supports Enter and Space', async ({

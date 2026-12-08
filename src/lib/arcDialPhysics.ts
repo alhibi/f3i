@@ -64,12 +64,6 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-export function smoothstep(edge0: number, edge1: number, value: number): number {
-  if (edge0 === edge1) return value < edge0 ? 0 : 1
-  const t = clamp((value - edge0) / (edge1 - edge0), 0, 1)
-  return t * t * (3 - 2 * t)
-}
-
 /**
  * Compress out-of-range movement instead of clamping it.
  * The result approaches `min - factor` / `max + factor` asymptotically.
@@ -266,17 +260,15 @@ export function itemVisual(
 ): ItemVisual {
   const distance = index - position
   const point = arcPointAtDistance(distance, config.iconRadius, config.spacing, direction)
-  const proximity = Math.exp(-(distance * distance) / 0.42)
-  const scale = 1 + 0.18 * proximity
-  // The item exactly under the fixed pearl is hidden by a short cross-fade,
-  // while the pearl's own icon takes over. Neighbours stay legible.
-  const centerMask = smoothstep(0.1, 0.55, Math.abs(distance))
-  const distanceFade = 0.55 + 0.45 * clamp(1 - Math.abs(distance) / 5.5, 0, 1)
+  const proximity = Math.exp(-(distance * distance) / 0.36)
+  // Only the crown item gets a noticeable bump; neighbours stay quiet.
+  const scale = 1 + 0.1 * proximity
+  const distanceFade = 0.58 + 0.42 * clamp(1 - Math.abs(distance) / 5.5, 0, 1)
   return {
     ...point,
     distance,
     scale,
-    opacity: centerMask * distanceFade,
+    opacity: distanceFade,
   }
 }
 
@@ -304,11 +296,6 @@ export function separatorVisual(
     distance,
     opacity: 0.55 + 0.45 * clamp(1 - Math.abs(distance) / 5, 0, 1),
   }
-}
-
-export function pearlScale(position: number): number {
-  const fractional = Math.abs(position - Math.round(position))
-  return 1 - 0.012 * smoothstep(0, 0.5, fractional)
 }
 
 export function isPointVisible(
