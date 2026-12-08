@@ -289,21 +289,13 @@ for (const entry of VERBS) {
 
 /* ── 9. Documented gaps instead of silent omissions ───────────────────── */
 
-// These entries have no person-as-subject template. "ich entstehe ein
-// Problem", "ich betreffe die Kosten", "ich gelte für alle" and "ich
-// erfordere mehr Zeit" are not idiomatic German, and werden is its own würde.
-// The UI falls back to the curated verb.ex sentence and labels it as the
-// verb's own example, not as an example of the selected form.
-const NO_TEMPLATE = new Set([
-  'entstehen',
-  'betreffen',
-  'vergehen',
-  'ergeben',
-  'werden',
-  'gelten',
-  'bedeuten',
-  'erfordern',
-])
+// One entry still has no example template. Seven verbs that reject a
+// person-as-subject example ("ich entstehe ein Problem", "ich betreffe die
+// Kosten") are now covered by fixed-subject frames in exampleFrames.ts, so
+// only werden remains: its K II is its own würde, and a bare predicate after it
+// would be an incomplete clause. The UI falls back to the curated verb.ex
+// sentence rather than inventing a broken one.
+const NO_TEMPLATE = new Set(['werden'])
 for (const inf of NO_TEMPLATE) {
   for (const tenseId of K2) assert.equal(example(inf, tenseId, 0).result, null, `${inf} ${tenseId}`)
 }

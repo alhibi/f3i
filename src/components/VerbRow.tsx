@@ -12,7 +12,12 @@ type Props = {
 export function VerbRow({ verb, onOpen, trailing }: Props) {
   return (
     <div className="verb-row">
-      <button type="button" className="verb-row-main" onClick={onOpen}>
+      <button
+        type="button"
+        className="verb-row-main"
+        data-focus-key={`verb:${verb.inf}`}
+        onClick={onOpen}
+      >
         <span className="verb-row-text">
           <span className="verb-row-de" dir="ltr" lang="de">
             {verbLemma(verb)}

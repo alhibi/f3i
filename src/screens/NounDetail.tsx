@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -78,10 +77,9 @@ export function NounDetail({ noun, onBack }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [activeKey, setActiveKey] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!speaking) setActiveKey(null)
-  }, [speaking])
+  // Derived, not cleared in an effect: the key only highlights while the
+  // speech it belongs to is actually playing.
+  const shownKey = speaking ? activeKey : null
 
   const titleSize = useMemo(() => {
     const length = noun.lemma.length
@@ -211,7 +209,7 @@ export function NounDetail({ noun, onBack }: Props) {
             </span>
             <Say
               supported={supported}
-              active={activeKey === 'hero'}
+              active={shownKey === 'hero'}
               label={`اسمع المثال: ${hero.de}`}
               onSay={() => say('hero', hero.de)}
               size={15}
@@ -365,7 +363,7 @@ export function NounDetail({ noun, onBack }: Props) {
                   </div>
                   <Say
                     supported={supported}
-                    active={activeKey === key}
+                    active={shownKey === key}
                     label={`اسمع: ${example.de}`}
                     onSay={() => say(key, example.de)}
                     size={14}

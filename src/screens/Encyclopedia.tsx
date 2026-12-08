@@ -29,7 +29,7 @@ import type {
 import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
-import { num } from '../lib/text'
+import { normalize, num } from '../lib/text'
 import { InstallHelp } from '../components/InstallHelp'
 import {
   ChevronLeftIcon,
@@ -127,7 +127,9 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   }, [visible])
 
   const trimmedQuery = query.trim()
-  const isSearching = trimmedQuery.length > 0
+  // A query of nothing but diacritics normalizes to an empty key; treating it
+  // as a search would match every entry through includes('').
+  const isSearching = normalize(trimmedQuery).length > 0
 
   function sceneResultCount(count: number, search: string): string {
     if (!search) return sceneCount(count)
@@ -504,19 +506,27 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 </p>
                 <p className="footer-credit">
                   العربية والألمانية، بلا ترجمة حرفية.
+                  <span className="footer-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    className="footer-link"
+                    onClick={() => go('/sources')}
+                  >
+                    المصادر
+                  </button>
                 </p>
               </footer>
             </div>
           ) : (
-            <section
-              className="enc-results"
-              aria-label={heading.title}
-              aria-live="polite"
-            >
+            <section className="enc-results" aria-label={heading.title}>
               <div className="section-head results-head">
                 <span className="eyebrow">{heading.eyebrow}</span>
                 <h2 className="section-title">{heading.title}</h2>
-                <p className="section-sub">{heading.sub}</p>
+                <p className="section-sub" aria-live="polite" aria-atomic="true">
+                  {heading.sub}
+                </p>
               </div>
 
               {activeType && !isSearching && (
@@ -633,6 +643,7 @@ function EntryCard({
     <button
       type="button"
       className={`enc-entry enc-type--${entry.type}`}
+      data-focus-key={`entry:${entry.id}`}
       onClick={() => {
         haptic(5)
         onOpen()
@@ -671,6 +682,7 @@ function ScenarioCard({
     <button
       type="button"
       className="enc-scene"
+      data-focus-key={`scenario:${scenario.id}`}
       onClick={() => {
         haptic(5)
         onOpen()

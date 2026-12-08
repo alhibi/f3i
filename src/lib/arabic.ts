@@ -778,7 +778,7 @@ export function germanPieces(form: string, tenseId: string, prefix?: string): Ge
 
   if (words.length > 1 && COMPOUND.has(tenseId) && AUX.has(words[0])) {
     tones[0] = 'aux'
-    if (/futur2$/.test(tenseId) && (words.at(-1) === 'haben' || words.at(-1) === 'sein')) {
+    if (tenseId.endsWith('futur2') && (words.at(-1) === 'haben' || words.at(-1) === 'sein')) {
       tones[tones.length - 1] = 'aux'
     }
   }

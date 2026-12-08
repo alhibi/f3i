@@ -124,9 +124,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit dem Nachbarn rede ich oft über den Garten.',
-        ar: 'كثيرًا ما أتحدث مع الجار عن الحديقة.',
-        sense: 1,
+        de: 'Mit dem Nachbarn am Nebentisch kam ich ins Gespräch.',
+        ar: 'دخلت في حديث مع الجار على الطاولة المجاورة.',
+        sense: 2,
       },
       {
         kasus: 'gen',
@@ -213,9 +213,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Die Regeln der Gesellschaft sind nicht überall gleich.',
-        ar: 'قواعد المجتمع ليست واحدة في كل مكان.',
-        sense: 1,
+        de: 'Die Gründung der Gesellschaft kostet viel Geld.',
+        ar: 'تأسيس الشركة يكلف مالًا كثيرًا.',
+        sense: 2,
       },
     ],
     collocations: [
@@ -279,15 +279,15 @@ export const SOCIAL_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Das Gespräch hat mir gutgetan.',
-        ar: 'الحديث أراحني.',
-        sense: 1,
+        de: 'Das telefonische Gespräch dauerte zwanzig Minuten.',
+        ar: 'استغرقت المكالمة الهاتفية عشرين دقيقة.',
+        sense: 2,
       },
       {
         kasus: 'akk',
-        de: 'Wir führen das Gespräch in Ruhe.',
-        ar: 'نجري الحديث بهدوء.',
-        sense: 1,
+        de: 'Wir hatten ein Gespräch mit der Schulleitung.',
+        ar: 'كان لنا جلسة مع إدارة المدرسة.',
+        sense: 3,
       },
       {
         kasus: 'dat',
@@ -437,9 +437,9 @@ export const SOCIAL_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Der Streit begann wegen einer Kleinigkeit.',
-        ar: 'بدأ الخلاف بسبب أمر تافه.',
-        sense: 1,
+        de: 'Der Streit um das Grundstück landete vor Gericht.',
+        ar: 'وصل النزاع على الأرض إلى المحكمة.',
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -520,15 +520,15 @@ export const SOCIAL_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Hilfe kam schneller als erwartet.',
-        ar: 'وصلت المساعدة أسرع من المتوقع.',
-        sense: 1,
+        de: 'Diese App ist eine große Hilfe im Alltag.',
+        ar: 'هذا التطبيق عون كبير في الحياة اليومية.',
+        sense: 3,
       },
       {
         kasus: 'akk',
-        de: 'Ich brauche deine Hilfe.',
-        ar: 'أحتاج مساعدتك.',
-        sense: 1,
+        de: 'Die Passantin leistete sofort Erste Hilfe.',
+        ar: 'قدّمت المارة الإسعافات الأولية فورًا.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -700,9 +700,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Die Sprache des Respekts ist in jeder Kultur anders.',
-        ar: 'لغة الاحترام تختلف في كل ثقافة.',
-        sense: 1,
+        de: 'Der Respekt der Kollegen war ihm wichtig.',
+        ar: 'كان تقدير الزملاء مهمًا له.',
+        sense: 2,
       },
     ],
     collocations: [
@@ -766,9 +766,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Ich habe die Verabredung vergessen.',
-        ar: 'نسيت الموعد.',
-        sense: 1,
+        de: 'Wir trafen eine Verabredung für den Notfall.',
+        ar: 'اتفقنا على ترتيب للحالات الطارئة.',
+        sense: 2,
       },
       {
         kasus: 'dat',
@@ -849,15 +849,15 @@ export const SOCIAL_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Das Verhältnis zwischen den beiden ist angespannt.',
-        ar: 'العلاقة بينهما متوترة.',
-        sense: 1,
+        de: 'Die Verhältnisse in der Wohnung sind einfach.',
+        ar: 'ظروف السكن بسيطة.',
+        sense: 3,
       },
       {
         kasus: 'akk',
-        de: 'Sie beschreibt das Verhältnis als partnerschaftlich.',
-        ar: 'تصف العلاقة بأنها شراكة.',
-        sense: 1,
+        de: 'Er hatte ein heimliches Verhältnis mit seiner Kollegin.',
+        ar: 'كانت له علاقة سرية بزميلته.',
+        sense: 4,
       },
       {
         kasus: 'dat',
@@ -942,9 +942,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Dem Gast gefällt das Zimmer.',
-        ar: 'الضيف معجب بالغرفة.',
-        sense: 2,
+        de: 'Mit dem Gast in der Talkshow sprach sie über Musik.',
+        ar: 'تحدثت مع الضيف في البرنامج الحواري عن الموسيقى.',
+        sense: 3,
       },
       {
         kasus: 'gen',
@@ -1013,9 +1013,9 @@ export const SOCIAL_NOUNS: Noun[] = [
     examples: [
       {
         kasus: 'nom',
-        de: 'Die Menge an Zucker überrascht mich.',
-        ar: 'كمية السكر تفاجئني.',
-        sense: 1,
+        de: 'Eine Menge Leute wartete vor der Tür.',
+        ar: 'كان جمع كبير من الناس ينتظر أمام الباب.',
+        sense: 3,
       },
       {
         kasus: 'akk',
@@ -1110,9 +1110,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Die Beiträge des Mitglieds sind bezahlt.',
-        ar: 'اشتراكات العضو مدفوعة.',
-        sense: 1,
+        de: 'Die Rechte des Mitglieds der Europäischen Union sind vertraglich geregelt.',
+        ar: 'حقوق الدولة العضو في الاتحاد الأوروبي منظمة تعاقديًا.',
+        sense: 2,
       },
     ],
     collocations: [
@@ -1357,9 +1357,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
       {
         kasus: 'dat',
-        de: 'Mit den Leuten zu sprechen, hilft.',
-        ar: 'الكلام مع الناس يساعد.',
-        sense: 1,
+        de: 'Mit den Leuten im Büro verstehe ich mich gut.',
+        ar: 'أتفاهم جيدًا مع فريق المكتب.',
+        sense: 2,
       },
       {
         kasus: 'gen',

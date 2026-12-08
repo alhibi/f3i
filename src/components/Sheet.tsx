@@ -23,11 +23,16 @@ export function Sheet({ open, onClose, label, children }: Props) {
   }, [onClose])
 
   useEffect(() => {
+    // The portal target only exists after the app's first commit, so it cannot
+    // be read during render on a cold mount.
+    // oxlint-disable-next-line react/set-state-in-effect
     setHost(document.getElementById('app-frame'))
   }, [])
 
   useEffect(() => {
     if (open) {
+      // The panel must exist in the DOM before its enter transition can run.
+      // oxlint-disable-next-line react/set-state-in-effect
       setMounted(true)
       let frame = 0
       frame = requestAnimationFrame(() => {

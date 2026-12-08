@@ -12,6 +12,7 @@ import { verbLemma } from '../lib/reflexive'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
 import { useInstall } from '../lib/install'
+import { go } from '../lib/route'
 import { VerbRow } from '../components/VerbRow'
 import { InstallHelp } from '../components/InstallHelp'
 import {
@@ -86,8 +87,8 @@ export function Home({ onOpen }: Props) {
     homeCache.filter = filter
   }, [filter])
 
-  const isSearching = query.trim().length > 0
   const normalizedQuery = normalize(query)
+  const isSearching = normalizedQuery.length > 0
 
   const list = useMemo(() => {
     if (isSearching) {
@@ -115,7 +116,7 @@ export function Home({ onOpen }: Props) {
 
   function changeQuery(value: string) {
     setQuery(value)
-    if (value.trim() && filter !== 'all') setFilter('all')
+    if (normalize(value) && filter !== 'all') setFilter('all')
     requestAnimationFrame(revealResults)
   }
 
@@ -256,6 +257,7 @@ export function Home({ onOpen }: Props) {
                           key={verb.inf}
                           type="button"
                           className="verb-token"
+                          data-focus-key={`verb:${verb.inf}`}
                           onClick={() => onOpen(verb.inf)}
                           aria-label={`${verbLemma(verb)} — ${verb.ar}`}
                         >
@@ -359,6 +361,16 @@ export function Home({ onOpen }: Props) {
               <a href="https://font.thmanyah.com" target="_blank" rel="noreferrer">
                 ثمانية
               </a>
+              <span className="footer-dot" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                className="footer-link"
+                onClick={() => go('/sources')}
+              >
+                المصادر والمنهج
+              </button>
             </p>
           </footer>
         </div>

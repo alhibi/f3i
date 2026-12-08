@@ -5,6 +5,7 @@
 **مرجع عربي تفاعلي للألمانية اليومية — من الفعل إلى الموسوعة.**
 
 [![الموقع](https://img.shields.io/badge/live_site-de.freebuff.site-1F6F5C?style=for-the-badge)](https://de.freebuff.site)
+[![CI](https://github.com/alhibi/f3i/actions/workflows/ci.yml/badge.svg)](https://github.com/alhibi/f3i/actions/workflows/ci.yml)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
@@ -12,7 +13,7 @@
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://de.freebuff.site)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-2E7D32)](https://de.freebuff.site)
 
-[الموقع](https://de.freebuff.site) · [الموسوعة](https://de.freebuff.site/#/encyclopedia) · [الأدوات والمحددات](https://de.freebuff.site/#/articles) · [الضمائر](https://de.freebuff.site/#/pronouns) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved)
+[الموقع](https://de.freebuff.site) · [الموسوعة](https://de.freebuff.site/#/encyclopedia) · [الأدوات والمحددات](https://de.freebuff.site/#/articles) · [الضمائر](https://de.freebuff.site/#/pronouns) · [أدوات الربط](https://de.freebuff.site/#/conjunctions) · [الظروف](https://de.freebuff.site/#/adverbs) · [حروف الجر](https://de.freebuff.site/#/prepositions) · [المحفوظات](https://de.freebuff.site/#/saved) · [المصادر](https://de.freebuff.site/#/sources)
 
 </div>
 
@@ -36,7 +37,7 @@
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
 | **المحتوى** | 210 أفعال · 60 صفة · 72 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط · 1,381 مدخلًا في الموسوعة |
 | **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
-| **البحث** | عربي وألماني، يتجاوز اختلاف umlaut ويصل إلى الصيغ المُصرَّفة |
+| **البحث** | عربي وألماني مع توحيد ä/ae وö/oe وü/ue وß/ss؛ فهرس الأفعال يبحث بالمصدر والمعنى، والموسوعة تبني فهرسها من نص المدخل كاملًا |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
 | **الإنترنت** | PWA مع precache كامل؛ تثبيت من Chrome واختصارات للتبويبات، وتعمل دون إنترنت، وتعيد التحميل تلقائياً عند تفعيل تحديث جديد |
 | **المقدمة** | مشهد مرح على ورقة دافئة 5.4 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
@@ -80,7 +81,7 @@
 210 أفعال يومية، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، وأمثلة، ونطق. تبلغ الصيغ المولّدة 18,252 صيغة، وتشمل المستويات A1 إلى B2.
 
 ### الصفات
-60 صفة مع جداول الإعراب (معرفة ونكرة وصفرية)، والمقارنة والتفضيل، و1,320 مثالًا مولّدًا، و169 اسمًا مستخدمًا في السياق.
+60 صفة مع جداول الإعراب (معرفة ونكرة وصفرية)، والمقارنة والتفضيل، و1,320 مثالًا مولّدًا، و172 اسمًا مستخدمًا في السياق.
 
 ### الأسماء
 72 اسمًا في أربعة ميادين (اليومي، العمل، الاجتماعي، الثقافة)، مع الجنس والجمع وحالات الإعراب، و288 مثالًا، و166 معنى، و216 تلازمًا و216 اشتقاقًا.
@@ -137,6 +138,7 @@ npm run dev
 ## البناء والتحقق
 
 ```bash
+npm run lint        # oxlint: أخطاء الصحة وقواعد الـhooks المتعلقة بـReact
 npm run typecheck   # TypeScript
 npm run validate    # مدققات الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف وأدوات الربط
 npm run assets      # توليد حروف المشهد وأيقونات PWA
@@ -144,17 +146,20 @@ npm run build       # assets + tsc + Vite + PWA
 npm run test:reference # اختبارات مرجعية مختارة للتصريف والترجمات وأقسام الكلمات
 npm run test:encyclopedia # البحث بالصلة والتهجئة البديلة وفلتر النوع وارتباط الحوار بالمدخل
 npm run test:arc-dial  # فيزياء Arc Dial: snap والاحتكاك والنابض والمطاطية وRTL
+npm run test:e2e    # Playwright: كل اختبارات المتصفح
 npm run test:e2e:arc-dial # Playwright: السحب والإفلات والنقر والحواف ومزامنة المسار
 npm run test:e2e:encyclopedia # Playwright: البحث والفلتر والتهجئة والحالة الفارغة والمسح
-npm run check       # validate + test:reference + test:encyclopedia + build
+npm run check       # lint + validate + test:reference + test:encyclopedia + build
 ```
 
 لاختبار E2E محليًا في المرة الأولى:
 
 ```bash
 npx playwright install chromium
-npm run test:e2e:arc-dial
+npm run test:e2e
 ```
+
+يشغّل GitHub Actions الملف `.github/workflows/ci.yml` عند كل دفع إلى `main` وعند كل طلب دمج: `npm ci`، ثم `npm run check`، ثم مجموعة Playwright كاملة على Chromium.
 
 توليد الأصول منفصلًا:
 
@@ -197,7 +202,7 @@ docs/          صور README ووثائق المقدمة
 | المجموعة | المدخلات | التفاصيل |
 |---|---:|---|
 | الأفعال | 210 | 18,252 صيغة · 14 زمنًا/صيغة · 6 ضمائر |
-| الصفات | 60 | 1,320 مثالًا · 169 اسمًا مستخدمًا |
+| الصفات | 60 | 1,320 مثالًا · 172 اسمًا مستخدمًا |
 | الأسماء | 72 | 288 مثالًا · 166 معنى · 216 تلازمًا · 216 اشتقاقًا |
 | الأدوات والمحددات | 8 عائلات | 25 جدولًا · 109 أمثلة · 38 فرقًا · 40 خطأً شائعًا |
 | الضمائر | 9 عائلات | 23 جدولًا · 73 مثالًا مباشرًا · 32 مثال فرق · 43 خطأً شائعًا |
@@ -205,6 +210,16 @@ docs/          صور README ووثائق المقدمة
 | الظروف | 39 | 88 معنى · 90 مثالًا · 160 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
 | أدوات الربط | 46 | 98 مثالًا · 94 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
 | الموسوعة | 1,381 مدخلًا | 1,866 مثالًا · 3,295 سطر حوار · 37 موقفًا · 338 سطر حوار · 33 مجالًا · 9 طبقات |
+
+## الجودة والأمن
+
+- **بوابة واحدة:** لا يمرّ `npm run check` إلا إذا نجح lint والمدققات والاختبارات المرجعية والبناء، ثم تُشغَّل مجموعة المتصفح كاملة في CI.
+- **بحث لا يخترع نتائج:** استعلام لا يحمل حرفًا بعد التطبيع (تشكيل وحده أو تطويل) يُعامل كبحث فارغ، ولا يفتح الفهرس كله.
+- **رجوع لا يخرج بك:** التنقل يحمل عمقه داخل التطبيق، فالرابط المباشر يعود إلى قسمه بدل مغادرة الموقع، ويعيد التركيز إلى البطاقة التي فتحت التفصيل.
+- **قارئ الشاشة:** كل انتقال يضع التركيز على عنوان الشاشة الجديدة، وعدّاد النتائج وحده هو المنطقة الحيّة بدل إعلان اللوحة كلها.
+- **رؤوس الإنتاج:** CSP وnosniff وReferrer-Policy وPermissions-Policy وHSTS، مع `immutable` لأصول Vite المجزّأة وأسبوع للخطوط والأيقونات، وإعادة تحقق للقشرة وservice worker.
+- **حزمة عند الحاجة:** مشهد المقدمة هو المستهلك الوحيد لـthree.js وGSAP، ويُحمَّل بـ`import()` فقط عندما يُقرر عرضه، فلا تدفع زيارة عائدة ثمن مشهد لن تراه.
+- **حدود واضحة:** ErrorBoundary يعرض ورقة وخطأ وطريقًا للعودة بدل صفحة بيضاء، وقائمة المصادر `#/sources` تسمّي المراجع والمنهج وما لا يدّعيه المرجع.
 
 ## المزامنة
 
