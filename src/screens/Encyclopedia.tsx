@@ -20,6 +20,7 @@ import {
   REGISTER_META,
   TYPE_META,
 } from '../lib/encyclopedia'
+import { searchEntries, searchScenarios } from '../lib/encyclopediaSearch'
 import type {
   EncyclopediaEntry,
   EncyclopediaScenario,
@@ -28,7 +29,7 @@ import type {
 import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
-import { normalize, num } from '../lib/text'
+import { num } from '../lib/text'
 import { InstallHelp } from '../components/InstallHelp'
 import {
   ChevronLeftIcon,
@@ -49,53 +50,6 @@ const FILTERS: { id: Filter; label: string }[] = [
     label: TYPE_META[type].short,
   })),
 ]
-
-const SEARCH_INDEX = ENCYCLOPEDIA_ENTRIES.map((entry) => {
-  const type = TYPE_META[entry.type]
-  const domains = entry.domains.map((domain) => DOMAIN_META[domain].title)
-  const forms = [
-    entry.de,
-    entry.ar,
-    entry.literal ?? '',
-    entry.function,
-    entry.tone,
-    ...entry.situations,
-    ...domains,
-    entry.grammar,
-    entry.fixed,
-    ...entry.variants.flatMap((variant) => [variant.form, variant.note]),
-    ...entry.examples.flatMap((example) => [example.de, example.ar]),
-    ...entry.dialogue.flatMap((line) => [line.de, line.ar]),
-    ...(entry.contrasts ?? []).flatMap((item) => [item.other, item.diff]),
-    ...(entry.mistake
-      ? [entry.mistake.wrong, entry.mistake.right, entry.mistake.why]
-      : []),
-    entry.regional ?? '',
-    entry.time ?? '',
-    entry.note ?? '',
-    ...entry.tags,
-    type.title,
-    type.de,
-    REGISTER_META[entry.register].title,
-  ]
-  return { entry, haystack: normalize(forms.join(' ')) }
-})
-
-const SCENE_SEARCH_INDEX = ENCYCLOPEDIA_SCENARIOS.map((scenario) => {
-  const forms = [
-    scenario.title,
-    scenario.titleDe,
-    scenario.goal,
-    scenario.situation,
-    scenario.register,
-    ...scenario.lines.flatMap((line) => [line.de, line.ar, line.note ?? '']),
-    ...scenario.keyPhrases.flatMap((phrase) => [phrase.de, phrase.ar, phrase.note ?? '']),
-    ...scenario.after,
-    DOMAIN_META[scenario.domain].title,
-    DOMAIN_META[scenario.domain].de,
-  ]
-  return { scenario, haystack: normalize(forms.join(' ')) }
-})
 
 const indexCache: {
   query: string
@@ -179,26 +133,15 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     if (!search) return sceneCount(count)
     return `${num(count)} ${count === 1 ? 'موقف' : 'مواقف'} تطابق «${search}»`
   }
-  const normalizedQuery = normalize(trimmedQuery)
-
   const entryResults = useMemo(() => {
-    if (!isSearching) {
-      if (filter === 'all') return browseAll ? ENCYCLOPEDIA_ENTRIES : []
-      return ENCYCLOPEDIA_ENTRIES.filter((entry) => entry.type === filter)
-    }
-    return SEARCH_INDEX.filter(
-      (item) =>
-        (filter === 'all' || item.entry.type === filter) &&
-        item.haystack.includes(normalizedQuery),
-    ).map((item) => item.entry)
-  }, [isSearching, normalizedQuery, filter, browseAll])
+    if (!isSearching && filter === 'all' && !browseAll) return []
+    return searchEntries(trimmedQuery, filter)
+  }, [isSearching, trimmedQuery, filter, browseAll])
 
-  const sceneResults = useMemo(() => {
-    if (!isSearching) return ENCYCLOPEDIA_SCENARIOS
-    return SCENE_SEARCH_INDEX.filter((item) =>
-      item.haystack.includes(normalizedQuery),
-    ).map((item) => item.scenario)
-  }, [isSearching, normalizedQuery])
+  const sceneResults = useMemo(
+    () => searchScenarios(trimmedQuery),
+    [trimmedQuery],
+  )
 
   const showMap = view === 'entries' && !isSearching && filter === 'all' && !browseAll
   const list = view === 'scenes' ? sceneResults : entryResults
@@ -255,7 +198,6 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   function changeQuery(value: string) {
     setQuery(value)
     setVisible(24)
-    if (value.trim() && filter !== 'all') setFilter('all')
     requestAnimationFrame(revealResults)
   }
 
@@ -265,7 +207,6 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     setBrowseAll(false)
     setView('entries')
     setVisible(24)
-    setQuery('')
     requestAnimationFrame(revealResults)
   }
 

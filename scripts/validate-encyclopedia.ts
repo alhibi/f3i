@@ -1,4 +1,5 @@
 import { ENCYCLOPEDIA_ENTRIES, ENCYCLOPEDIA_SCENARIOS } from '../src/data/encyclopedia'
+import { dialogueUsesEntry } from '../src/lib/encyclopediaLanguage'
 import {
   DOMAIN_META,
   LEVEL_ORDER,
@@ -75,6 +76,18 @@ for (const entry of ENCYCLOPEDIA_ENTRIES) {
     need(nonEmpty(line.speaker) && nonEmpty(line.de) && nonEmpty(line.ar), `${where}: incomplete dialogue line`)
   }
   need(Array.isArray(entry.tags) && entry.tags.length >= 3, `${where}: fewer than 3 tags`)
+  need(
+    Array.isArray(entry.tags) && new Set(entry.tags).size === entry.tags.length,
+    `${where}: duplicate tags`,
+  )
+  need(
+    Array.isArray(entry.tags) && entry.tags.every(nonEmpty),
+    `${where}: empty tag`,
+  )
+  need(
+    dialogueUsesEntry(entry),
+    `${where}: dialogue never uses the headword`,
+  )
 
   if (entry.type === 'idiom') {
     need(nonEmpty(entry.literal), `${where}: idiom without a literal image`)
@@ -95,6 +108,7 @@ for (const scenario of ENCYCLOPEDIA_SCENARIOS) {
   scenarioIds.add(scenario.id)
   need(nonEmpty(scenario.title) && nonEmpty(scenario.titleDe), `${where}: missing title`)
   need(nonEmpty(scenario.goal) && nonEmpty(scenario.situation), `${where}: missing goal/situation`)
+  need(nonEmpty(scenario.register), `${where}: missing register`)
   need(DOMAINS.includes(scenario.domain), `${where}: invalid domain`)
   need(LEVELS.has(scenario.level), `${where}: invalid level`)
   need(scenario.lines.length >= 6, `${where}: fewer than 6 dialogue lines`)
