@@ -22,6 +22,7 @@ import { ANTONYM_ENTRIES } from './encyclopediaNuanceExtra'
 import { ACRONYM_ENTRIES } from './encyclopediaAcronyms'
 import { LAYER_ENTRIES } from './encyclopediaLayers'
 import { SPEECH_ENTRIES } from './encyclopediaSpeech'
+import { REGIONAL_ENTRIES } from './encyclopediaRegional'
 import { LANGUAGE_SCENARIOS } from './encyclopediaScenariosLanguage'
 
 export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
@@ -39,6 +40,7 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...ACRONYM_ENTRIES,
   ...LAYER_ENTRIES,
   ...SPEECH_ENTRIES,
+  ...REGIONAL_ENTRIES,
 ]
 
 export const ENCYCLOPEDIA_BY_ID = new Map(
