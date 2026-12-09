@@ -13,7 +13,7 @@ export default defineConfig({
         name: 'f3i — مرجع الألمانية اليومية',
         short_name: 'f3i',
         description:
-          'مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٧٦ صفة، ٨٤ اسمًا، ٨ عائلات أدوات، ٩ عائلات ضمائر، ٤٢ حرف جر، ٣٩ ظرفًا، ٤٦ أداة ربط، وموسوعة حيّة من ١٥٠٥ مدخلًا: تعابير وتلازمات وصيغ تواصل ومواقف. يعمل دون إنترنت.',
+          'مرجع عربي تفاعلي للألمانية: ٢١٠ فعلًا، ٧٦ صفة، ٨٤ اسمًا، ٨ عائلات أدوات، ٩ عائلات ضمائر، ٤٢ حرف جر، ٣٩ ظرفًا، ٤٦ أداة ربط، وموسوعة حيّة من ٢٦٠٦ مداخل: تعابير وتلازمات وصيغ تواصل ومواقف. يعمل دون إنترنت.',
         lang: 'ar',
         dir: 'rtl',
         id: '/',
@@ -109,7 +109,7 @@ export default defineConfig({
         globIgnores: ['screenshots/**'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
     }),
   ],

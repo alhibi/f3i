@@ -25,6 +25,30 @@ import { SPEECH_ENTRIES } from './encyclopediaSpeech'
 import { REGIONAL_ENTRIES } from './encyclopediaRegional'
 import { HUMOR_ENTRIES } from './encyclopediaHumor'
 import { LANGUAGE_SCENARIOS } from './encyclopediaScenariosLanguage'
+import { EVERYDAY_NOUN_ENTRIES } from './encyclopediaEverydayNouns'
+import { EVERYDAY_VERB_ENTRIES } from './encyclopediaEverydayVerbs'
+import { FIXED2_ENTRIES } from './encyclopediaFixedExtra'
+import { IDIOM2_ENTRIES } from './encyclopediaIdiomsExtra'
+import { COLLOCATION2_ENTRIES } from './encyclopediaCollocationsExtra'
+import { DAILY_SCENARIOS } from './encyclopediaScenariosDaily'
+import { REDEMITTEL2_ENTRIES } from './encyclopediaRedemittelExtra'
+import { TERM2_ENTRIES } from './encyclopediaTermsExtra'
+import { IDIOM3_ENTRIES } from './encyclopediaIdiomsExtra2'
+import { COLLOCATION3_ENTRIES } from './encyclopediaCollocationsExtra2'
+import {
+  ANTONYM2_ENTRIES,
+  CONTRAST2_ENTRIES,
+  ERROR2_ENTRIES,
+  SYNONYM2_ENTRIES,
+} from './encyclopediaFinePoints'
+import { EXTRA2_SCENARIOS } from './encyclopediaScenariosExtra2'
+import { EVERYDAY_NOUN2_ENTRIES } from './encyclopediaEverydayNouns2'
+import { FIXED3_ENTRIES } from './encyclopediaFixedExtra2'
+import { IDIOM4_ENTRIES } from './encyclopediaIdiomsExtra3'
+import { COLLOCATION4_ENTRIES } from './encyclopediaCollocationsExtra3'
+import { REDEMITTEL3_ENTRIES } from './encyclopediaRedemittelExtra2'
+import { TERM3_ENTRIES } from './encyclopediaTermsExtra2'
+import { EXTRA3_SCENARIOS } from './encyclopediaScenariosExtra3'
 
 export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...REDEMITTEL_ENTRIES,
@@ -43,6 +67,25 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...SPEECH_ENTRIES,
   ...REGIONAL_ENTRIES,
   ...HUMOR_ENTRIES,
+  ...EVERYDAY_NOUN_ENTRIES,
+  ...EVERYDAY_VERB_ENTRIES,
+  ...FIXED2_ENTRIES,
+  ...IDIOM2_ENTRIES,
+  ...COLLOCATION2_ENTRIES,
+  ...REDEMITTEL2_ENTRIES,
+  ...TERM2_ENTRIES,
+  ...IDIOM3_ENTRIES,
+  ...COLLOCATION3_ENTRIES,
+  ...ERROR2_ENTRIES,
+  ...CONTRAST2_ENTRIES,
+  ...SYNONYM2_ENTRIES,
+  ...ANTONYM2_ENTRIES,
+  ...EVERYDAY_NOUN2_ENTRIES,
+  ...FIXED3_ENTRIES,
+  ...IDIOM4_ENTRIES,
+  ...COLLOCATION4_ENTRIES,
+  ...REDEMITTEL3_ENTRIES,
+  ...TERM3_ENTRIES,
 ]
 
 export const ENCYCLOPEDIA_BY_ID = new Map(
@@ -53,6 +96,9 @@ export const ENCYCLOPEDIA_SCENARIOS: EncyclopediaScenario[] = [
   ...SCENARIOS,
   ...EXTRA_SCENARIOS,
   ...LANGUAGE_SCENARIOS,
+  ...DAILY_SCENARIOS,
+  ...EXTRA2_SCENARIOS,
+  ...EXTRA3_SCENARIOS,
 ]
 
 export const SCENARIO_BY_ID = new Map(
