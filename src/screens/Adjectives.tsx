@@ -26,7 +26,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'B2', label: 'B2' },
 ]
 
-const TIER_COUNTS = [6, 10, 16, 14, 14, 8]
+const TIER_COUNTS = [6, 10, 16, 14, 14, 16]
 const TIER_TYPE = [
   { de: 44, ar: 13 },
   { de: 33, ar: 12 },
