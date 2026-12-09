@@ -22,6 +22,7 @@ import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex } from '../lib/search'
 import { PrepRow } from '../components/PrepRow'
 import { InstallHelp } from '../components/InstallHelp'
 import {
@@ -42,7 +43,8 @@ const FILTERS: { id: Filter; label: string }[] = [
   })),
 ]
 
-const SEARCH_INDEX = PREPOSITIONS.map((prep) => {
+const PREPOSITION_SEARCH = createSearchIndex(
+  PREPOSITIONS.map((prep) => {
   const forms = [
     prep.lemma,
     prep.id,
@@ -61,8 +63,18 @@ const SEARCH_INDEX = PREPOSITIONS.map((prep) => {
     ...(prep.contractions ?? []).flatMap((item) => [item.short, item.full]),
     prep.note ?? '',
   ]
-  return { prep, haystack: normalize(forms.join(' ')) }
-})
+    return {
+      value: prep,
+      head: [
+        prep.lemma,
+        prep.id,
+        prep.gloss,
+        ...(prep.contractions ?? []).map((item) => item.short),
+      ],
+      body: forms,
+    }
+  }),
+)
 
 const indexCache: { query: string; filter: Filter; scroll: number } = {
   query: '',
@@ -99,31 +111,12 @@ export function Prepositions({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
-  const results = useMemo(() => {
-    if (!isSearching) return []
-    const matches = SEARCH_INDEX.filter((entry) =>
-      entry.haystack.includes(normalizedQuery),
-    )
-    const exactLemma = matches.filter(
-      (entry) =>
-        normalize(entry.prep.lemma) === normalizedQuery ||
-        entry.prep.id === normalizedQuery,
-    )
-    const exactContraction = matches.filter((entry) =>
-      (entry.prep.contractions ?? []).some(
-        (item) => normalize(item.short) === normalizedQuery,
-      ),
-    )
-    const chosen = exactLemma.length
-      ? exactLemma
-      : exactContraction.length
-        ? exactContraction
-        : matches
-    return chosen.map((entry) => entry.prep)
-  }, [isSearching, normalizedQuery])
+  const results = useMemo(
+    () => (isSearching ? PREPOSITION_SEARCH.search(query) : []),
+    [isSearching, query],
+  )
 
   const list = useMemo(() => {
     if (isSearching) return results

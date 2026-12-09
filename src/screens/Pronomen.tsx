@@ -18,6 +18,7 @@ import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex, textMatches } from '../lib/search'
 import { InstallHelp } from '../components/InstallHelp'
 import {
   ChevronLeftIcon,
@@ -43,7 +44,8 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'impersonal', label: 'غير شخصية' },
 ]
 
-const SEARCH_INDEX = PRONOUNS.map((category) => {
+const PRONOUN_SEARCH = createSearchIndex(
+  PRONOUNS.map((category) => {
   const forms = [
     category.de,
     category.ar,
@@ -86,8 +88,13 @@ const SEARCH_INDEX = PRONOUNS.map((category) => {
     ]),
     ...category.related.map((item) => item.reason),
   ]
-  return { category, haystack: normalize(forms.join(' ')) }
-})
+    return {
+      value: category,
+      head: [category.de, category.ar, category.short, ...category.forms],
+      body: forms,
+    }
+  }),
+)
 
 const indexCache: {
   query: string
@@ -104,8 +111,7 @@ type Props = {
 }
 
 function matchedForms(category: PronounCategory, query: string): string[] {
-  const q = normalize(query)
-  const matched = category.forms.filter((form) => normalize(form).includes(q))
+  const matched = category.forms.filter((form) => textMatches(form, query))
   return (matched.length ? matched : category.forms).slice(0, 4)
 }
 
@@ -129,22 +135,12 @@ export function Pronomen({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
-  const results = useMemo(() => {
-    if (!isSearching) return []
-    const matches = SEARCH_INDEX.filter((entry) =>
-      entry.haystack.includes(normalizedQuery),
-    )
-    const exact = matches.filter((entry) =>
-      entry.category.forms.some(
-        (form) => normalize(form) === normalizedQuery,
-      ),
-    )
-    const rest = matches.filter((entry) => !exact.includes(entry))
-    return [...exact, ...rest].map((entry) => entry.category)
-  }, [isSearching, normalizedQuery])
+  const results = useMemo(
+    () => (isSearching ? PRONOUN_SEARCH.search(query) : []),
+    [isSearching, query],
+  )
 
   const family =
     filter === 'all'

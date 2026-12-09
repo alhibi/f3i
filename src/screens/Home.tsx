@@ -11,6 +11,7 @@ import { totalForms } from '../lib/grammar'
 import { verbLemma } from '../lib/reflexive'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex } from '../lib/search'
 import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { VerbRow } from '../components/VerbRow'
@@ -56,6 +57,34 @@ const TIERS = (() => {
 const TOTAL_FORMS = VERBS.reduce((sum, verb) => sum + totalForms(verb), 0)
 const TOTAL_LIFE = VERBS.filter((verb) => verb.life).length
 
+/**
+ * Headwords and principal parts outrank examples: ging, gegangen and geht all
+ * reach gehen, and a query in Arabic reaches the gloss.
+ */
+const VERB_SEARCH = createSearchIndex(
+  VERBS.map((verb) => ({
+    value: verb,
+    head: [
+      verbLemma(verb),
+      verb.inf,
+      verb.pres3,
+      verb.past3,
+      verb.part2,
+      verb.k2 ?? '',
+      verb.impDu ?? '',
+      verb.ar,
+    ],
+    body: [
+      verb.ar,
+      verb.level,
+      verb.rektion ?? '',
+      verb.note ?? '',
+      verb.life ?? '',
+      ...verb.ex,
+    ],
+  })),
+)
+
 const homeCache: { query: string; filter: Filter; scroll: number } = {
   query: '',
   filter: 'all',
@@ -87,21 +116,14 @@ export function Home({ onOpen }: Props) {
     homeCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
   const list = useMemo(() => {
-    if (isSearching) {
-      return VERBS.filter(
-        (verb) =>
-          normalize(verbLemma(verb)).includes(normalizedQuery) ||
-          normalize(verb.ar).includes(normalizedQuery),
-      )
-    }
+    if (isSearching) return VERB_SEARCH.search(query)
     if (filter === 'all') return []
     if (filter === 'life') return VERBS.filter((verb) => verb.life)
     return VERBS.filter((verb) => verb.level === filter)
-  }, [isSearching, normalizedQuery, filter])
+  }, [isSearching, query, filter])
 
   const showPyramid = !isSearching && filter === 'all'
 
