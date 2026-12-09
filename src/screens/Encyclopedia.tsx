@@ -356,9 +356,9 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 </span>
                 <h2 className="section-title">موسوعة لا قاموس</h2>
                 <p className="section-sub">
-                  تسع طبقات لغوية، من التعبير الاصطلاحي إلى صيغة التواصل
-                  الجاهزة. كل مدخل يشرح «كيف يُقال» و«متى يُقال»، وليس
-                  ترجمةً فقط.
+                  ثلاث عشرة طبقة لغوية، من التعبير الاصطلاحي إلى لغة الشارع
+                  والمرادفات والاختصارات. كل مدخل يشرح «كيف يُقال» و«متى
+                  يُقال»، وليس ترجمةً فقط.
                 </p>
               </div>
 
@@ -379,7 +379,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                       Bausteine
                     </span>
                     <h3 id="enc-types-title" className="enc-section-title">
-                      الطبقات التسع
+                      الطبقات الثلاث عشرة
                     </h3>
                   </div>
                   <button

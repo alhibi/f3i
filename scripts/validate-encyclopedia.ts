@@ -175,6 +175,22 @@ need(
   (typeCounts.get('error') ?? 0) >= 15,
   'coverage: fewer than 15 error entries',
 )
+need(
+  (typeCounts.get('slang') ?? 0) >= 30,
+  'coverage: fewer than 30 slang entries',
+)
+need(
+  (typeCounts.get('synonym') ?? 0) >= 15,
+  'coverage: fewer than 15 synonym entries',
+)
+need(
+  (typeCounts.get('antonym') ?? 0) >= 12,
+  'coverage: fewer than 12 antonym entries',
+)
+need(
+  (typeCounts.get('acronym') ?? 0) >= 20,
+  'coverage: fewer than 20 acronym entries',
+)
 need(ENCYCLOPEDIA_SCENARIOS.length >= 30, 'coverage: fewer than 30 scenarios')
 need(domainCounts.size >= 28, 'coverage: fewer than 28 domains used')
 need(levelCounts.get('A1')! + levelCounts.get('A2')! >= 50, 'coverage: not enough A1/A2 entries')

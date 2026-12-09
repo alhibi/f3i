@@ -16,6 +16,13 @@ import { EXTRA_ENTRIES } from './encyclopediaExtra'
 import { REDEMITTEL_ENTRIES } from './encyclopediaRedemittel'
 import { SCENARIOS } from './encyclopediaScenarios'
 import { EXTRA_SCENARIOS } from './encyclopediaScenariosExtra'
+import { SLANG_ENTRIES } from './encyclopediaSlang'
+import { SYNONYM_ENTRIES } from './encyclopediaSynonyms'
+import { ANTONYM_ENTRIES } from './encyclopediaNuanceExtra'
+import { ACRONYM_ENTRIES } from './encyclopediaAcronyms'
+import { LAYER_ENTRIES } from './encyclopediaLayers'
+import { SPEECH_ENTRIES } from './encyclopediaSpeech'
+import { LANGUAGE_SCENARIOS } from './encyclopediaScenariosLanguage'
 
 export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...REDEMITTEL_ENTRIES,
@@ -26,6 +33,12 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...CONTRAST_ENTRIES,
   ...ERROR_ENTRIES,
   ...EXTRA_ENTRIES,
+  ...SLANG_ENTRIES,
+  ...SYNONYM_ENTRIES,
+  ...ANTONYM_ENTRIES,
+  ...ACRONYM_ENTRIES,
+  ...LAYER_ENTRIES,
+  ...SPEECH_ENTRIES,
 ]
 
 export const ENCYCLOPEDIA_BY_ID = new Map(
@@ -35,6 +48,7 @@ export const ENCYCLOPEDIA_BY_ID = new Map(
 export const ENCYCLOPEDIA_SCENARIOS: EncyclopediaScenario[] = [
   ...SCENARIOS,
   ...EXTRA_SCENARIOS,
+  ...LANGUAGE_SCENARIOS,
 ]
 
 export const SCENARIO_BY_ID = new Map(
@@ -68,6 +82,10 @@ export const TYPE_COUNTS = ENCYCLOPEDIA_ENTRIES.reduce<
     abbreviation: 0,
     contrast: 0,
     error: 0,
+    slang: 0,
+    synonym: 0,
+    antonym: 0,
+    acronym: 0,
   },
 )
 

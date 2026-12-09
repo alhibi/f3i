@@ -53,6 +53,26 @@
   --enc-soft: rgba(176, 58, 49, 0.1);
 }
 
+.enc-type--slang {
+  --enc-accent: #7d3b2d;
+  --enc-soft: rgba(125, 59, 45, 0.1);
+}
+
+.enc-type--synonym {
+  --enc-accent: #4f6142;
+  --enc-soft: rgba(79, 97, 66, 0.1);
+}
+
+.enc-type--antonym {
+  --enc-accent: #5a4a63;
+  --enc-soft: rgba(90, 74, 99, 0.1);
+}
+
+.enc-type--acronym {
+  --enc-accent: #3f5a63;
+  --enc-soft: rgba(63, 90, 99, 0.1);
+}
+
 .enc-view-switch {
   display: flex;
   gap: 3px;

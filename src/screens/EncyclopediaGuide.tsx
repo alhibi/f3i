@@ -53,6 +53,22 @@ const EXAMPLES: Record<
     de: 'Ich bin 25 Jahre alt.',
     ar: 'عمري ٢٥ سنة، لا «لديّ ٢٥ سنة».',
   },
+  slang: {
+    de: 'Kein Bock, Digga.',
+    ar: 'ما لي مزاج، يا صاحبي. (بين أصدقاء مقرّبين فقط)',
+  },
+  synonym: {
+    de: 'sprechen / reden',
+    ar: 'يتحدث / يتكلم: الأولى أوسع، والثانية أقرب إلى الحوار اليومي.',
+  },
+  antonym: {
+    de: 'günstig / teuer',
+    ar: 'رخيص / غالٍ: günstig تقييم إيجابي، وbillig قد تعني «رخيص الجودة»',
+  },
+  acronym: {
+    de: 'BAföG',
+    ar: 'قانون دعم الدراسة: يُقرأ كلمة واحدة، لا حروفًا منفصلة.',
+  },
 }
 
 const QUESTIONS = [
@@ -144,6 +160,7 @@ export function EncyclopediaGuide() {
             <span>{num(TYPE_COUNTS.idiom)} تعبيرًا اصطلاحيًا</span>
             <span>{num(TYPE_COUNTS.collocation)} تلازمًا</span>
             <span>{num(TYPE_COUNTS.fixed + TYPE_COUNTS.redemittel)} صيغة ثابتة وتواصلية</span>
+            <span>{num(TYPE_COUNTS.slang)} عبارة من لغة الشارع</span>
           </div>
         </section>
 
@@ -151,9 +168,9 @@ export function EncyclopediaGuide() {
           <section className="enc-guide-section">
             <div className="section-head">
               <span className="eyebrow" lang="de">
-                Die neun Schichten
+                Die dreizehn Schichten
               </span>
-              <h2 className="section-title">الطبقات التسع</h2>
+              <h2 className="section-title">الطبقات الثلاث عشرة</h2>
               <p className="section-sub">
                 كل طبقة لها سؤال مختلف. اقرأ الفرق مرة واحدة، ثم استخدم
                 الشارة على كل بطاقة.
