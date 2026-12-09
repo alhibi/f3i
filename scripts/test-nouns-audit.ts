@@ -41,6 +41,9 @@ const reference: readonly Reference[] = [
   ['moeglichkeit', 'die', 'Möglichkeiten', 'Möglichkeit'],
   ['glueck', 'das', null, 'Glücks'],
   ['schrank', 'der', 'Schränke', 'Schranks'],
+  ['arzt', 'der', 'Ärzte', 'Arztes'],
+  ['apotheke', 'die', 'Apotheken', 'Apotheke'],
+  ['fahrkarte', 'die', 'Fahrkarten', 'Fahrkarte'],
   // Work
   ['arbeit', 'die', 'Arbeiten', 'Arbeit'],
   ['beruf', 'der', 'Berufe', 'Berufs'],
@@ -60,6 +63,9 @@ const reference: readonly Reference[] = [
   ['aufgabe', 'die', 'Aufgaben', 'Aufgabe'],
   ['sitzung', 'die', 'Sitzungen', 'Sitzung'],
   ['ausbildung', 'die', 'Ausbildungen', 'Ausbildung'],
+  ['kuendigung', 'die', 'Kündigungen', 'Kündigung'],
+  ['krankmeldung', 'die', 'Krankmeldungen', 'Krankmeldung'],
+  ['homeoffice', 'das', null, 'Homeoffice'],
   // Social
   ['freundschaft', 'die', 'Freundschaften', 'Freundschaft'],
   ['nachbar', 'der', 'Nachbarn', 'Nachbarn'],
@@ -79,6 +85,9 @@ const reference: readonly Reference[] = [
   ['eltern', 'die', 'Eltern', ''],
   ['leute', 'die', 'Leute', ''],
   ['missverstaendnis', 'das', 'Missverständnisse', 'Missverständnisses'],
+  ['meinung', 'die', 'Meinungen', 'Meinung'],
+  ['gefuehl', 'das', 'Gefühle', 'Gefühls'],
+  ['entschuldigung', 'die', 'Entschuldigungen', 'Entschuldigung'],
   // Culture
   ['sprache', 'die', 'Sprachen', 'Sprache'],
   ['geschichte', 'die', 'Geschichten', 'Geschichte'],
@@ -98,6 +107,9 @@ const reference: readonly Reference[] = [
   ['herz', 'das', 'Herzen', 'Herzens'],
   ['wissen', 'das', null, 'Wissens'],
   ['kultur', 'die', 'Kulturen', 'Kultur'],
+  ['film', 'der', 'Filme', 'Films'],
+  ['musik', 'die', null, 'Musik'],
+  ['feiertag', 'der', 'Feiertage', 'Feiertags'],
 ]
 
 const noun = (id: string) => {
@@ -113,7 +125,7 @@ const example = (id: string, kasus: CaseName) => {
 }
 
 // 1. Principal parts: article, nominative plural, genitive singular.
-assert.equal(reference.length, 72, 'expected 72 reference nouns')
+assert.equal(reference.length, 84, 'expected 84 reference nouns')
 assert.deepEqual(
   new Set(reference.map(([id]) => id)),
   new Set(NOUNS.map((item) => item.id)),
@@ -348,8 +360,8 @@ assert.deepEqual(new Set(NOUN_MAP_ORDER), new Set(NOUNS.map((entry) => entry.id)
 for (const domain of ['everyday', 'work', 'social', 'culture'] as const) {
   assert.equal(
     NOUNS.filter((entry) => entry.domain === domain).length,
-    18,
-    `${domain}: 18 entries`,
+    21,
+    `${domain}: 21 entries`,
   )
 }
 

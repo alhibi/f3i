@@ -1,14 +1,15 @@
 import type { Adjective } from '../lib/adjectiveTypes'
+import { EXTRA_ADJECTIVES } from './adjectivesExtra'
 
 /**
- * Sixty adjectives, ordered from the most present in everyday German to the
+ * Sixty-eight adjectives, ordered from the most present in everyday German to the
  * more specific. The order drives the typographic cloud on the index screen.
  *
  * Every entry supplies nine bank nouns (three per German gender) and two
  * comparison pairs. The engine turns that into twelve examples: three per
  * degree and three per gender.
  */
-export const ADJECTIVES: Adjective[] = [
+const CORE_ADJECTIVES: Adjective[] = [
   {
     id: 'gut',
     ar: 'جيد',
@@ -1194,6 +1195,11 @@ export const ADJECTIVES: Adjective[] = [
       { a: 'Der Kunde', b: 'vorher', ar: 'العميل أكثر رضًا من قبل.' },
     ],
   },
+]
+
+export const ADJECTIVES: Adjective[] = [
+  ...CORE_ADJECTIVES,
+  ...EXTRA_ADJECTIVES,
 ]
 
 export function getAdjective(id: string): Adjective | undefined {

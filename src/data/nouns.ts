@@ -3,9 +3,10 @@ import { EVERYDAY_NOUNS } from './nounsEveryday'
 import { WORK_NOUNS } from './nounsWork'
 import { SOCIAL_NOUNS } from './nounsSocial'
 import { CULTURE_NOUNS } from './nounsCulture'
+import { EXTRA_NOUNS } from './nounsExtra'
 
 /**
- * Seventy-two nouns across four domains. The order inside each domain follows
+ * Eighty-four nouns across four domains. The order inside each domain follows
  * how present the word is in daily German; the index map uses its own order
  * below so the first tier is the vocabulary every learner needs first.
  */
@@ -14,6 +15,7 @@ export const NOUNS: Noun[] = [
   ...WORK_NOUNS,
   ...SOCIAL_NOUNS,
   ...CULTURE_NOUNS,
+  ...EXTRA_NOUNS,
 ]
 
 /**
@@ -28,10 +30,18 @@ export const NOUN_MAP_ORDER: string[] = [
   'mensch',
   'sprache',
   'geld',
-  // Tier 2 — ten anchors of the week
+  // Tier 2 — ten anchors of a normal week
+  'arzt',
+  'apotheke',
+  'fahrkarte',
+  'meinung',
+  'gefuehl',
+  'film',
+  'musik',
   'zimmer',
   'schluessel',
   'tasche',
+  // Tier 3 — sixteen everyday social nouns
   'brot',
   'beruf',
   'kollege',
@@ -39,7 +49,6 @@ export const NOUN_MAP_ORDER: string[] = [
   'hilfe',
   'geschichte',
   'name',
-  // Tier 3 — sixteen everyday social nouns
   'bahnhof',
   'mahlzeit',
   'glueck',
@@ -49,14 +58,19 @@ export const NOUN_MAP_ORDER: string[] = [
   'eltern',
   'leute',
   'museum',
+  // Tier 4 — twenty working and social situations
+  'kuendigung',
+  'krankmeldung',
+  'homeoffice',
   'thema',
+  'entschuldigung',
+  'feiertag',
   'kultur',
   'herz',
   'firma',
   'gespraech',
   'freundschaft',
   'rechnung',
-  // Tier 4 — twenty working and social situations
   'einkauf',
   'verspaetung',
   'rezept',
@@ -65,6 +79,7 @@ export const NOUN_MAP_ORDER: string[] = [
   'moeglichkeit',
   'bewerbung',
   'abteilung',
+  // Tier 5 — twenty more working and social situations
   'projekt',
   'ausbildung',
   'sitzung',
@@ -77,7 +92,6 @@ export const NOUN_MAP_ORDER: string[] = [
   'verabredung',
   'menge',
   'mitglied',
-  // Tier 5 — the longer, more specialised tail
   'laerm',
   'vertrag',
   'besprechung',
@@ -86,6 +100,7 @@ export const NOUN_MAP_ORDER: string[] = [
   'erfahrung',
   'antrag',
   'verhaeltnis',
+  // Tier 6 — the longer, more specialised tail
   'missverstaendnis',
   'ausstellung',
   'konzert',

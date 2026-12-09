@@ -16,22 +16,24 @@ import { AdjectiveRow } from '../components/AdjectiveRow'
 import { InstallHelp } from '../components/InstallHelp'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
-type Filter = 'all' | 'A1' | 'A2' | 'B1'
+type Filter = 'all' | 'A1' | 'A2' | 'B1' | 'B2'
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
   { id: 'A1', label: 'A1' },
   { id: 'A2', label: 'A2' },
   { id: 'B1', label: 'B1' },
+  { id: 'B2', label: 'B2' },
 ]
 
-const TIER_COUNTS = [6, 10, 16, 14, 14]
+const TIER_COUNTS = [6, 10, 16, 14, 14, 8]
 const TIER_TYPE = [
   { de: 44, ar: 13 },
   { de: 33, ar: 12 },
   { de: 26, ar: 11 },
   { de: 22, ar: 10.5 },
   { de: 19, ar: 10.5 },
+  { de: 16, ar: 10 },
 ]
 
 const TIERS = (() => {

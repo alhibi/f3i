@@ -12,8 +12,10 @@ import { ERROR_ENTRIES } from './encyclopediaErrors'
 import { FIXED_ENTRIES } from './encyclopediaFixed'
 import { IDIOM_ENTRIES } from './encyclopediaIdioms'
 import { LEXICON_ENTRIES } from './encyclopediaLexicon'
+import { EXTRA_ENTRIES } from './encyclopediaExtra'
 import { REDEMITTEL_ENTRIES } from './encyclopediaRedemittel'
 import { SCENARIOS } from './encyclopediaScenarios'
+import { EXTRA_SCENARIOS } from './encyclopediaScenariosExtra'
 
 export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...REDEMITTEL_ENTRIES,
@@ -23,13 +25,17 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...LEXICON_ENTRIES,
   ...CONTRAST_ENTRIES,
   ...ERROR_ENTRIES,
+  ...EXTRA_ENTRIES,
 ]
 
 export const ENCYCLOPEDIA_BY_ID = new Map(
   ENCYCLOPEDIA_ENTRIES.map((entry) => [entry.id, entry]),
 )
 
-export const ENCYCLOPEDIA_SCENARIOS = SCENARIOS
+export const ENCYCLOPEDIA_SCENARIOS: EncyclopediaScenario[] = [
+  ...SCENARIOS,
+  ...EXTRA_SCENARIOS,
+]
 
 export const SCENARIO_BY_ID = new Map(
   ENCYCLOPEDIA_SCENARIOS.map((scenario) => [scenario.id, scenario]),

@@ -24,13 +24,14 @@ const FILTERS: { id: Filter; label: string }[] = [
   ...DOMAINS.map((domain) => ({ id: domain, label: DOMAIN[domain].short })),
 ]
 
-const TIER_COUNTS = [6, 10, 16, 20, 20]
+const TIER_COUNTS = [6, 10, 16, 20, 20, 12]
 const TIER_TYPE = [
   { de: 36, ar: 12 },
   { de: 29, ar: 11.5 },
   { de: 23, ar: 10.5 },
   { de: 19.5, ar: 10 },
   { de: 16.5, ar: 9.5 },
+  { de: 15.5, ar: 9.5 },
 ]
 
 const TIERS = (() => {
