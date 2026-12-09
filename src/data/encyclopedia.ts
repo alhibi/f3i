@@ -17,6 +17,7 @@ import { REDEMITTEL_ENTRIES } from './encyclopediaRedemittel'
 import { SCENARIOS } from './encyclopediaScenarios'
 import { EXTRA_SCENARIOS } from './encyclopediaScenariosExtra'
 import { SLANG_ENTRIES } from './encyclopediaSlang'
+import { SLANG2_ENTRIES } from './encyclopediaSlangExtra'
 import { SYNONYM_ENTRIES } from './encyclopediaSynonyms'
 import { ANTONYM_ENTRIES } from './encyclopediaNuanceExtra'
 import { ACRONYM_ENTRIES } from './encyclopediaAcronyms'
@@ -60,6 +61,7 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...ERROR_ENTRIES,
   ...EXTRA_ENTRIES,
   ...SLANG_ENTRIES,
+  ...SLANG2_ENTRIES,
   ...SYNONYM_ENTRIES,
   ...ANTONYM_ENTRIES,
   ...ACRONYM_ENTRIES,

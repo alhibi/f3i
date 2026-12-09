@@ -73,7 +73,7 @@ export const IDIOM4_ENTRIES: EncyclopediaEntry[] = [
     v: 'sich über Wasser halten',
     vn: 'مرادف قريب: يبقى طافيًا ماليًا، وصورته الماء.',
     x: 'Mit zwei Jobs kommen sie gerade so über die Runden.',
-    xa: 'ب وظيفتين بالكاد يدبّرون مصاريفهم.',
+    xa: 'بعملين اثنين بالكاد يدبّرون مصاريفهم.',
     x2: 'Im Studium kam ich nur mit einem Stipendium über die Runden.',
     x2a: 'في الجامعة كنت أدبّر أمري فقط بمنحة.',
     a: 'Reicht dein Gehalt diesen Monat?',

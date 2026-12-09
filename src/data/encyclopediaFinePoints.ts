@@ -322,7 +322,7 @@ export const ERROR2_ENTRIES: EncyclopediaEntry[] = [
     mistake: {
       wrong: 'Ich weiß nicht, ob er kommt heute.',
       right: 'Ich weiß nicht, ob er heute kommt.',
-      why: 'ob جملة تابعة، والفعل المصرّف must في نهايتها.',
+      why: 'ob جملة تابعة، والفعل المصرّف في آخرها.',
     },
     v: 'Ich weiß nicht, ob er heute kommt oder nicht.',
     vn: 'إضافة oder nicht تلطف التردد وتوضح أن الأمر غير مؤكد.',
