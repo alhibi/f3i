@@ -11,6 +11,7 @@ import { adjectiveDetail, arDefinite, exampleCount } from '../lib/adjectives'
 import { haptic } from '../lib/speech'
 import { useInstall } from '../lib/install'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex } from '../lib/search'
 import { AdjectiveRow } from '../components/AdjectiveRow'
 import { InstallHelp } from '../components/InstallHelp'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
@@ -45,37 +46,43 @@ const TIERS = (() => {
 
 const COMPARATIVE_INFLECTIONS = ['e', 'er', 'es', 'en', 'em']
 
-/** One normalized haystack per adjective, built once at module load. */
-const SEARCH_INDEX = ADJECTIVES.map((adjective) => {
-  const detail = adjectiveDetail(adjective)
-  const superlativeStem = adjective.sup.slice(0, -2)
-  const forms = [
-    adjective.id,
-    adjective.ar,
-    adjective.compAr,
-    arDefinite(adjective.compAr),
-    adjective.arAgree.m,
-    adjective.arAgree.f,
-    adjective.arAgree.p,
-    adjective.comp,
-    adjective.sup,
-    detail.forms.m,
-    detail.forms.f,
-    detail.forms.n,
-    detail.forms.pl,
-    `${superlativeStem}e`,
-    ...COMPARATIVE_INFLECTIONS.map((ending) => `${adjective.comp}${ending}`),
-    ...COMPARATIVE_INFLECTIONS.map((ending) => `${superlativeStem}${ending}`),
-  ]
-  return {
-    adjective,
-    examples: exampleCount(detail),
-    haystack: normalize(forms.join(' ')),
-  }
-})
+/** Every inflected form is a headword, so "groesser" reaches groß. */
+const ADJECTIVE_SEARCH = createSearchIndex(
+  ADJECTIVES.map((adjective) => {
+    const detail = adjectiveDetail(adjective)
+    const superlativeStem = adjective.sup.slice(0, -2)
+    return {
+      value: adjective,
+      head: [
+        adjective.id,
+        adjective.ar,
+        adjective.comp,
+        adjective.sup,
+        detail.forms.m,
+        detail.forms.f,
+        detail.forms.n,
+        detail.forms.pl,
+      ],
+      body: [
+        adjective.compAr,
+        arDefinite(adjective.compAr),
+        adjective.arAgree.m,
+        adjective.arAgree.f,
+        adjective.arAgree.p,
+        `${superlativeStem}e`,
+        ...COMPARATIVE_INFLECTIONS.map(
+          (ending) => `${adjective.comp}${ending}`,
+        ),
+        ...COMPARATIVE_INFLECTIONS.map(
+          (ending) => `${superlativeStem}${ending}`,
+        ),
+      ],
+    }
+  }),
+)
 
-const TOTAL_EXAMPLES = SEARCH_INDEX.reduce(
-  (total, entry) => total + entry.examples,
+const TOTAL_EXAMPLES = ADJECTIVES.reduce(
+  (total, adjective) => total + exampleCount(adjectiveDetail(adjective)),
   0,
 )
 
@@ -124,22 +131,17 @@ export function Adjectives({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
-  const results = useMemo(() => {
-    if (!isSearching) return []
-    return SEARCH_INDEX.filter((entry) =>
-      entry.haystack.includes(normalizedQuery),
-    ).map((entry) => entry.adjective)
-  }, [isSearching, normalizedQuery])
+  const results = useMemo(
+    () => (isSearching ? ADJECTIVE_SEARCH.search(query) : []),
+    [isSearching, query],
+  )
 
   const list = useMemo(() => {
     if (isSearching) return results
     if (filter === 'all') return []
-    return SEARCH_INDEX.filter(
-      (entry) => entry.adjective.level === filter,
-    ).map((entry) => entry.adjective)
+    return ADJECTIVES.filter((adjective) => adjective.level === filter)
   }, [isSearching, results, filter])
 
   const showPyramid = !isSearching && filter === 'all'

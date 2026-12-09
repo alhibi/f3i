@@ -12,6 +12,7 @@ import type { Noun, NounDomain } from '../lib/nounTypes'
 import { haptic } from '../lib/speech'
 import { useInstall } from '../lib/install'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex } from '../lib/search'
 import { NounRow } from '../components/NounRow'
 import { InstallHelp } from '../components/InstallHelp'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
@@ -43,21 +44,26 @@ const TIERS = (() => {
   })
 })()
 
-/** One normalized haystack per noun, built once at module load. */
-const SEARCH_INDEX = NOUNS.map((noun) => {
-  const forms = [
-    noun.lemma,
-    `${noun.article} ${noun.lemma}`,
-    noun.plural ?? '',
-    noun.genitive,
-    noun.ar,
-    DOMAIN[noun.domain].ar,
-    ...noun.senses.flatMap((sense) => [sense.ar, sense.de]),
-    ...noun.collocations.flatMap((item) => [item.de, item.ar]),
-    ...noun.derivations.map((item) => item.de),
-  ]
-  return { noun, haystack: normalize(forms.join(' ')) }
-})
+/** Headwords, article forms and the Arabic gloss outrank body matches. */
+const NOUN_SEARCH = createSearchIndex(
+  NOUNS.map((noun) => ({
+    value: noun,
+    head: [
+      noun.lemma,
+      `${noun.article} ${noun.lemma}`,
+      noun.plural ?? '',
+      noun.genitive,
+      noun.ar,
+    ],
+    body: [
+      noun.ar,
+      DOMAIN[noun.domain].ar,
+      ...noun.senses.flatMap((sense) => [sense.ar, sense.de]),
+      ...noun.collocations.flatMap((item) => [item.de, item.ar]),
+      ...noun.derivations.map((item) => item.de),
+    ],
+  })),
+)
 
 const TOTAL_EXAMPLES = NOUNS.reduce(
   (total, noun) => total + noun.examples.length,
@@ -117,22 +123,17 @@ export function Nouns({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
-  const results = useMemo(() => {
-    if (!isSearching) return []
-    return SEARCH_INDEX.filter((entry) =>
-      entry.haystack.includes(normalizedQuery),
-    ).map((entry) => entry.noun)
-  }, [isSearching, normalizedQuery])
+  const results = useMemo(
+    () => (isSearching ? NOUN_SEARCH.search(query) : []),
+    [isSearching, query],
+  )
 
   const list = useMemo(() => {
     if (isSearching) return results
     if (filter === 'all') return []
-    return SEARCH_INDEX.filter(
-      (entry) => entry.noun.domain === filter,
-    ).map((entry) => entry.noun)
+    return NOUNS.filter((noun) => noun.domain === filter)
   }, [isSearching, results, filter])
 
   const showMap = !isSearching && filter === 'all'

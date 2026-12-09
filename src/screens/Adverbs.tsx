@@ -19,6 +19,7 @@ import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex } from '../lib/search'
 import { InstallHelp } from '../components/InstallHelp'
 import {
   ChevronLeftIcon,
@@ -38,7 +39,8 @@ const FILTERS: { id: Filter; label: string }[] = [
   })),
 ]
 
-const SEARCH_INDEX = ADVERBS.map((adverb) => {
+const ADVERB_SEARCH = createSearchIndex(
+  ADVERBS.map((adverb) => {
   const meta = ADVERB_GROUP_META[adverb.group]
   const forms = [
     adverb.lemma,
@@ -88,8 +90,24 @@ const SEARCH_INDEX = ADVERBS.map((adverb) => {
       item.why,
     ]),
   ]
-  return { adverb, haystack: normalize(forms.join(' ')) }
-})
+    return {
+      value: adverb,
+      head: [
+        adverb.lemma,
+        adverb.id,
+        adverb.gloss,
+        ...(adverb.gradation
+          ? [
+              adverb.gradation.positive,
+              adverb.gradation.comparative,
+              adverb.gradation.superlative,
+            ]
+          : []),
+      ],
+      body: forms,
+    }
+  }),
+)
 
 const indexCache: { query: string; filter: Filter; scroll: number } = {
   query: '',
@@ -121,35 +139,12 @@ export function Adverbs({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
-  const results = useMemo(() => {
-    if (!isSearching) return []
-    const matches = SEARCH_INDEX.filter((entry) =>
-      entry.haystack.includes(normalizedQuery),
-    )
-    const exactLemma = matches.filter(
-      (entry) =>
-        normalize(entry.adverb.lemma) === normalizedQuery ||
-        entry.adverb.id === normalizedQuery,
-    )
-    const exactGradation = matches.filter((entry) =>
-      entry.adverb.gradation
-        ? [
-            entry.adverb.gradation.positive,
-            entry.adverb.gradation.comparative,
-            entry.adverb.gradation.superlative,
-          ].some((form) => normalize(form) === normalizedQuery)
-        : false,
-    )
-    const chosen = exactLemma.length
-      ? exactLemma
-      : exactGradation.length
-        ? exactGradation
-        : matches
-    return chosen.map((entry) => entry.adverb)
-  }, [isSearching, normalizedQuery])
+  const results = useMemo(
+    () => (isSearching ? ADVERB_SEARCH.search(query) : []),
+    [isSearching, query],
+  )
 
   const list = useMemo(() => {
     if (isSearching) return results

@@ -17,6 +17,7 @@ import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import { createSearchIndex } from '../lib/search'
 import { InstallHelp } from '../components/InstallHelp'
 import {
   ChevronLeftIcon,
@@ -36,7 +37,8 @@ const FILTERS: { id: Filter; label: string }[] = [
   })),
 ]
 
-const SEARCH_INDEX = CONJUNCTIONS.map((conjunction) => {
+const CONJUNCTION_SEARCH = createSearchIndex(
+  CONJUNCTIONS.map((conjunction) => {
   const kind = CONJUNCTION_KIND_META[conjunction.kind]
   const relation = CONJUNCTION_RELATION_META[conjunction.relation]
   const forms = [
@@ -72,8 +74,13 @@ const SEARCH_INDEX = CONJUNCTIONS.map((conjunction) => {
       item.why,
     ]),
   ]
-  return { conjunction, haystack: normalize(forms.join(' ')) }
-})
+    return {
+      value: conjunction,
+      head: [conjunction.lemma, conjunction.id, conjunction.gloss],
+      body: forms,
+    }
+  }),
+)
 
 const indexCache: {
   query: string
@@ -109,22 +116,12 @@ export function Konjunktionen({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
-  const normalizedQuery = normalize(query)
-  const isSearching = normalizedQuery.length > 0
+  const isSearching = normalize(query).length > 0
 
-  const results = useMemo(() => {
-    if (!isSearching) return []
-    const matches = SEARCH_INDEX.filter((entry) =>
-      entry.haystack.includes(normalizedQuery),
-    )
-    const exact = matches.filter(
-      (entry) =>
-        normalize(entry.conjunction.lemma) === normalizedQuery ||
-        entry.conjunction.id === normalizedQuery,
-    )
-    const chosen = exact.length ? exact : matches
-    return chosen.map((entry) => entry.conjunction)
-  }, [isSearching, normalizedQuery])
+  const results = useMemo(
+    () => (isSearching ? CONJUNCTION_SEARCH.search(query) : []),
+    [isSearching, query],
+  )
 
   const filteredGroups = useMemo(() => {
     if (filter === 'all') return CONJUNCTION_GROUPS
