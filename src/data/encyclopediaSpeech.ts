@@ -295,7 +295,7 @@ export const SPEECH_ENTRIES: EncyclopediaEntry[] = [
   i({
     id: 'speech-zwei-linke-haende',
     de: 'Zwei linke Hände haben',
-    literal: 'لديه يدان يسريان',
+    literal: 'يدان يسراوان',
     ar: 'غير بارع يدويًا: تعبير خفيف عن شخص يفشل في الإصلاح أو الأعمال اليدوية.',
     fn: 'وصف عدم البراعة اليدوية بنبرة مزاح لا إهانة.',
     s: ['محاولة إصلاح فاشلة', 'تركيب أثاث', 'مزاح بين أصدقاء'],
