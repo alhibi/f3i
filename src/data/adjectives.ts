@@ -2,7 +2,7 @@ import type { Adjective } from '../lib/adjectiveTypes'
 import { EXTRA_ADJECTIVES } from './adjectivesExtra'
 
 /**
- * Sixty-eight adjectives, ordered from the most present in everyday German to the
+ * Seventy-six adjectives, ordered from the most present in everyday German to the
  * more specific. The order drives the typographic cloud on the index screen.
  *
  * Every entry supplies nine bank nouns (three per German gender) and two

@@ -219,6 +219,14 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             {verb.ex[0]}
           </p>
           <p className="example-ar">{verb.ex[1]}</p>
+          {verb.ex2 && (
+            <>
+              <p className="example-de example-second" dir="ltr" lang="de">
+                {verb.ex2[0]}
+              </p>
+              <p className="example-ar">{verb.ex2[1]}</p>
+            </>
+          )}
         </section>
 
         {verb.life && (

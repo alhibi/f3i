@@ -35,6 +35,8 @@ export type Verb = {
   /** Case / preposition government. */
   rektion?: string
   ex: [string, string]
+  /** A second, different example: another person, tense or use. */
+  ex2?: [string, string]
   note?: string
   /** Practical note about using this verb in Germany. */
   life?: string

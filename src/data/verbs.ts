@@ -1,11 +1,12 @@
 import type { Verb } from '../lib/types'
+import { SECOND_EXAMPLES } from './verbSecondExamples'
 
 /**
  * Ordered by importance: the first six are the true core of German,
  * then the everyday layer, then the broader vocabulary. The final
  * group is the practical "life in Germany" set.
  */
-export const VERBS: Verb[] = [
+const BASE_VERBS: Verb[] = [
   // ── The core ────────────────────────────────────────────────
   {
     inf: 'sein',
@@ -2846,6 +2847,11 @@ export const VERBS: Verb[] = [
     note: 'فعل منفصل، ويأخذ haben: hat abgenommen.',
   },
 ]
+
+export const VERBS: Verb[] = BASE_VERBS.map((verb) => {
+  const second = SECOND_EXAMPLES[verb.inf]
+  return second ? { ...verb, ex2: second } : verb
+})
 
 export const LIFE_VERBS = VERBS.filter((v) => v.life)
 

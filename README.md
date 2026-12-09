@@ -17,7 +17,7 @@
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation, 68 adjectives, 84 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,387-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, lexicon, contrasts and errors, plus 40 real-life scenarios — with translated examples, pronunciation, search, grammar guides, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation and a second example for the 55 core verbs, 76 adjectives, 84 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,387-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, lexicon, contrasts and errors, plus 40 real-life scenarios — with translated examples, pronunciation, search, grammar guides, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -35,7 +35,7 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 210 أفعال · 68 صفة · 84 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط · 1,387 مدخلًا في الموسوعة |
+| **المحتوى** | 210 أفعال · 76 صفة · 84 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط · 1,387 مدخلًا في الموسوعة |
 | **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والبحث بالتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`) |
 | **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
@@ -78,10 +78,10 @@
 ## ما داخل f3i
 
 ### الأفعال
-210 أفعال يومية، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، وأمثلة، ونطق. تبلغ الصيغ المولّدة 18,252 صيغة، وتشمل المستويات A1 إلى B2.
+210 أفعال يومية، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، وأمثلة، ونطق. ولكل فعل من الأفعال الخمسة والخمسين الأكثر حضورًا مثال ثانٍ بضمير أو زمن أو استعمال مختلف. تبلغ الصيغ المولّدة 18,252 صيغة، وتشمل المستويات A1 إلى B2.
 
 ### الصفات
-68 صفة مع جداول الإعراب (معرفة ونكرة وصفرية)، والمقارنة والتفضيل، و1,496 مثالًا مولّدًا، و182 اسمًا مستخدمًا في السياق. أُضيفت صفات الشخصية والتقييم (ehrlich، geduldig، zuverlässig، spannend، stressig وغيرها)، وصار المستوى B2 ممثّلًا.
+76 صفة مع جداول الإعراب (معرفة ونكرة وصفرية)، والمقارنة والتفضيل، و1,672 مثالًا مولّدًا، و182 اسمًا مستخدمًا في السياق. أُضيفت صفات الشخصية والتقييم (ehrlich، geduldig، zuverlässig، spannend، stressig، peinlich، anstrengend، gelassen، überzeugend، enttäuschend، beeindruckend، herausfordernd، nachhaltig وغيرها)، وصار المستوى B2 ممثّلًا بثمانية مداخل بعد أن كان مدخلًا واحدًا.
 
 ### الأسماء
 84 اسمًا في أربعة ميادين (اليومي، العمل، الاجتماعي، الثقافة)، مع الجنس والجمع وحالات الإعراب، و336 مثالًا، و190 معنى، و252 تلازمًا و252 اشتقاقًا. أُضيفت أسماء الحاجة اليومية: الطبيب والصيدلية والتذكرة، وإنهاء العقد والتبليغ بالمرض والعمل من المنزل، والرأي والشعور والاعتذار، والفيلم والموسيقى والعطلة الرسمية.
@@ -202,8 +202,8 @@ docs/          صور README ووثائق المقدمة
 
 | المجموعة | المدخلات | التفاصيل |
 |---|---:|---|
-| الأفعال | 210 | 18,252 صيغة · 14 زمنًا/صيغة · 6 ضمائر |
-| الصفات | 68 | 1,496 مثالًا · 182 اسمًا مستخدمًا |
+| الأفعال | 210 | 18,252 صيغة · 14 زمنًا/صيغة · 6 ضمائر · 55 مثالًا ثانيًا |
+| الصفات | 76 | 1,672 مثالًا · 182 اسمًا مستخدمًا |
 | الأسماء | 84 | 336 مثالًا · 190 معنى · 252 تلازمًا · 252 اشتقاقًا |
 | الأدوات والمحددات | 8 عائلات | 25 جدولًا · 109 أمثلة · 38 فرقًا · 40 خطأً شائعًا |
 | الضمائر | 9 عائلات | 23 جدولًا · 73 مثالًا مباشرًا · 32 مثال فرق · 43 خطأً شائعًا |
@@ -234,7 +234,7 @@ docs/          صور README ووثائق المقدمة
 
 ## In English
 
-f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables, 68 adjectives, 84 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,387-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds contrasts, common errors, a practical lexicon, 40 full scenarios, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables and a second example for the 55 core verbs, 76 adjectives, 84 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 1,387-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds contrasts, common errors, a practical lexicon, 40 full scenarios, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 
