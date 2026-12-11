@@ -50,8 +50,12 @@ import { COLLOCATION4_ENTRIES } from './encyclopediaCollocationsExtra3'
 import { REDEMITTEL3_ENTRIES } from './encyclopediaRedemittelExtra2'
 import { TERM3_ENTRIES } from './encyclopediaTermsExtra2'
 import { EXTRA3_SCENARIOS } from './encyclopediaScenariosExtra3'
+import { CORE_SCENARIOS } from './encyclopediaScenariosCore'
+import { MORE_SCENARIOS } from './encyclopediaScenariosMore'
+import { ERROR_EXTRA_ENTRIES } from './encyclopediaErrorsExtra'
+import { A1_SECOND_EXAMPLES } from './encyclopediaDepth'
 
-export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
+const RAW_ENTRIES: EncyclopediaEntry[] = [
   ...REDEMITTEL_ENTRIES,
   ...FIXED_ENTRIES,
   ...IDIOM_ENTRIES,
@@ -88,7 +92,58 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
   ...COLLOCATION4_ENTRIES,
   ...REDEMITTEL3_ENTRIES,
   ...TERM3_ENTRIES,
+  ...ERROR_EXTRA_ENTRIES,
 ]
+
+/**
+ * Headwords that exist twice under two types. The richer or more accurate
+ * entry stays; the other is dropped here so the map, the search index and the
+ * validators all see one entry. Each id names the version that is superseded.
+ */
+const SUPERSEDED = new Set([
+  // The Redemittel carries the conversation; the fixed copy repeats it.
+  'fixed-kein-problem',
+  'fixed-schon-gut',
+  'fixed-nicht-so-schlimm',
+  'fixed-schoenen-tag-noch',
+  'fixed-das-war-nicht-so-gemeint',
+  // One regional greeting, not two.
+  'fixed-moin',
+  // The layered note is the fuller treatment.
+  'fixed-passt-schon',
+  // The apology formula keeps its fixed entry; the bare noun is elsewhere.
+  'word-entschuldigung',
+  'fixed-das-tut-mir-leid',
+  // The governed phrase is a collocation, not a bare verb.
+  'word-beschweren',
+  // Abbreviations belong to the abbreviation shelf.
+  'word-u-bahn',
+  'abbr-gmbh',
+  'abbr-hbf',
+  'abbr-kita',
+  // The contrast entry compares three verbs; the synonym compares two.
+  'syn-sehen-schauen',
+  // The contrast entry explains the tone better than the slang row.
+  'slang-mist',
+  // The contrast entry owns Rat/Ratschlag; the bare word repeats it.
+  'word-rat',
+  // Slang owns Digga; the word entry repeats it.
+  'word-digga',
+])
+
+/**
+ * The A1 depth pass: a second example for every A1 entry that had only one.
+ * It stays in its own record so the source shelves are not rewritten. The
+ * merge is a no-op for every other entry and for any id no longer present.
+ */
+export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = RAW_ENTRIES.filter(
+  (entry) => !SUPERSEDED.has(entry.id),
+).map((entry) => {
+  const second = A1_SECOND_EXAMPLES[entry.id]
+  return second
+    ? { ...entry, examples: [...entry.examples, second] }
+    : entry
+})
 
 export const ENCYCLOPEDIA_BY_ID = new Map(
   ENCYCLOPEDIA_ENTRIES.map((entry) => [entry.id, entry]),
@@ -101,6 +156,8 @@ export const ENCYCLOPEDIA_SCENARIOS: EncyclopediaScenario[] = [
   ...DAILY_SCENARIOS,
   ...EXTRA2_SCENARIOS,
   ...EXTRA3_SCENARIOS,
+  ...CORE_SCENARIOS,
+  ...MORE_SCENARIOS,
 ]
 
 export const SCENARIO_BY_ID = new Map(

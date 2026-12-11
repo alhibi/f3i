@@ -17,7 +17,7 @@
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 210 verbs with full conjugation and a second example for the 55 core verbs, 76 adjectives, 84 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 2,639-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 124 real-life scenarios — with translated examples, pronunciation, search, grammar guides, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -35,10 +35,10 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 210 أفعال · 76 صفة · 84 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 39 ظرفًا · 46 أداة ربط · 2,639 مدخلًا في الموسوعة · 124 موقفًا |
-| **التصريف** | 18,252 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
+| **المحتوى** | 240 فعلًا · 116 صفة · 140 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 60 ظرفًا · 54 أداة ربط · 2,641 مدخلًا في الموسوعة · 148 موقفًا |
+| **التصريف** | 20,862 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والبحث بالتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`) |
-| **التخزين** | محفوظات محلية بلا حسابات ولا خادم |
+| **التخزين** | محفوظات محلية لعشرة أنواع: الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط والموسوعة والمواقف، مع ترحيل محفوظات الأفعال القديمة |
 | **الإنترنت** | PWA مع precache كامل؛ تثبيت من Chrome واختصارات للتبويبات، وتعمل دون إنترنت، وتعيد التحميل تلقائياً عند تفعيل تحديث جديد |
 | **المقدمة** | مشهد مرح على ورقة دافئة 5.4 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
 
@@ -78,36 +78,36 @@
 ## ما داخل f3i
 
 ### الأفعال
-210 أفعال يومية، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، وأمثلة، ونطق. ولكل فعل من الأفعال الخمسة والخمسين الأكثر حضورًا مثال ثانٍ بضمير أو زمن أو استعمال مختلف. تبلغ الصيغ المولّدة 18,252 صيغة، وتشمل المستويات A1 إلى B2.
+240 فعلًا يوميًا، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، ونطق. ولكل فعل مثالان: الثاني بضمير أو زمن أو استعمال مختلف. تبلغ الصيغ المولّدة 20,862 صيغة، وتشمل المستويات A1 إلى B2. ويمكن تصفية الأفعال بالمنفصل والانعكاسي، وكل `rektion` يحمل حروفه إلى صفحة الحرف، و45 فعلًا تحمل ملاحظة استخدام ألماني عملي.
 
 ### الصفات
-76 صفة مع جداول الإعراب (معرفة ونكرة وصفرية)، والمقارنة والتفضيل، و1,672 مثالًا مولّدًا، و182 اسمًا مستخدمًا في السياق. أُضيفت صفات الشخصية والتقييم (ehrlich، geduldig، zuverlässig، spannend، stressig، peinlich، anstrengend، gelassen، überzeugend، enttäuschend، beeindruckend، herausfordernd، nachhaltig وغيرها)، وصار المستوى B2 ممثّلًا بثمانية مداخل بعد أن كان مدخلًا واحدًا.
+116 صفة مع المقارنة والتفضيل، و2,552 مثالًا مولّدًا، و227 اسمًا مستخدمًا في السياق. وصفحة الصفة صارت تعرض الجداول الثلاثة كاملة (قوي، ضعيف، مختلط) بقيم الصفة نفسها، لا بالنهايات المجردة، ثم قاعدة الإشارة الواحدة، مع رابط إلى دليل الأدوات. تُضيف الجداول اسـmit gutem Wein وfür einen guten Plan إلى الجنس والعدد، ويُصنّف المستوى والموضوع في الفهرس.
 
 ### الأسماء
-84 اسمًا في أربعة ميادين (اليومي، العمل، الاجتماعي، الثقافة)، مع الجنس والجمع وحالات الإعراب، و336 مثالًا، و190 معنى، و252 تلازمًا و252 اشتقاقًا. أُضيفت أسماء الحاجة اليومية: الطبيب والصيدلية والتذكرة، وإنهاء العقد والتبليغ بالمرض والعمل من المنزل، والرأي والشعور والاعتذار، والفيلم والموسيقى والعطلة الرسمية.
+140 اسمًا في أربعة ميادين (اليومي 63، العمل 27، الاجتماعي 28، الثقافة 22)، مع الجنس والجمع وحالات الإعراب، و560 مثالًا، و318 معنى، و420 تلازمًا و420 اشتقاقًا. أُضيفت نواة الأسبوع الأول (Wasser، Kaffee، Haus، Familie، Zeit، Wetter…) وأسماء A2–B2 (Buch، Krankenhaus، Versicherung، Herausforderung…)، وأصبح B2 ممثّلًا بأربعة مداخل. ولكل اسم نمط جمع مرئي (‑e، ‑er، ‑n، ‑en، Umlaut…) وتصفية بالمستوى، ورابط إلى ثلاثة مواقف من مجاله.
 
 ### الضمائر
 تسع عائلات في 23 جدولًا: الشخصية، الملكية، الانعكاسية، الإشارية، الموصولة، الاستفهامية، النكرة، المتبادلة، والإحالة غير الشخصية. 73 مثالًا مباشرًا و32 مثالًا داخل الفروق (105 إجمالًا)، و43 خطأً شائعًا. تشرح كل عائلة وظيفتها، واختيار الحالة، ومطابقة الجنس والعدد، والفرق بين الضمير وأداة التحديد. وتغطي الصفحات ich/mich/mir، وsich، وder/die/das/dessen/deren، وes وman وصيغة المخاطبة الرسمية Sie. قاعدة الموصولة صريحة: الجنس والعدد من الاسم الذي يعود عليه الضمير، والحالة من وظيفته داخل الجملة الموصولة.
 
 ### الأدوات والمحددات
-ثماني عائلات تحدد الاسم قبل ذكره: التعريف، والتنكير، والنفي، والملكية، والإشارة، والاستفهام، والكمية، وحذف الأداة. 25 جدولًا للتصريف حسب الجنس والعدد والحالات الأربع، مع 109 أمثلة و38 فرقًا دقيقًا و40 خطأً شائعًا. يشرح القسم نظام التصريف القوي والضعيف والمختلط، وقاعدة الإشارة الواحدة، وأثر الأداة في نهاية الصفة، وحذف الأداة في المهن والجنسيات واللغات والأسماء المجردة والأعلام والتعبيرات الثابتة. وكل عائلة تفصل بين الأداة قبل الاسم والضمير المستقل، وتشير إلى عائلة الضمير المناسبة بدل نسخ جدولها؛ هكذا يبقى لكل باب مصدر واحد.
+ثماني عائلات تحدد الاسم قبل ذكره: التعريف، والتنكير، والنفي، والملكية، والإشارة، والاستفهام، والكمية، وحذف الأداة. 25 جدولًا للتصريف حسب الجنس والعدد والحالات الأربع، مع 71 مثالًا و38 فرقًا دقيقًا و40 خطأً شائعًا. يشرح القسم نظام التصريف القوي والضعيف والمختلط، وقاعدة الإشارة الواحدة، وأثر الأداة في نهاية الصفة، وحذف الأداة في المهن والجنسيات واللغات والأسماء المجردة والأعلام والتعبيرات الثابتة. وكل عائلة تفصل بين الأداة قبل الاسم والضمير المستقل، وتشير إلى عائلة الضمير المناسبة بدل نسخ جدولها؛ هكذا يبقى لكل باب مصدر واحد.
 
 ### حروف الجر
-42 حرف جر موزعة على النصب والجر والمضاف إليه والحروف ذات الحالين، مع 95 معنى و151 مثالًا و123 حكمًا إعرابيًا و12 اندماجًا (an + dem ← am).
+42 حرف جر موزعة على النصب والجر والمضاف إليه والحروف ذات الحالين، مع 102 معنى و165 مثالًا و123 حكمًا إعرابيًا و12 اندماجًا (an + dem ← am). ولكل حرف صفحة تعرض الأفعال التي تطلبه، فيصل `warten auf` إلى صفحة `auf` والعكس. والحروف السبعة ذات المعنى الواحد (während، wegen، trotz، aufgrund، angesichts، hinsichtlich، mangels) صار لكل منها معنى ثانٍ وفرق دقيق.
 
 ### الظروف
-39 ظرفًا في تسع مجموعات: الزمان، المكان، الطريقة، التكرار، الدرجة، السبب، الربط، ظروف الجملة، والضمائر الظرفية. مع 88 معنى و90 مثالًا و160 تركيبًا، وخمس سلاسل مقارنة، وأربعة ضمائر ظرفية. تشرح الصفحات الوظيفة والموقع والنطاق، وتفرّق بين الظرف والصفة الظرفية والجسيم وأداة الربط.
+60 ظرفًا في تسع مجموعات: الزمان 13، المكان 7، الطريقة 7، التكرار 5، الدرجة 9، السبب 3، الربط 4، ظروف الجملة 8، والضمائر الظرفية 4. مع 130 معنى و134 مثالًا و244 تركيبًا، وخمس سلاسل مقارنة، وأربعة ضمائر ظرفية. اكتملت ظروف A1 الأساسية (heute، gestern، morgen، dann، später، sofort، links، rechts) وتشرح الصفحات الوظيفة والموقع والنطاق، وتفرّق بين الظرف والصفة الظرفية والجسيم وأداة الربط.
 
 ### أدوات الربط
-46 أداة وتركيبًا في أربع عائلات نحوية صريحة: 6 عاطفة، 22 تابعة، 7 تراكيب مزدوجة، و11 ظرف ربط. تشرح كل بطاقة الوظيفة والعلاقة المنطقية وترتيب الفعل والترقيم، مع 98 مثالًا و94 فرقًا دقيقًا. ويضم الدليل مقارنات weil/denn، obwohl/trotzdem، als/wenn/wann، damit/um…zu، والفرق بين Konjunktion وKonjunktionaladverb، وقيود entweder…oder وweder…noch وsowohl…als auch وnicht nur…sondern auch.
+54 أداة وتركيبًا في أربع عائلات نحوية صريحة: 7 عاطفة، 29 تابعة، 7 تراكيب مزدوجة، و11 ظرف ربط. تشرح كل بطاقة الوظيفة والعلاقة المنطقية وترتيب الفعل والترقيم، مع 108 مثالًا و110 فروق دقيقة. أُضيفت sowie وseit وwie وwo وehe وwohingegen وzumal وals dass. ويضم الدليل مقارنات weil/denn، obwohl/trotzdem، als/wenn/wann، damit/um…zu، والفرق بين Konjunktion وKonjunktionaladverb، وقيود entweder…oder وweder…noch وsowohl…als auch وnicht nur…sondern auch.
 
 ### الموسوعة
-الموسوعة ليست قائمة أمثال تقليدية، بل طبقات لغوية حيّة لما يُقال فعلًا في ألمانيا. تضم **2,639 مدخلًا** في ثلاث عشرة طبقة صريحة: 412 تعبيرًا اصطلاحيًا، و402 تلازمًا لفظيًا، و316 عبارة ثابتة، و452 صيغة تواصل جاهزة، و70 عبارة من لغة الشارع والعامية، و36 مدخلًا للمرادفات، و32 زوجًا من الأضداد، و577 مفردة، و177 مصطلحًا، و23 اختصارًا حرفيًا، و40 اختصارًا كتابيًا، و57 فرقًا دقيقًا، و45 خطأً شائعًا. لكل مدخل المعنى المقصود لا الحرفي، والوظيفة التواصلية، والمواقف، ودرجة الرسمية والنبرة، والقيود النحوية، والمتغيرات وما لا يجوز تغييره، مع أمثلة وحوار قصير وترجمة عربية فصيحة.
+الموسوعة ليست قائمة أمثال تقليدية، بل طبقات لغوية حيّة لما يُقال فعلًا في ألمانيا. تضم **2,641 مدخلًا** في ثلاث عشرة طبقة صريحة: 412 تعبيرًا اصطلاحيًا، و402 تلازم لفظي، و308 عبارات ثابتة، و452 صيغة تواصل جاهزة، و69 عبارة من لغة الشارع والعامية، و35 مدخلًا للمرادفات، و32 زوجًا من الأضداد، و572 مفردة، و177 مصطلحًا، و23 اختصارًا حرفيًا، و37 اختصارًا كتابيًا، و57 فرقًا دقيقًا، و65 خطأً شائعًا. لكل مدخل المعنى المقصود لا الحرفي، والوظيفة التواصلية، والمواقف، ودرجة الرسمية والنبرة، والقيود النحوية، والمتغيرات وما لا يجوز تغييره، مع أمثلة وحوار قصير وترجمة عربية فصيحة.
 
-إلى جانب المداخل، تضم الموسوعة **124 موقفًا كاملًا** و**1,428 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواعدة والسفر والجامعة والنقاشات، مع **4,382 مثالًا** و**6,877 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**. وتشمل الطبقات الجديدة لغة الشارع والشتائم المصنّفة تحذيريًا، وكلمات لا تُترجم ترجمة مباشرة، وأدوات نبرة صغيرة، وأصدقاء مزيفين، ومرادفات وأضدادًا، واختصارات حرفية ألمانية وإنترنتية، وعبارات رسمية للمراسلات، وتعبيرات فكاهية لا تُترجم حرفيًا. البحث العربي والألماني محلي وموحّد في الأقسام كلها: المدخل المطابق تمامًا، ثم ما يبدأ بالاستعلام، ثم ما يحتويه العنوان أو الصيغة الصرفية، ثم المعنى العربي، ثم الأمثلة. ويقبل التهجئة الألمانية والبديلة معًا (`über`/`ueber`، `Käse`/`Kaese`، `Straße`/`Strasse`)، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف والجار العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`). والاستعلام متعدد الكلمات يتطلب كل كلماته بأي ترتيب، ويحتفظ بفلتر النوع أثناء الكتابة بدل إعادته إلى «الكل». وكل حوار داخل المدخل يستعمل مدخله فعلًا، لا حوارًا عامًا يصلح لأي مدخل. وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
+إلى جانب المداخل، تضم الموسوعة **148 موقفًا كاملًا** و**1,665 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواعدة والسفر والجامعة والنقاشات، مع **4,600 مثال** و**6,917 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**، وفيها **12 موقفًا A1**. ولكل مدخل ظاهر جسر إلى تبويب آخر (اسم أو صفة أو فعل أو حرف أو ظرف أو ربط) مع فرق يشرح العلاقة، و198 مدخلًا A1 يحمل مثالًا ثانيًا بنبرة أو موقف مختلف. وتشمل الطبقات الجديدة لغة الشارع والشتائم المصنّفة تحذيريًا، وكلمات لا تُترجم ترجمة مباشرة، وأدوات نبرة صغيرة، وأصدقاء مزيفين، ومرادفات وأضدادًا، واختصارات حرفية ألمانية وإنترنتية، وعبارات رسمية للمراسلات، وتعبيرات فكاهية لا تُترجم حرفيًا. البحث العربي والألماني محلي وموحّد في الأقسام كلها: المدخل المطابق تمامًا، ثم ما يبدأ بالاستعلام، ثم ما يحتويه العنوان أو الصيغة الصرفية، ثم المعنى العربي، ثم الأمثلة. ويقبل التهجئة الألمانية والبديلة معًا (`über`/`ueber`، `Käse`/`Kaese`، `Straße`/`Strasse`)، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف والجار العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`). والاستعلام متعدد الكلمات يتطلب كل كلماته بأي ترتيب، ويحتفظ بفلتر النوع أثناء الكتابة بدل إعادته إلى «الكل». وكل حوار داخل المدخل يستعمل مدخله فعلًا، لا حوارًا عامًا يصلح لأي مدخل. وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
 
 ### تجربة الاستخدام
-عشرة أقسام على **Arc Dial**، قرص سفلي بقوس ورقي ضحل: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، والمحفوظات. يحمل القوس أيقونات على حلقة 766px، وتتحول أيقونة القسم النشط إلى الذهبي الداكن وتكبر قليلاً مع توهج خفيف، ويظهر اسمه داخل القوس أسفلها بدل شارة عائمة. السحب يتتبع الإصبع 1:1، ثم يتحرك القرص بقصور واحتكاك ويستقر على أقرب قسم بنابض مخمّد، مع مقاومة مطاطية عند الطرفين. يعمل الاتجاهان RTL وLTR من المصدر نفسه، ويدعم القرص الأسهم وHome وEnd وEnter، ويعلن القسم النشط لقارئ الشاشة، مع اهتزاز خفيف اختياري يمكن تعطيله بمفتاح H أو ضغط مطوّل على الأيقونة النشطة. عند `prefers-reduced-motion` تُستبدل الحركة بتلاشٍ قصير وانتقال مباشر، وتبقى الوظائف كاملة. المسار غير المعروف يعيد التطبيق إلى الرئيسية، وإذا غاب قسم عن عناصر القرص يبقى على أول قسم صالح بدل إخفاء المؤشر النشط. روابط مباشرة لكل مدخل، وبحث فوري، وتثبيت التطبيق. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+عشرة أقسام على **Arc Dial**، قرص سفلي بقوس ورقي ضحل: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، والمحفوظات. يحمل القوس أيقونات على حلقة 766px، وتتحول أيقونة القسم النشط إلى الذهبي الداكن وتكبر قليلاً مع توهج خفيف، ويظهر اسمه داخل القوس أسفلها بدل شارة عائمة. السحب يتتبع الإصبع 1:1، ثم يتحرك القرص بقصور واحتكاك ويستقر على أقرب قسم بنابض مخمّد، مع مقاومة مطاطية عند الطرفين. يعمل الاتجاهان RTL وLTR من المصدر نفسه، ويدعم القرص الأسهم وHome وEnd وEnter، ويعلن القسم النشط لقارئ الشاشة، مع اهتزاز خفيف اختياري يمكن تعطيله بمفتاح H أو ضغط مطوّل على الأيقونة النشطة. عند `prefers-reduced-motion` تُستبدل الحركة بتلاشٍ قصير وانتقال مباشر، وتبقى الوظائف كاملة. المسار غير المعروف يعيد التطبيق إلى الرئيسية، وإذا غاب قسم عن عناصر القرص يبقى على أول قسم صالح بدل إخفاء المؤشر النشط. روابط مباشرة لكل مدخل، وبحث فوري، وتثبيت التطبيق. ولكل صفحة تفصيل زر حفظ موحد، فتجتمع الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط ومداخل الموسوعة والمواقف في صفحة محفوظات واحدة، مع ترحيل محفوظات الأفعال القديمة تلقائيًا. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
 ### التثبيت والتوافق
 - **Chrome على أندرويد:** زر التثبيت يستدعي نافذة Chrome الأصلية عند توفرها، ويبقى الحدث محفوظًا عند التنقل بين التبويبات؛ وإذا لم يتوفر العرض التلقائي يظهر دليل التثبيت بخطوات قائمة المتصفح.
@@ -140,17 +140,18 @@ npm run dev
 ```bash
 npm run lint        # oxlint: أخطاء الصحة وقواعد الـhooks المتعلقة بـReact
 npm run typecheck   # TypeScript
-npm run validate    # مدققات الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف وأدوات الربط
+npm run validate    # مدققات المحتوى: الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف والربط والموسوعة، ثم تغطية النواة والعمق والروابط
 npm run assets      # توليد حروف المشهد وأيقونات PWA
 npm run build       # assets + tsc + Vite + PWA
 npm run test:reference # اختبارات مرجعية مختارة للتصريف والترجمات وأقسام الكلمات
 npm run test:encyclopedia # البحث بالصلة والتهجئة البديلة وفلتر النوع وارتباط الحوار بالمدخل
 npm run test:search    # محرّك البحث الموحّد: الطي والترتيب والتصريف والهمزة والشرطة
+npm run test:saved     # المحفوظات: الأنواع العشرة والترحيل من v1 والتحليل والتبديل
 npm run test:arc-dial  # فيزياء Arc Dial: snap والاحتكاك والنابض والمطاطية وRTL
 npm run test:e2e    # Playwright: كل اختبارات المتصفح
 npm run test:e2e:arc-dial # Playwright: السحب والإفلات والنقر والحواف ومزامنة المسار
 npm run test:e2e:encyclopedia # Playwright: البحث والفلتر والتهجئة والحالة الفارغة والمسح
-npm run check       # lint + validate + test:reference + test:search + test:encyclopedia + build
+npm run check       # lint + validate + test:reference + test:search + test:encyclopedia + test:saved + build
 ```
 
 لاختبار E2E محليًا في المرة الأولى:
@@ -181,6 +182,10 @@ npx tsx scripts/validate-prepositions.ts
 npx tsx scripts/validate-adverbs.ts
 npx tsx scripts/validate-conjunctions.ts
 npx tsx scripts/validate-encyclopedia.ts
+npx tsx scripts/validate-verb-examples.ts
+npx tsx scripts/validate-core-coverage.ts  # ثبات قائمة النواة (177 فعلًا و120 اسمًا و99 صفة…)
+npx tsx scripts/validate-depth.ts          # مثال ثانٍ، senses، جداول التصريف، عمق الموسوعة
+npx tsx scripts/validate-links.ts          # الجسور والعناوين المكررة وعمق A1
 ```
 
 ## بنية المشروع
@@ -202,15 +207,16 @@ docs/          صور README ووثائق المقدمة
 
 | المجموعة | المدخلات | التفاصيل |
 |---|---:|---|
-| الأفعال | 210 | 18,252 صيغة · 14 زمنًا/صيغة · 6 ضمائر · 55 مثالًا ثانيًا |
-| الصفات | 76 | 1,672 مثالًا · 182 اسمًا مستخدمًا |
-| الأسماء | 84 | 336 مثالًا · 190 معنى · 252 تلازمًا · 252 اشتقاقًا |
-| الأدوات والمحددات | 8 عائلات | 25 جدولًا · 109 أمثلة · 38 فرقًا · 40 خطأً شائعًا |
+| الأفعال | 240 | 20,862 صيغة · 14 زمنًا/صيغة · 6 ضمائر · 240 مثالًا ثانيًا · 45 ملاحظة حياة |
+| الصفات | 116 | 2,552 مثالًا · 227 اسمًا مستخدمًا · 3 جداول تصريف كاملة لكل صفة |
+| الأسماء | 140 | 560 مثالًا · 318 معنى · 420 تلازمًا · 420 اشتقاقًا · 4 ميادين · 4 مستويات |
+| الأدوات والمحددات | 8 عائلات | 25 جدولًا · 71 مثالًا · 38 فرقًا · 40 خطأً شائعًا |
 | الضمائر | 9 عائلات | 23 جدولًا · 73 مثالًا مباشرًا · 32 مثال فرق · 43 خطأً شائعًا |
-| حروف الجر | 42 | 95 معنى · 151 مثالًا · 123 حكمًا إعرابيًا · 12 اندماجًا |
-| الظروف | 39 | 88 معنى · 90 مثالًا · 160 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
-| أدوات الربط | 46 | 98 مثالًا · 94 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
-| الموسوعة | 2,639 مدخلًا | 4,382 مثالًا · 6,877 سطر حوار · 124 موقفًا · 1,428 سطر حوار · 33 مجالًا · 13 طبقة |
+| حروف الجر | 42 | 102 معنى · 165 مثالًا · 123 حكمًا إعرابيًا · 12 اندماجًا |
+| الظروف | 60 | 130 معنى · 134 مثالًا · 244 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
+| أدوات الربط | 54 | 108 مثالًا · 110 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
+| الموسوعة | 2,641 مدخلًا | 4,600 مثالًا · 6,917 سطر حوار · 148 موقفًا · 1,665 سطر حوار · 33 مجالًا · 13 طبقة |
+| المحفوظات | 10 أنواع | ترحيل v1 ← v2 · مخزن مشترك · مجموعات في صفحة واحدة |
 
 ## الجودة والأمن
 
@@ -234,7 +240,7 @@ docs/          صور README ووثائق المقدمة
 
 ## In English
 
-f3i is a personal, Arabic-first German reference. It covers 210 verbs with full conjugation tables and a second example for the 55 core verbs, 76 adjectives, 84 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 39 adverbs, 46 conjunctions, and a 2,639-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds street and youth language, synonyms, antonyms, initialisms, contrasts, common errors, a practical lexicon, 124 full scenarios, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+f3i is a personal, Arabic-first German reference. It covers 240 verbs with full conjugation tables and two examples each, 116 adjectives with three full declension tables, 140 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds street and youth language, synonyms, antonyms, initialisms, contrasts, common errors, a practical lexicon, 148 full scenarios, cross-tab bridges, ten saveable content types, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 

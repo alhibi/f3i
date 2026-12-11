@@ -4,41 +4,29 @@ import {
   useState,
   type CSSProperties,
 } from 'react'
-import { adjectiveDetail, exampleCount, formCount } from '../lib/adjectives'
+import {
+  adjectiveDetail,
+  exampleCount,
+  formCount,
+  THEME_LABEL,
+} from '../lib/adjectives'
+import {
+  adjectiveDeclensionTables,
+  SIGNAL_TABLE,
+} from '../data/adjectiveDeclension'
 import type {
   AdjExample,
-  AdjTheme,
   Adjective,
   DegreeBlock,
   GenderBlock,
 } from '../lib/adjectiveTypes'
 import { haptic, useSpeaker } from '../lib/speech'
 import { num } from '../lib/text'
-import { ChevronRightIcon, SpeakerIcon } from '../components/Icons'
-
-const THEME_LABEL: Record<AdjTheme, string> = {
-  core: 'أساسية',
-  dimension: 'أبعاد',
-  speed: 'سرعة',
-  evaluation: 'تقييم',
-  weather: 'طقس',
-  money: 'مال',
-  age: 'عمر',
-  taste: 'مذاق',
-  emotion: 'مشاعر',
-  health: 'صحة',
-  strength: 'قوة',
-  sound: 'صوت',
-  light: 'ضوء',
-  clean: 'نظافة',
-  quantity: 'كمية',
-  weight: 'وزن',
-  character: 'طبع',
-  safety: 'سلامة',
-  time: 'وقت',
-  comfort: 'راحة',
-  fame: 'شهرة',
-}
+import { ChevronRightIcon, LayersIcon, SpeakerIcon } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
+import { DeclensionTable } from '../components/DeclensionTable'
+import { go } from '../lib/route'
+import { coreBridge } from '../lib/related'
 
 type Props = {
   adjective: Adjective
@@ -139,6 +127,14 @@ function FormCard({
 
 export function AdjectiveDetail({ adjective, onBack }: Props) {
   const detail = useMemo(() => adjectiveDetail(adjective), [adjective])
+  const declension = useMemo(
+    () => adjectiveDeclensionTables(adjective),
+    [adjective],
+  )
+  const bridge = useMemo(
+    () => coreBridge('adjective', adjective.id),
+    [adjective.id],
+  )
   const examples = useMemo(() => exampleCount(detail), [detail])
   const forms = useMemo(() => formCount(detail), [detail])
   const { supported, speaking, speak } = useSpeaker()
@@ -186,6 +182,7 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
             {adjective.id}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="adjective" id={adjective.id} label={adjective.id} />
             {supported && (
               <button
                 type="button"
@@ -275,6 +272,17 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
           </aside>
         )}
 
+        {bridge && (
+          <button
+            type="button"
+            className="guide-link related-bridge"
+            onClick={() => go(bridge.entryPath)}
+          >
+            <LayersIcon size={14} />
+            <span>{bridge.diff}</span>
+          </button>
+        )}
+
         <section className="conj">
           <div className="section-head">
             <span className="eyebrow" lang="de">
@@ -332,6 +340,34 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
                 />
               ))}
             </div>
+          </section>
+
+          <section className="mood" aria-label="تصريف الصفة مع الحالات">
+            <header className="mood-head">
+              <h3>مع الحالات الأربع</h3>
+              <span className="mood-de" dir="ltr" lang="de">
+                Kasus
+              </span>
+            </header>
+            <p className="mood-desc">
+              الجنس والعدد نصف الجواب. الحالة تغيّر النهاية أيضًا: mit gutem
+              Wein، für einen guten Plan. الجداول الثلاثة كاملة هنا، ثم قاعدة
+              الإشارة الواحدة التي تفسّرها.
+            </p>
+            <div className="pron-tables">
+              {declension.map((table) => (
+                <DeclensionTable key={table.id} table={table} />
+              ))}
+            </div>
+            <DeclensionTable table={SIGNAL_TABLE} />
+            <button
+              type="button"
+              className="guide-link pron-guide-link"
+              onClick={() => go('/articles/guide')}
+            >
+              <LayersIcon size={15} />
+              <span>افتح دليل الأدوات: النظام كاملًا في صفحة واحدة</span>
+            </button>
           </section>
         </section>
 

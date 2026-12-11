@@ -6,13 +6,16 @@ import {
   exampleCountLabel,
   tableCountLabel,
 } from '../lib/pronouns'
+import { haptic, useSpeaker } from '../lib/speech'
 import { go } from '../lib/route'
 import { DeclensionTable } from '../components/DeclensionTable'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   InfoIcon,
+  SpeakerIcon,
 } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 type Props = {
   category: PronounCategory
@@ -22,6 +25,7 @@ type Props = {
 export function PronomenDetail({ category, onBack }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const { supported, speaking, speak } = useSpeaker()
 
   const titleSize = useMemo(() => {
     const length = category.de.length
@@ -58,7 +62,19 @@ export function PronomenDetail({ category, onBack }: Props) {
           <span className="appbar-title" aria-hidden={!scrolled}>
             {category.de}
           </span>
-          <div className="appbar-actions" />
+          <div className="appbar-actions">
+            <SaveButton kind="pronoun" id={category.id} label={category.de} />
+            {supported && (
+              <button
+                type="button"
+                className={`icon-btn${speaking ? ' is-speaking' : ''}`}
+                onClick={() => speak(category.de)}
+                aria-label="اسمع الضمير"
+              >
+                <SpeakerIcon size={20} />
+              </button>
+            )}
+          </div>
         </header>
 
         <section className={`verb-hero pron-hero pron--${category.id}`}>
@@ -194,9 +210,24 @@ export function PronomenDetail({ category, onBack }: Props) {
                   <span className="pron-example-index">{index + 1}</span>
                   <span className="pron-example-focus">{example.focus}</span>
                 </div>
-                <p className="pron-example-de" dir="ltr" lang="de">
-                  {example.de}
-                </p>
+                <div className="pron-example-speak">
+                  <p className="pron-example-de" dir="ltr" lang="de">
+                    {example.de}
+                  </p>
+                  {supported && (
+                    <button
+                      type="button"
+                      className="adj-say adj-say--sm"
+                      onClick={() => {
+                        haptic(4)
+                        speak(example.de)
+                      }}
+                      aria-label={`اسمع: ${example.de}`}
+                    >
+                      <SpeakerIcon size={14} />
+                    </button>
+                  )}
+                </div>
                 <p className="pron-example-ar">{example.ar}</p>
               </li>
             ))}
@@ -281,6 +312,44 @@ export function PronomenDetail({ category, onBack }: Props) {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="pron-section" aria-labelledby="pron-adverb-bridge">
+          <div className="section-head">
+            <span className="eyebrow" lang="de">
+              da(r)- / wo(r)-
+            </span>
+            <h2 className="section-title" id="pron-adverb-bridge">
+              الضمير يصبح ظرفًا
+            </h2>
+            <p className="section-sub">
+              «darauf» و«worauf» هما الوجه الآخر لضمير مع حرف جر. عندما يكون
+              المرجع شيئًا لا شخصًا، تختار الألمانية الظرف الضميري بدل ضمير +
+              حرف.
+            </p>
+          </div>
+          <div className="pron-related-list">
+            {['darauf', 'womit', 'worueber'].map((id) => (
+              <button
+                key={id}
+                type="button"
+                className="pron-related"
+                onClick={() => go(`/adverb/${id}`)}
+              >
+                <span className="pron-related-main">
+                  <span className="pron-related-title" dir="ltr" lang="de">
+                    {id === 'worueber' ? 'worüber' : id}
+                  </span>
+                  <span className="pron-related-reason">
+                    {id === 'darauf'
+                      ? 'إشارة إلى شيء سبق، لا إلى شخص.'
+                      : 'سؤال عن شيء بحرف جر، لا عن شخص.'}
+                  </span>
+                </span>
+                <ChevronLeftIcon size={15} />
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="pron-section">

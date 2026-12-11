@@ -33,7 +33,7 @@ const verb = (inf: string): Verb => {
   return found
 }
 
-assert.equal(VERBS.length, 210, 'entry count changed; update the audit deliberately')
+assert.equal(VERBS.length, 240, 'entry count changed; update the audit deliberately')
 assert.equal(new Set(VERBS.map((entry) => entry.inf)).size, VERBS.length, 'duplicate infinitive')
 
 // [infinitive, pres3, past3, part2, auxiliary, kind, separable prefix?]
@@ -246,7 +246,7 @@ const noteFragments: Array<[string, string]> = [
 for (const [inf, fragment] of noteFragments) {
   assert.ok(verb(inf).note?.includes(fragment), `${inf}: note should mention ${fragment}`)
 }
-assert.equal(VERBS.filter((entry) => entry.life).length, 21, 'life-verb count changed')
+assert.equal(VERBS.filter((entry) => entry.life).length, 45, 'life-verb count changed')
 assert.ok(verb('verlängern').life?.includes('تصاريح الإقامة'), 'verlängern: life note')
 
 // Konjunktiv II references. For weak verbs without an explicit K II override,
@@ -362,7 +362,10 @@ const expectedGerman: Record<(typeof k2Ids)[number], RegExp> = {
   'k2.plusquamperfekt': /^Wenn es möglich gewesen wäre, /,
   'k2.futur2': /^Wenn es möglich gewesen wäre, /,
 }
-const knownFrameGaps = new Set(['werden'])
+// werden is its own würde; gefallen and passieren need a dative/impersonal
+// frame whose Arabic subject would invert the clause. They keep curated K II
+// examples instead of a generated frame.
+const knownFrameGaps = new Set(['werden', 'passieren', 'gefallen'])
 for (const entry of VERBS) {
   for (const id of k2Ids) {
     for (let person = 0; person < 6; person++) {

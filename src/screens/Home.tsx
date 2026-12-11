@@ -22,7 +22,15 @@ import {
   SearchIcon,
 } from '../components/Icons'
 
-type Filter = 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'life'
+type Filter =
+  | 'all'
+  | 'A1'
+  | 'A2'
+  | 'B1'
+  | 'B2'
+  | 'life'
+  | 'separable'
+  | 'reflexive'
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
@@ -31,9 +39,15 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'B1', label: 'B1' },
   { id: 'B2', label: 'B2' },
   { id: 'life', label: 'الحياة' },
+  { id: 'separable', label: 'منفصل' },
+  { id: 'reflexive', label: 'انعكاسي' },
 ]
 
-const TIER_COUNTS = [6, 10, 16, 26, 36, 50, 56, 10]
+const TIER_BASE = [6, 10, 16, 26, 36, 50, 56]
+const TIER_COUNTS = [
+  ...TIER_BASE,
+  Math.max(0, VERBS.length - TIER_BASE.reduce((sum, count) => sum + count, 0)),
+]
 const TIER_TYPE = [
   { de: 44, ar: 13 },
   { de: 33, ar: 12 },
@@ -122,6 +136,8 @@ export function Home({ onOpen }: Props) {
     if (isSearching) return VERB_SEARCH.search(query)
     if (filter === 'all') return []
     if (filter === 'life') return VERBS.filter((verb) => verb.life)
+    if (filter === 'separable') return VERBS.filter((verb) => verb.prefix)
+    if (filter === 'reflexive') return VERBS.filter((verb) => verb.reflexive)
     return VERBS.filter((verb) => verb.level === filter)
   }, [isSearching, query, filter])
 
@@ -167,7 +183,19 @@ export function Home({ onOpen }: Props) {
           title: 'للمكتب والحياة',
           sub: `${num(TOTAL_LIFE)} فعلًا تحتاجها في المواعيد والإجراءات اليومية.`,
         }
-      : {
+      : filter === 'separable'
+        ? {
+            eyebrow: 'البنية',
+            title: 'الأفعال المنفصلة',
+            sub: `${num(list.length)} فعلًا يعود prefixها إلى نهاية الجملة.`,
+          }
+        : filter === 'reflexive'
+          ? {
+              eyebrow: 'البنية',
+              title: 'الأفعال الانعكاسية',
+              sub: `${num(list.length)} فعلًا يحتاج ضميرًا يعود إلى الفاعل.`,
+            }
+          : {
           eyebrow: 'المستوى',
           title: `أفعال ${filter}`,
           sub: `${num(list.length)} فعلًا في هذا المستوى، مرتّبة بحسب حضورها.`,

@@ -22,7 +22,9 @@ import {
 } from '../lib/encyclopedia'
 import { searchEntries, searchScenarios } from '../lib/encyclopediaSearch'
 import type {
+  EncyclopediaDomain,
   EncyclopediaEntry,
+  EncyclopediaLevel,
   EncyclopediaScenario,
   EncyclopediaType,
 } from '../lib/encyclopediaTypes'
@@ -42,6 +44,11 @@ import {
 
 type View = 'entries' | 'scenes'
 type Filter = 'all' | EncyclopediaType
+type LevelFilter = 'all' | EncyclopediaLevel
+type DomainFilter = 'all' | EncyclopediaDomain
+
+const LEVELS: LevelFilter[] = ['all', 'A1', 'A2', 'B1', 'B2', 'C1']
+const DOMAINS = Object.keys(DOMAIN_META) as EncyclopediaDomain[]
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
@@ -54,6 +61,8 @@ const FILTERS: { id: Filter; label: string }[] = [
 const indexCache: {
   query: string
   filter: Filter
+  level: LevelFilter
+  domain: DomainFilter
   view: View
   browseAll: boolean
   scroll: number
@@ -61,6 +70,8 @@ const indexCache: {
 } = {
   query: '',
   filter: 'all',
+  level: 'all',
+  domain: 'all',
   view: 'entries',
   browseAll: false,
   scroll: 0,
@@ -94,6 +105,8 @@ type Props = {
 export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   const [query, setQuery] = useState(indexCache.query)
   const [filter, setFilter] = useState<Filter>(indexCache.filter)
+  const [level, setLevel] = useState<LevelFilter>(indexCache.level)
+  const [domain, setDomain] = useState<DomainFilter>(indexCache.domain)
   const [view, setView] = useState<View>(indexCache.view)
   const [browseAll, setBrowseAll] = useState(indexCache.browseAll)
   const [visible, setVisible] = useState(indexCache.visible)
@@ -113,6 +126,14 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   useEffect(() => {
     indexCache.filter = filter
   }, [filter])
+
+  useEffect(() => {
+    indexCache.level = level
+  }, [level])
+
+  useEffect(() => {
+    indexCache.domain = domain
+  }, [domain])
 
   useEffect(() => {
     indexCache.view = view
@@ -136,16 +157,39 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     return `${num(count)} ${count === 1 ? 'موقف' : 'مواقف'} تطابق «${search}»`
   }
   const entryResults = useMemo(() => {
-    if (!isSearching && filter === 'all' && !browseAll) return []
-    return searchEntries(trimmedQuery, filter)
-  }, [isSearching, trimmedQuery, filter, browseAll])
+    if (
+      !isSearching &&
+      filter === 'all' &&
+      level === 'all' &&
+      domain === 'all' &&
+      !browseAll
+    ) {
+      return []
+    }
+    return searchEntries(trimmedQuery, filter).filter(
+      (entry) =>
+        (level === 'all' || entry.level === level) &&
+        (domain === 'all' || entry.domains.includes(domain)),
+    )
+  }, [isSearching, trimmedQuery, filter, browseAll, level, domain])
 
   const sceneResults = useMemo(
-    () => searchScenarios(trimmedQuery),
-    [trimmedQuery],
+    () =>
+      searchScenarios(trimmedQuery).filter(
+        (scenario) =>
+          (level === 'all' || scenario.level === level) &&
+          (domain === 'all' || scenario.domain === domain),
+      ),
+    [trimmedQuery, level, domain],
   )
 
-  const showMap = view === 'entries' && !isSearching && filter === 'all' && !browseAll
+  const showMap =
+    view === 'entries' &&
+    !isSearching &&
+    filter === 'all' &&
+    level === 'all' &&
+    domain === 'all' &&
+    !browseAll
   const list = view === 'scenes' ? sceneResults : entryResults
   const shown = list.slice(0, visible)
   const hasMore = list.length > shown.length
@@ -216,6 +260,20 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     haptic(5)
     setView(next)
     setQuery('')
+    setVisible(24)
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeLevel(next: LevelFilter) {
+    haptic(5)
+    setLevel(next)
+    setVisible(24)
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeDomain(next: DomainFilter) {
+    haptic(5)
+    setDomain(next)
     setVisible(24)
     requestAnimationFrame(revealResults)
   }
@@ -343,6 +401,46 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                   {item.label}
                 </button>
               ))}
+            </div>
+          )}
+
+          {!showMap && (
+            <div className="filter-row">
+              <label className="filter-select-wrap">
+                <span>المستوى</span>
+                <select
+                  className="filter-select"
+                  value={level}
+                  onChange={(event) =>
+                    changeLevel(event.target.value as LevelFilter)
+                  }
+                  aria-label="تصفية حسب المستوى"
+                >
+                  {LEVELS.map((item) => (
+                    <option key={item} value={item}>
+                      {item === 'all' ? 'كل المستويات' : item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="filter-select-wrap">
+                <span>المجال</span>
+                <select
+                  className="filter-select"
+                  value={domain}
+                  onChange={(event) =>
+                    changeDomain(event.target.value as DomainFilter)
+                  }
+                  aria-label="تصفية حسب مجال الحياة"
+                >
+                  <option value="all">كل المجالات</option>
+                  {DOMAINS.map((id) => (
+                    <option key={id} value={id}>
+                      {DOMAIN_META[id].short}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           )}
         </div>

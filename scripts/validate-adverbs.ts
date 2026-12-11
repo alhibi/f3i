@@ -186,16 +186,16 @@ for (const adverb of ADVERBS) {
   })
 }
 
-const EXPECTED_TOTAL = 39
+const EXPECTED_TOTAL = 60
 const EXPECTED_GROUP_COUNTS = {
-  time: 5,
-  place: 5,
-  manner: 5,
+  time: 13,
+  place: 7,
+  manner: 7,
   frequency: 5,
-  degree: 4,
+  degree: 9,
   cause: 3,
   connective: 4,
-  sentence: 4,
+  sentence: 8,
   pronominal: 4,
 }
 

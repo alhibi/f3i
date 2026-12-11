@@ -7,7 +7,14 @@ import {
   type CSSProperties,
 } from 'react'
 import { ADJECTIVES } from '../data/adjectives'
-import { adjectiveDetail, arDefinite, exampleCount } from '../lib/adjectives'
+import {
+  adjectiveDetail,
+  arDefinite,
+  exampleCount,
+  THEME_LABEL,
+  THEME_ORDER,
+} from '../lib/adjectives'
+import type { AdjTheme } from '../lib/adjectiveTypes'
 import { haptic } from '../lib/speech'
 import { useInstall } from '../lib/install'
 import { normalize, num } from '../lib/text'
@@ -17,6 +24,7 @@ import { InstallHelp } from '../components/InstallHelp'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
 type Filter = 'all' | 'A1' | 'A2' | 'B1' | 'B2'
+type ThemeFilter = 'all' | AdjTheme
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
@@ -26,7 +34,14 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'B2', label: 'B2' },
 ]
 
-const TIER_COUNTS = [6, 10, 16, 14, 14, 16]
+const TIER_BASE = [6, 10, 16, 14, 14]
+const TIER_COUNTS = [
+  ...TIER_BASE,
+  Math.max(
+    0,
+    ADJECTIVES.length - TIER_BASE.reduce((sum, count) => sum + count, 0),
+  ),
+]
 const TIER_TYPE = [
   { de: 44, ar: 13 },
   { de: 33, ar: 12 },
@@ -34,6 +49,7 @@ const TIER_TYPE = [
   { de: 22, ar: 10.5 },
   { de: 19, ar: 10.5 },
   { de: 16, ar: 10 },
+  { de: 14, ar: 9 },
 ]
 
 const TIERS = (() => {
@@ -88,9 +104,15 @@ const TOTAL_EXAMPLES = ADJECTIVES.reduce(
   0,
 )
 
-const indexCache: { query: string; filter: Filter; scroll: number } = {
+const indexCache: {
+  query: string
+  filter: Filter
+  theme: ThemeFilter
+  scroll: number
+} = {
   query: '',
   filter: 'all',
+  theme: 'all',
   scroll: 0,
 }
 
@@ -115,6 +137,7 @@ type Props = {
 export function Adjectives({ onOpen }: Props) {
   const [query, setQuery] = useState(indexCache.query)
   const [filter, setFilter] = useState<Filter>(indexCache.filter)
+  const [theme, setTheme] = useState<ThemeFilter>(indexCache.theme)
   const [animateTiers] = useState(() => indexCache.scroll === 0)
   const [helpOpen, setHelpOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -133,6 +156,10 @@ export function Adjectives({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
+  useEffect(() => {
+    indexCache.theme = theme
+  }, [theme])
+
   const isSearching = normalize(query).length > 0
 
   const results = useMemo(
@@ -141,12 +168,16 @@ export function Adjectives({ onOpen }: Props) {
   )
 
   const list = useMemo(() => {
-    if (isSearching) return results
-    if (filter === 'all') return []
-    return ADJECTIVES.filter((adjective) => adjective.level === filter)
-  }, [isSearching, results, filter])
+    const pool = isSearching ? results : ADJECTIVES
+    if (!isSearching && filter === 'all' && theme === 'all') return []
+    return pool.filter(
+      (adjective) =>
+        (filter === 'all' || adjective.level === filter) &&
+        (theme === 'all' || adjective.theme === theme),
+    )
+  }, [isSearching, results, filter, theme])
 
-  const showPyramid = !isSearching && filter === 'all'
+  const showPyramid = !isSearching && filter === 'all' && theme === 'all'
 
   const heading = isSearching
     ? {
@@ -155,9 +186,12 @@ export function Adjectives({ onOpen }: Props) {
         sub: searchSummary(results.length, query.trim()),
       }
     : {
-        eyebrow: 'المستوى',
-        title: `صفات ${filter}`,
-        sub: `${adjectiveCount(list.length)} في هذا المستوى، مرتّبة بحسب حضورها.`,
+        eyebrow: theme === 'all' ? 'المستوى' : 'الموضوع',
+        title:
+          theme === 'all'
+            ? `صفات ${filter}`
+            : `${THEME_LABEL[theme]}${filter === 'all' ? '' : ` · ${filter}`}`,
+        sub: `${adjectiveCount(list.length)} في هذا التصنيف، مرتّبة بحسب حضورها.`,
       }
 
   function revealResults() {
@@ -178,6 +212,13 @@ export function Adjectives({ onOpen }: Props) {
   function changeFilter(next: Filter) {
     haptic(5)
     setFilter(next)
+    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeTheme(next: ThemeFilter) {
+    haptic(5)
+    setTheme(next)
     setQuery('')
     requestAnimationFrame(revealResults)
   }
@@ -262,6 +303,25 @@ export function Adjectives({ onOpen }: Props) {
               </button>
             ))}
           </div>
+
+          <label className="filter-select-wrap">
+            <span>الموضوع</span>
+            <select
+              className="filter-select"
+              value={theme}
+              onChange={(event) =>
+                changeTheme(event.target.value as ThemeFilter)
+              }
+              aria-label="تصفية الصفات حسب الموضوع"
+            >
+              <option value="all">كل الموضوعات</option>
+              {THEME_ORDER.map((id) => (
+                <option key={id} value={id}>
+                  {THEME_LABEL[id]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="home-body">
@@ -282,7 +342,9 @@ export function Adjectives({ onOpen }: Props) {
                 aria-label="صفات ألمانية مرتّبة بحسب الأهمية"
               >
                 {TIERS.map((tier) => {
-                  const type = TIER_TYPE[tier.index]
+                  // The shelf can grow past the designed tiers; never let a new tier render
+    // with an undefined type and crash the map.
+    const type = TIER_TYPE[tier.index] ?? TIER_TYPE[TIER_TYPE.length - 1]
                   const style = {
                     '--tier-size': `${type.de}px`,
                     '--tier-gloss': `${type.ar}px`,

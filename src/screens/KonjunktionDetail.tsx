@@ -10,6 +10,7 @@ import {
 } from '../lib/conjunctions'
 import { haptic, useSpeaker } from '../lib/speech'
 import { ChevronRightIcon, SpeakerIcon } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 type Props = {
   conjunction: Conjunction
@@ -62,6 +63,7 @@ export function KonjunktionDetail({ conjunction, onBack }: Props) {
             {conjunction.lemma}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="conjunction" id={conjunction.id} label={conjunction.lemma} />
             {supported && (
               <button
                 type="button"

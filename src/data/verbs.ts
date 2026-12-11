@@ -1,5 +1,7 @@
 import type { Verb } from '../lib/types'
 import { SECOND_EXAMPLES } from './verbSecondExamples'
+import { EXTRA_VERBS } from './verbsExtra'
+import { VERB_LIFE_NOTES } from './verbLifeNotes'
 
 /**
  * Ordered by importance: the first six are the true core of German,
@@ -2848,9 +2850,15 @@ const BASE_VERBS: Verb[] = [
   },
 ]
 
-export const VERBS: Verb[] = BASE_VERBS.map((verb) => {
+export const VERBS: Verb[] = [...BASE_VERBS, ...EXTRA_VERBS].map((verb) => {
   const second = SECOND_EXAMPLES[verb.inf]
-  return second ? { ...verb, ex2: second } : verb
+  const life = verb.life ?? VERB_LIFE_NOTES[verb.inf]
+  if (!second && !life) return verb
+  return {
+    ...verb,
+    ...(second ? { ex2: second } : {}),
+    ...(life ? { life } : {}),
+  }
 })
 
 export const LIFE_VERBS = VERBS.filter((v) => v.life)

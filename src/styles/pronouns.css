@@ -1843,3 +1843,14 @@
     padding-inline: 12px;
   }
 }
+
+.pron-example-speak {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.pron-example-speak .pron-example-de {
+  flex: 1;
+  min-width: 0;
+}

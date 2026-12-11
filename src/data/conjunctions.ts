@@ -4,12 +4,14 @@ import { ADVERBIAL_CONJUNCTIONS } from './conjunctionsAdverbs'
 import { COORDINATING_CONJUNCTIONS } from './conjunctionsCoordination'
 import { DOUBLE_CONJUNCTIONS } from './conjunctionsDouble'
 import { SUBORDINATING_CONJUNCTIONS } from './conjunctionsSubordination'
+import { EXTRA_CONJUNCTIONS } from './conjunctionsExtra'
 
 export const CONJUNCTIONS: Conjunction[] = [
   ...COORDINATING_CONJUNCTIONS,
   ...SUBORDINATING_CONJUNCTIONS,
   ...DOUBLE_CONJUNCTIONS,
   ...ADVERBIAL_CONJUNCTIONS,
+  ...EXTRA_CONJUNCTIONS,
 ]
 
 const byId = new Map(CONJUNCTIONS.map((item) => [item.id, item]))

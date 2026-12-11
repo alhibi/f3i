@@ -20,7 +20,6 @@ import {
 } from './lib/route'
 import { haptic } from './lib/speech'
 import { useSaved } from './lib/storage'
-import type { Verb } from './lib/types'
 import { ArcDial, type TabId } from './components/ArcDial'
 import { AdjectiveDetail } from './screens/AdjectiveDetail'
 import { Adjectives } from './screens/Adjectives'
@@ -118,9 +117,7 @@ export default function App() {
     route.name === 'encyclopediaScenario'
       ? getEncyclopediaScenario(route.scene)
       : undefined
-  const savedVerbs = saved
-    .map((inf) => getVerb(inf))
-    .filter((verb): verb is Verb => Boolean(verb))
+  const savedVerbs = saved.filter((item) => item.kind === 'verb')
   const currentTab = TAB_BY_ROUTE[route.name] ?? null
 
   useEffect(() => {
@@ -285,13 +282,7 @@ export default function App() {
 
         {route.name === 'home' && <Home onOpen={openVerb} />}
 
-        {route.name === 'saved' && (
-          <Saved
-            verbs={savedVerbs}
-            onOpen={openVerb}
-            onToggle={(inf) => toggleSaved(inf)}
-          />
-        )}
+        {route.name === 'saved' && <Saved />}
 
         {route.name === 'sources' && <Sources />}
 
@@ -605,8 +596,8 @@ export default function App() {
           <VerbDetail
             key={found.inf}
             verb={found}
-            saved={saved.includes(found.inf)}
-            onToggleSaved={() => toggleSaved(found.inf)}
+            saved={savedVerbs.some((item) => item.id === found.inf)}
+            onToggleSaved={() => toggleSaved('verb', found.inf)}
             onBack={() => goBack('/')}
           />
         )}

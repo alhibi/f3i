@@ -1,12 +1,39 @@
 import { NOUNS, noun } from '../data/adjectiveNouns'
 import type {
   AdjExample,
+  AdjTheme,
   Adjective,
   AdjectiveDetail,
   BankNoun,
   DegreeBlock,
   GenderBlock,
 } from './adjectiveTypes'
+
+export const THEME_LABEL: Record<AdjTheme, string> = {
+  core: 'أساسية',
+  dimension: 'أبعاد',
+  speed: 'سرعة',
+  evaluation: 'تقييم',
+  weather: 'طقس',
+  money: 'مال',
+  age: 'عمر',
+  taste: 'مذاق',
+  emotion: 'مشاعر',
+  health: 'صحة',
+  strength: 'قوة',
+  sound: 'صوت',
+  light: 'ضوء',
+  clean: 'نظافة',
+  quantity: 'كمية',
+  weight: 'وزن',
+  character: 'طبع',
+  safety: 'سلامة',
+  time: 'وقت',
+  comfort: 'راحة',
+  fame: 'شهرة',
+}
+
+export const THEME_ORDER: AdjTheme[] = Object.keys(THEME_LABEL) as AdjTheme[]
 
 const ARTICLE: Record<BankNoun['gender'], string> = {
   m: 'Der',

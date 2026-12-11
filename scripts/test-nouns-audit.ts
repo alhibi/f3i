@@ -110,6 +110,64 @@ const reference: readonly Reference[] = [
   ['film', 'der', 'Filme', 'Films'],
   ['musik', 'die', null, 'Musik'],
   ['feiertag', 'der', 'Feiertage', 'Feiertags'],
+  // Core A1
+  ['wasser', 'das', 'Wasser', 'Wassers'],
+  ['kaffee', 'der', 'Kaffees', 'Kaffees'],
+  ['essen', 'das', 'Essen', 'Essens'],
+  ['tisch', 'der', 'Tische', 'Tisches'],
+  ['stuhl', 'der', 'Stühle', 'Stuhls'],
+  ['tuer', 'die', 'Türen', 'Tür'],
+  ['fenster', 'das', 'Fenster', 'Fensters'],
+  ['haus', 'das', 'Häuser', 'Hauses'],
+  ['kueche', 'die', 'Küchen', 'Küche'],
+  ['bad', 'das', 'Bäder', 'Bades'],
+  ['auto', 'das', 'Autos', 'Autos'],
+  ['zug', 'der', 'Züge', 'Zuges'],
+  ['bus', 'der', 'Busse', 'Busses'],
+  ['fahrrad', 'das', 'Fahrräder', 'Fahrrads'],
+  ['strasse', 'die', 'Straßen', 'Straße'],
+  ['stadt', 'die', 'Städte', 'Stadt'],
+  ['land', 'das', 'Länder', 'Landes'],
+  ['schule', 'die', 'Schulen', 'Schule'],
+  ['familie', 'die', 'Familien', 'Familie'],
+  ['mutter', 'die', 'Mütter', 'Mutter'],
+  ['vater', 'der', 'Väter', 'Vaters'],
+  ['kind', 'das', 'Kinder', 'Kindes'],
+  ['freund', 'der', 'Freunde', 'Freundes'],
+  ['tag', 'der', 'Tage', 'Tages'],
+  ['woche', 'die', 'Wochen', 'Woche'],
+  ['monat', 'der', 'Monate', 'Monats'],
+  ['jahr', 'das', 'Jahre', 'Jahres'],
+  ['stunde', 'die', 'Stunden', 'Stunde'],
+  ['zeit', 'die', 'Zeiten', 'Zeit'],
+  ['wetter', 'das', 'Wetter', 'Wetters'],
+  // Everyday and body
+  ['buch', 'das', 'Bücher', 'Buches'],
+  ['zeitung', 'die', 'Zeitungen', 'Zeitung'],
+  ['telefon', 'das', 'Telefone', 'Telefons'],
+  ['handy', 'das', 'Handys', 'Handys'],
+  ['computer', 'der', 'Computer', 'Computers'],
+  ['internet', 'das', null, 'Internets'],
+  ['bank', 'die', 'Banken', 'Bank'],
+  ['konto', 'das', 'Konten', 'Kontos'],
+  ['krankenhaus', 'das', 'Krankenhäuser', 'Krankenhauses'],
+  ['medikament', 'das', 'Medikamente', 'Medikaments'],
+  ['gesundheit', 'die', null, 'Gesundheit'],
+  ['koerper', 'der', 'Körper', 'Körpers'],
+  ['kopf', 'der', 'Köpfe', 'Kopfes'],
+  ['hand', 'die', 'Hände', 'Hand'],
+  ['auge', 'das', 'Augen', 'Auges'],
+  ['kleidung', 'die', null, 'Kleidung'],
+  ['reise', 'die', 'Reisen', 'Reise'],
+  ['urlaub', 'der', 'Urlaube', 'Urlaubs'],
+  ['hotel', 'das', 'Hotels', 'Hotels'],
+  ['restaurant', 'das', 'Restaurants', 'Restaurants'],
+  ['versicherung', 'die', 'Versicherungen', 'Versicherung'],
+  ['steuer', 'die', 'Steuern', 'Steuer'],
+  ['herausforderung', 'die', 'Herausforderungen', 'Herausforderung'],
+  ['entwicklung', 'die', 'Entwicklungen', 'Entwicklung'],
+  ['verantwortung', 'die', 'Verantwortungen', 'Verantwortung'],
+  ['zusammenhang', 'der', 'Zusammenhänge', 'Zusammenhangs'],
 ]
 
 const noun = (id: string) => {
@@ -125,7 +183,7 @@ const example = (id: string, kasus: CaseName) => {
 }
 
 // 1. Principal parts: article, nominative plural, genitive singular.
-assert.equal(reference.length, 84, 'expected 84 reference nouns')
+assert.equal(reference.length, 140, 'expected 140 reference nouns')
 assert.deepEqual(
   new Set(reference.map(([id]) => id)),
   new Set(NOUNS.map((item) => item.id)),
@@ -358,10 +416,11 @@ assert.equal(NOUN_MAP_ORDER.length, NOUNS.length, 'map order length')
 assert.equal(new Set(NOUN_MAP_ORDER).size, NOUN_MAP_ORDER.length, 'map order duplicates')
 assert.deepEqual(new Set(NOUN_MAP_ORDER), new Set(NOUNS.map((entry) => entry.id)), 'map order coverage')
 for (const domain of ['everyday', 'work', 'social', 'culture'] as const) {
-  assert.equal(
-    NOUNS.filter((entry) => entry.domain === domain).length,
-    21,
-    `${domain}: 21 entries`,
+  // The core expansion deliberately deepens the everyday field; every domain
+  // keeps at least the original 21 entries and none may disappear.
+  assert.ok(
+    NOUNS.filter((entry) => entry.domain === domain).length >= 21,
+    `${domain}: at least 21 entries`,
   )
 }
 

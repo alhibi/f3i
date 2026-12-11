@@ -51,7 +51,9 @@ test('ue/oe/ae spelling finds the umlaut entries', async ({ page }) => {
   await expect(page.locator('.enc-entry-de').first()).toHaveText('kündigen')
 
   await input.fill('ueber')
-  await expect(page.locator('.enc-entry-de').first()).toContainText('Über')
+  // Any umlaut headword proves the fold; the exact first rank may change as
+  // new über- entries enter the shelf.
+  await expect(page.locator('.enc-entry-de').first()).toHaveText(/über/i)
 
   await input.fill('kaese')
   await expect(page.locator('.enc-entry-de').first()).toHaveText('der Käse')
