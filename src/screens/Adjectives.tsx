@@ -49,6 +49,7 @@ const TIER_TYPE = [
   { de: 22, ar: 10.5 },
   { de: 19, ar: 10.5 },
   { de: 16, ar: 10 },
+  { de: 14, ar: 9 },
 ]
 
 const TIERS = (() => {
@@ -341,7 +342,9 @@ export function Adjectives({ onOpen }: Props) {
                 aria-label="صفات ألمانية مرتّبة بحسب الأهمية"
               >
                 {TIERS.map((tier) => {
-                  const type = TIER_TYPE[tier.index]
+                  // The shelf can grow past the designed tiers; never let a new tier render
+    // with an undefined type and crash the map.
+    const type = TIER_TYPE[tier.index] ?? TIER_TYPE[TIER_TYPE.length - 1]
                   const style = {
                     '--tier-size': `${type.de}px`,
                     '--tier-gloss': `${type.ar}px`,
