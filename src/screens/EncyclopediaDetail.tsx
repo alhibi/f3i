@@ -4,14 +4,18 @@ import {
   REGISTER_META,
   TYPE_META,
 } from '../lib/encyclopedia'
+import { entryBridge } from '../lib/related'
+import { go } from '../lib/route'
 import type { EncyclopediaEntry } from '../lib/encyclopediaTypes'
 import { haptic, useSpeaker } from '../lib/speech'
 import { num } from '../lib/text'
 import {
+  ChevronLeftIcon,
   ChevronRightIcon,
   InfoIcon,
   SpeakerIcon,
 } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 type Props = {
   entry: EncyclopediaEntry
@@ -61,6 +65,7 @@ export function EncyclopediaDetail({ entry, onBack }: Props) {
   const { supported, speaking, speak } = useSpeaker()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const bridge = useMemo(() => entryBridge(entry.id), [entry.id])
   const meta = TYPE_META[entry.type]
   const domains = entry.domains.map((domain) => DOMAIN_META[domain])
 
@@ -102,6 +107,7 @@ export function EncyclopediaDetail({ entry, onBack }: Props) {
             {entry.de}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="encyclopedia" id={entry.id} label={entry.de} />
             {supported && (
               <button
                 type="button"
@@ -146,6 +152,25 @@ export function EncyclopediaDetail({ entry, onBack }: Props) {
           </div>
           <div className="hero-rule" aria-hidden="true" />
         </section>
+
+        {bridge && (
+          <button
+            type="button"
+            className="pron-article-bridge enc-bridge"
+            onClick={() => go(bridge.path)}
+          >
+            <span className="pron-article-bridge-main">
+              <span className="pron-article-bridge-kicker">
+                هذه الكلمة في تبويب {bridge.tabLabel}
+              </span>
+              <span className="pron-article-bridge-title">
+                افتح صفحة {bridge.tabLabel}
+              </span>
+              <span className="pron-article-bridge-copy">{bridge.diff}</span>
+            </span>
+            <ChevronLeftIcon size={15} className="pron-article-bridge-arrow" />
+          </button>
+        )}
 
         {entry.literal && (
           <aside className="enc-literal">

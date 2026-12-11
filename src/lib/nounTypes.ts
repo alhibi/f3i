@@ -90,6 +90,19 @@ export type Noun = {
   mistakes: NounMistake[]
 }
 
+export type PluralPattern =
+  | 'none'
+  | 'same'
+  | 'e'
+  | 'umlaut-e'
+  | 'er'
+  | 'umlaut-er'
+  | 'n'
+  | 'en'
+  | 's'
+  | 'umlaut'
+  | 'irregular'
+
 export type NounCaseRow = {
   kasus: CaseName
   label: string

@@ -143,7 +143,7 @@ for (const prep of PREPOSITIONS) {
   }
 }
 
-assert.equal(ADVERBS.length, 39, 'adverb count')
+assert.equal(ADVERBS.length, 60, 'adverb count')
 assert.deepEqual(
   [...new Set(ADVERBS.map((item) => item.group))].sort(),
   ['cause', 'connective', 'degree', 'frequency', 'manner', 'place', 'pronominal', 'sentence', 'time'],
@@ -215,13 +215,13 @@ for (const adverb of ADVERBS) {
   }
 }
 
-assert.equal(CONJUNCTIONS.length, 46, 'conjunction count')
+assert.equal(CONJUNCTIONS.length, 54, 'conjunction count')
 assert.deepEqual(
   CONJUNCTIONS.reduce<Record<string, number>>((counts, item) => {
     counts[item.kind] = (counts[item.kind] ?? 0) + 1
     return counts
   }, {}),
-  { coordinating: 6, subordinating: 22, double: 7, adverbial: 11 },
+  { coordinating: 7, subordinating: 29, double: 7, adverbial: 11 },
   'conjunction kinds',
 )
 duplicateIds(CONJUNCTIONS, 'conjunctions')

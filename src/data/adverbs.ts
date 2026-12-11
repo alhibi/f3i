@@ -9,6 +9,7 @@ import { ORT_ADVERBIEN } from './adverbsPlace'
 import { PRONOMINAL_ADVERBIEN } from './adverbsPronominal'
 import { SATZ_ADVERBIEN } from './adverbsSentence'
 import { ZEIT_ADVERBIEN } from './adverbsTime'
+import { CORE_ADVERBS } from './adverbsCore'
 
 export const ADVERBS: Adverb[] = [
   ...ZEIT_ADVERBIEN,
@@ -20,6 +21,7 @@ export const ADVERBS: Adverb[] = [
   ...VERKNUEPFUNG_ADVERBIEN,
   ...SATZ_ADVERBIEN,
   ...PRONOMINAL_ADVERBIEN,
+  ...CORE_ADVERBS,
 ]
 
 const byId = new Map(ADVERBS.map((adverb) => [adverb.id, adverb]))

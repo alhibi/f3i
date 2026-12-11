@@ -1,5 +1,5 @@
 import type { Noun } from '../lib/nounTypes'
-import { pluralPhrase } from '../lib/nouns'
+import { PLURAL_PATTERN, pluralPattern, pluralPhrase } from '../lib/nouns'
 import { ChevronLeftIcon } from './Icons'
 
 type Props = {
@@ -32,6 +32,9 @@ export function NounRow({ noun, onOpen }: Props) {
           </span>
         </span>
         <span className="verb-row-meta">
+          <span className="noun-row-pattern">
+            {PLURAL_PATTERN[pluralPattern(noun)].short}
+          </span>
           <span className={`level level--${noun.level.toLowerCase()}`}>
             {noun.level}
           </span>

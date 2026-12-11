@@ -12,6 +12,7 @@ import {
 import { haptic, useSpeaker } from '../lib/speech'
 import { num } from '../lib/text'
 import { ChevronRightIcon, SpeakerIcon } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 type Props = {
   adverb: Adverb
@@ -85,6 +86,7 @@ export function AdverbDetail({ adverb, onBack }: Props) {
             {adverb.lemma}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="adverb" id={adverb.id} label={adverb.lemma} />
             {supported && (
               <button
                 type="button"

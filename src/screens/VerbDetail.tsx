@@ -4,6 +4,8 @@ import { conjugate } from '../lib/grammar'
 import type { Verb } from '../lib/types'
 import { reflexiveImperative, verbLemma } from '../lib/reflexive'
 import { haptic, useSpeaker } from '../lib/speech'
+import { coreBridge, verbPrepositions } from '../lib/related'
+import { go } from '../lib/route'
 import { num } from '../lib/text'
 import {
   BookmarkFilledIcon,
@@ -34,6 +36,8 @@ type Props = {
 
 export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
   const c = useMemo(() => conjugate(verb), [verb])
+  const preps = useMemo(() => verbPrepositions(verb), [verb])
+  const bridge = useMemo(() => coreBridge('verb', verb.inf), [verb.inf])
   const { supported, speaking, speak } = useSpeaker()
   const lemma = verbLemma(verb)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -228,6 +232,46 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             </>
           )}
         </section>
+
+        {preps.length > 0 && (
+          <section
+            className="related-section"
+            aria-label="حروف الجر التي يطلبها الفعل"
+          >
+            <span className="related-kicker">
+              هذا الفعل يطلب هذه الحروف
+            </span>
+            <div className="related-chips">
+              {preps.map((prep) => (
+                <button
+                  key={prep.id}
+                  type="button"
+                  className="related-chip"
+                  onClick={() => go(`/preposition/${prep.id}`)}
+                >
+                  <bdi dir="ltr" lang="de">
+                    {prep.lemma}
+                  </bdi>
+                  <span>{prep.level}</span>
+                </button>
+              ))}
+            </div>
+            <p className="related-copy">
+              الحالة والاختصارات وكل ما يفرضه الحرف في صفحته.
+            </p>
+          </section>
+        )}
+
+        {bridge && (
+          <button
+            type="button"
+            className="guide-link related-bridge"
+            onClick={() => go(bridge.entryPath)}
+          >
+            <SparkIcon size={14} />
+            <span>{bridge.diff}</span>
+          </button>
+        )}
 
         {verb.life && (
           <aside className="life-note">

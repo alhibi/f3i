@@ -715,6 +715,82 @@
   margin-top: 7px;
 }
 
+.saved-group {
+  margin-top: 14px;
+}
+
+.saved-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 5px;
+}
+
+.saved-group-head h2 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.saved-group-head span {
+  font-size: 9.5px;
+  color: var(--faint);
+}
+
+.saved-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+
+.saved-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 2px;
+  text-align: start;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.saved-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saved-row-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.saved-row-meta {
+  flex: none;
+  font-size: 9px;
+  color: var(--faint);
+  letter-spacing: 0.04em;
+}
+
+.saved-row-gloss {
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.saved-hint--foot {
+  margin-top: 22px;
+  line-height: 1.8;
+}
+
 /* The install affordances are noise once the app is already standalone. */
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
   .mast-install,
@@ -760,4 +836,49 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
   cursor: pointer;
+}
+
+/* Second filter row: level, theme, or domain. Keeps 320px usable. */
+.chips--levels {
+  margin-top: 6px;
+}
+
+.chip--level {
+  min-width: 34px;
+  justify-content: center;
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.filter-select-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.filter-select-wrap > span {
+  flex: none;
+  font-size: 9px;
+  color: var(--faint);
+}
+
+.filter-select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 10.5px;
 }

@@ -66,7 +66,7 @@ for (const inf of samples) {
   console.log('imperative'.padEnd(22), c.imperative ? `${c.imperative.du} | ${c.imperative.ihr} | ${c.imperative.sie}` : '—')
 }
 
-if (VERBS.length !== 210) fail(`expected 210 verbs, found ${VERBS.length}`)
+if (VERBS.length !== 240) fail(`expected 240 verbs, found ${VERBS.length}`)
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)
   process.exit(1)

@@ -1,4 +1,9 @@
 import type { ArticleTable } from '../lib/articleTypes'
+import {
+  DECLENSION_STRENGTH,
+  ENDINGS,
+  type DeclensionStrength,
+} from '../data/adjectiveDeclension'
 import { go } from '../lib/route'
 import { DeclensionTable } from '../components/DeclensionTable'
 import {
@@ -60,62 +65,31 @@ const EIN_ENDINGS: ArticleTable = {
   ],
 }
 
-const STRONG_ADJ: ArticleTable = {
-  id: 'guide-strong-adjective',
-  title: 'التصريف القوي: بعد صفر أداة',
-  de: 'Starke Adjektivdeklination',
-  columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
-  note:
-    'يحدث بعد الجمع غير المحدد والمواد والأسماء المجردة: guter Wein، gute Milch، gutes Bier، gute Weine. الصفة وحدها تحمل علامة الجنس والعدد، لأن لا أداة قبلها.',
-  rows: [
-    {
-      label: 'Nominativ',
-      cells: ['-er', '-e', '-es', '-e'],
-      key: true,
-    },
-    { label: 'Akkusativ', cells: ['-en', '-e', '-es', '-e'] },
-    { label: 'Dativ', cells: ['-em', '-er', '-em', '-en'] },
-    { label: 'Genitiv', cells: ['-en', '-er', '-en', '-er'] },
-  ],
+const DECLENSION_IDS: Record<DeclensionStrength, string> = {
+  strong: 'guide-strong-adjective',
+  weak: 'guide-weak-adjective',
+  mixed: 'guide-mixed-adjective',
 }
 
-const WEAK_ADJ: ArticleTable = {
-  id: 'guide-weak-adjective',
-  title: 'التصريف الضعيف: بعد der-word',
-  de: 'Schwache Adjektivdeklination',
-  columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
-  note:
-    'بعد der/die/das وdieser وjeder وalle وwelcher. الأداة تحمل العلامة كاملة، فتكفي الصفة نهايتان فقط: -e و-en. لهذا نقول der gute Wein، وليس der guter Wein.',
-  rows: [
-    {
-      label: 'Nominativ',
-      cells: ['-e', '-e', '-e', '-en'],
-      key: true,
-    },
-    { label: 'Akkusativ', cells: ['-en', '-e', '-e', '-en'] },
-    { label: 'Dativ', cells: ['-en', '-en', '-en', '-en'] },
-    { label: 'Genitiv', cells: ['-en', '-en', '-en', '-en'] },
-  ],
+function endingTable(strength: DeclensionStrength): ArticleTable {
+  const meta = DECLENSION_STRENGTH[strength]
+  return {
+    id: DECLENSION_IDS[strength],
+    title: meta.title,
+    de: meta.de,
+    columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
+    note: meta.rule,
+    rows: ENDINGS[strength].map((cells, index) => ({
+      label: ['Nominativ', 'Akkusativ', 'Dativ', 'Genitiv'][index],
+      cells: cells.map((cell) => `-${cell}`),
+      key: index === 0,
+    })),
+  }
 }
 
-const MIXED_ADJ: ArticleTable = {
-  id: 'guide-mixed-adjective',
-  title: 'التصريف المختلط: بعد ein-word',
-  de: 'Gemischtdeklination',
-  columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
-  note:
-    'بعد ein وkein وmein وكل أدوات الملكية. حيث تكون الأداة ناقصة (Nominativ المذكر والمحايد، Akkusativ المحايد) تأخذ الصفة النهاية القوية. وفي بقية الخانات تأخذ -en الضعيفة.',
-  rows: [
-    {
-      label: 'Nominativ',
-      cells: ['-er', '-e', '-es', '-en'],
-      key: true,
-    },
-    { label: 'Akkusativ', cells: ['-en', '-e', '-es', '-en'] },
-    { label: 'Dativ', cells: ['-en', '-en', '-en', '-en'] },
-    { label: 'Genitiv', cells: ['-en', '-en', '-en', '-en'] },
-  ],
-}
+const STRONG_ADJ = endingTable('strong')
+const WEAK_ADJ = endingTable('weak')
+const MIXED_ADJ = endingTable('mixed')
 
 const SIGNAL: ArticleTable = {
   id: 'guide-signal',

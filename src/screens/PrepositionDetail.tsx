@@ -10,8 +10,11 @@ import {
   senseCountLabel,
 } from '../lib/prepositions'
 import { haptic, useSpeaker } from '../lib/speech'
+import { prepositionVerbs } from '../lib/related'
+import { go } from '../lib/route'
 import { num } from '../lib/text'
 import { ChevronRightIcon, SpeakerIcon } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 const KIND_CLASS: Record<PrepGovernment['kind'], string> = {
   فعل: 'verb',
@@ -29,6 +32,7 @@ export function PrepositionDetail({ prep, onBack }: Props) {
   const { supported, speaking, speak } = useSpeaker()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const verbs = useMemo(() => prepositionVerbs(prep).slice(0, 10), [prep])
 
   const titleSize = useMemo(() => {
     const length = prep.lemma.length
@@ -68,6 +72,7 @@ export function PrepositionDetail({ prep, onBack }: Props) {
             {prep.lemma}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="preposition" id={prep.id} label={prep.lemma} />
             {supported && (
               <button
                 type="button"
@@ -240,6 +245,41 @@ export function PrepositionDetail({ prep, onBack }: Props) {
             ))}
           </ul>
         </section>
+
+        {verbs.length > 0 && (
+          <section className="prep-section" aria-labelledby="prep-verbs">
+            <div className="section-head">
+              <span className="eyebrow" lang="de">
+                Verben
+              </span>
+              <h2 className="section-title" id="prep-verbs">
+                أفعال تطلب هذا الحرف
+              </h2>
+              <p className="section-sub">
+                الحرف لا يأتي وحده: هذه أفعال تحمل «{prep.lemma}» في تعديتها.
+                افتح الفعل لترى تصريفه ومثاليه.
+              </p>
+            </div>
+            <div className="pron-related-list">
+              {verbs.map((verb) => (
+                <button
+                  key={verb.inf}
+                  type="button"
+                  className="pron-related"
+                  onClick={() => go(`/verb/${encodeURIComponent(verb.inf)}`)}
+                >
+                  <span className="pron-related-main">
+                    <span className="pron-related-title" dir="ltr" lang="de">
+                      {verb.inf}
+                    </span>
+                    <span className="pron-related-reason">{verb.ar}</span>
+                  </span>
+                  <ChevronRightIcon size={15} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="prep-section">
           <div className="section-head">

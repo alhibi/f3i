@@ -191,6 +191,11 @@ export const CULTURE_NOUNS: Noun[] = [
         ar: 'متحف ومجموعة معروضة',
         de: 'öffentliche Sammlung mit Ausstellungsräumen',
       },
+      {
+        ar: 'المتحف كمؤسسة تحفظ الأعمال وتنظم المعارض',
+        de: 'Institution, die Sammlungen bewahrt und Ausstellungen organisiert',
+        register: 'formal',
+      },
     ],
     examples: [
       {

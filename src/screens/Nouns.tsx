@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { NOUNS, NOUN_MAP_ORDER, getNoun } from '../data/nouns'
 import { DOMAIN, DOMAINS } from '../lib/nouns'
+import type { Level } from '../lib/types'
 import type { Noun, NounDomain } from '../lib/nounTypes'
 import { haptic } from '../lib/speech'
 import { useInstall } from '../lib/install'
@@ -18,13 +19,26 @@ import { InstallHelp } from '../components/InstallHelp'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
 type Filter = 'all' | NounDomain
+type LevelFilter = 'all' | Level
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
   ...DOMAINS.map((domain) => ({ id: domain, label: DOMAIN[domain].short })),
 ]
 
-const TIER_COUNTS = [6, 10, 16, 20, 20, 12]
+const LEVELS: { id: LevelFilter; label: string }[] = [
+  { id: 'all', label: 'كل المستويات' },
+  { id: 'A1', label: 'A1' },
+  { id: 'A2', label: 'A2' },
+  { id: 'B1', label: 'B1' },
+  { id: 'B2', label: 'B2' },
+]
+
+const TIER_BASE = [6, 10, 16, 20, 20, 12]
+const TIER_COUNTS = [
+  ...TIER_BASE,
+  Math.max(0, NOUNS.length - TIER_BASE.reduce((sum, count) => sum + count, 0)),
+]
 const TIER_TYPE = [
   { de: 36, ar: 12 },
   { de: 29, ar: 11.5 },
@@ -79,9 +93,15 @@ const TOTAL_SENSES = NOUNS.reduce(
   0,
 )
 
-const indexCache: { query: string; filter: Filter; scroll: number } = {
+const indexCache: {
+  query: string
+  filter: Filter
+  level: LevelFilter
+  scroll: number
+} = {
   query: '',
   filter: 'all',
+  level: 'all',
   scroll: 0,
 }
 
@@ -106,6 +126,7 @@ type Props = {
 export function Nouns({ onOpen }: Props) {
   const [query, setQuery] = useState(indexCache.query)
   const [filter, setFilter] = useState<Filter>(indexCache.filter)
+  const [level, setLevel] = useState<LevelFilter>(indexCache.level)
   const [animateTiers] = useState(() => indexCache.scroll === 0)
   const [helpOpen, setHelpOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -124,6 +145,10 @@ export function Nouns({ onOpen }: Props) {
     indexCache.filter = filter
   }, [filter])
 
+  useEffect(() => {
+    indexCache.level = level
+  }, [level])
+
   const isSearching = normalize(query).length > 0
 
   const results = useMemo(
@@ -132,12 +157,16 @@ export function Nouns({ onOpen }: Props) {
   )
 
   const list = useMemo(() => {
-    if (isSearching) return results
-    if (filter === 'all') return []
-    return NOUNS.filter((noun) => noun.domain === filter)
-  }, [isSearching, results, filter])
+    const pool = isSearching ? results : NOUNS
+    if (!isSearching && filter === 'all' && level === 'all') return []
+    return pool.filter(
+      (noun) =>
+        (filter === 'all' || noun.domain === filter) &&
+        (level === 'all' || noun.level === level),
+    )
+  }, [isSearching, results, filter, level])
 
-  const showMap = !isSearching && filter === 'all'
+  const showMap = !isSearching && filter === 'all' && level === 'all'
   const activeDomain = filter === 'all' ? null : filter
 
   const heading = isSearching
@@ -147,11 +176,16 @@ export function Nouns({ onOpen }: Props) {
         sub: searchSummary(results.length, query.trim()),
       }
     : {
-        eyebrow: 'المجال',
-        title: activeDomain ? `أسماء ${DOMAIN[activeDomain].ar}` : 'خريطة الأسماء',
-        sub: activeDomain
-          ? `${nounCount(list.length)} في هذا المجال، مرتّبة بحسب حضورها.`
-          : '',
+        eyebrow: level === 'all' ? 'المجال' : 'المستوى',
+        title: activeDomain
+          ? `أسماء ${DOMAIN[activeDomain].ar}${level === 'all' ? '' : ` · ${level}`}`
+          : level === 'all'
+            ? 'خريطة الأسماء'
+            : `أسماء ${level}`,
+        sub:
+          activeDomain || level !== 'all'
+            ? `${nounCount(list.length)} في هذا التصنيف، مرتّبة بحسب حضورها.`
+            : '',
       }
 
   function revealResults() {
@@ -172,6 +206,13 @@ export function Nouns({ onOpen }: Props) {
   function changeFilter(next: Filter) {
     haptic(5)
     setFilter(next)
+    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeLevel(next: LevelFilter) {
+    haptic(5)
+    setLevel(next)
     setQuery('')
     requestAnimationFrame(revealResults)
   }
@@ -251,6 +292,24 @@ export function Nouns({ onOpen }: Props) {
                 className={`chip${filter === item.id ? ' is-active' : ''}`}
                 aria-pressed={filter === item.id}
                 onClick={() => changeFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="chips chips--levels"
+            role="group"
+            aria-label="تصفية الأسماء حسب المستوى"
+          >
+            {LEVELS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`chip chip--level${level === item.id ? ' is-active' : ''}`}
+                aria-pressed={level === item.id}
+                onClick={() => changeLevel(item.id)}
               >
                 {item.label}
               </button>

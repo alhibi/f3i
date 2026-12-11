@@ -183,10 +183,10 @@ for (const conjunction of CONJUNCTIONS) {
   })
 }
 
-const EXPECTED_TOTAL = 46
+const EXPECTED_TOTAL = 54
 const EXPECTED_KIND_COUNTS: Record<ConjunctionKind, number> = {
-  coordinating: 6,
-  subordinating: 22,
+  coordinating: 7,
+  subordinating: 29,
   double: 7,
   adverbial: 11,
 }

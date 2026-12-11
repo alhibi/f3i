@@ -5,13 +5,16 @@ import {
   exampleCountLabel,
   tableCountLabel,
 } from '../lib/articles'
+import { haptic, useSpeaker } from '../lib/speech'
 import { go } from '../lib/route'
 import { DeclensionTable } from '../components/DeclensionTable'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   LayersIcon,
+  SpeakerIcon,
 } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 type Props = {
   category: ArticleCategory
@@ -21,6 +24,7 @@ type Props = {
 export function ArtikelDetail({ category, onBack }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const { supported, speaking, speak } = useSpeaker()
 
   const titleSize = useMemo(() => {
     const length = category.de.length
@@ -57,7 +61,19 @@ export function ArtikelDetail({ category, onBack }: Props) {
           <span className="appbar-title" aria-hidden={!scrolled}>
             {category.de}
           </span>
-          <div className="appbar-actions" />
+          <div className="appbar-actions">
+            <SaveButton kind="article" id={category.id} label={category.de} />
+            {supported && (
+              <button
+                type="button"
+                className={`icon-btn${speaking ? ' is-speaking' : ''}`}
+                onClick={() => speak(category.de)}
+                aria-label="اسمع الأداة"
+              >
+                <SpeakerIcon size={20} />
+              </button>
+            )}
+          </div>
         </header>
 
         <section className={`verb-hero pron-hero art--${category.id}`}>
@@ -188,9 +204,24 @@ export function ArtikelDetail({ category, onBack }: Props) {
                   <span className="pron-example-index">{index + 1}</span>
                   <span className="pron-example-focus">{example.focus}</span>
                 </div>
-                <p className="pron-example-de" dir="ltr" lang="de">
-                  {example.de}
-                </p>
+                <div className="pron-example-speak">
+                  <p className="pron-example-de" dir="ltr" lang="de">
+                    {example.de}
+                  </p>
+                  {supported && (
+                    <button
+                      type="button"
+                      className="adj-say adj-say--sm"
+                      onClick={() => {
+                        haptic(4)
+                        speak(example.de)
+                      }}
+                      aria-label={`اسمع: ${example.de}`}
+                    >
+                      <SpeakerIcon size={14} />
+                    </button>
+                  )}
+                </div>
                 <p className="pron-example-ar">{example.ar}</p>
               </li>
             ))}

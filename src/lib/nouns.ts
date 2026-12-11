@@ -5,6 +5,7 @@ import type {
   Noun,
   NounCaseRow,
   NounDomain,
+  PluralPattern,
   Register,
 } from './nounTypes'
 
@@ -170,6 +171,52 @@ export function declensionNote(noun: Noun): string {
     return 'المؤنث لا يتغير في المفرد: die Sprache، der Sprache. الجمع المجرور يأخذ ‑n.'
   }
   return 'قياسي: ‑s أو ‑es في المضاف إليه المفرد، و‑n في الجمع المجرور إذا لم ينتهِ الجمع بـ n أو s.'
+}
+
+export const PLURAL_PATTERN: Record<
+  PluralPattern,
+  { ar: string; short: string; de: string }
+> = {
+  none: { ar: 'بلا جمع', short: 'بلا جمع', de: 'kein Plural' },
+  same: { ar: 'بلا تغيير', short: 'بلا تغيير', de: 'Plural = Singular' },
+  e: { ar: '‑e', short: '‑e', de: 'Endung -e' },
+  'umlaut-e': { ar: 'Umlaut + ‑e', short: 'Umlaut‑e', de: 'Umlaut + -e' },
+  er: { ar: '‑er', short: '‑er', de: 'Endung -er' },
+  'umlaut-er': { ar: 'Umlaut + ‑er', short: 'Umlaut‑er', de: 'Umlaut + -er' },
+  n: { ar: '‑n', short: '‑n', de: 'Endung -n' },
+  en: { ar: '‑en', short: '‑en', de: 'Endung -en' },
+  s: { ar: '‑s', short: '‑s', de: 'Endung -s' },
+  umlaut: { ar: 'Umlaut فقط', short: 'Umlaut', de: 'nur Umlaut' },
+  irregular: { ar: 'شاذ', short: 'شاذ', de: 'unregelmäßig' },
+}
+
+const UMLAUTS = ['ä', 'ö', 'ü']
+
+/**
+ * Which plural family a noun belongs to. Learners need this more than the
+ * plural alone: -e and -er and -n are three different memories, and the
+ * Umlaut is a fourth decision that can sit on top of the first three.
+ */
+export function pluralPattern(noun: Noun): PluralPattern {
+  const plural = noun.plural
+  if (!plural) return 'none'
+  if (plural === noun.lemma) return 'same'
+
+  const base = noun.lemma.toLowerCase()
+  const form = plural.toLowerCase()
+  const hasUmlaut =
+    UMLAUTS.some((letter) => form.includes(letter)) &&
+    !UMLAUTS.some((letter) => base.includes(letter))
+
+  if (form.endsWith('en')) return hasUmlaut ? 'irregular' : 'en'
+  if (form.endsWith('n')) return hasUmlaut ? 'irregular' : 'n'
+  if (form.endsWith('s')) return hasUmlaut ? 'irregular' : 's'
+  if (form.endsWith('er')) return hasUmlaut ? 'umlaut-er' : 'er'
+  if (form.endsWith('e')) return hasUmlaut ? 'umlaut-e' : 'e'
+  if (hasUmlaut && form === base.replace(/[aou]/g, (v) => ({ a: 'ä', o: 'ö', u: 'ü' })[v] ?? v)) {
+    return 'umlaut'
+  }
+  return hasUmlaut ? 'umlaut' : 'irregular'
 }
 
 export function countNote(noun: Noun): string {

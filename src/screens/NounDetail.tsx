@@ -19,8 +19,11 @@ import {
   pluralPhrase,
 } from '../lib/nouns'
 import { haptic, useSpeaker } from '../lib/speech'
+import { coreBridge, nounScenarios } from '../lib/related'
+import { go } from '../lib/route'
 import { num } from '../lib/text'
 import { ChevronRightIcon, SpeakerIcon } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 const GENDER_AR: Record<Noun['gender'], string> = {
   m: 'مذكر',
@@ -76,6 +79,8 @@ export function NounDetail({ noun, onBack }: Props) {
   const { supported, speaking, speak } = useSpeaker()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  const scenes = useMemo(() => nounScenarios(noun.domain), [noun.domain])
+  const bridge = useMemo(() => coreBridge('noun', noun.id), [noun.id])
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // Derived, not cleared in an effect: the key only highlights while the
   // speech it belongs to is actually playing.
@@ -124,6 +129,7 @@ export function NounDetail({ noun, onBack }: Props) {
             {noun.article} {noun.lemma}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="noun" id={noun.id} label={`${noun.article} ${noun.lemma}`} />
             {supported && (
               <button
                 type="button"
@@ -239,6 +245,52 @@ export function NounDetail({ noun, onBack }: Props) {
             </div>
           )}
         </section>
+
+        {scenes.length > 0 && (
+          <section className="noun-section" aria-labelledby="noun-scenes">
+            <div className="section-head">
+              <span className="eyebrow" lang="de">
+                Szenen
+              </span>
+              <h2 className="section-title" id="noun-scenes">
+                هذا الاسم في مواقف حقيقية
+              </h2>
+              <p className="section-sub">
+                الكلمة لا تُحفظ وحدها. هذه حوارات كاملة من الحياة نفسها، فيها
+                هذا الاسم أو ما يفرضه مجاله.
+              </p>
+            </div>
+            <div className="pron-related-list">
+              {scenes.map((scene) => (
+                <button
+                  key={scene.id}
+                  type="button"
+                  className="pron-related"
+                  onClick={() =>
+                    go(`/encyclopedia/scene/${encodeURIComponent(scene.id)}`)
+                  }
+                >
+                  <span className="pron-related-main">
+                    <span className="pron-related-title">{scene.title}</span>
+                    <span className="pron-related-reason">{scene.goal}</span>
+                  </span>
+                  <ChevronRightIcon size={15} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {bridge && (
+          <button
+            type="button"
+            className="guide-link related-bridge"
+            onClick={() => go(bridge.entryPath)}
+          >
+            <ChevronRightIcon size={14} />
+            <span>{bridge.diff}</span>
+          </button>
+        )}
 
         <section className="noun-section">
           <div className="section-head">

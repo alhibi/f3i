@@ -4,6 +4,8 @@ import { WORK_NOUNS } from './nounsWork'
 import { SOCIAL_NOUNS } from './nounsSocial'
 import { CULTURE_NOUNS } from './nounsCulture'
 import { EXTRA_NOUNS } from './nounsExtra'
+import { CORE_NOUNS } from './nounsCore'
+import { ADVANCED_NOUNS } from './nounsAdvanced'
 
 /**
  * Eighty-four nouns across four domains. The order inside each domain follows
@@ -11,11 +13,13 @@ import { EXTRA_NOUNS } from './nounsExtra'
  * below so the first tier is the vocabulary every learner needs first.
  */
 export const NOUNS: Noun[] = [
+  ...CORE_NOUNS,
   ...EVERYDAY_NOUNS,
   ...WORK_NOUNS,
   ...SOCIAL_NOUNS,
   ...CULTURE_NOUNS,
   ...EXTRA_NOUNS,
+  ...ADVANCED_NOUNS,
 ]
 
 /**
@@ -23,6 +27,8 @@ export const NOUNS: Noun[] = [
  * well across domains instead of beginning with eighteen home nouns in a row.
  */
 export const NOUN_MAP_ORDER: string[] = [
+  // The first week: the thirty words a beginner actually needs.
+  ...CORE_NOUNS.map((noun) => noun.id),
   // Tier 1 — six words that open every conversation
   'termin',
   'wohnung',
@@ -113,6 +119,7 @@ export const NOUN_MAP_ORDER: string[] = [
   'einfluss',
   'interesse',
   'wissen',
+  ...ADVANCED_NOUNS.map((noun) => noun.id),
 ]
 
 const BY_ID = new Map(NOUNS.map((noun) => [noun.id, noun]))

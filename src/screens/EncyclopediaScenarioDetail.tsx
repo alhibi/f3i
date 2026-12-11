@@ -8,6 +8,7 @@ import {
   InfoIcon,
   SpeakerIcon,
 } from '../components/Icons'
+import { SaveButton } from '../components/SaveButton'
 
 type Props = {
   scenario: EncyclopediaScenario
@@ -55,6 +56,7 @@ export function EncyclopediaScenarioDetail({ scenario, onBack }: Props) {
             {scenario.title}
           </span>
           <div className="appbar-actions">
+            <SaveButton kind="scenario" id={scenario.id} label={scenario.title} />
             {supported && (
               <button
                 type="button"

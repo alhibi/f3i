@@ -289,13 +289,12 @@ for (const entry of VERBS) {
 
 /* ── 9. Documented gaps instead of silent omissions ───────────────────── */
 
-// One entry still has no example template. Seven verbs that reject a
-// person-as-subject example ("ich entstehe ein Problem", "ich betreffe die
-// Kosten") are now covered by fixed-subject frames in exampleFrames.ts, so
-// only werden remains: its K II is its own würde, and a bare predicate after it
-// would be an incomplete clause. The UI falls back to the curated verb.ex
-// sentence rather than inventing a broken one.
-const NO_TEMPLATE = new Set(['werden'])
+// Three entries keep the curated fallback. Werden is its own würde and a bare
+// predicate after it would be incomplete. Gefallen and passieren need a dative
+// or impersonal frame whose Arabic subject would invert the clause, so a
+// generated sentence would teach the wrong role. The UI falls back to verb.ex
+// rather than inventing a broken one.
+const NO_TEMPLATE = new Set(['werden', 'passieren', 'gefallen'])
 for (const inf of NO_TEMPLATE) {
   for (const tenseId of K2) assert.equal(example(inf, tenseId, 0).result, null, `${inf} ${tenseId}`)
 }

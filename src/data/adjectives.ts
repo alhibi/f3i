@@ -1,5 +1,6 @@
 import type { Adjective } from '../lib/adjectiveTypes'
 import { EXTRA_ADJECTIVES } from './adjectivesExtra'
+import { CORE_ADJECTIVES_EXTRA } from './adjectivesCore'
 
 /**
  * Seventy-six adjectives, ordered from the most present in everyday German to the
@@ -1200,6 +1201,7 @@ const CORE_ADJECTIVES: Adjective[] = [
 export const ADJECTIVES: Adjective[] = [
   ...CORE_ADJECTIVES,
   ...EXTRA_ADJECTIVES,
+  ...CORE_ADJECTIVES_EXTRA,
 ]
 
 export function getAdjective(id: string): Adjective | undefined {
