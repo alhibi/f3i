@@ -22,7 +22,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     level: 'B1',
     goal: 'فهم وزن الأمتعة المسموح، ومعرفة تكلفة الوزن الزائد، وإعادة ترتيب الحقيبة قبل تسليمها.',
     situation:
-      'أنت في مطار المغادرة مع حقيبة كبيرة وروبوت ظهر. الموظف يزن الحقيبة ويكتشف أنها أثقل من المسموح، وتريد معرفة الخيارات قبل دفع مبلغ كبير.',
+      'أنت في مطار المغادرة مع حقيبة كبيرة وحقيبة ظهر. الموظف يزن الحقيبة ويكتشف أنها أثقل من المسموح، وتريد معرفة الخيارات قبل دفع مبلغ كبير.',
     register: 'رسمي ومهذب؛ Sie مع موظف شركة الطيران',
     lines: [
       { speaker: 'A', de: 'Guten Tag, ich möchte für den Flug nach Istanbul einchecken.', ar: 'مرحبًا، أريد تسجيل الوصول لرحلة إسطنبول.' },
@@ -181,7 +181,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'B', de: 'Sollen wir über die Autobahn fahren?', ar: 'هل نسلك الطريق السريع؟' },
       { speaker: 'A', de: 'Wie lange dauert es durch die Stadt?', ar: 'كم يستغرق الطريق عبر المدينة؟' },
       { speaker: 'B', de: 'Zwanzig Minuten, mit Verkehr vielleicht dreißig.', ar: 'عشرون دقيقة، ومع الازدحام ربما ثلاثون.' },
-      { speaker: 'A', de: 'Dann nehmen Sie die Stadt. Ich habe es nicht eilig.', ar: 'إذن اسلك المدينة. لست مستعجلًا.' },
+      { speaker: 'A', de: 'Dann fahren Sie durch die Stadt. Ich habe es nicht eilig.', ar: 'إذن اسلك طريق المدينة. لست مستعجلًا.' },
       { speaker: 'B', de: 'Wie Sie möchten.', ar: 'كما تريد.' },
       { speaker: 'A', de: 'Entschuldigung, der Preis erscheint mir hoch. Auf dem Taxameter stand vorhin weniger.', ar: 'عذرًا، السعر يبدو لي مرتفعًا. كان العداد أقل قبل قليل.' },
       { speaker: 'B', de: 'Der Umweg war wegen einer Baustelle. Ich kann Ihnen die Quittung geben.', ar: 'الانحراف كان بسبب ورشة بناء. يمكنني إعطاؤك الإيصال.' },
@@ -192,7 +192,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     ],
     keyPhrases: [
       { de: 'Zum Hauptbahnhof, bitte.', ar: 'إلى المحطة المركزية، من فضلك.', note: 'إلى وجهة محددة، لا «في المدينة».' },
-      { de: 'Nehmen Sie bitte die Stadt.', ar: 'اسلك المدينة، من فضلك.', note: '«nehmen» هنا اختيار الطريق.' },
+      { de: 'Fahren Sie bitte durch die Stadt.', ar: 'اسلك طريق المدينة، من فضلك.', note: '«durch die Stadt» تعني الطريق داخل المدينة لا الطريق السريع.' },
       { de: 'Der Preis erscheint mir hoch.', ar: 'السعر يبدو لي مرتفعًا.', note: 'اعتراض مهذب بلا اتهام مباشر.' },
       { de: 'Bitte eine Quittung mit Datum und Kennzeichen.', ar: 'إيصال بالتاريخ ورقم اللوحة، من فضلك.', note: 'الإيصال يلزم للشكوى أو استرداد المصاريف.' },
       { de: 'Das war ein Umweg.', ar: 'كان ذلك طريقًا أطول.', note: '«Umweg» انحراف مقصود أو اضطرار، والسياق يوضح.' },
@@ -222,7 +222,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'A', de: 'Mit Karte, bitte. Sind die Plätze nebeneinander?', ar: 'بالبطاقة، من فضلك. هل المقعدان متجاوران؟' },
       { speaker: 'B', de: 'Ja, Reihe acht, Plätze zwölf und dreizehn.', ar: 'نعم، الصف الثامن، المقعدان اثنا عشر وثلاثة عشر.' },
       { speaker: 'A', de: 'Wann beginnt der Einlass?', ar: 'متى يبدأ الدخول؟' },
-      { speaker: 'B', de: 'Um 19:30 Uhr, Beginn ist um 20 Uhr. Rucksäcke müssen an der Garderobe bleiben.', ar: 'في السابعة والنصف، والبدء في الثامنة. الحقائب يجب أن تبقى في الأمانة.' },
+      { speaker: 'B', de: 'Um 19:30 Uhr, Beginn ist um 20 Uhr. Rucksäcke müssen an der Garderobe abgegeben werden.', ar: 'في السابعة والنصف، والبدء في الثامنة. يجب تسليم الحقائب في الأمانة.' },
       { speaker: 'A', de: 'Darf man während des Konzerts fotografieren?', ar: 'هل يُسمح بالتصوير أثناء الحفلة؟' },
       { speaker: 'B', de: 'Ohne Blitz ja, aber keine Videos. Das steht auch auf der Karte.', ar: 'بدون فلاش نعم، لكن لا فيديو. هذا مكتوب على التذكرة أيضًا.' },
       { speaker: 'A', de: 'Danke. Gibt es noch Karten für morgen?', ar: 'شكرًا. هل بقيت تذاكر للغد؟' },
@@ -234,7 +234,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { de: 'Sind die Plätze nebeneinander?', ar: 'هل المقعدان متجاوران؟', note: 'اسأل قبل الدفع في القاعات الصغيرة.' },
       { de: 'Wann beginnt der Einlass?', ar: 'متى يبدأ الدخول؟', note: '«Einlass» فتح الأبواب، و«Beginn» بدء العرض.' },
       { de: 'Ist das ausverkauft?', ar: 'هل نُفدت التذاكر؟', note: '«ausverkauft» لا تعني مغلقًا، بل لا تذاكر.' },
-      { de: 'Bleibt der Rucksack an der Garderobe?', ar: 'هل تبقى الحقيبة في الأمانة؟', note: 'كثير من القاعات تمنع الحقائب الكبيرة داخل الصالة.' },
+      { de: 'Muss ich den Rucksack an der Garderobe abgeben?', ar: 'هل يجب تسليم الحقيبة في الأمانة؟', note: 'كثير من القاعات تمنع الحقائب الكبيرة داخل الصالة.' },
     ],
     after: [
       '«Abendkasse» تعني شباك التذاكر في مساء العرض نفسه، وقد تختلف عن «Vorverkauf».',
@@ -333,8 +333,8 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'B', de: 'Ein mittlerer Karton. Der Bote hat es einfach abgegeben.', ar: 'كرتونة متوسطة. المندوب سلّمها ببساطة.' },
       { speaker: 'A', de: 'Ich habe keine Benachrichtigung bekommen. Können Sie sich an die Uhrzeit erinnern?', ar: 'لم أتلقَّ إشعارًا. هل تتذكر الوقت؟' },
       { speaker: 'B', de: 'Gegen 14 Uhr. Es tut mir leid, ich hätte es nicht ohne Unterschrift annehmen sollen.', ar: 'نحو الثانية. آسف، كان عليّ ألا أستلمه بلا توقيع.' },
-      { speaker: 'A', de: 'Danke für die Ehrlichkeit. Ich frage beim Nachbarn unten und beim Zusteller nach.', ar: 'شكرًا على الصدق. سأسأل الجار في الأسفل وعند شركة التوصيل.' },
-      { speaker: 'B', de: 'Ich schreibe Ihnen eine kurze Bestätigung, dass ich es angenommen habe.', ar: 'سأكتب لك تأكيدًا قصيرًا بأنني استلمته.' },
+      { speaker: 'A', de: 'Danke für die Ehrlichkeit. Ich frage beim Nachbarn unten und bei der Zustellfirma nach.', ar: 'شكرًا على الصدق. سأسأل الجار في الأسفل وشركة التوصيل.' },
+      { speaker: 'B', de: 'Ich schreibe dir eine kurze Bestätigung, dass ich es angenommen habe.', ar: 'سأكتب لك تأكيدًا قصيرًا بأنني استلمته.' },
       { speaker: 'A', de: 'Das hilft bei der Nachforschung. Danke.', ar: 'هذا يساعد في البحث. شكرًا.' },
       { speaker: 'B', de: 'Wenn es auftaucht, bringe ich es sofort hoch.', ar: 'إن ظهر سأصعده فورًا.' },
     ],
@@ -403,7 +403,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     lines: [
       { speaker: 'A', de: 'Sind Sie verletzt?', ar: 'هل أنت مصاب؟' },
       { speaker: 'B', de: 'Nein, nur ein Schreck. Mir ist jemand hinten reingefahren.', ar: 'لا، مجرد خوف. شخص اصطدم بي من الخلف.' },
-      { speaker: 'A', de: 'Ich rufe die Polizei. Bei Personenschaden ist das Pflicht, und hier ist die Schuldfrage unklar.', ar: 'سأتصل بالشرطة. عند وجود إصابات فهو واجب، وهنا مسألة الخطأ غير واضحة.' },
+      { speaker: 'A', de: 'Ich rufe die Polizei. Bei Personenschaden wäre das Pflicht; hier ist die Schuldfrage unklar.', ar: 'سأتصل بالشرطة. عند وجود إصابات سيكون ذلك واجبًا؛ وهنا مسألة الخطأ غير واضحة.' },
       { speaker: 'B', de: 'Der andere Fahrer will weiterfahren.', ar: 'السائق الآخر يريد المغادرة.' },
       { speaker: 'A', de: 'Bitte tauschen Sie zuerst Namen, Adresse und Versicherungsnummer aus.', ar: 'تبادلا أولًا الأسماء والعناوين وأرقام التأمين.' },
       { speaker: 'B', de: 'Ich habe die Daten. Und ich fotografiere die Position der Autos.', ar: 'حصلت على البيانات. وسأصوّر موضع السيارتين.' },
@@ -437,7 +437,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     goal: 'إعطاء الموقع ونوع الحالة بوضوح، واتباع تعليمات غرفة الطوارئ، والبقاء على الخط حتى وصول المساعدة.',
     situation:
       'امرأة تسقط على الرصيف أمام مخبز وتبدو شاحبة وتتنفس بصعوبة. تتصل بالرقم 112، وهناك شخص آخر يساعد، وتريد نقل المعلومات بدقة من دون إرباك.',
-    register: 'طويل الحدث ومباشر؛ لا صيغة رسمية معقدة',
+    register: 'مباشر ومتوتر؛ لا صيغة رسمية معقدة',
     lines: [
       { speaker: 'B', de: 'Notruf 112, was ist passiert?', ar: 'الطوارئ 112، ماذا حدث؟' },
       { speaker: 'A', de: 'Eine Frau ist auf der Straße zusammengebrochen. Sie atmet schwer.', ar: 'امرأة سقطت في الشارع. تتنفس بصعوبة.' },
@@ -593,7 +593,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     level: 'B2',
     goal: 'الإبلاغ عن اقتحام بلا إتلاف الأدلة، وتقديم قائمة المسروقات، وفهم خطوات التأمين وتأمين المنزل.',
     situation:
-      'تعود إلى البيت لتجد باب الشرفة مفتوحًا وبعض الأغراض مفقودة. تتصل بالشرطة، ثم تحتاج إلى إبلاغ تأمين المنزل وتأمين المدخل.',
+      'تعود إلى البيت لتجد باب الشرفة مفتوحًا وبعض الأغراض مفقودة. تتصل بالشرطة، ثم تحتاج إلى إبلاغ تأمين المنزل وتأمين الباب.',
     register: 'رسمي ومباشر؛ Sie مع الشرطة وشركة التأمين',
     lines: [
       { speaker: 'A', de: 'Guten Tag, ich möchte einen Einbruch melden.', ar: 'مرحبًا، أريد الإبلاغ عن اقتحام.' },
@@ -619,7 +619,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     ],
     after: [
       'اتصل بـ110 عند وجود اقتحام أو خطر، ولا تنظف أو ترتّب قبل حضور الشرطة إن كان ذلك ممكنًا؛ الآثار قد تكون دليلًا.',
-      'أعدّم لائحة بالقيم والفواتير والصور. تأمين المنزل (Hausratversicherung) قد يطلب إثبات الملكية والقيمة.',
+      'أعِدّ لائحة بالقيم والفواتير والصور. تأمين المنزل (Hausratversicherung) قد يطلب إثبات الملكية والقيمة.',
       'أمّن الباب أو النافذة قبل مغادرة المنزل، واحتفظ بأرقام الشكوى والتأمين في مكان منفصل.',
     ],
   },
@@ -638,13 +638,13 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'B', de: 'Ja, gestern. Wir sollen bis Ende Mai zusagen.', ar: 'نعم، أمس. علينا الرد قبل نهاية مايو.' },
       { speaker: 'A', de: 'Kommst du mit? Die Feier ist im Garten, ab 15 Uhr.', ar: 'هل تأتي معي؟ الحفل في الحديقة من الثالثة بعد الظهر.' },
       { speaker: 'B', de: 'Ich überlege noch. Muss ich etwas Besonderes anziehen?', ar: 'ما زلت أفكر. هل يجب أن أرتدي شيئًا خاصًا؟' },
-      { speaker: 'A', de: 'Im Einladungstext steht «sommerlich elegant».', ar: 'في نص الدعوة مكتوب «أنيق صيفي».' },
+      { speaker: 'A', de: 'Auf der Einladung steht «sommerlich elegant».', ar: 'على الدعوة مكتوب «أنيق صيفي».' },
       { speaker: 'B', de: 'Und was schenken wir? Geld oder etwas für die Wohnung?', ar: 'وماذا نهدي؟ مالًا أم شيئًا للشقة؟' },
       { speaker: 'A', de: 'Sie haben eine Wunschliste. Darauf stehen Geschirr und ein Beitrag für die Flitterwochen.', ar: 'لديهما قائمة رغبات. فيها أوانٍ ومساهمة في شهر العسل.' },
       { speaker: 'B', de: 'Dann geben wir etwas für die Reise. Wie viel ist üblich?', ar: 'إذن نعطي شيئًا للسفر. كم المبلغ المعتاد؟' },
       { speaker: 'A', de: 'Das hängt vom Verhältnis ab. Unter Freunden sind 50 bis 80 Euro üblich, aber es gibt keine Regel.', ar: 'يعتمد على العلاقة. بين الأصدقاء 50 إلى 80 يورو معتادة، لكن لا قاعدة ثابتة.' },
       { speaker: 'B', de: 'Ich frage lieber direkt, was ihnen lieber ist.', ar: 'أفضل أن أسأل مباشرة عما يفضلانه.' },
-      { speaker: 'A', de: 'Gute Idee. Und sag früh zu, damit sie planen können.', ar: 'فكرة جيدة. وأكّد حضورك مبكرًا ليتماكنا من التخطيط.' },
+      { speaker: 'A', de: 'Gute Idee. Und sag früh zu, damit sie planen können.', ar: 'فكرة جيدة. وأكّد حضورك مبكرًا ليتمكنا من التخطيط.' },
       { speaker: 'B', de: 'Mache ich heute Abend. Kann ich jemanden mitbringen?', ar: 'سأفعل ذلك الليلة. هل يمكنني إحضار شخص معي؟' },
       { speaker: 'A', de: 'Steht nicht auf der Karte. Frag nach, bevor du jemanden mitbringst.', ar: 'غير مذكور على البطاقة. اسأل قبل أن تحضر أحدًا.' },
     ],
@@ -723,7 +723,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'A', de: 'Muss ich die Karte entwerten?', ar: 'هل يجب أن أختم التذكرة؟' },
       { speaker: 'B', de: 'Bei Fernverkehr nicht, bei Nahverkehr oft ja. Achten Sie auf den Entwerter am Bahnsteig.', ar: 'في القطارات البعيدة لا، وفي المحلية غالبًا نعم. انتبه لآلة الختم على الرصيف.' },
       { speaker: 'A', de: 'Und wenn ich den Zug verpasse?', ar: 'وإذا فوّت القطار؟' },
-      { speaker: 'B', de: 'Mit Flexpreis können Sie umbuchen. Beim Sparpreis ist der Zug bindend.', ar: 'بالسعر المرن يمكنك إعادة الحجز. بسعر التوفير القطار ملزم.' },
+      { speaker: 'B', de: 'Mit Flexpreis können Sie umbuchen. Beim Sparpreis sind Sie an den Zug gebunden.', ar: 'بالسعر المرن يمكنك إعادة الحجز. بسعر التوفير أنت مرتبط بالقطار المحدد.' },
     ],
     keyPhrases: [
       { de: 'Einfach oder hin und zurück?', ar: 'ذهاب فقط أم ذهاب وعودة؟', note: 'سؤال قياسي في شباك التذاكر والآلة.' },
@@ -761,7 +761,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'C', de: 'Ich gebe 35, danke.', ar: 'أعطي 35، شكرًا.' },
       { speaker: 'B', de: 'Passt. Möchten Sie zwei Belege?', ar: 'يناسب. هل تريدان إيصالين؟' },
       { speaker: 'A', de: 'Ja, bitte. Kann ich mit Karte zahlen?', ar: 'نعم، من فضلك. هل يمكنني الدفع بالبطاقة؟' },
-      { speaker: 'B', de: 'Ab 20 Euro ja. Sonst bar oder per EC-Karte.', ar: 'من 20 يورو نعم. وإلا نقدًا أو ببطاقة EC.' },
+      { speaker: 'B', de: 'Ab 20 Euro mit Kreditkarte. Sonst bar oder per EC-Karte.', ar: 'من 20 يورو بالبطاقة الائتمانية. وإلا نقدًا أو ببطاقة EC.' },
     ],
     keyPhrases: [
       { de: 'Die Rechnung, bitte.', ar: 'الحساب، من فضلك.', note: '«Rechnung» الحساب، و«Beleg» الإيصال الضريبي.' },
@@ -790,10 +790,10 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
     lines: [
       { speaker: 'A', de: 'Guten Tag, ich habe einen Termin um neun Uhr für ein Besuchsvisum.', ar: 'مرحبًا، لديّ موعد في التاسعة لتأشيرة زيارة.' },
       { speaker: 'B', de: 'Ihren Pass und die Terminbestätigung, bitte.', ar: 'جواز السفر وتأكيد الموعد، من فضلك.' },
-      { speaker: 'A', de: 'Hier. Ich beantrage ein Besuchsvisum für meine Mutter.', ar: 'تفضل. أطلب تأشيرة زيارة لوالدتي.' },
+      { speaker: 'A', de: 'Hier. Ich möchte ein Besuchsvisum für meine Mutter beantragen.', ar: 'تفضل. أريد طلب تأشيرة زيارة لوالدتي.' },
       { speaker: 'B', de: 'Haben Sie alle Unterlagen? Einladung, Versicherung, Einkommensnachweis?', ar: 'هل لديك كل الوثائق؟ دعوة، تأمين، إثبات دخل؟' },
       { speaker: 'A', de: 'Ja, hier ist die Verpflichtungserklärung und die Reiseversicherung.', ar: 'نعم، هذا تعهد الاستضافة وتأمين السفر.' },
-      { speaker: 'B', de: 'Die Gebühr beträgt 90 Euro. Sie zahlen bei der Antragstellung.', ar: 'الرسوم 90 يورو. تدفع عند تقديم الطلب.' },
+      { speaker: 'B', de: 'Die Gebühr beträgt 90 Euro. Ihre Mutter zahlt bei der Antragstellung.', ar: 'الرسوم 90 يورو. تدفع والدتك عند تقديم الطلب.' },
       { speaker: 'A', de: 'Muss meine Mutter persönlich kommen?', ar: 'هل يجب أن تأتي والدتي شخصيًا؟' },
       { speaker: 'B', de: 'Ja, zur Abgabe der Fingerabdrücke und für das Gespräch.', ar: 'نعم، لتقديم البصمات وللمقابلة.' },
       { speaker: 'A', de: 'Wie lange muss ich auf die Entscheidung warten?', ar: 'كم يجب أن أنتظر القرار؟' },
@@ -841,7 +841,7 @@ export const EXTRA2_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'A', de: 'Was kostet der Führerschein ungefähr?', ar: 'كم تكلف رخصة القيادة تقريبًا؟' },
       { speaker: 'B', de: 'Regional verschieden, oft zwischen 2.000 und 3.000 Euro. Wir geben Ihnen eine genaue Übersicht.', ar: 'تختلف حسب المنطقة، غالبًا بين 2000 و3000 يورو. سنعطيك تفصيلًا دقيقًا.' },
       { speaker: 'A', de: 'Kann ich die Theorie auf Arabisch machen?', ar: 'هل يمكنني أداء النظري بالعربية؟' },
-      { speaker: 'B', de: 'In einigen Bundesländern ja. Wir prüfen, welche Sprachen der TÜV hier anbietet.', ar: 'في بعض الولايات نعم. سنتحقق من اللغات التي يوفرها TÜV هنا.' },
+      { speaker: 'B', de: 'Das hängt vom Prüfzentrum ab. Wir prüfen, welche Sprachen der TÜV hier anbietet.', ar: 'يعتمد ذلك على مركز الاختبار. سنتحقق من اللغات التي يوفرها TÜV هنا.' },
     ],
     keyPhrases: [
       { de: 'Ich möchte mich für die Fahrschule anmelden.', ar: 'أريد التسجيل في مدرسة القيادة.', note: '«Fahrschule» مدرسة تعليم القيادة.' },
