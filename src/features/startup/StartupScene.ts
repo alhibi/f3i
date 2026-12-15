@@ -44,7 +44,9 @@ import {
   arrivalLift,
   buildConvergenceCurve,
   buildPathTable,
+  flightAttitude,
   flightEnd,
+  mergeAttitude,
   sampleArrival,
   sampleFlight,
   sampleLeap,
@@ -57,6 +59,13 @@ import {
   type ViewFrame,
 } from './choreography'
 import {
+  ATTITUDE,
+  CAMERA_BASE_DISTANCE,
+  sampleCamera,
+  type Attitude,
+  type CameraSample,
+} from './direction'
+import {
   BEAT_MS,
   INTRO_DURATION_MS,
   createIntroState,
@@ -65,7 +74,6 @@ import {
   type IntroState,
 } from './StartupTimeline'
 
-const CAMERA_Z = 6.4
 const DEG = Math.PI / 180
 const TAU = Math.PI * 2
 const GLOW_LAYER = 1
@@ -135,6 +143,8 @@ type GlyphRig = {
   shadowWidth: number
   /** Normalised flight speed, used for the light velocity stretch. */
   flightEnergy: number
+  /** Rule-driven attitude applied on top of the home pose, radians. */
+  attitude: { pitch: number; yaw: number; roll: number }
   visible: boolean
 }
 
@@ -339,7 +349,22 @@ export class StartupScene {
     takeoff: 0,
     land: 0,
     active: false,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
   }
+  private readonly scratchAttitude: Attitude = { pitch: 0, yaw: 0, roll: 0 }
+  private readonly scratchCamera: CameraSample = {
+    position: new Vector3(),
+    target: new Vector3(),
+    roll: 0,
+    distance: 0,
+    azimuth: 0,
+    elevation: 0,
+    track: 0,
+    shot: 'establish',
+  }
+  private readonly scratchCentroid = new Vector3()
   private readonly scratchFlight: FlightSample = {
     position: new Vector3(),
     velocity: new Vector3(),
@@ -413,7 +438,7 @@ export class StartupScene {
     }
 
     this.camera = new PerspectiveCamera(33, 1, 0.1, 60)
-    this.camera.position.set(0, 0, CAMERA_Z)
+    this.camera.position.set(0, 0, CAMERA_BASE_DISTANCE)
     // View geometry only: the materials and render targets do not exist yet.
     this.updateView()
 
@@ -590,7 +615,7 @@ export class StartupScene {
     this.camera.fov = aspect < 0.92 ? 34 : 32
     this.camera.updateProjectionMatrix()
 
-    const halfHeight = Math.tan((this.camera.fov * DEG) / 2) * CAMERA_Z
+    const halfHeight = Math.tan((this.camera.fov * DEG) / 2) * CAMERA_BASE_DISTANCE
     const halfWidth = halfHeight * aspect
     this.view.halfWidth = halfWidth
     this.view.halfHeight = halfHeight
@@ -634,7 +659,7 @@ export class StartupScene {
     this.floorY = this.frameOrigin.y - (wordmarkHeight * this.emWorld) / 2 - 0.012
     this.restLift = (wordmarkHeight * this.emWorld) / 2 + 0.012
 
-    this.camera.position.set(0, 0, CAMERA_Z)
+    this.camera.position.set(0, 0, CAMERA_BASE_DISTANCE)
     this.camera.lookAt(0, 0, 0)
     this.camera.updateMatrixWorld()
     this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert()
@@ -716,6 +741,7 @@ export class StartupScene {
         tangent: new Vector3(),
         shadowWidth: Math.max(0.011, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95),
         flightEnergy: 0,
+        attitude: { pitch: 0, yaw: 0, roll: 0 },
         visible: true,
       }
       const events: RippleEvent[] = [
@@ -1075,7 +1101,9 @@ export class StartupScene {
         continue
       }
 
-      let orientationBlend = 0
+      let pitch = 0
+      let yaw = 0
+      let roll = 0
       let squashX = 1
       let squashY = 1
       let scaleFactor = 1
@@ -1119,20 +1147,13 @@ export class StartupScene {
         // Keep the glyph's resting size: it reads as a solid piece of type.
         scaleFactor = 1
 
-        // Arrival leans into the sheet; leaps bank lightly with their velocity.
-        const arrivalRoll = side * (0.06 * fall + 0.022 * arrival.bounce)
-        const fallPitch = -0.035 * fall + 0.024 * fallBow
-        const roll = arrivalRoll + clamp(-rig.tangent.x * 0.2, -0.14, 0.14)
-        const pitch = fallPitch + clamp(-rig.tangent.y * 0.16, -0.1, 0.1)
-        const yaw =
-          -side * 0.02 * fall + clamp(Math.atan2(rig.tangent.x, 2.2) * 0.2, -0.1, 0.1)
-        orientationBlend = clamp(
-          fall + 0.3 * arrival.bounce + leap.arc + 0.5 * impulse,
-          0,
-          1,
-        )
-        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
-        this.scratchQuaternion.setFromEuler(this.scratchEuler)
+        // Arrival tilts inward as it falls and settles with a small rebound.
+        // The leaps bring their own anticipation, airborne and landing pose.
+        const arrivalRoll = side * (0.06 * fall + 0.024 * arrival.bounce)
+        const arrivalPitch = -0.05 * fall + 0.03 * fallBow
+        roll = arrivalRoll + leap.roll
+        pitch = arrivalPitch + leap.pitch
+        yaw = -side * 0.025 * fall + leap.yaw
 
         // The cut dot of the i trails its stem: it floats a beat behind the
         // arrival contact, peaks after the stem on every hop, and lifts a
@@ -1161,25 +1182,21 @@ export class StartupScene {
           rig.tangent.set(0, 0, 1)
         }
 
-        const vx = sample.velocity.x
-        const vy = sample.velocity.y
-        const horizontalSq = vx * vx + vy * vy
-        const turnRate =
-          (vx * sample.acceleration.y - vy * sample.acceleration.x) /
-          (horizontalSq + 0.5 * stage * stage)
-        const envelope =
-          smooth(Math.min(1, sample.u / 0.14)) * (1 - smooth((sample.u - 0.88) / 0.12))
-        const speedScale = sample.speed + 2.2 * stage
-        const roll = clamp(turnRate * 0.075, -0.58, 0.58) * envelope
-        const pitch = clamp((vy / speedScale) * 0.36, -0.26, 0.26) * envelope
-        const yaw = clamp((vx / speedScale) * 0.34, -0.22, 0.22) * envelope
-        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
-        this.scratchQuaternion.setFromEuler(this.scratchEuler)
-        orientationBlend = envelope
+        // Flight attitude: one harmonic of the loop phase for each axis, fitted
+        // to the real loop velocity and eased and clamped in direction.ts.
+        flightAttitude(key, flight, this.scratchAttitude)
+        roll = this.scratchAttitude.roll
+        pitch = this.scratchAttitude.pitch
+        yaw = this.scratchAttitude.yaw
 
-        // The last leap's landing squash carries into the take-off so the
-        // hand-over from paper to flight has no pop.
+        // The last leap's landing carry (squash and nose-down settle) bridges
+        // the hand-over from paper to flight so there is no pop.
+        const envelope =
+          smooth(Math.min(1, sample.u / ATTITUDE.flight.fadeIn)) *
+          (1 - smooth((sample.u - ATTITUDE.flight.fadeOutStart) / ATTITUDE.flight.fadeOut))
+        const vy = sample.velocity.y
         const carry = Math.exp(-Math.pow((timeMs - BEAT_MS.flight) / 24, 2))
+        pitch += ATTITUDE.leap.landPitch * carry
         squashY = 1 - 0.06 * carry
         squashX = 1 + 0.04 * carry
         scaleFactor = 1
@@ -1203,13 +1220,11 @@ export class StartupScene {
         // tight kernel of light instead of piling up at full size.
         scaleFactor = 1 - 0.14 * smooth(converge)
 
-        const lean = smooth(converge / 0.6)
-        const yaw = clamp(Math.atan2(rig.tangent.x, 1.6) * 0.06 * lean, -0.04, 0.04)
-        const pitch = clamp(Math.atan2(-rig.tangent.y, 1.6) * 0.06 * lean, -0.045, 0.045)
-        const roll = clamp(-rig.tangent.x * 0.05 * lean, -0.04, 0.04)
-        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
-        this.scratchQuaternion.setFromEuler(this.scratchEuler)
-        orientationBlend = lean * 0.6
+        // Each letter leans into its convergence path and folds inward.
+        mergeAttitude(rig.tangent, converge, this.scratchAttitude)
+        pitch = this.scratchAttitude.pitch
+        yaw = this.scratchAttitude.yaw
+        roll = this.scratchAttitude.roll
         // The cut dot falls back into the stem just before the body turns to light.
         dotLift = 0.05 * inhale + 0.06 * launch * (1 - smooth(morph / 0.55))
         this.scratchPosition.z += 0.02 * inhale - 0.02 * smooth(converge)
@@ -1219,11 +1234,15 @@ export class StartupScene {
       rig.glow.position.copy(this.scratchPosition)
       this.glyphPositions[i].copy(this.scratchPosition)
 
-      rig.mesh.quaternion.copy(rig.homeQuaternion)
-      if (orientationBlend > 0.0001) {
-        rig.mesh.quaternion.slerp(this.scratchQuaternion, clamp(orientationBlend, 0, 1))
-      }
+      // Home is the base pose; every rule-driven attitude is composed on top
+      // of it, so there is never a blend pop between phases.
+      this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
+      this.scratchQuaternion.setFromEuler(this.scratchEuler)
+      rig.mesh.quaternion.copy(rig.homeQuaternion).multiply(this.scratchQuaternion)
       rig.glow.quaternion.copy(rig.mesh.quaternion)
+      rig.attitude.pitch = pitch
+      rig.attitude.yaw = yaw
+      rig.attitude.roll = roll
 
       const scale = unit * scaleFactor * (1 + breathing * 0.02)
       rig.mesh.scale.setScalar(scale)
@@ -1235,25 +1254,18 @@ export class StartupScene {
       rig.uniforms.uDotLift.value = dotLift
     }
 
-    // ── 2. Camera: steady paper, a gentle follow through the bird play ──────
-    const flightEnvelope =
-      smooth((timeMs - BEAT_MS.flight + 140) / 460) *
-      (1 - smooth((timeMs - BEAT_MS.gather - 30) / 190))
-    const kick = state.cameraKick
-    const centroidX =
-      (this.glyphPositions[0].x + this.glyphPositions[1].x + this.glyphPositions[2].x) / 3
-    const centroidY =
-      (this.glyphPositions[0].y + this.glyphPositions[1].y + this.glyphPositions[2].y) / 3
-    const camX = (centroidX - this.frameOrigin.x) * 0.045 * flightEnvelope
-    const camY = (centroidY - this.frameOrigin.y) * 0.035 * flightEnvelope
+    // ── 2. Camera: the keyed shot track in direction.ts ─────────────────────
+    this.scratchCentroid
+      .copy(this.glyphPositions[0])
+      .add(this.glyphPositions[1])
+      .add(this.glyphPositions[2])
+      .multiplyScalar(1 / 3)
+    sampleCamera(timeMs, this.view, this.scratchCentroid, this.scratchCamera)
 
-    this.camera.position.set(
-      camX,
-      camY,
-      CAMERA_Z - 0.1 * flightEnvelope + 0.08 * kick,
-    )
-    this.camera.lookAt(0, 0, 0)
-    this.camera.rotateZ(kick * 0.004)
+    this.camera.position.copy(this.scratchCamera.position)
+    this.camera.up.set(0, 1, 0)
+    this.camera.lookAt(this.scratchCamera.target)
+    if (this.scratchCamera.roll !== 0) this.camera.rotateZ(this.scratchCamera.roll)
     this.camera.updateMatrixWorld()
     this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert()
 
@@ -1367,20 +1379,23 @@ export class StartupScene {
         continue
       }
       const glyph = this.glyphPositions[i]
-      this.scratchProjection.set(glyph.x, this.floorY, 0).project(this.camera)
-      const su = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
-      const sv = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
       const reveal = clamp((rig.uniforms.uReveal.value as number) * 1.6, 0, 1)
       // Height above the resting line, in stage units: 0 on the paper and
-      // ~0.55 at the top of a flight loop. The shadow softens with altitude.
+      // ~0.55 at the top of a flight loop.
       const height = smooth(
         clamp((glyph.y - this.floorY - this.restLift) / (this.view.stage * 0.62), 0, 1),
       )
+      // A light from upper-left casts the shadow a little to the right as the
+      // letter lifts; higher letters get a wider, softer, lighter shadow.
+      const shadowX = glyph.x + height * this.view.stage * 0.1
+      this.scratchProjection.set(shadowX, this.floorY, 0).project(this.camera)
+      const su = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
+      const sv = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
       shadow.set(
         su,
         sv,
-        rig.shadowWidth * (1 - 0.32 * height),
-        (1 - state.stage) * reveal * (0.2 - 0.13 * height),
+        rig.shadowWidth * (1 + 0.35 * height),
+        (1 - state.stage) * reveal * (0.2 - 0.145 * height),
       )
 
       // The newest contact writes its ripple; older ones have already faded.
@@ -1610,7 +1625,18 @@ export class StartupScene {
       view: { ...this.view, origin: this.view.origin.toArray() },
       frameOrigin: this.frameOrigin.toArray(),
       portalUv: this.portalUv.toArray(),
-      camera: { z: this.camera.position.z, fov: this.camera.fov, aspect: this.camera.aspect },
+      camera: {
+        position: this.camera.position.toArray(),
+        target: this.scratchCamera.target.toArray(),
+        roll: this.scratchCamera.roll,
+        distance: this.scratchCamera.distance,
+        azimuth: this.scratchCamera.azimuth,
+        elevation: this.scratchCamera.elevation,
+        shot: this.scratchCamera.shot,
+        track: this.scratchCamera.track,
+        fov: this.camera.fov,
+        aspect: this.camera.aspect,
+      },
       composite: {
         portal: this.compositeMaterial.uniforms.uPortal.value.toArray(),
         impact: this.compositeMaterial.uniforms.uImpact.value.toArray(),
@@ -1633,6 +1659,7 @@ export class StartupScene {
           morph: rig.uniforms.uMorph.value,
         },
         rotation: [rig.mesh.rotation.x, rig.mesh.rotation.y, rig.mesh.rotation.z] as const,
+        attitude: { ...rig.attitude },
       })),
     }
   }

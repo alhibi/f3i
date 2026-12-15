@@ -1,7 +1,9 @@
 import { QuadraticBezierCurve3, Vector3 } from 'three'
+import { ATTITUDE, type Attitude } from './direction'
 import type { GlyphKey } from './glyphGeometry'
 
 const TAU = Math.PI * 2
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 const smooth = (value: number) => {
   const t = clamp01(value)
@@ -154,6 +156,10 @@ export type LeapSample = {
   land: number
   /** True while a hop is in the air. */
   active: boolean
+  /** Attitude for this instant, from the rules in direction.ts. */
+  roll: number
+  pitch: number
+  yaw: number
 }
 
 /**
@@ -172,21 +178,35 @@ export function sampleLeap(
 ): LeapSample {
   const hops = LEAP_HOPS[key]
   const S = frame.stage
+  const rules = ATTITUDE.leap
   let landingDx = 0
   let landingDz = 0
+  let roll = 0
+  let pitch = 0
   out.active = false
   out.phase = 0
   out.arc = 0
   out.takeoff = 0
   out.land = 0
   out.tangent.set(0, 0, 1)
+  out.roll = 0
+  out.pitch = 0
+  out.yaw = 0
 
   for (let index = 0; index < hops.length; index += 1) {
     const hop = hops[index]
-    const takeoff = Math.exp(-Math.pow((localMs - hop.start) / 22, 2))
-    const land = Math.exp(-Math.pow((localMs - hop.end) / 20, 2))
+    const hopLength = Math.hypot(hop.dx, hop.dz)
+    const dirX = hopLength > 1e-6 ? hop.dx / hopLength : 0
+    // How much of the hop is horizontal travel: a vertical hop stays level.
+    const share = hopLength > 1e-6 ? hopLength / Math.hypot(hopLength, hop.lift) : 0
+    const takeoff = Math.exp(-Math.pow((localMs - hop.start) / rules.sigmaTakeoffMs, 2))
+    const land = Math.exp(-Math.pow((localMs - hop.end) / rules.sigmaLandMs, 2))
     if (takeoff > out.takeoff) out.takeoff = takeoff
     if (land > out.land) out.land = land
+    // Anticipation: lean against the jump before take-off. Follow-through:
+    // the settle after each landing keeps a small nose-down, banked pose.
+    roll += (dirX * rules.anticipation * takeoff - dirX * rules.landBank * land)
+    pitch += rules.anticipationPitch * takeoff + rules.landPitch * land
     if (localMs >= hop.end) {
       landingDx = hop.dx
       landingDz = hop.dz
@@ -216,13 +236,31 @@ export function sampleLeap(
       ((toZ - fromZ) * horizontalSlope + 0.06 * S * Math.PI * Math.cos(Math.PI * flight)) / seconds
     const length = Math.hypot(vx, vy, vz)
     if (length > 1e-6) out.tangent.set(vx / length, vy / length, vz / length)
+    // Action: bank and yaw follow the hop's horizontal direction, peaking over
+    // the apex (sin of the arc); pitch nods over the arc with cos, nose-up on
+    // the climb and nose-down on the fall. The rise envelope eases in after
+    // lift-off and back to level before contact, where the landing settle
+    // takes over, so the hand-over never pops.
+    const rise =
+      smooth(flight / rules.liftIn) *
+      (1 - smooth((flight - rules.landOutStart) / (1 - rules.landOutStart)))
+    const bank = clamp(-dirX * share * rules.bankGain, -rules.bank, rules.bank) * arc * rise
+    const nod =
+      clamp(-Math.cos(Math.PI * flight) * rules.pitchGain, -rules.pitch, rules.pitch) * rise
+    roll += bank
+    pitch += nod
     out.phase = flight
     out.arc = arc
     out.active = true
+    out.roll = clamp(roll, -rules.bank, rules.bank)
+    out.pitch = clamp(pitch, -rules.pitch, rules.pitch)
+    out.yaw = clamp(dirX * share * rules.yawGain, -rules.yaw, rules.yaw) * arc * rise
     return out
   }
 
   out.position.set(home.x + landingDx * S, home.y, home.z + landingDz * S)
+  out.roll = clamp(roll, -rules.bank, rules.bank)
+  out.pitch = clamp(pitch, -rules.pitch, rules.pitch)
   return out
 }
 
@@ -381,6 +419,47 @@ export function sampleFlight(
 /** The point where the flight hands the glyph over to the convergence curve. */
 export function flightEnd(key: GlyphKey, home: Vector3, frame: ViewFrame, out: Vector3): Vector3 {
   return flightPosition(key, 1, home, frame, out)
+}
+
+// ── Flight attitude ──────────────────────────────────────────────────────────
+
+/**
+ * Bird-play attitude: one clean first harmonic of the loop phase θ, where
+ * θ advances two full circuits over the flight. The coefficients in
+ * `ATTITUDE.flight` are fitted to the real velocity-driven pose (turn rate →
+ * bank, climb → pitch, horizontal travel → yaw), so the rotation is tied to
+ * the loop's true geometry but has no spikes from its tight bends. Each glyph
+ * inherits the same law shifted by its own phase, and the envelope eases every
+ * axis to zero at take-off and at the final hover, so the hand-overs to the
+ * leaps and to the merge are exact.
+ */
+export function flightAttitude(key: GlyphKey, progress: number, out: Attitude): Attitude {
+  const rules = ATTITUDE.flight
+  const u = flightProgress(key, clamp01(progress))
+  const phase = FLIGHT_PHASE[key] + TAU * FLIGHT_TURNS * flightTempo(u)
+  const sine = Math.sin(phase)
+  const cosine = Math.cos(phase)
+  const envelope =
+    smooth(u / rules.fadeIn) * (1 - smooth((u - rules.fadeOutStart) / rules.fadeOut))
+  out.roll = clamp(rules.bankSin * sine + rules.bankCos * cosine, -rules.bank, rules.bank) * envelope
+  out.pitch =
+    clamp(rules.pitchSin * sine + rules.pitchCos * cosine, -rules.pitch, rules.pitch) * envelope
+  out.yaw = clamp(rules.yawSin * sine + rules.yawCos * cosine, -rules.yaw, rules.yaw) * envelope
+  return out
+}
+
+/**
+ * Merge attitude: each letter leans into its convergence path and folds
+ * inward, reaching the full pose near the centre. At converge 0 the attitude
+ * is exactly zero, matching the end of the hover.
+ */
+export function mergeAttitude(tangent: Vector3, converge: number, out: Attitude): Attitude {
+  const rules = ATTITUDE.merge
+  const lean = smooth(converge / 0.6)
+  out.yaw = clamp(Math.atan2(tangent.x, 1.6) * 0.18 * lean, -rules.yaw, rules.yaw)
+  out.pitch = clamp(Math.atan2(-tangent.y, 1.6) * 0.2 * lean, -rules.pitch, rules.pitch)
+  out.roll = clamp(-tangent.x * 0.16 * lean, -rules.bank, rules.bank)
+  return out
 }
 
 // ── Convergence ─────────────────────────────────────────────────────────────
