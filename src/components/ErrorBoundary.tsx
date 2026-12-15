@@ -22,6 +22,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('f3i: unhandled render error', error, info.componentStack)
+    // If the failure happened while the intro or its lazy chunk was loading,
+    // release the paper prelude so the recovery screen is visible.
+    const root = document.documentElement
+    root.classList.remove('intro-pending', 'intro-active')
+    root.classList.add('intro-seen')
+    document.getElementById('root')?.removeAttribute('inert')
   }
 
   private retry = () => {

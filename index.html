@@ -54,6 +54,27 @@
       body {
         margin: 0;
       }
+      /* Paper prelude: shown from the first paint until the WebGL scene takes
+         over, so the lazy intro chunk never exposes the app underneath. */
+      html.intro-pending:not(.intro-active) body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 115;
+        pointer-events: none;
+        background-color: #f3ede2;
+        background-image:
+          radial-gradient(circle at 50% 50%, rgba(164, 127, 69, 0.11), rgba(164, 127, 69, 0) 46%),
+          radial-gradient(circle at 50% 18%, rgba(255, 250, 240, 0.22), rgba(255, 250, 240, 0) 58%),
+          radial-gradient(circle, rgba(164, 127, 69, 0.16) 0 1.1px, rgba(164, 127, 69, 0) 2.3px);
+        background-size: auto, auto, calc(100vh / 24) calc(100vh / 24);
+        background-size: auto, auto, calc(100dvh / 24) calc(100dvh / 24);
+        background-position: center, center, calc(50% + 100vh / 48) calc(50% + 100vh / 48);
+        background-position: center, center, calc(50% + 100dvh / 48) calc(50% + 100dvh / 48);
+      }
+      html.intro-pending:not(.intro-active) #root {
+        visibility: hidden;
+      }
     </style>
     <script>
       // The intro lives on warm paper, so the document and the browser chrome
@@ -92,6 +113,17 @@
           if (play) {
             document.documentElement.classList.add('intro-pending')
             if (meta) meta.setAttribute('content', IVORY)
+            // Safety net: if the lazy intro chunk cannot load, never leave the
+            // app hidden behind the paper prelude.
+            window.setTimeout(function () {
+              var root = document.documentElement
+              if (root.classList.contains('intro-pending') && !root.classList.contains('intro-active')) {
+                root.classList.remove('intro-pending')
+                root.classList.add('intro-seen')
+                var app = document.getElementById('root')
+                if (app) app.removeAttribute('inert')
+              }
+            }, 5000)
           } else {
             document.documentElement.classList.add('intro-seen')
             if (meta) meta.setAttribute('content', IVORY)

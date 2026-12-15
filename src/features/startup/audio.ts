@@ -1,5 +1,5 @@
 /**
- * A tiny, synthesised impact for the collision at 3900 ms. No asset, no
+ * A tiny, synthesised impact for the collision at 3520 ms. No asset, no
  * network — a wooden body, a paper crackle and a quiet copper ring.
  *
  * Browsers only allow audio after a user gesture, so the context is armed

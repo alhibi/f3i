@@ -17,7 +17,7 @@
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. It opens with a 5.4-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. It opens with a 4.8-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -40,22 +40,23 @@
 | **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والبحث بالتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`) |
 | **التخزين** | محفوظات محلية لعشرة أنواع: الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط والموسوعة والمواقف، مع ترحيل محفوظات الأفعال القديمة |
 | **الإنترنت** | PWA مع precache كامل؛ تثبيت من Chrome واختصارات للتبويبات، وتعمل دون إنترنت، وتعيد التحميل تلقائياً عند تفعيل تحديث جديد |
-| **المقدمة** | مشهد مرح على ورقة دافئة 5.4 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
+| **المقدمة** | مشهد مرح على ورقة دافئة 4.8 ثانية بـ WebGL2 وGSAP، ثم ينفتح على الواجهة نفسها |
 
 ## المقدمة
 
-تفتح الصفحة الرئيسية على مشهد عنوان حقيقي بالزمن الحقيقي، لا فيديو ولا صورة متحركة: حروف `f3i` بحبر داكن على ورقة كريمية، تهبط حرفًا بعد حرف، تقفز في ممراتها، ثم تتجمع وتتحول إلى طاقة لحظة الاصطدام، فتتفتح فتحة عضوية على الواجهة الفعلية (DOM حقيقي) وتنسحب الطبقة ثلاثية الأبعاد.
+تفتح الصفحة الرئيسية على مشهد عنوان حقيقي بالزمن الحقيقي، لا فيديو ولا صورة متحركة: حروف `f3i` بحبر داكن على ورقة كريمية، تهبط حرفًا بعد حرف، تقفز في ممراتها، ثم تتجمع وتتحول إلى ضوء لحظة الاصطدام، فتتفتح فتحة عضوية على الواجهة الفعلية (DOM حقيقي) وتنسحب الطبقة ثلاثية الأبعاد.
 
 | الزمن | الحركة |
 |---|---|
-| 0 – 1500ms | الهبوط: الحروف تهبط على الورق واحدًا بعد الآخر، بضغط وارتداد، وتستقر ككلمة |
-| 1500 – 2100ms | النطّ: قفزة قصيرة في المكان، بحافة نحاسية دافئة وظلال ورقية |
-| 2100 – 3500ms | الحجلة: ثلاث قفزات في ممرات لا تتقاطع، لكل حرف إيقاعه وارتفاعه |
-| 3500 – 3900ms | التجمع: الورق يخفت، والحروف تقترب ثم تتحول إلى طاقة قبل الاصطدام |
-| 3900 – 4200ms | الاصطدام: نواة ساخنة، شرارات، وموجة صدمة (كما هو) |
-| 4200 – 5400ms | الفتحة: حافة عضوية تتسع خارج الإطار وتكشف الواجهة، ثم تُزال الطبقة |
+| 0 – 1150ms | الهبوط: `f` ثم `3` ثم `i` تهبط كقطع حبر صلبة، بضغطة تلامس واحدة وارتداد صغير، ثم يُرسم خط الأساس النحاسي وتظهر العبارة «مرجع الألمانية اليومية» |
+| 1150 – 1800ms | النطّ: قفزة قصيرة منسقة في المكان بترتيب الحروف نفسه؛ الجسم يبقى حبرًا داكنًا والحافة نحاسية |
+| 1800 – 3150ms | الحجلة: قفزتان لكل حرف في ممرات لا تتقاطع؛ `f` يسارًا، `3` في الوسط، `i` يقفز أعلى يمينًا، والثلاثة يعودون معًا إلى مواضعهم بالضبط عند 3150ms |
+| 3150 – 3520ms | التجمع: الورق يخفت إلى المسرح الداكن، والحروف تنزلق نحو المركز وتتحول في آخر نحو 90ms إلى ضوء دافئ |
+| 3520 – 3820ms | الاصطدام: نواة ماسية صغيرة بيضاء-ذهبية، شرارات، وموجة صدمة خفيفة |
+| 3820 – 4800ms | الفتحة: حافة عضوية تبدأ من مركز الإطار وتتسع حتى تغطي الشاشة قرب 4.66s وتكشف الواجهة الحقيقية، ثم تُزال الطبقة |
 
-- **WebGL2 + Three.js** بـ `ShaderMaterial` مخصص: حبر مطبوع على ورق كريمي، حافة نحاسية، ظل تلامس ناعم، ثم جسم معدني داكن وبلوم انتقائي في عالم الاصطدام.
+- **WebGL2 + Three.js** بـ `ShaderMaterial` مخصص: حبر مطبوع على ورق كريمي، حافة نحاسية، نقطة `i` نحاسية منفصلة، ظل تلامس وموجات ضغط ناعمة على الورق، ثم جسم معدني داكن وبلوم انتقائي في عالم الاصطدام.
+- **بداية بلا فراغ**: ورق CSS مطابق يُرسم من أول إطار قبل تحميل مقدمة WebGL، ثم يستلم المشهد الكانفاس دون وميض؛ والواجهة لا تظهر خلفه أبدًا قبل الفتحة.
 - **صوت اختياري للاصطدام**: طرققة خشبية وورقية مُولّدة بـ Web Audio بعد أول لمسة أو ضغطة مفتاح، مع تلميح صغير «اضغط للصوت» يظهر بعد الإشعال ويختفي عند فتح الصوت أو بدء المشهد الداكن؛ لا صوت قبل تفاعل المستخدم، ولا تعطّل الحركة إن مُنع الصوت.
 - **GSAP 3** هو مصدر الحقيقة الزمني: كل الحركات على خط زمني واحد، والرسم يقرأ حالة واحدة كل إطار.
 - **حروف مبنية وقت البناء** من خط Thmanyah Sans Medium المستضاف محليًا عبر Fontkit، فلا يعتمد المشهد على خطوط المتصفح.
@@ -73,7 +74,7 @@
 | `/?introDebug=1` | مختبر الزمن: شريط تمرير، زر تشغيل/إيقاف، إحصاءات الجودة، ونقاط الفحص الـ14 |
 | `/?introDebug=1&hud=0` | المختبر دون لوحة المعلومات (للقطات) |
 
-في وضع المختبر يتاح `window.__f3iIntro` مع `seek(ms)` و`play()` و`pause()` و`stats()` و`snapshot()`؛ ونقاط الفحص هي 0، 500، 1000، 1490، 1600، 2200، 2800، 3400، 3700، 4000، 4200، 4700، 5200، 5400ms. التفاصيل الكاملة في [docs/startup.md](docs/startup.md).
+في وضع المختبر يتاح `window.__f3iIntro` مع `seek(ms)` و`play()` و`pause()` و`stats()` و`snapshot()`؛ ونقاط الفحص هي 0، 250، 550، 1000، 1140، 1450، 1790، 2400، 3140، 3300، 3540، 3760، 4200، 4800ms. التفاصيل الكاملة في [docs/startup.md](docs/startup.md).
 
 ## ما داخل f3i
 
@@ -251,7 +252,7 @@ docs/          صور README ووثائق المقدمة
 
 f3i is a personal, Arabic-first German reference. It covers 240 verbs with full conjugation tables and two examples each, 116 adjectives with three full declension tables, 140 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds street and youth language, synonyms, antonyms, initialisms, contrasts, common errors, a practical lexicon, 148 full scenarios, cross-tab bridges, ten saveable content types, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
-The home page opens with a hand-built 5.4-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time hop across warm paper, gather, and collide into the app's dark stage before an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
+The home page opens with a hand-built 4.8-second real-time title sequence: ink-coloured glyphs extracted from Thmanyah Sans at build time fall onto warm paper, hop in separate lanes, return home, and gather into light before colliding in the app's dark stage, where an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 
 The bottom navigation is an Arc Dial: ten sections sit on a shallow, paper-toned 800px arc, and the active section is marked only by a slightly larger ink-gold icon with its name inside the arc beneath it. Pointer drags track 1:1 in RTL and LTR, release into exponential-friction inertia, and settle on the nearest section with a critically damped spring; the edges use rubber-band resistance. Keyboard navigation, a visible focus ring, a tablist with `aria-selected`, and a polite live region keep the control usable without gestures. Reduced motion replaces inertia and springs with a short fade and a direct snap. The motion model is isolated in `src/lib/arcDialPhysics.ts` and covered by unit fixtures plus a Playwright suite.
 

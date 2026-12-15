@@ -60,15 +60,16 @@ float apertureProfile(float theta, float time, vec2 p) {
   float profile = 1.0;
   // Low-frequency angular harmonics: three lobes of unequal weight avoid every
   // circle, star and blob cliché while staying smooth and continuous.
-  profile += 0.09 * sin(3.0 * theta + 0.72 + time * 0.42);
-  profile += 0.052 * sin(5.0 * theta - 1.31 - time * 0.63);
-  profile += 0.027 * sin(8.0 * theta + 2.14 + time * 0.88);
-  profile += 0.014 * sin(13.0 * theta - 0.86 - time * 1.21);
+  profile += 0.06 * sin(3.0 * theta + 0.72 + time * 0.42);
+  profile += 0.032 * sin(5.0 * theta - 1.31 - time * 0.63);
+  profile += 0.016 * sin(8.0 * theta + 2.14 + time * 0.88);
+  profile += 0.007 * sin(13.0 * theta - 0.86 - time * 1.21);
 
-  // Slow domain distortion: the boundary keeps evolving as it opens.
-  profile += 0.055 * snoise(vec3(cos(theta) * 1.25, sin(theta) * 1.25, time * 0.32 + 9.0));
-  profile += 0.016 * snoise(vec3(cos(theta) * 4.0, sin(theta) * 4.0, time * 0.7 + 2.0));
-  profile += 0.012 * snoise(vec3(p * 7.0, time * 0.9));
+  // Slow domain distortion: the boundary keeps evolving as it opens, but the
+  // outline stays taut instead of turning into a torn edge.
+  profile += 0.035 * snoise(vec3(cos(theta) * 1.25, sin(theta) * 1.25, time * 0.32 + 9.0));
+  profile += 0.01 * snoise(vec3(cos(theta) * 4.0, sin(theta) * 4.0, time * 0.7 + 2.0));
+  profile += 0.008 * snoise(vec3(p * 7.0, time * 0.9));
 
   return max(0.08, profile);
 }
@@ -93,8 +94,8 @@ void main() {
   float distanceToImpact = length(radial);
   float age = uImpact.z;
   float waveProfile = apertureProfile(atan(radial.y, radial.x + 0.0001), uPortalTime, radial);
-  float waveRadius = (0.025 + pow(age, 0.56) * 1.02) * mix(1.0, waveProfile, 0.55);
-  float waveWidth = 0.005 + age * 0.012;
+  float waveRadius = (0.025 + pow(age, 0.56) * 0.95) * mix(1.0, waveProfile, 0.45);
+  float waveWidth = 0.005 + age * 0.01;
   float ring = exp(-pow((distanceToImpact - waveRadius) / waveWidth, 2.0)) * uImpact.w;
   // A blast front is directional; a full ring reads as a border in portrait.
   ring *= 0.22 + 0.78 * smoothstep(-0.15, 0.85, radial.y);
@@ -112,7 +113,7 @@ void main() {
   }
 
   // The wavefront is a distortion, not a drawn ring: no border graphic.
-  color += mix(uVermilion, uHot, 0.4) * exp(-distanceToImpact * 14.0) * uFlash * 0.18;
+  color += mix(uVermilion, uHot, 0.4) * exp(-distanceToImpact * 14.0) * uFlash * 0.14;
 
   // ---- selective bloom + temporal energy trails ---------------------------
   color += texture(tBloom, clamp(uv, vec2(0.001), vec2(0.999))).rgb * uBloomStrength;
@@ -142,23 +143,23 @@ void main() {
   // Before the collision the aperture does not exist: the composite is opaque.
   float alpha = mix(1.0, 1.0 - inside, step(0.0005, uPortal.z));
 
-  float rimWidth = mix(0.003, 0.0065, smoothstep(0.02, 0.36, uPortal.z));
+  float rimWidth = mix(0.0022, 0.004, smoothstep(0.02, 0.36, uPortal.z));
   float rim = exp(-pow(signedDistance / rimWidth, 2.0)) * uPortal.w;
   float innerFringe =
     smoothstep(0.0, rimWidth, signedDistance) *
-    exp(-max(signedDistance, 0.0) / (rimWidth * 3.2)) *
+    exp(-max(signedDistance, 0.0) / (rimWidth * 2.6)) *
     uPortal.w;
   float outerAtmosphere =
-    exp(-max(-signedDistance, 0.0) / 0.13) * uPortal.w;
+    exp(-max(-signedDistance, 0.0) / 0.09) * uPortal.w;
 
-  // The perimeter is the last emissive structure of the sequence: a white-hot
-  // line, a vermilion fringe inside it, and a very quiet ember atmosphere out.
+  // The perimeter is the last emissive structure of the sequence: a fine
+  // white-gold line, a vermilion fringe inside it, and a quiet ember veil out.
   vec3 rimColour =
     linearToSRGB(mix(uEmber, uHot, smoothstep(-rimWidth, rimWidth * 0.35, signedDistance)));
-  color += rimColour * (rim * 1.55 + innerFringe * 0.42);
-  color += uEmber * outerAtmosphere * 0.06;
+  color += rimColour * (rim * 1.15 + innerFringe * 0.3);
+  color += uEmber * outerAtmosphere * 0.04;
 
-  alpha = max(alpha, max(rim * 0.94, innerFringe * 0.72));
+  alpha = max(alpha, max(rim * 0.92, innerFringe * 0.62));
   alpha = mix(1.0, alpha, step(0.0005, uPortal.z));
 
   // A resolution-independent dither: no animated screen noise, no banding.

@@ -33,21 +33,36 @@ import { IntroAudio } from './audio'
 import { createGlyphFragmentCloud, ImpactSparks } from './particles/Fragments'
 import { ImpactCore } from './portal/ImpactCore'
 import {
+  ARRIVAL_DROP,
+  ARRIVAL_DURATION_MS,
   ARRIVAL_MS,
+  ARRIVAL_SETTLE,
   BREATH_PHASE,
-  buildConvergenceCurve,
-  buildPathTable,
+  FLIGHT_DELAY_MS,
+  HOP_TRACKS,
   HOME_DEPTH,
   HOME_ROTATION,
-  hopEnd,
+  IGNITE_DELAY_MS,
+  IGNITE_HOP_MS,
+  IGNITE_LAND,
+  IGNITE_LIFT,
+  arrivalLift,
+  buildConvergenceCurve,
+  buildPathTable,
+  hopLandingTime,
+  sampleArrival,
   sampleHopTrack,
+  sampleIgnition,
   sampleTrack,
+  type ArrivalSample,
   type HopSample,
+  type IgnitionSample,
   type PathTable,
   type TrackSample,
   type ViewFrame,
 } from './choreography'
 import {
+  BEAT_MS,
   INTRO_DURATION_MS,
   createIntroState,
   createIntroTimeline,
@@ -60,30 +75,15 @@ const DEG = Math.PI / 180
 const GLOW_LAYER = 1
 const TRAIL_LAYER = 2
 const ATOM_COUNT = 150
+/** Life of one paper pressure ripple, in milliseconds. */
+const RIPPLE_MS = 420
+/** When the quiet tagline under the rule starts to appear. */
+const TAGLINE_IN_MS = 600
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const smooth = (value: number) => {
   const t = clamp(value, 0, 1)
   return t * t * (3 - 2 * t)
-}
-const easeOutCubic = (value: number) => 1 - Math.pow(1 - clamp(value, 0, 1), 3)
-
-/** Standard bounce-out: the letter lands, bounces, and settles. */
-const easeOutBounce = (value: number) => {
-  const t = clamp(value, 0, 1)
-  const n = 7.5625
-  const d = 2.75
-  if (t < 1 / d) return n * t * t
-  if (t < 2 / d) {
-    const x = t - 1.5 / d
-    return n * x * x + 0.75
-  }
-  if (t < 2.5 / d) {
-    const x = t - 2.25 / d
-    return n * x * x + 0.9375
-  }
-  const x = t - 2.625 / d
-  return n * x * x + 0.984375
 }
 
 export type StartupQuality = {
@@ -133,7 +133,18 @@ type GlyphRig = {
   convergence: PathTable
   alongScale: number
   tangent: Vector3
+  /** Contact-shadow width in screen-height units for this glyph. */
+  shadowWidth: number
   visible: boolean
+}
+
+type RippleEvent = {
+  /** Time of the contact, in milliseconds from the top of the intro. */
+  time: number
+  /** Relative strength of the contact. */
+  weight: number
+  /** 0 = first hop landing spot, 1 = second hop landing (home), -1 = home. */
+  hop: number
 }
 
 class EmissiveLayerPass extends Pass {
@@ -266,6 +277,11 @@ export class StartupScene {
   private readonly portalUv = new Vector2(0.5, 0.5)
   private emWorld = 1
   private maxPortalRadius = 1.8
+  /** Wordmark half extents in height-normalized screen units, plus the rule. */
+  private wordHalfWidth = 0.2
+  private wordHalfHeight = 0.06
+  /** Paper floor (world y) where contact shadows and ripples are projected. */
+  private floorY = 0
 
   private quality: StartupQuality
   private readonly baseDpr: number
@@ -290,6 +306,8 @@ export class StartupScene {
   private readonly audio = new IntroAudio()
   private impactSoundPlayed = false
   private darkStageApplied = false
+  private titleApplied = false
+  private gatherApplied = false
   private readonly gpu: string
   private readonly webglVersion: string
 
@@ -302,6 +320,20 @@ export class StartupScene {
     accel: 0,
   }
   private readonly scratchEuler = new Euler(0, 0, 0, 'YXZ')
+  private readonly scratchArrival: ArrivalSample = {
+    airborne: 0,
+    drop: 0,
+    progress: 0,
+    bounce: 0,
+    contact: 0,
+    rebound: 0,
+  }
+  private readonly scratchIgnition: IgnitionSample = {
+    progress: 0,
+    crouch: 0,
+    arc: 0,
+    contact: 0,
+  }
   private readonly scratchHop: HopSample = {
     position: new Vector3(),
     tangent: new Vector3(),
@@ -311,6 +343,8 @@ export class StartupScene {
     phase: 0,
   }
   private readonly shadowUniforms = [new Vector4(), new Vector4(), new Vector4()]
+  private readonly rippleUniforms = [new Vector4(), new Vector4(), new Vector4()]
+  private readonly rippleEvents: RippleEvent[][] = [[], [], []]
   private readonly scratchQuaternion = new Quaternion()
   private readonly glyphPositions = [new Vector3(), new Vector3(), new Vector3()]
   private readonly lightEnergies = [0, 0, 0]
@@ -412,7 +446,9 @@ export class StartupScene {
         uIvory: { value: new Color(PALETTE.ivory) },
         uLights: { value: this.lightUniforms },
         uShadows: { value: this.shadowUniforms },
-        uImpact: { value: new Vector2(0.5, 0.5) },
+        uRipples: { value: this.rippleUniforms },
+        uOrigin: { value: new Vector2(0.5, 0.5) },
+        uWord: { value: new Vector4(0.2, 0.06, 0, 0) },
       },
       depthTest: false,
       depthWrite: false,
@@ -570,12 +606,21 @@ export class StartupScene {
 
     const wordmarkWidth = WORDMARK_METRICS.width / WORDMARK_METRICS.unitsPerEm
     const wordmarkHeight = WORDMARK_METRICS.height / WORDMARK_METRICS.unitsPerEm
-    // Toys, not monuments: 38% of the stage width, with headroom to hop.
+    // Bold enough to hold the title card, with headroom for three hop lanes.
     this.emWorld = Math.min(
-      (0.38 * halfWidth * 2) / wordmarkWidth,
-      (0.28 * halfHeight * 2) / wordmarkHeight,
+      (0.42 * halfWidth * 2) / wordmarkWidth,
+      (0.3 * halfHeight * 2) / wordmarkHeight,
     )
-    this.maxPortalRadius = Math.hypot(aspect, 1) * 0.95 + 0.08
+    // Radius needed to cover the farthest viewport corner, with a small margin
+    // for the organic edge. Keeping this exact makes the aperture open across
+    // the whole beat instead of reaching the corners halfway through.
+    this.maxPortalRadius = Math.hypot(aspect, 1) * 0.5 * 1.02 + 0.04
+    // Screen-height units: p spans 1 across the viewport height.
+    const viewHeightWorld = halfHeight * 2
+    this.wordHalfWidth = (wordmarkWidth * this.emWorld) / (viewHeightWorld * 2)
+    this.wordHalfHeight = (wordmarkHeight * this.emWorld) / (viewHeightWorld * 2)
+    // The contact floor sits just below the wordmark baseline.
+    this.floorY = this.frameOrigin.y - (wordmarkHeight * this.emWorld) / 2 - 0.012
 
     this.camera.position.set(0, 0, CAMERA_Z)
     this.camera.lookAt(0, 0, 0)
@@ -586,7 +631,13 @@ export class StartupScene {
   /** View geometry plus the portal uniforms that depend on it. */
   private computeFrame() {
     this.updateView()
-    this.environmentMaterial.uniforms.uImpact.value.copy(this.portalUv)
+    this.environmentMaterial.uniforms.uOrigin.value.copy(this.portalUv)
+    this.environmentMaterial.uniforms.uWord.value.set(
+      this.wordHalfWidth,
+      this.wordHalfHeight,
+      this.state.rule,
+      0,
+    )
     this.compositeMaterial.uniforms.uPortal.value.set(
       this.portalUv.x,
       this.portalUv.y,
@@ -619,9 +670,13 @@ export class StartupScene {
       mesh.add(fragmentCloud.beauty)
       glow.add(fragmentCloud.glow)
 
-      const landing = hopEnd(asset.key, this.view, new Vector3())
+      const home = new Vector3(
+        this.frameOrigin.x + asset.offset.x * unit,
+        this.frameOrigin.y + asset.offset.y * unit,
+        this.frameOrigin.z + HOME_DEPTH[asset.key],
+      )
       const convergence = buildPathTable(
-        buildConvergenceCurve(landing, this.view, asset.key),
+        buildConvergenceCurve(home, this.view, asset.key),
         72,
       )
 
@@ -629,7 +684,8 @@ export class StartupScene {
       const homeQuaternion = new Quaternion().setFromEuler(
         new Euler(rotation[0], rotation[1], rotation[2], 'YXZ'),
       )
-
+      const glyphWorldWidth = (asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld
+      const flightStart = BEAT_MS.flight + FLIGHT_DELAY_MS[asset.key]
       const rig: GlyphRig = {
         asset,
         uniforms,
@@ -638,17 +694,33 @@ export class StartupScene {
         fragmentCloud,
         beautyMaterial,
         glowMaterial,
-        home: new Vector3(
-          this.frameOrigin.x + asset.offset.x * unit,
-          this.frameOrigin.y + asset.offset.y * unit,
-          this.frameOrigin.z + HOME_DEPTH[asset.key],
-        ),
+        home,
         homeQuaternion,
         convergence,
-        alongScale: Math.max(0.05, (asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld * 0.5),
+        alongScale: Math.max(0.05, glyphWorldWidth * 0.5),
         tangent: new Vector3(),
+        shadowWidth: Math.max(0.014, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95),
         visible: true,
       }
+      this.rippleEvents[index] = [
+        {
+          time: ARRIVAL_MS[asset.key] + ARRIVAL_DROP * ARRIVAL_DURATION_MS,
+          weight: 0.9,
+          hop: -1,
+        },
+        {
+          time: ARRIVAL_MS[asset.key] + ARRIVAL_SETTLE * ARRIVAL_DURATION_MS,
+          weight: 0.4,
+          hop: -1,
+        },
+        {
+          time: BEAT_MS.ignite + IGNITE_DELAY_MS[asset.key] + IGNITE_LAND * IGNITE_HOP_MS,
+          weight: 0.8,
+          hop: -1,
+        },
+        { time: hopLandingTime(asset.key, flightStart, 0), weight: 0.55, hop: 0 },
+        { time: hopLandingTime(asset.key, flightStart, 1), weight: 0.55, hop: 1 },
+      ]
 
       uniforms.uAlongScale.value = rig.alongScale
       mesh.position.copy(rig.home)
@@ -671,14 +743,12 @@ export class StartupScene {
         this.frameOrigin.y + rig.asset.offset.y * unit,
         this.frameOrigin.z + HOME_DEPTH[rig.asset.key],
       )
-      rig.alongScale = Math.max(
-        0.05,
-        (rig.asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld * 0.5,
-      )
+      const glyphWorldWidth = (rig.asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld
+      rig.alongScale = Math.max(0.05, glyphWorldWidth * 0.5)
       rig.uniforms.uAlongScale.value = rig.alongScale
-      const landing = hopEnd(rig.asset.key, this.view, new Vector3())
+      rig.shadowWidth = Math.max(0.014, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95)
       rig.convergence = buildPathTable(
-        buildConvergenceCurve(landing, this.view, rig.asset.key),
+        buildConvergenceCurve(rig.home, this.view, rig.asset.key),
         72,
       )
     }
@@ -905,7 +975,7 @@ export class StartupScene {
     this.render()
     this.emitStats(false)
 
-    if (!this.impactSoundPlayed && this.elapsed >= 3900) {
+    if (!this.impactSoundPlayed && this.elapsed >= BEAT_MS.impact) {
       this.impactSoundPlayed = true
       this.audio.impact()
     }
@@ -925,7 +995,7 @@ export class StartupScene {
     if (this.frameSamples.length > 40) this.frameSamples.shift()
 
     if (this.options.debug) return
-    if (this.elapsed < 700 || this.elapsed > 5150) return
+    if (this.elapsed < 650 || this.elapsed > INTRO_DURATION_MS - 250) return
     if (this.elapsed - this.lastTierChange < 550) return
 
     const sorted = [...this.frameSamples].sort((a, b) => a - b)
@@ -961,7 +1031,8 @@ export class StartupScene {
       rig.uniforms.uDim.value = dim
       rig.uniforms.uStage.value = state.stage
 
-      const visible = timeMs < 3990 && reveal > 0.001
+      // A glyph exists from its arrival until the collision clears the streams.
+      const visible = timeMs >= ARRIVAL_MS[key] && timeMs < BEAT_MS.impact + 60
       rig.visible = visible
       // A fully dimmed beauty mesh would occlude the energy core as black.
       rig.mesh.visible = visible && dim > 0.02
@@ -977,105 +1048,131 @@ export class StartupScene {
         this.glyphPositions[i].copy(rig.home)
         rig.tangent.set(0, 0, 1)
         ;(rig.uniforms.uSquash.value as Vector2).set(1, 1)
+        rig.uniforms.uDotLift.value = 0
         continue
       }
 
-      let orientationBlend: number
+      let orientationBlend = 0
       let squashX = 1
       let squashY = 1
       let scaleFactor = 1
-      let hopWobble = 0
+      let dotLift = 0
 
-      if (timeMs < 2100) {
-        // ── The letters drop in like toys, one after another ────────────────
-        const birth = ARRIVAL_MS[key] / 1000
-        const born = clamp((time - birth) / 0.72, 0, 1)
-        const landing = easeOutBounce(born)
-        const arrival = easeOutCubic(born)
-        const ignitionHop = clamp((time - 1.5 - i * 0.055) / 0.4, 0, 1)
-        const arc = Math.sin(Math.PI * ignitionHop)
-        const takeoff = Math.exp(-Math.pow(ignitionHop / 0.13, 2))
-        const contact = Math.exp(-Math.pow((1 - ignitionHop) / 0.13, 2))
+      if (timeMs < BEAT_MS.flight) {
+        // ── Arrival (0–1150) and ignition (1150–1800) ───────────────────────
+        // Each letter falls as a whole, crisp shape, lands once with weight,
+        // rebounds a little, and settles. A coordinated hop in place follows.
+        const arrival = sampleArrival(timeMs, key, this.scratchArrival)
+        const ignition = sampleIgnition(timeMs, BEAT_MS.ignite, key, this.scratchIgnition)
+        const fall = 1 - smooth(arrival.drop)
+        const fallBow = Math.sin(Math.PI * arrival.drop)
 
         this.scratchPosition.copy(rig.home)
-        this.scratchPosition.x += side * 0.045 * this.view.halfWidth * (1 - arrival)
-        this.scratchPosition.y += (1 - landing) * this.view.halfHeight * 0.12
-        this.scratchPosition.y += arc * this.view.halfHeight * 0.055
-        this.scratchPosition.x += side * arc * this.view.halfWidth * 0.012
-        this.scratchPosition.y += breathing * this.emWorld
-        this.scratchPosition.x += drift * this.emWorld
-        this.scratchPosition.z += (1 - born) * 0.1
-        rig.tangent.set(0, 0, 0)
+        this.scratchPosition.x += side * 0.035 * this.view.halfWidth * fall
+        this.scratchPosition.x += side * 0.01 * this.view.halfWidth * ignition.arc
+        this.scratchPosition.y += arrivalLift(arrival) * this.view.halfHeight
+        this.scratchPosition.y +=
+          (ignition.arc * IGNITE_LIFT[key] - ignition.crouch * 0.007) * this.view.halfHeight
+        this.scratchPosition.z -= 0.16 * fall
+        this.scratchPosition.z += 0.04 * ignition.arc
+        this.scratchPosition.y += breathing * this.emWorld * 0.7
+        this.scratchPosition.x += drift * this.emWorld * 0.7
+        rig.tangent.set(0, 0, 1)
 
-        const wobble =
-          Math.sin(born * Math.PI * 3 + BREATH_PHASE[key]) * Math.exp(-born * 3) * 0.14
         squashY =
-          1 +
-          Math.sin(born * Math.PI * 3.2) * Math.exp(-born * 3.4) * 0.14 +
-          arc * 0.08 -
-          (takeoff + contact) * 0.12
-        squashX =
           1 -
-          Math.sin(born * Math.PI * 3.2) * Math.exp(-born * 3.4) * 0.08 -
-          arc * 0.04 +
-          (takeoff + contact) * 0.08
-        scaleFactor = 0.72 + 0.28 * arrival
-        orientationBlend = 0.78
-        this.scratchEuler.set(side * 0.03, side * 0.06, wobble + side * arc * 0.09, 'YXZ')
+          0.15 * arrival.contact -
+          0.055 * arrival.rebound +
+          0.035 * arrival.bounce -
+          0.07 * ignition.crouch +
+          0.05 * ignition.arc -
+          0.11 * ignition.contact
+        squashX =
+          1 +
+          0.105 * arrival.contact +
+          0.04 * arrival.rebound -
+          0.02 * arrival.bounce +
+          0.05 * ignition.crouch -
+          0.028 * ignition.arc +
+          0.078 * ignition.contact
+        // Keep the glyph's resting size: it reads as a solid piece of type.
+        scaleFactor = 1
+
+        const arrivalRoll = side * (0.085 * fall + 0.03 * arrival.bounce)
+        const fallPitch = -0.045 * fall + 0.03 * fallBow
+        const roll = arrivalRoll + side * (0.045 * ignition.arc - 0.02 * ignition.crouch)
+        const pitch = fallPitch - 0.022 * ignition.arc + 0.015 * ignition.crouch
+        const yaw = -side * 0.02 * fall + side * 0.018 * ignition.arc
+        orientationBlend = clamp(
+          fall + 0.35 * arrival.bounce + 0.9 * ignition.arc + 0.3 * ignition.crouch,
+          0,
+          1,
+        )
+        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
         this.scratchQuaternion.setFromEuler(this.scratchEuler)
-      } else if (timeMs < 3500) {
-        // ── Hopscotch: each letter has its own bounce rhythm ────────────────
+
+        // The cut dot lags behind the stem: it hops a beat after the landing
+        // and again at the top of the ignition hop.
+        const arrivalDot =
+          arrival.progress > ARRIVAL_DROP
+            ? Math.sin(Math.PI * clamp((arrival.progress - ARRIVAL_DROP) / 0.36, 0, 1))
+            : 0
+        dotLift =
+          0.14 * arrivalDot +
+          0.095 * ignition.arc +
+          0.05 * ignition.crouch +
+          0.03 * ignition.contact
+      } else if (timeMs < BEAT_MS.gather) {
+        // ── Hopscotch: each letter bounces in its own lane ──────────────────
         const sample = sampleHopTrack(key, flight, rig.home, this.view, this.scratchHop)
         this.scratchPosition.copy(sample.position)
-        this.scratchPosition.y += breathing * this.emWorld * 0.3
+        this.scratchPosition.y += breathing * this.emWorld * 0.25
         rig.tangent.copy(sample.tangent)
-        // Arrive upright: the tilt fades out just before the landing so the
-        // wordmark reassembles cleanly instead of snapping at 3500 ms.
-        orientationBlend =
-          smooth(flight / 0.1) * (1 - smooth((flight - 0.9) / 0.1))
-        hopWobble = Math.sin(sample.phase * Math.PI * 2) * 0.03
-        squashY =
-          1 + 0.11 * sample.airborne - 0.14 * (sample.land + sample.takeoff)
-        squashX =
-          1 - 0.055 * sample.airborne + 0.09 * (sample.land + sample.takeoff)
+        squashY = 1 + 0.085 * sample.airborne - 0.135 * (sample.land + sample.takeoff)
+        squashX = 1 - 0.045 * sample.airborne + 0.095 * (sample.land + sample.takeoff)
+        // Bank into the direction of travel and come back upright for landing.
+        const depthBias = 1.55 + Math.abs(rig.tangent.z) * 2.1
+        const yaw = clamp(Math.atan2(rig.tangent.x, depthBias) * 0.1, -0.05, 0.05)
+        const pitch = clamp(Math.atan2(-rig.tangent.y, depthBias) * 0.1, -0.065, 0.065)
+        const roll = clamp(-rig.tangent.x * 0.085, -0.055, 0.055)
+        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
+        this.scratchQuaternion.setFromEuler(this.scratchEuler)
+        orientationBlend = clamp(sample.airborne * 1.05, 0, 1)
+        dotLift = 0.11 * sample.airborne + 0.04 * sample.land
       } else {
-        // ── The gathering: a wind-up crouch before the leap inward ───────────
+        // ── Gathering: a short inhale, then a clean accelerating leap inward ─
+        const local = (timeMs - BEAT_MS.gather) / 1000
+        const inhale = Math.sin(Math.PI * clamp(local / 0.11, 0, 1))
+        const launch = Math.sin(Math.PI * clamp((local - 0.08) / 0.1, 0, 1))
         const sample = sampleTrack(rig.convergence, converge, this.scratchSample)
         this.scratchPosition.copy(sample.position)
         rig.tangent.copy(sample.tangent)
-        // Lean into the leap, but never tip over like a falling sign.
-        orientationBlend = smooth(converge / 0.8) * 0.5
-        const crouch = Math.max(0, 1 - morph * 1.4)
-        // Carry the landing compression into the first 80 ms of the gather so
-        // the 3500 ms hand-off is continuous, then let the crouch take over.
-        const landing = Math.max(0, 1 - converge / 0.08)
-        squashY = (1 - 0.12 * state.tension * crouch) * (1 - 0.14 * landing)
-        squashX = (1 + 0.08 * state.tension * crouch) * (1 + 0.09 * landing)
-        // The old wind-up shrink, kept so the collision staging is unchanged.
-        scaleFactor = 1 - 0.09 * state.tension
+
+        squashY = 1 - 0.1 * inhale + 0.04 * launch - 0.015 * smooth(converge)
+        squashX = 1 + 0.07 * inhale - 0.018 * launch + 0.008 * smooth(converge)
+        // Each letter draws in a little as it gathers, so the three meet as a
+        // tight kernel of light instead of piling up at full size.
+        scaleFactor = 1 - 0.13 * smooth(converge)
+
+        const lean = smooth(converge / 0.6)
+        const yaw = clamp(Math.atan2(rig.tangent.x, 1.6) * 0.06 * lean, -0.04, 0.04)
+        const pitch = clamp(Math.atan2(-rig.tangent.y, 1.6) * 0.06 * lean, -0.045, 0.045)
+        const roll = clamp(-rig.tangent.x * 0.05 * lean, -0.04, 0.04)
+        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
+        this.scratchQuaternion.setFromEuler(this.scratchEuler)
+        orientationBlend = lean * 0.6
+        // The cut dot falls back into the stem just before the body turns to light.
+        dotLift = 0.07 * inhale + 0.08 * launch * (1 - smooth(morph / 0.55))
+        this.scratchPosition.z += 0.03 * inhale - 0.02 * smooth(converge)
       }
 
-      this.scratchPosition.z -= 0.05 * state.tension
       rig.mesh.position.copy(this.scratchPosition)
       rig.glow.position.copy(this.scratchPosition)
       this.glyphPositions[i].copy(this.scratchPosition)
 
-      if (timeMs >= 2100) {
-        // Playful banking around the hop direction, never a full tumble.
-        const depthBias = 1.55 + Math.abs(rig.tangent.z) * 2.1
-        const yaw = clamp(Math.atan2(rig.tangent.x, depthBias) * 0.12, -0.06, 0.06)
-        const pitch = clamp(Math.atan2(-rig.tangent.y, depthBias) * 0.12, -0.08, 0.08)
-        const roll =
-          clamp(-rig.tangent.x * 0.1, -0.06, 0.06) +
-          hopWobble +
-          Math.sin(time * 1.7 + BREATH_PHASE[key] * 2.2) * 0.025
-
-        this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
-        this.scratchQuaternion.setFromEuler(this.scratchEuler)
-      }
       rig.mesh.quaternion.copy(rig.homeQuaternion)
       if (orientationBlend > 0.0001) {
-        rig.mesh.quaternion.slerp(this.scratchQuaternion, orientationBlend)
+        rig.mesh.quaternion.slerp(this.scratchQuaternion, clamp(orientationBlend, 0, 1))
       }
       rig.glow.quaternion.copy(rig.mesh.quaternion)
 
@@ -1086,27 +1183,28 @@ export class StartupScene {
         clamp(squashX, 0.72, 1.28),
         clamp(squashY, 0.72, 1.28),
       )
+      rig.uniforms.uDotLift.value = dotLift
     }
 
-    // ── 2. Camera: parallax from the real choreography, no shake ────────────
-    const entrance = smooth(timeMs / 1500)
-    const flightEnvelope = smooth((timeMs - 2050) / 420)
-    const settle = timeMs > 3900 ? Math.max(0, 1 - (timeMs - 3900) / 240) : 1
+    // ── 2. Camera: steady paper, a slow push-in for the flight, one kick ────
+    const flightEnvelope = smooth((timeMs - BEAT_MS.flight + 180) / 420)
+    const settle =
+      timeMs > BEAT_MS.impact ? Math.max(0, 1 - (timeMs - BEAT_MS.impact) / 240) : 1
     const kick = state.cameraKick
     const centroidX =
       (this.glyphPositions[0].x + this.glyphPositions[1].x + this.glyphPositions[2].x) / 3
     const centroidY =
       (this.glyphPositions[0].y + this.glyphPositions[1].y + this.glyphPositions[2].y) / 3
-    const camX = centroidX * 0.035 * settle
-    const camY = centroidY * 0.03 * settle
+    const camX = centroidX * 0.03 * settle
+    const camY = centroidY * 0.025 * settle
 
     this.camera.position.set(
       camX,
       camY,
-      CAMERA_Z + 0.5 * (1 - entrance) - 0.16 * flightEnvelope * settle + 0.14 * kick,
+      CAMERA_Z - 0.09 * flightEnvelope * settle + 0.08 * kick,
     )
     this.camera.lookAt(0, 0, 0)
-    this.camera.rotateZ(0.0022 * Math.sin(time * 0.42) + kick * 0.006)
+    this.camera.rotateZ(kick * 0.004)
     this.camera.updateMatrixWorld()
     this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert()
 
@@ -1134,13 +1232,19 @@ export class StartupScene {
             : 0
       rig.uniforms.uStretch.value = stretch
 
+      // Heat refraction belongs to the dark stage only: on paper it would smear
+      // the printed edges. The paper halo still follows the light spill.
+      // Glyph energy hands over to the collision core at the impact instant:
+      // both fields are gone within ~150 ms so the stage clears instead of
+      // holding a flat orange haze.
       const energy =
-        (ignite * 0.55 + morph * 0.85) *
-        (1 - smooth((timeMs - 3950) / 220)) *
+        (ignite * 0.4 + morph * 0.85) *
+        smooth((state.stage - 0.1) / 0.7) *
+        (1 - smooth((timeMs - BEAT_MS.impact - 10) / 150)) *
         smooth(reveal * 1.6)
       const glowEnergy =
-        (ignite * 0.5 + morph * 0.7) *
-        (1 - smooth((timeMs - 4020) / 300)) *
+        (ignite * 0.38 + morph * 0.66) *
+        (1 - smooth((timeMs - BEAT_MS.impact + 10) / 180)) *
         smooth(reveal * 1.4)
 
       if (rig.visible) {
@@ -1171,15 +1275,16 @@ export class StartupScene {
 
     this.sparks.update(state.sparkLife)
 
-    const coreSize = Math.max(this.view.halfHeight * 2 * (0.1 + 0.26 * state.core), 0.16)
+    const coreSize = Math.max(this.view.halfHeight * 2 * (0.055 + 0.125 * state.core), 0.1)
     this.core.update(state.core, time, coreSize)
 
     const env = this.environmentMaterial.uniforms
     env.uTime.value = time
     env.uAmbient.value = state.ambient
-    env.uFlash.value = state.flash * 0.85 + state.core * 0.35
+    env.uFlash.value = state.flash * 0.7 + state.core * 0.25
     env.uStage.value = state.stage
-    env.uImpact.value.copy(this.portalUv)
+    env.uOrigin.value.copy(this.portalUv)
+    env.uWord.value.set(this.wordHalfWidth, this.wordHalfHeight, state.rule, 0)
 
     // The paper hint has no place in the dark collision stage.
     const darkStage = state.stage > 0.5
@@ -1188,28 +1293,67 @@ export class StartupScene {
       this.options.host.parentElement?.classList.toggle('intro--dark', darkStage)
     }
 
-    // Paper contact shadows: the letters stay visibly tethered to the sheet.
-    const floorY = this.frameOrigin.y - this.view.halfHeight * 0.035
+    // The tagline belongs to the settled wordmark only: it arrives with the
+    // rule and leaves just before the wordmark gathers.
+    const titleVisible = timeMs >= TAGLINE_IN_MS && timeMs < BEAT_MS.gather - 40
+    if (titleVisible !== this.titleApplied) {
+      this.titleApplied = titleVisible
+      this.options.host.parentElement?.classList.toggle('intro--title', titleVisible)
+    }
+    const gathering = timeMs >= BEAT_MS.gather - 40
+    if (gathering !== this.gatherApplied) {
+      this.gatherApplied = gathering
+      this.options.host.parentElement?.classList.toggle('intro--gather', gathering)
+    }
+
+    // Paper contact shadows + landing ripples: the letters stay visibly
+    // tethered to the sheet, and every real landing presses it once.
     for (let i = 0; i < this.rigs.length; i += 1) {
       const shadow = this.shadowUniforms[i]
+      const ripple = this.rippleUniforms[i]
       const rig = this.rigs[i]
       if (!rig.visible) {
-        shadow.set(0.5, 0.5, 0, 0)
+        shadow.set(0.5, 0.5, 0.04, 0)
+        ripple.set(0, 0, 1, 0)
         continue
       }
       const glyph = this.glyphPositions[i]
-      this.scratchProjection.set(glyph.x, floorY, 0).project(this.camera)
-      const u = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
-      const v = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
-      const lift = clamp((glyph.y - floorY) / (this.view.halfHeight * 2), 0, 0.5)
-      const reveal = rig.uniforms.uReveal.value as number
-      const height = clamp(lift * 2.5, 0, 1)
+      this.scratchProjection.set(glyph.x, this.floorY, 0).project(this.camera)
+      const su = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
+      const sv = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
+      const lift = clamp((glyph.y - this.floorY) / (this.view.halfHeight * 2), 0, 0.6)
+      const reveal = clamp((rig.uniforms.uReveal.value as number) * 1.6, 0, 1)
+      const height = smooth(clamp(lift / 0.26, 0, 1))
       shadow.set(
-        u,
-        v,
-        0.032 - 0.008 * height,
-        (1 - state.stage) * reveal * (0.1 - 0.035 * height),
+        su,
+        sv,
+        rig.shadowWidth * (1 - 0.3 * height),
+        (1 - state.stage) * reveal * (0.2 - 0.12 * height),
       )
+
+      // The newest contact writes its ripple; older ones have already faded.
+      const events = this.rippleEvents[i]
+      let active = false
+      for (let e = events.length - 1; e >= 0; e -= 1) {
+        const age = (timeMs - events[e].time) / RIPPLE_MS
+        if (age < 0) continue
+        if (age >= 1) break
+        const strength =
+          events[e].weight * Math.pow(1 - age, 2) * (1 - smooth(state.stage * 1.7))
+        if (strength > 0.003) {
+          const worldX =
+            events[e].hop === 0
+              ? rig.home.x + HOP_TRACKS[rig.asset.key][0].dx * this.view.halfWidth
+              : rig.home.x
+          this.scratchProjection.set(worldX, this.floorY, 0).project(this.camera)
+          const ru = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
+          const rv = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
+          ripple.set(ru, rv, age, strength)
+          active = true
+        }
+        break
+      }
+      if (!active) ripple.set(0, 0, 1, 0)
     }
 
     this.trailFadeMaterial.uniforms.uDecay.value =
@@ -1238,7 +1382,7 @@ export class StartupScene {
       state.portal * this.maxPortalRadius,
       state.rim,
     )
-    composite.uPortalTime.value = Math.max(0, timeMs - 3900) / 1000
+    composite.uPortalTime.value = Math.max(0, timeMs - BEAT_MS.impact) / 1000
 
     const revealing = state.portal > 0.0008
     if (revealing !== this.revealing) {
@@ -1250,7 +1394,7 @@ export class StartupScene {
   private computeStretch(index: number, timeMs: number, rig: GlyphRig) {
     // The playful phase keeps the letters solid; only the final leap into the
     // collision turns them into a stream.
-    if (timeMs < 3500) return 0.012
+    if (timeMs < BEAT_MS.gather) return 0.012
     const morph = rig.uniforms.uMorph.value as number
     // Gathering happens with solid letters. Stretching them along a diagonal
     // path would shear the stems and make the i look like it is falling over.
@@ -1262,7 +1406,7 @@ export class StartupScene {
           ? this.state.converge3
           : this.state.convergeI
     const sample = sampleTrack(rig.convergence, converge, this.scratchSample)
-    return (0.16 + sample.speed * 0.34 + converge * 0.18) * morph
+    return (0.06 + sample.speed * 0.2 + converge * 0.1) * morph
   }
 
   private render() {
@@ -1372,6 +1516,11 @@ export class StartupScene {
     this.renderer.getContext().getExtension('WEBGL_lose_context')?.loseContext()
     this.canvas.remove()
     this.options.host.classList.remove('is-revealing')
+    this.options.host.parentElement?.classList.remove(
+      'intro--title',
+      'intro--gather',
+      'intro--dark',
+    )
   }
 
   /** Development-only: A/B the bloom chain without reloading. */
