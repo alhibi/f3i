@@ -14,7 +14,7 @@ import {
 const SESSION_KEY = 'f3i:intro:v1'
 const IVORY = '#F3EDE2'
 const SKIP_LABEL = 'تخطي المقدمة'
-const SKIP_DELAY_MS = 900
+const SKIP_DELAY_MS = 800
 
 type StartupExperienceProps = {
   appFrameRef: React.RefObject<HTMLElement | null>
@@ -340,6 +340,12 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
           </div>
         )}
       </div>
+
+      {!reduced && (
+        <p className="intro-tagline" aria-hidden="true">
+          مرجع الألمانية اليومية
+        </p>
+      )}
 
       {!reduced && !debug && (
         <>

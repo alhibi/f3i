@@ -1,10 +1,10 @@
 import { SIMPLEX_3D } from './common'
 
 // The glyph material is the heart of the identity. One shader owns the whole
-// material life-cycle: a dark tactile slab, a luminance wave that reveals it, an
-// internal ignition that reaches the edges, a velocity-driven taper into a
-// filament, and an emissive-only variant for the selective bloom and the
-// temporal energy trails.
+// material life-cycle: crisp printed ink on warm paper (with a copper bevel and
+// the copper cut dot of the i), a quiet glint that travels with each arrival, an
+// ignition that keeps the body ink, a velocity-driven dissolve into a filament,
+// and an emissive-only variant for the selective bloom and temporal trails.
 //
 // The morph is done in view space along the glyph's instantaneous velocity, so
 // the geometry itself elongates along the actual trajectory — not along an
@@ -26,6 +26,10 @@ uniform float uAlongScale;
 uniform float uWordMinX;
 uniform float uWordWidth;
 uniform vec2 uGlyphCenter;
+uniform vec2 uGlyphSize;
+uniform vec2 uAccentCenter;
+uniform vec2 uAccentSize;
+uniform float uDotLift;
 
 out vec3 vNormalObj;
 out vec3 vNormalView;
@@ -36,14 +40,23 @@ out float vMotion;
 
 void main() {
   vec3 pos = position;
-  // The slab thins into a card as it becomes light: no boxy extrusion at the
-  // moment of transformation, only the silhouette and its leading edge.
-  pos.z *= mix(1.0, 0.12, smoothstep(0.1, 0.95, uMorph));
 
-  // Surface turbulence: almost invisible at rest, alive once the material heats
-  // and increasingly pronounced while the geometry dissolves into a stream.
+  // The cut dot of the i floats a beat behind its stem. The mask is a clean
+  // horizontal split in the gap between the stem and the dot, so it follows
+  // the real outline instead of a painted-on region.
+  if (uAccentSize.x > 0.0) {
+    float inDot = smoothstep(0.42, 0.5, position.y / max(uGlyphSize.y, 0.0001));
+    pos.y += inDot * uDotLift * uGlyphSize.y;
+  }
+
+  // The slab thins as it becomes light, keeping enough depth that the letter
+  // still reads as a solid piece turning into a stream, not as a torn sheet.
+  pos.z *= mix(1.0, 0.32, smoothstep(0.1, 0.95, uMorph));
+
+  // Surface turbulence stays almost silent on paper — edges must read as
+  // printed ink — and wakes up only while the geometry dissolves into a stream.
   float turbulence = snoise(vec3(pos.xy * uNoiseScale, uTime * 0.5 + uSeed * 3.1));
-  float micro = (0.35 + 1.1 * uIgnite + 1.15 * uMorph);
+  float micro = 0.06 + 0.5 * smoothstep(0.1, 0.95, uMorph);
   pos += normal * turbulence * micro;
 
   // Toy physics: a squashed letter keeps its silhouette but gains weight.
@@ -57,14 +70,14 @@ void main() {
 
   // Stretch along the real velocity, compress across it, taper the tail. The
   // leading edge keeps the letter's shape; the trailing edge becomes the stream.
-  float flow = uStretch * (1.0 + uMorph * 1.9);
+  float flow = uStretch * (1.0 + uMorph * 1.3);
   float alongN = along / max(uAlongScale, 0.0001);
   float headness = smoothstep(-0.2, 0.45, alongN);
   float tailness = 1.0 - headness;
-  viewPosition.xyz += uVelocityView * along * flow * mix(1.25, 0.5, headness);
-  viewPosition.xyz -= across * flow * (0.4 + 1.1 * uMorph * tailness);
+  viewPosition.xyz += uVelocityView * along * flow * mix(1.2, 0.55, headness);
+  viewPosition.xyz -= across * flow * (0.35 + 0.65 * uMorph * tailness);
   float rear = 1.0 - smoothstep(-1.0, 0.0, alongN);
-  viewPosition.xyz -= across * rear * uMorph * 1.3;
+  viewPosition.xyz -= across * rear * uMorph * 0.65;
 
   gl_Position = projectionMatrix * viewPosition;
 
@@ -89,6 +102,8 @@ uniform float uMorph;
 uniform float uDim;
 uniform vec2 uGlyphCenter;
 uniform vec2 uGlyphSize;
+uniform vec2 uAccentCenter;
+uniform vec2 uAccentSize;
 uniform vec3 uInk;
 uniform vec3 uCharcoal;
 uniform vec3 uIvory;
@@ -113,7 +128,8 @@ void main() {
   vec3 normal = normalize(vNormalView);
   vec3 view = normalize(vViewDir);
   float ndv = clamp(dot(normal, view), 0.0, 1.0);
-
+  float stage = clamp(uStage, 0.0, 1.0);
+  float paper = 1.0 - stage;
 
   float front = smoothstep(0.82, 0.995, vNormalObj.z);
   float back = 1.0 - smoothstep(-0.995, -0.82, vNormalObj.z);
@@ -126,46 +142,68 @@ void main() {
   float hemi = 0.5 + 0.5 * normal.y;
   float fresnel = pow(1.0 - ndv, 3.2);
 
-  // A dark mineral slab: charcoal on the face, nearly ink on the flanks.
-  vec3 albedo = mix(uCharcoal * 2.8, uInk * 4.0 + uCharcoal * 1.0, front);
-  float grain = snoise(vec3(vLocal.xy * 0.09, 0.0)) * 0.5 + 0.5;
-  albedo *= 0.92 + 0.16 * grain;
-
-  // A raking key light across the face: the slab is lit from one side instead of
-  // reading as a flat sticker. The bevels carry the specular response.
   vec2 faceUv = vLocal.xy / max(uGlyphSize, vec2(1.0));
   float rake = clamp(0.5 - 0.52 * faceUv.x + 0.34 * faceUv.y, 0.0, 1.25);
+  float grain = snoise(vec3(vLocal.xy * 0.085, 0.0)) * 0.5 + 0.5;
+
+  // ---- printed ink on paper ------------------------------------------------
+  // Matte, near-black ink under a soft raking light. The face stays ink; the
+  // bevels carry the copper, so the letters read as solid type, not clay.
+  vec3 inkColor = mix(uInk * 1.04, uInk * 1.42, 0.18 + 0.34 * rake + 0.1 * grain);
+  inkColor *= 0.92 + 0.2 * (0.35 + 0.65 * key) * (0.7 + 0.3 * hemi);
+  inkColor += mix(uAmber, uAmberBright, 0.35) * bevel * (0.24 + 0.12 * rake);
+
+  // ---- dark mineral slab ----------------------------------------------------
+  vec3 albedo = mix(uCharcoal * 2.8, uInk * 4.0 + uCharcoal * 1.0, front);
+  albedo *= 0.92 + 0.16 * grain;
   albedo *= 1.0 - 0.32 * bevel;
-  vec3 color = albedo * (0.78 + 0.88 * rake) * (0.58 + 0.72 * hemi * (0.35 + 0.65 * key));
-  float stage = clamp(uStage, 0.0, 1.0);
-  float paper = 1.0 - stage;
-  // On paper the letters are matte ink: no warm body tint, only a bevel that
-  // catches the copper light.
-  color += uEmber * fill * (0.02 + 0.10 * uIgnite) * (0.35 + 0.65 * front) * (1.0 - 0.75 * paper);
-  color += uAmber * pow(1.0 - abs(normal.z), 1.7) * 0.04 * (1.0 - 0.35 * paper);
-  // Printed ink, not chocolate: pull the lit body toward the app's ink while
-  // keeping the bevel warm enough to stay dimensional on paper.
-  color = mix(color, uInk * 1.6, paper * (0.82 * front + 0.25 * bevel));
-  color *= 1.0 - back * 0.45;
+  vec3 mineral = albedo * (0.78 + 0.88 * rake) * (0.58 + 0.72 * hemi * (0.35 + 0.65 * key));
+  mineral += uEmber * fill * 0.1 * (0.35 + 0.65 * front);
+  mineral += uAmber * pow(1.0 - abs(normal.z), 1.7) * 0.04;
+  mineral *= 1.0 - back * 0.45;
+
+  vec3 color = mix(inkColor, mineral, stage);
 
   // Specular, concentrated on the bevels so the edges read as machined metal.
   vec3 halfDir = normalize(keyDir + view);
   float spec = pow(max(dot(normal, halfDir), 0.0), 110.0);
-  color += uIvory * spec * (0.002 + 0.09 * bevel);
+  color += uIvory * spec * (0.002 + 0.085 * bevel) * mix(0.55, 1.0, stage);
 
-  // Restrained ivory rim; it is what separates the object from the darkness.
-  color += uIvory * fresnel * (0.06 + 0.10 * front) * (0.3 + 0.7 * uReveal);
+  // Restrained ivory rim; it separates the body from the dark without
+  // lightening the printed face.
+  color += uIvory * fresnel * (0.035 + 0.08 * front) * (0.35 + 0.65 * uReveal) * mix(0.3, 1.0, stage);
 
-  // The luminance wave that reveals each glyph, travelling with the wordmark.
+  // ---- reveal glint ---------------------------------------------------------
+  // A quiet luminance wave travels across the wordmark as the letters arrive.
+  // It brightens the surface and the bevel; it never fades a letter in grey.
   float wavePos = -0.12 + uReveal * 1.28;
-  float wave = exp(-pow((vAlongWord - wavePos) * 7.0, 2.0));
-  color += uIvory * wave * (0.16 + 0.13 * front) * (1.0 - 0.65 * uIgnite);
+  float wave = exp(-pow((vAlongWord - wavePos) * 10.0, 2.0));
+  float waveFade = smoothstep(0.06, 0.18, uReveal) * (1.0 - smoothstep(0.78, 0.92, uReveal));
+  vec3 glintColor = mix(uAmber, uIvory, 0.2 + 0.45 * stage);
+  // The glint grazes the bevels and the raked top-left of the face; the flat
+  // ink face stays ink so a letter never passes through grey on its way in.
+  color += glintColor * wave * waveFade * (0.02 * front + 0.15 * bevel + 0.045 * smoothstep(0.35, 0.95, rake));
 
-  // Focus resolves as the object emerges; the reveal is never a flat fade.
-  color *= uReveal * (0.68 + 0.32 * smoothstep(0.0, 1.0, uReveal));
+  // ---- the cut dot of the i -------------------------------------------------
+  float accent = 0.0;
+  if (uAccentSize.x > 0.0) {
+    vec2 ad = (vLocal.xy - uAccentCenter) / max(uAccentSize, vec2(1.0));
+    accent = 1.0 - smoothstep(0.86, 1.06, abs(ad.x) + abs(ad.y));
+  }
+  vec3 copper = mix(uAmber, uAmberBright, 0.28 + 0.5 * rake + 0.25 * fresnel);
+  copper *= 0.82 + 0.18 * (0.6 + 0.4 * key);
+  float m = smoothstep(0.15, 1.0, uMorph);
+  // The copper dot is the first part to give itself to the light: by mid-morph
+  // its copper has already turned into the same ember stream as the body.
+  color = mix(
+    color,
+    copper,
+    accent * mix(0.92, 1.0, stage) * (1.0 - smoothstep(0.02, 0.62, m)),
+  );
 
-  // ---- ignition ------------------------------------------------------------
+  // ---- ignition -------------------------------------------------------------
   float heat = smoothstep(0.0, 1.0, uIgnite);
+  float heatEnergy = smoothstep(0.0, 1.0, stage);
   // Heat travels as one slow field. The hue stays in the ember family; only its
   // intensity moves, so the face never becomes a camouflage pattern.
   float interiorNoise =
@@ -180,40 +218,46 @@ void main() {
 
   vec3 heatColor = mix(uAmber, uVermilion, 0.16 + 0.24 * heatField);
   heatColor = mix(heatColor, uAmberBright, 0.16 * core);
-  // The body stays dark and mineral; energy rises through it toward the core
-  // and gathers into a thin, hot perimeter.
-  vec3 emissive = heatColor * heat * (0.055 + 0.14 * core + 0.07 * heatField);
+  vec3 emissive = heatColor * heat * (0.03 + 0.1 * core + 0.045 * heatField);
   emissive *= 0.7 + 0.3 * frontFace;
-  emissive += uAmber * pow(ndvEdge, 1.45) * heat * 0.26;
-  emissive += uHot * pow(ndvEdge, 2.6) * heat * 0.06;
-  emissive += uHot * pow(core, 4.4) * frontFace * heat * 0.12;
-  emissive += uAmberBright * vein * heat * 0.035;
+  emissive += (uAmber * 0.9 + uAmberBright * 0.35) * pow(ndvEdge, 1.45) * heat * 0.22;
+  emissive += uHot * pow(ndvEdge, 2.6) * heat * 0.05;
+  emissive += uHot * pow(core, 4.4) * frontFace * heat * 0.08;
+  emissive += uAmberBright * vein * heat * 0.03;
   emissive *= 0.95 + 0.05 * sin(uTime * 2.1 + uSeed * 5.0);
+  emissive *= heatEnergy;
+  // The copper dot warms first; on paper it is the only ember that glows.
+  emissive += (uAmber * 0.9 + uHot * 0.2) * accent * heat * mix(0.22, 0.55, heatEnergy);
 
-  // ---- velocity morph ------------------------------------------------------
-  float m = smoothstep(0.15, 1.0, uMorph);
+  // ---- velocity morph --------------------------------------------------------
   float filament = 0.55 + 0.45 * sin(vAlongWord * 46.0 + vLocal.x * 0.02 + uTime * 6.0);
   float head = smoothstep(-0.35, 0.92, vMotion);
 
-  vec3 stream = mix(uEmber, uVermilion, 0.45 + 0.4 * head);
-  stream = mix(stream, uHot, pow(head, 3.0) * 0.35);
-  vec3 streamEmissive = stream * (0.16 + 0.3 * pow(head, 2.0)) * (0.62 + 0.55 * filament);
-  streamEmissive += uHot * pow(head, 6.0) * frontFace * 0.4;
+  // The last beat of the gather turns the ink itself into warm light: the body
+  // recedes while the stream brightens, so no dark shard survives the collision.
+  vec3 stream = mix(uEmber, uVermilion, 0.35 + 0.4 * head);
+  stream = mix(stream, uHot, pow(head, 2.5) * 0.55);
+  vec3 streamEmissive = stream * (0.26 + 0.5 * pow(head, 2.0)) * (0.62 + 0.55 * filament);
+  streamEmissive += uHot * pow(head, 6.0) * frontFace * 0.45;
 
-  float heatEnergy = mix(0.12, 1.0, stage);
-  // The stream is the event, so it keeps its full energy even while the world
-  // is still paper; only the body heat is muted there.
-  vec3 glow = emissive * 0.9 * heatEnergy + streamEmissive * m * 2.4;
+  vec3 glow = emissive * 0.9 + streamEmissive * m * 2.1;
+  float bodyFade = 1.0 - 0.74 * m;
   vec3 colorLit =
-    mix(color, emissive, 0.42 * heat * heatEnergy) + streamEmissive * m;
+    mix(color, emissive, 0.38 * heat * heatEnergy) * bodyFade +
+    streamEmissive * m * 1.5 +
+    uHot * m * (0.04 + 0.08 * head + 0.06 * frontFace);
+  // On paper the warm energy only grazes the rim and the dot; the body stays ink.
+  colorLit += (uAmber * 0.55 + uAmberBright * 0.45) * pow(ndvEdge, 2.2) * heat * paper * 0.12;
+  colorLit += copper * accent * heat * paper * 0.18;
 
   #ifdef GLOW_PASS
     float glowAmount =
-      heat * (0.18 + 0.5 * ndvEdge + 0.24 * frontFace) +
+      heat * (0.1 + 0.42 * ndvEdge + 0.18 * frontFace) * heatEnergy +
+      accent * heat * mix(0.18, 0.5, heatEnergy) +
       m * (0.35 + 0.5 * head);
     outColor = vec4(glow * glowAmount * uGlowGain * uReveal * uDim, 1.0);
   #else
-    colorLit += emissive * 0.3;
+    colorLit += emissive * 0.25;
     colorLit *= uDim;
     outColor = vec4(max(colorLit, vec3(0.0)), 1.0);
   #endif

@@ -29,6 +29,11 @@ export type GlyphAsset = {
   halfSize: { x: number; y: number }
   /** Glyph width in font units (velocity stretch span). */
   width: number
+  /**
+   * A detached accent mark (the cut dot of the `i`), relative to the glyph
+   * pivot and in font units. `null` when the glyph is a single contour.
+   */
+  accent: { x: number; y: number; halfWidth: number; halfHeight: number } | null
   fragments: GlyphFragments
 }
 
@@ -228,6 +233,75 @@ function mulberry32(seed: number) {
   }
 }
 
+type ContourBounds = { minX: number; minY: number; maxX: number; maxY: number }
+
+function contourBounds(contour: GlyphContour): ContourBounds {
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  const include = (x: number, y: number) => {
+    minX = Math.min(minX, x)
+    maxX = Math.max(maxX, x)
+    minY = Math.min(minY, y)
+    maxY = Math.max(maxY, y)
+  }
+  let i = 0
+  while (i < contour.length) {
+    const code = contour[i]
+    if (code === 0 || code === 1) {
+      include(contour[i + 1], contour[i + 2])
+      i += 3
+    } else if (code === 2) {
+      include(contour[i + 1], contour[i + 2])
+      include(contour[i + 3], contour[i + 4])
+      i += 5
+    } else if (code === 3) {
+      include(contour[i + 1], contour[i + 2])
+      include(contour[i + 3], contour[i + 4])
+      include(contour[i + 5], contour[i + 6])
+      i += 7
+    } else {
+      i += 1
+    }
+  }
+  return { minX, minY, maxX, maxY }
+}
+
+/**
+ * Finds the detached accent contour above the main body (the dot of the `i`),
+ * so the shader can colour it copper and let it move a beat behind the stem.
+ */
+function findAccent(
+  glyph: GlyphOutline,
+  pivotX: number,
+  pivotY: number,
+): GlyphAsset['accent'] {
+  if (glyph.contours.length < 2) return null
+  const bounds = glyph.contours.map((contour) => contourBounds(contour))
+  let main = 0
+  let mainArea = -1
+  bounds.forEach((box, index) => {
+    const area = (box.maxX - box.minX) * (box.maxY - box.minY)
+    if (area > mainArea) {
+      mainArea = area
+      main = index
+    }
+  })
+  for (let index = 0; index < bounds.length; index += 1) {
+    if (index === main) continue
+    const box = bounds[index]
+    if (box.minY <= bounds[main].maxY) continue
+    return {
+      x: (box.minX + box.maxX) / 2 - pivotX,
+      y: (box.minY + box.maxY) / 2 - pivotY,
+      halfWidth: (box.maxX - box.minX) / 2,
+      halfHeight: (box.maxY - box.minY) / 2,
+    }
+  }
+  return null
+}
+
 function buildFragments(glyph: GlyphOutline, index: number): GlyphFragments {
   const count = 34
   const random = mulberry32(0x9e3779b9 ^ (index * 2654435761))
@@ -321,6 +395,7 @@ export function buildGlyphAssets(): GlyphAsset[] {
         y: Math.max(1, (bbox.maxY - bbox.minY) / 2),
       },
       width: bbox.maxX - bbox.minX,
+      accent: findAccent(glyph, pivotX, pivotY),
       fragments: buildFragments(glyph, index),
     }
   })

@@ -47,6 +47,15 @@ export function createGlyphUniforms(asset: GlyphAsset, index: number): GlyphUnif
     uWordWidth: { value: WORDMARK_METRICS.width },
     uGlyphCenter: { value: new Vector2(asset.offset.x, asset.offset.y) },
     uGlyphSize: { value: new Vector2(asset.halfSize.x, asset.halfSize.y) },
+    // The detached accent mark (the dot of the i): copper colour and a small
+    // secondary lift driven per frame by the choreography.
+    uAccentCenter: {
+      value: new Vector2(asset.accent?.x ?? 0, asset.accent?.y ?? 0),
+    },
+    uAccentSize: {
+      value: new Vector2(asset.accent?.halfWidth ?? 0, asset.accent?.halfHeight ?? 0),
+    },
+    uDotLift: { value: 0 },
     ...palette,
   }
 }

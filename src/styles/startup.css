@@ -18,13 +18,22 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #f3ede2;
   pointer-events: none;
-  transition: background-color 1ms linear;
+  /* The first WebGL frame is the same paper: the canvas can take over with no
+     brightness jump and no blank flash. */
+  background-color: #f3ede2;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(164, 127, 69, 0.11), rgba(164, 127, 69, 0) 46%),
+    radial-gradient(circle at 50% 18%, rgba(255, 250, 240, 0.22), rgba(255, 250, 240, 0) 58%),
+    radial-gradient(circle, rgba(164, 127, 69, 0.16) 0 1.1px, rgba(164, 127, 69, 0) 2.3px);
+  background-size: auto, auto, calc(100vh / 24) calc(100vh / 24);
+  background-size: auto, auto, calc(100dvh / 24) calc(100dvh / 24);
+  background-position: center, center, calc(50% + 100vh / 48) calc(50% + 100vh / 48);
+  background-position: center, center, calc(50% + 100dvh / 48) calc(50% + 100dvh / 48);
 }
 
 .intro-host.is-revealing {
-  background-color: transparent;
+  background: transparent;
 }
 
 .intro-canvas {
@@ -33,11 +42,44 @@
   height: 100%;
   outline: none;
   opacity: 0;
-  transition: opacity 140ms ease;
 }
 
 .intro-canvas.is-ready {
   opacity: 1;
+}
+
+/* ── Tagline under the baseline rule ────────────────────────────────────── */
+.intro-tagline {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(14.415vw, 15vh) + 1.6vh + 9px);
+  z-index: 2;
+  margin: 0;
+  color: rgba(29, 24, 18, 0.56);
+  font-family: var(--font-ar);
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  transition:
+    opacity 480ms var(--ease),
+    transform 560ms var(--ease);
+}
+
+.intro--title .intro-tagline {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.intro--gather .intro-tagline {
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
 }
 
 .intro.is-leaving {
@@ -104,8 +146,10 @@
   left: 50%;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
-  transform: translateX(-50%);
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
   padding: 0 18px;
   border: 1px solid rgba(23, 19, 15, 0.14);
   border-radius: 999px;
@@ -114,9 +158,9 @@
   font-family: var(--font-ar);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.01em;
   backdrop-filter: blur(12px) saturate(1.1);
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -125,8 +169,17 @@
     border-color 180ms ease;
 }
 
+.intro-skip::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  opacity: 0.85;
+}
+
 .intro-skip.is-ready {
-  opacity: 0.86;
+  opacity: 0.9;
   pointer-events: auto;
 }
 
@@ -143,7 +196,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-audio-hint {
+  .intro-audio-hint,
+  .intro-tagline {
     display: none;
   }
 }

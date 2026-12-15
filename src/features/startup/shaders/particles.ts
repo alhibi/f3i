@@ -164,18 +164,20 @@ layout(location = 0) out highp vec4 outColor;
 void main() {
   vec2 p = (vUv - 0.5) * 2.0;
 
-  // A soft diamond, echoing the cut dot of the i.
-  float d = abs(p.x) * 1.02 + abs(p.y) * 1.42;
-  float core = pow(max(0.0, 1.0 - d), 3.2);
-  float halo = exp(-d * 3.2) * 0.12;
+  // A crisp diamond with a small soft halo, echoing the cut dot of the i. The
+  // shape stays tight: a bright mark, not a starburst or a wash of orange.
+  float d = abs(p.x) * 1.18 + abs(p.y) * 1.62;
+  float body = pow(max(0.0, 1.0 - d), 2.4);
+  float halo = exp(-d * 3.4) * 0.055;
   float angle = atan(p.y, p.x);
-  float shimmer = 0.85 + 0.15 * sin(angle * 5.0 + uTime * 7.0 + uSeed);
+  float shimmer = 0.88 + 0.12 * sin(angle * 4.0 + uTime * 5.0 + uSeed);
 
-  vec3 color = mix(uEmber, uVermilion, smoothstep(0.05, 0.55, core));
-  color = mix(color, uHot, pow(core, 0.8));
-  color *= (core * 2.6 + halo) * shimmer;
-  color += uHot * pow(core, 5.0) * 1.6;
-  color += mix(uAmber, uHot, 0.35) * exp(-abs(p.y) * 30.0) * exp(-abs(p.x) * 3.6) * 0.2;
+  vec3 color = mix(uEmber, uVermilion, smoothstep(0.1, 0.6, body));
+  color = mix(color, uHot, smoothstep(0.35, 0.95, body));
+  color *= (body * 1.85 + halo) * shimmer;
+  color += uHot * pow(body, 4.0) * 0.85;
+  // Short horizontal glint — the smallest possible lens streak.
+  color += mix(uAmber, uHot, 0.6) * exp(-abs(p.y) * 42.0) * exp(-abs(p.x) * 4.2) * 0.14;
 
   outColor = vec4(color * uCore, 1.0);
 }
