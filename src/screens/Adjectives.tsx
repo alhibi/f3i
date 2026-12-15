@@ -357,6 +357,7 @@ export function Adjectives({ onOpen }: Props) {
                           key={adjective.id}
                           type="button"
                           className="verb-token"
+                          data-focus-key={`adjective:${adjective.id}`}
                           onClick={() => onOpen(adjective.id)}
                           aria-label={`${adjective.id} — ${adjective.ar}`}
                         >

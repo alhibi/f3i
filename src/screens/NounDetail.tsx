@@ -79,7 +79,7 @@ export function NounDetail({ noun, onBack }: Props) {
   const { supported, speaking, speak } = useSpeaker()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
-  const scenes = useMemo(() => nounScenarios(noun.domain), [noun.domain])
+  const scenes = useMemo(() => nounScenarios(noun), [noun])
   const bridge = useMemo(() => coreBridge('noun', noun.id), [noun.id])
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // Derived, not cleared in an effect: the key only highlights while the

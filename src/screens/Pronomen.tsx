@@ -297,6 +297,7 @@ export function Pronomen({ onOpen }: Props) {
                         key={category.id}
                         type="button"
                         className={`pron-result pron--${category.id}`}
+                        data-focus-key={`pronoun:${category.id}`}
                         onClick={() => onOpen(category.id)}
                         aria-label={`${category.ar} — ${category.de}`}
                       >
@@ -418,6 +419,7 @@ export function Pronomen({ onOpen }: Props) {
                     key={category.id}
                     type="button"
                     className={`pron-family-card pron--${category.id}`}
+                    data-focus-key={`pronoun:${category.id}`}
                     onClick={() => onOpen(category.id)}
                     aria-label={`${category.ar} — ${category.gloss}`}
                   >

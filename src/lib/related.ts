@@ -102,17 +102,60 @@ const DOMAIN_SCENES: Record<string, string[]> = {
   culture: ['culture', 'media', 'study', 'city', 'nature'],
 }
 
-/** Three real dialogues a noun leads to, chosen by its domain. */
-export function nounScenarios(domain: string, limit = 3): EncyclopediaScenario[] {
-  const wanted = DOMAIN_SCENES[domain] ?? ['everyday']
-  const byDomain = ENCYCLOPEDIA_SCENARIOS.filter((scenario) =>
-    wanted.includes(scenario.domain),
-  )
-  const a1First = [...byDomain].sort((left, right) => {
-    const level = ['A1', 'A2', 'B1', 'B2', 'C1']
-    return level.indexOf(left.level) - level.indexOf(right.level)
-  })
-  return a1First.slice(0, limit)
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
+
+/** German text a scenario actually says, including its dialogue lines. */
+function scenarioGermanText(scenario: EncyclopediaScenario): string {
+  return [
+    scenario.titleDe,
+    scenario.goal,
+    scenario.situation,
+    ...scenario.lines.map((line) => line.de),
+    ...scenario.keyPhrases.map((phrase) => phrase.de),
+    ...scenario.after,
+  ]
+    .join(' ')
+    .toLowerCase()
+}
+
+/**
+ * Three real dialogues a noun leads to. Dialogues that actually say the noun
+ * come first (easiest level first), then its domain fills any remaining slots.
+ */
+export function nounScenarios(
+  noun: { lemma: string; domain: string },
+  limit = 3,
+): EncyclopediaScenario[] {
+  const wanted = DOMAIN_SCENES[noun.domain] ?? ['everyday']
+  const lemma = noun.lemma
+    .toLowerCase()
+    .replace(/^(der|die|das)\s+/, '')
+    .trim()
+  const inDomain = (scenario: EncyclopediaScenario) =>
+    wanted.includes(scenario.domain)
+  const mentioned = lemma
+    ? ENCYCLOPEDIA_SCENARIOS.filter((scenario) =>
+        scenarioGermanText(scenario).includes(lemma),
+      )
+    : []
+  const byLevel = (left: EncyclopediaScenario, right: EncyclopediaScenario) =>
+    LEVELS.indexOf(left.level) - LEVELS.indexOf(right.level)
+
+  const picked: EncyclopediaScenario[] = []
+  const seen = new Set<string>()
+  const take = (list: EncyclopediaScenario[]) => {
+    for (const scene of [...list].sort(byLevel)) {
+      if (picked.length >= limit) return
+      if (seen.has(scene.id)) continue
+      seen.add(scene.id)
+      picked.push(scene)
+    }
+  }
+
+  take(mentioned.filter(inDomain))
+  take(mentioned)
+  take(ENCYCLOPEDIA_SCENARIOS.filter(inDomain))
+  return picked.slice(0, limit)
 }
 
 /** The pronominal adverbs a pronoun page can hand the learner. */

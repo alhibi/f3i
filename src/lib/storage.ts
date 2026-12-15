@@ -80,9 +80,14 @@ export function migrateLegacySaved(raw: unknown): SavedItem[] {
   return items
 }
 
+/**
+ * A v2 key that exists is the whole truth, even when it holds an empty list.
+ * Only an absent or malformed v2 key falls back to the legacy v1 shelf, so
+ * clearing every saved item never resurrects the old jubba list.
+ */
 export function loadSaved(): SavedItem[] {
-  const current = parseSavedItems(readJson(SAVED_KEY))
-  if (current.length > 0) return current
+  const current = readJson(SAVED_KEY)
+  if (Array.isArray(current)) return parseSavedItems(current)
   return migrateLegacySaved(readJson(LEGACY_KEY))
 }
 
@@ -105,6 +110,33 @@ function commit(next: SavedItem[]) {
   shelf = next
   writeSaved(shelf)
   for (const listener of listeners) listener()
+}
+
+/** Another tab changed the shelf: adopt its state without writing it back. */
+function refreshFromStorage() {
+  const next = loadSaved()
+  const same =
+    next.length === shelf.length &&
+    next.every(
+      (item, index) =>
+        item.kind === shelf[index].kind && item.id === shelf[index].id,
+    )
+  if (same) return
+  shelf = next
+  for (const listener of listeners) listener()
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (
+      event.key !== null &&
+      event.key !== SAVED_KEY &&
+      event.key !== LEGACY_KEY
+    ) {
+      return
+    }
+    refreshFromStorage()
+  })
 }
 
 export function savedCount(): number {

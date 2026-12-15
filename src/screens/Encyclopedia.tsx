@@ -363,11 +363,10 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
             )}
           </div>
 
-          <div className="enc-view-switch" role="tablist" aria-label="نوع العرض">
+          <div className="enc-view-switch" role="group" aria-label="نوع العرض">
             <button
               type="button"
-              role="tab"
-              aria-selected={view === 'entries'}
+              aria-pressed={view === 'entries'}
               className={view === 'entries' ? 'is-active' : ''}
               onClick={() => changeView('entries')}
             >
@@ -375,8 +374,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={view === 'scenes'}
+              aria-pressed={view === 'scenes'}
               className={view === 'scenes' ? 'is-active' : ''}
               onClick={() => changeView('scenes')}
             >
