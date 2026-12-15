@@ -37,6 +37,8 @@ import {
   type ViewFrame,
 } from '../src/features/startup/choreography'
 import { buildGlyphAssets, type GlyphKey } from '../src/features/startup/glyphGeometry'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 let problems = 0
 const check = (condition: boolean, message: string) => {
@@ -411,6 +413,30 @@ check(
   others.every((asset) => asset.accent === null),
   'f and 3 keep a single ink body with no accent mask',
 )
+
+// GLSL ES 3.00 rejects trailing commas in argument lists. A browser's WebGL
+// compiler is less forgiving than TypeScript, so guard the shader source here.
+const shaderFiles: string[] = []
+const collectShaders = (dir: string) => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) collectShaders(full)
+    else if (/\.(ts|tsx)$/.test(entry.name)) shaderFiles.push(full)
+  }
+}
+collectShaders('src/features/startup')
+const badCalls: string[] = []
+for (const file of shaderFiles) {
+  const source = readFileSync(file, 'utf8')
+  for (const match of source.matchAll(/`([^`]*)`/g)) {
+    const text = match[1]
+    if (!/void\s+main|gl_FragColor|gl_Position|outColor/.test(text)) continue
+    for (const call of text.matchAll(/(\w+\([^;{}]*?)\s*,\s*\)/g)) {
+      if (call[1].includes('(')) badCalls.push(`${file}: ${call[0].slice(-48)}`)
+    }
+  }
+}
+check(badCalls.length === 0, `GLSL argument lists have no trailing commas (${badCalls.join('; ')})`)
 
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)

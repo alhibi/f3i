@@ -198,7 +198,7 @@ void main() {
   color = mix(
     color,
     copper,
-    accent * mix(0.92, 1.0, stage) * (1.0 - smoothstep(0.02, 0.62, m)),
+    accent * mix(0.92, 1.0, stage) * (1.0 - smoothstep(0.02, 0.62, m))
   );
 
   // ---- ignition -------------------------------------------------------------
