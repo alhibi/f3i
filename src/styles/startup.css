@@ -49,10 +49,13 @@
 }
 
 /* ── Tagline under the baseline rule ────────────────────────────────────── */
+/* The small wordmark is 25% of the viewport width and 18% of its height, so
+   its half-height is min(8.582vw, 9vh) (aspect 1.4565); the rule sits 1.6vh
+   below the wordmark baseline. Keep these values in sync with updateView(). */
 .intro-tagline {
   position: absolute;
   left: 50%;
-  top: calc(50% + min(14.415vw, 15vh) + 1.6vh + 9px);
+  top: calc(50% + min(8.582vw, 9vh) + 1.6vh + 9px);
   z-index: 2;
   margin: 0;
   color: rgba(29, 24, 18, 0.56);
@@ -65,8 +68,8 @@
   transform: translate(-50%, 6px);
   opacity: 0;
   transition:
-    opacity 480ms var(--ease),
-    transform 560ms var(--ease);
+    opacity 320ms var(--ease),
+    transform 420ms var(--ease);
 }
 
 .intro--title .intro-tagline {
@@ -232,9 +235,9 @@
 .intro-mark__word {
   position: relative;
   display: inline-block;
-  padding-inline-end: 20px;
+  padding-inline-end: 14px;
   font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(40px, 12vw, 64px);
+  font-size: clamp(28px, 8vw, 44px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -248,16 +251,16 @@
 .intro-mark__dot {
   position: absolute;
   right: 1px;
-  bottom: 10px;
-  width: 7px;
-  height: 7px;
+  bottom: 7px;
+  width: 5px;
+  height: 5px;
   background: var(--gold);
   transform: rotate(45deg);
 }
 
 .intro-mark__rule {
   display: block;
-  width: 44px;
+  width: 34px;
   height: 1px;
   background: linear-gradient(
     to right,

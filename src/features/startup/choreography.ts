@@ -1,39 +1,15 @@
 import { QuadraticBezierCurve3, Vector3 } from 'three'
 import type { GlyphKey } from './glyphGeometry'
 
-/**
- * A playful hopscotch, authored as offsets from each glyph's home in half-
- * viewport units. Each entry is one landing; `lift` is the arc height of the
- * hop that ends there. The last landing of every track is exactly the glyph's
- * home, so the wordmark is precisely re-set when the flight ends, on every
- * viewport.
- *
- *   f  stays left, bouncing with a low, heavy hop
- *   3  bounces at the centre with a taller arc
- *   i  the smallest one hops highest on the right
- *
- * The lanes never cross: the wordmark stays readable while the letters jump.
- */
-export type HopWaypoint = {
-  dx: number
-  dy: number
-  dz: number
-  lift: number
+const TAU = Math.PI * 2
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
+const smooth = (value: number) => {
+  const t = clamp01(value)
+  return t * t * (3 - 2 * t)
 }
-
-export const HOP_TRACKS: Record<GlyphKey, ReadonlyArray<HopWaypoint>> = {
-  f: [
-    { dx: -0.085, dy: 0.07, dz: 0.03, lift: 0.1 },
-    { dx: 0, dy: 0, dz: 0, lift: 0.065 },
-  ],
-  '3': [
-    { dx: 0.022, dy: 0.11, dz: -0.02, lift: 0.14 },
-    { dx: 0, dy: 0, dz: 0, lift: 0.085 },
-  ],
-  i: [
-    { dx: 0.078, dy: 0.13, dz: 0.04, lift: 0.17 },
-    { dx: 0, dy: 0, dz: 0, lift: 0.105 },
-  ],
+const smoother = (value: number) => {
+  const t = clamp01(value)
+  return t * t * t * (t * (t * 6 - 15) + 10)
 }
 
 /** Home orientation, in radians. Just enough tilt to prove the objects are toys. */
@@ -57,20 +33,37 @@ export const BREATH_PHASE: Record<GlyphKey, number> = {
   i: 4.3,
 }
 
+/**
+ * The stage is the shared unit for every choreographed move after arrival:
+ * roughly one screen-half of room on narrow viewports and the available
+ * height on wide ones. Homes, leaps, the flight loop and the convergence bow
+ * are all expressed in stage units, so the composition keeps the same shape
+ * on a 320px phone and a 1440px desktop.
+ */
+export type ViewFrame = {
+  halfWidth: number
+  halfHeight: number
+  /** Stage unit in world units: min(halfWidth * 0.92, halfHeight * 0.95). */
+  stage: number
+  origin: Vector3
+}
+
+// ── Arrival ─────────────────────────────────────────────────────────────────
+
 /** Per-glyph arrival start, in milliseconds from the top of the intro. */
 export const ARRIVAL_MS: Record<GlyphKey, number> = {
   f: 0,
-  '3': 110,
-  i: 230,
+  '3': 90,
+  i: 190,
 }
 
-export const ARRIVAL_DURATION_MS = 540
+export const ARRIVAL_DURATION_MS = 520
 /** Fraction of the arrival spent falling; the rest is a small rebound. */
-export const ARRIVAL_DROP = 0.55
-export const ARRIVAL_SETTLE = 0.82
+export const ARRIVAL_DROP = 0.56
+export const ARRIVAL_SETTLE = 0.84
 /** Fall height and rebound height, in half-viewport units. */
 export const ARRIVAL_LIFT = 0.24
-export const ARRIVAL_REBOUND = 0.05
+export const ARRIVAL_REBOUND = 0.045
 
 export type ArrivalSample = {
   /** 1 at the top of the fall, 0 after the first contact. */
@@ -110,219 +103,308 @@ export function arrivalLift(sample: ArrivalSample): number {
   return ARRIVAL_LIFT * sample.airborne + ARRIVAL_REBOUND * sample.bounce
 }
 
-/** Per-glyph ignition stagger and energy, all relative to the ignition beat. */
-export const IGNITE_DELAY_MS: Record<GlyphKey, number> = {
-  f: 0,
-  '3': 35,
-  i: 70,
+// ── Leaps ───────────────────────────────────────────────────────────────────
+
+/**
+ * Two overlapping hops per letter. Every hop lands on the paper (its centre
+ * returns to the home height), so each landing has weight and a paper ripple.
+ * The tracks fan outward — f to the left, 3 in place, i to the right — never
+ * cross, and end at the exact home position on the last beat, on every
+ * viewport.
+ */
+export type LeapHop = {
+  /** Start and end of the hop, in milliseconds from the ignition beat. */
+  start: number
+  end: number
+  /** Landing offset from home, in stage units. */
+  dx: number
+  dz: number
+  /** Apex height above the landing line, in stage units. */
+  lift: number
 }
 
-export const IGNITE_HOP_MS = 530
-export const IGNITE_ANTICIPATION = 0.18
-export const IGNITE_LAND = 0.82
+export const LEAP_SPAN_MS = 600
 
-/** Hop height in half-viewport units: low on the left, highest on the right. */
-export const IGNITE_LIFT: Record<GlyphKey, number> = {
-  f: 0.045,
-  '3': 0.06,
-  i: 0.076,
+export const LEAP_HOPS: Record<GlyphKey, ReadonlyArray<LeapHop>> = {
+  f: [
+    { start: 0, end: 270, dx: -0.26, dz: 0.05, lift: 0.26 },
+    { start: 306, end: 600, dx: 0, dz: 0, lift: 0.17 },
+  ],
+  '3': [
+    { start: 40, end: 300, dx: 0.06, dz: -0.04, lift: 0.34 },
+    { start: 338, end: 600, dx: 0, dz: 0, lift: 0.22 },
+  ],
+  i: [
+    { start: 80, end: 320, dx: 0.24, dz: 0.05, lift: 0.41 },
+    { start: 356, end: 600, dx: 0, dz: 0, lift: 0.28 },
+  ],
 }
 
-export type IgnitionSample = {
-  /** 0..1 progress inside this glyph's ignition hop. */
-  progress: number
-  /** Anticipation crouch, 0..1 before take-off. */
-  crouch: number
-  /** Parabolic arc, 0 on the ground, 1 at the apex. */
+export type LeapSample = {
+  position: Vector3
+  /** Unit direction of travel while airborne; (0, 0, 1) at rest. */
+  tangent: Vector3
+  /** 0..1 inside the current hop; 0 at rest. */
+  phase: number
+  /** Parabolic height at the current point, 0..1. */
   arc: number
-  /** Squash impulse at the landing. */
-  contact: number
+  /** Brief impulse around take-off, 0..1. */
+  takeoff: number
+  /** Brief impulse around the landing, 0..1. */
+  land: number
+  /** True while a hop is in the air. */
+  active: boolean
 }
 
-export function sampleIgnition(
-  timeMs: number,
-  startMs: number,
+/**
+ * Samples the leap track. Horizontal travel is a smooth S-curve, the vertical
+ * profile is a true ballistic arc, and a small forward bow in depth keeps each
+ * hop from reading as a flat up-and-down. The take-off and landing impulses
+ * are smooth gaussians that begin before lift-off and peak at contact, so the
+ * squash eases in and out instead of snapping on at a beat boundary.
+ */
+export function sampleLeap(
   key: GlyphKey,
-  out: IgnitionSample,
-): IgnitionSample {
-  const local = (timeMs - startMs - IGNITE_DELAY_MS[key]) / IGNITE_HOP_MS
-  const u = clamp01(local)
-  const crouch = Math.sin(Math.PI * clamp01(u / IGNITE_ANTICIPATION))
-  const flight = clamp01((u - IGNITE_ANTICIPATION) / (IGNITE_LAND - IGNITE_ANTICIPATION))
-  out.progress = u
-  out.crouch = crouch
-  out.arc = Math.sin(Math.PI * flight)
-  out.contact = Math.exp(-Math.pow((u - IGNITE_LAND) / 0.06, 2))
+  localMs: number,
+  home: Vector3,
+  frame: ViewFrame,
+  out: LeapSample,
+): LeapSample {
+  const hops = LEAP_HOPS[key]
+  const S = frame.stage
+  let landingDx = 0
+  let landingDz = 0
+  out.active = false
+  out.phase = 0
+  out.arc = 0
+  out.takeoff = 0
+  out.land = 0
+  out.tangent.set(0, 0, 1)
+
+  for (let index = 0; index < hops.length; index += 1) {
+    const hop = hops[index]
+    const takeoff = Math.exp(-Math.pow((localMs - hop.start) / 22, 2))
+    const land = Math.exp(-Math.pow((localMs - hop.end) / 20, 2))
+    if (takeoff > out.takeoff) out.takeoff = takeoff
+    if (land > out.land) out.land = land
+    if (localMs >= hop.end) {
+      landingDx = hop.dx
+      landingDz = hop.dz
+      continue
+    }
+    if (localMs < hop.start) break
+
+    const duration = hop.end - hop.start
+    const flight = clamp01((localMs - hop.start) / duration)
+    const eased = smooth(flight)
+    const arc = Math.sin(Math.PI * flight)
+    const fromX = home.x + landingDx * S
+    const fromZ = home.z + landingDz * S
+    const toX = home.x + hop.dx * S
+    const toZ = home.z + hop.dz * S
+    out.position.set(
+      fromX + (toX - fromX) * eased,
+      home.y + hop.lift * S * arc,
+      fromZ + (toZ - fromZ) * eased + 0.06 * S * arc,
+    )
+
+    const seconds = duration / 1000
+    const horizontalSlope = 6 * flight * (1 - flight)
+    const vx = ((toX - fromX) * horizontalSlope) / seconds
+    const vy = (hop.lift * S * Math.PI * Math.cos(Math.PI * flight)) / seconds
+    const vz =
+      ((toZ - fromZ) * horizontalSlope + 0.06 * S * Math.PI * Math.cos(Math.PI * flight)) / seconds
+    const length = Math.hypot(vx, vy, vz)
+    if (length > 1e-6) out.tangent.set(vx / length, vy / length, vz / length)
+    out.phase = flight
+    out.arc = arc
+    out.active = true
+    return out
+  }
+
+  out.position.set(home.x + landingDx * S, home.y, home.z + landingDz * S)
   return out
 }
 
+// ── Bird play ────────────────────────────────────────────────────────────────
+
 /**
- * Per-glyph flight offsets (ms from the flight beat) and durations. Each glyph
- * finishes at the same moment — 1350 ms after the beat starts — so the wordmark
- * re-forms in one exact pose.
+ * The letters take off into a shared 3D play loop around the centre, two full
+ * circuits in 1.86s. Each glyph is a fixed phase ahead on the same loop, with
+ * slightly staggered take-off, so they chase, spread on the wide petals, dip
+ * through the middle together, pass in front of and behind one another in
+ * depth, and slow into a hovering triangle before the merge.
+ *
+ * The loop is a closed harmonic curve: three incomplete petals in the screen
+ * plane plus a slower out-of-plane wave. The tempo function is smootherstep
+ * with a small two-cycle ripple, so the birds accelerate into quick darts and
+ * glide through the turns instead of moving at a constant carousel speed, and
+ * arrive with zero speed at both ends.
  */
-export const FLIGHT_DELAY_MS: Record<GlyphKey, number> = {
+export const FLIGHT_DURATION_MS = 1860
+/** Normalised start delay per glyph inside the flight window. */
+export const FLIGHT_DELAY: Record<GlyphKey, number> = {
   f: 0,
-  '3': 50,
-  i: 100,
+  '3': 0.018,
+  i: 0.036,
+}
+export const FLIGHT_LAUNCH = 0.16
+export const FLIGHT_TURNS = 2
+export const FLIGHT_SPEED_REF = 12
+
+const FLIGHT_CURVE = {
+  lift: 0.3346,
+  ax1: 0.5898,
+  px1: 3.218,
+  ax2: 0.2479,
+  px2: 3.4897,
+  ax3: 0.0476,
+  px3: 2.151,
+  ay2: 0.1995,
+  py2: 4.9221,
+  ay1: 0.1429,
+  py1: 4.9633,
+  ay3: 0.0162,
+  py3: 0.0976,
+  az1: 0.24,
+  pz1: 6.0266,
+  az2: 0.13,
+  pz2: 2.1792,
+  az3: 0.05,
+  pz3: 2.1004,
+} as const
+
+const FLIGHT_PHASE: Record<GlyphKey, number> = {
+  f: 0.34,
+  '3': 0.34 + 2.0613,
+  i: 0.34 + 4.3424,
 }
 
-export const FLIGHT_DURATION_MS: Record<GlyphKey, number> = {
-  f: 1350,
-  '3': 1300,
-  i: 1250,
+const FLIGHT_KEY_INDEX: Record<GlyphKey, number> = { f: 0, '3': 1, i: 2 }
+
+const FLIGHT_TEMPO = { mix: 0.2, cycles: 2, phase: 0.6 } as const
+const FLIGHT_FLUTTER = { amplitude: 0.012, cycles: 7 } as const
+
+function flightTempo(u: number): number {
+  const g = smoother(u)
+  return g + FLIGHT_TEMPO.mix * g * (1 - g) * Math.sin(TAU * FLIGHT_TEMPO.cycles * u + FLIGHT_TEMPO.phase)
 }
 
-export type ViewFrame = {
-  halfWidth: number
-  halfHeight: number
-  origin: Vector3
+function flightProgress(key: GlyphKey, progress: number): number {
+  const delay = FLIGHT_DELAY[key]
+  return clamp01((progress - delay) / (1 - delay))
 }
 
-export type PathTable = {
-  points: Float32Array
-  tangents: Float32Array
-  speeds: Float32Array
-  accels: Float32Array
-  count: number
-  maxSpeed: number
-}
+const flightScratchA = new Vector3()
+const flightScratchB = new Vector3()
 
-export type HopSample = {
-  position: Vector3
-  tangent: Vector3
-  /** 0 at take-off and landing, 1 at the apex. */
-  airborne: number
-  /** Squash impulse at the contact instant, brief and sharp. */
-  land: number
-  /** Squash impulse at the push-off instant, brief and sharp. */
-  takeoff: number
-  /** Position inside the current hop, 0..1. */
-  phase: number
-}
-
-const countOf = (key: GlyphKey) => HOP_TRACKS[key].length
-/** Rest fraction at each end of a hop, before take-off and after landing. */
-export const HOP_DWELL = 0.14
-
-// Single-threaded scratch vectors: sampling must not allocate per frame.
-const scratchFrom = new Vector3()
-const scratchTo = new Vector3()
-
-/** The end of a hop track is the glyph's home, so it just returns home. */
-export function hopEnd(home: Vector3, target: Vector3): Vector3 {
-  return target.copy(home)
-}
-
-const smooth = (value: number) => {
-  const t = clamp01(value)
-  return t * t * (3 - 2 * t)
-}
-
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value))
-}
-
-/**
- * Samples the hop track. A short rest at each end of a hop makes each landing
- * legible; the flight itself eases horizontally and follows a true parabola
- * vertically. Squash impulses are brief spikes at take-off and contact, never a
- * paused compression during the rest.
- */
-export function sampleHopTrack(
+function flightPosition(
   key: GlyphKey,
   progress: number,
   home: Vector3,
   frame: ViewFrame,
-  out: HopSample,
-): HopSample {
-  const track = HOP_TRACKS[key]
-  const count = countOf(key)
-  const p = clamp01(progress)
-  const scaled = p * count
-  const index = Math.min(count - 1, Math.floor(scaled))
-  const local = p >= 1 ? 1 : scaled - index
-  const previous = index === 0 ? home : worldAt(key, index - 1, home, frame, scratchFrom)
-  const target = worldAt(key, index, home, frame, scratchTo)
+  target: Vector3,
+): Vector3 {
+  const S = frame.stage
+  const u = flightProgress(key, progress)
+  const phase = FLIGHT_PHASE[key] + TAU * FLIGHT_TURNS * flightTempo(u)
+  const c = FLIGHT_CURVE
+  const x = c.ax1 * Math.sin(phase + c.px1) + c.ax2 * Math.sin(2 * phase + c.px2) + c.ax3 * Math.sin(3 * phase + c.px3)
+  let y = c.lift + c.ay2 * Math.sin(2 * phase + c.py2) + c.ay1 * Math.sin(phase + c.py1) + c.ay3 * Math.sin(3 * phase + c.py3)
+  const z = c.az1 * Math.cos(phase + c.pz1) + c.az2 * Math.sin(2 * phase + c.pz2) + c.az3 * Math.sin(3 * phase + c.pz3)
+  // A very small wing-beat bob: it fades out at launch and at the hover.
+  const window = smoother(Math.min(1, u / 0.12)) * smoother(Math.min(1, (1 - u) / 0.12))
+  y += FLIGHT_FLUTTER.amplitude * window * Math.sin(TAU * FLIGHT_FLUTTER.cycles * u + FLIGHT_KEY_INDEX[key] * 1.7)
 
-  const flight = clamp01((local - HOP_DWELL) / (1 - HOP_DWELL * 2))
-  const eased = smooth(flight)
-  const arc = Math.sin(Math.PI * flight)
-  const fromX = previous.x
-  const fromY = previous.y
-  const fromZ = previous.z
-  const x = fromX + (target.x - fromX) * eased
-  const y = fromY + (target.y - fromY) * eased + track[index].lift * frame.halfHeight * arc
-  const z = fromZ + (target.z - fromZ) * eased + arc * 0.09
+  // Blend from the home position onto the play loop while it is still slow.
+  const w = smoother(u / FLIGHT_LAUNCH)
+  target.set(
+    home.x + (frame.origin.x + x * S - home.x) * w,
+    home.y + (frame.origin.y + y * S - home.y) * w,
+    home.z + (frame.origin.z + z * S - home.z) * w,
+  )
+  return target
+}
 
-  out.position.set(x, y, z)
+export type FlightSample = {
+  position: Vector3
+  /** World-space velocity, per second. */
+  velocity: Vector3
+  /** World-space acceleration, per second squared. */
+  acceleration: Vector3
+  /** Speed in world units per second. */
+  speed: number
+  /** Speed normalised against FLIGHT_SPEED_REF, clamped to 0..1.3. */
+  energy: number
+  /** Local progress of this glyph inside the flight, 0..1. */
+  u: number
+}
 
-  if (flight <= 0 || flight >= 1) {
-    out.tangent.set(0, 0, 1)
+const FLIGHT_SECONDS = FLIGHT_DURATION_MS / 1000
+const FLIGHT_DERIVATIVE_STEP = 0.003
+
+export function sampleFlight(
+  key: GlyphKey,
+  progress: number,
+  home: Vector3,
+  frame: ViewFrame,
+  out: FlightSample,
+): FlightSample {
+  const U = clamp01(progress)
+  flightPosition(key, U, home, frame, out.position)
+
+  const ua = Math.max(0, U - FLIGHT_DERIVATIVE_STEP)
+  const ub = Math.min(1, U + FLIGHT_DERIVATIVE_STEP)
+  flightPosition(key, ua, home, frame, flightScratchA)
+  flightPosition(key, ub, home, frame, flightScratchB)
+
+  const seconds = (ub - ua) * FLIGHT_SECONDS
+  if (seconds > 1e-6) {
+    out.velocity.copy(flightScratchB).sub(flightScratchA).multiplyScalar(1 / seconds)
   } else {
-    // Tangent of the sampled curve: horizontal smoothstep slope plus the
-    // vertical derivative of the parabolic arc.
-    const dx = target.x - fromX
-    const dy = target.y - fromY
-    const dz = target.z - fromZ
-    const slope = 6 * flight * (1 - flight)
-    const vertical = track[index].lift * frame.halfHeight * Math.PI * Math.cos(Math.PI * flight)
-    out.tangent.set(
-      dx * slope,
-      dy * slope + vertical,
-      dz * slope + 0.09 * Math.PI * Math.cos(Math.PI * flight),
-    )
-    if (out.tangent.lengthSq() < 1e-8) out.tangent.set(0, 0, 1)
-    else out.tangent.normalize()
+    out.velocity.set(0, 0, 0)
   }
 
-  out.airborne = arc
-  // Brief impulses around the take-off (local = HOP_DWELL) and the landing
-  // (local = 1 - HOP_DWELL). Their tails are ~0 during the rests.
-  out.takeoff = Math.exp(-Math.pow((local - HOP_DWELL) / 0.055, 2))
-  out.land = Math.exp(-Math.pow((local - (1 - HOP_DWELL)) / 0.055, 2))
-  out.phase = flight
+  const step = FLIGHT_DERIVATIVE_STEP * FLIGHT_SECONDS
+  out.acceleration
+    .copy(flightScratchB)
+    .add(flightScratchA)
+    .addScaledVector(out.position, -2)
+    .multiplyScalar(1 / (step * step))
+
+  out.speed = out.velocity.length()
+  out.energy = Math.min(1.3, out.speed / (frame.stage * FLIGHT_SPEED_REF))
+  out.u = flightProgress(key, U)
   return out
 }
 
-function worldAt(
-  key: GlyphKey,
-  index: number,
-  home: Vector3,
-  frame: ViewFrame,
-  target: Vector3,
-): Vector3 {
-  const point = HOP_TRACKS[key][index]
-  return target.set(
-    home.x + point.dx * frame.halfWidth,
-    home.y + point.dy * frame.halfHeight,
-    home.z + point.dz,
-  )
+/** The point where the flight hands the glyph over to the convergence curve. */
+export function flightEnd(key: GlyphKey, home: Vector3, frame: ViewFrame, out: Vector3): Vector3 {
+  return flightPosition(key, 1, home, frame, out)
 }
 
-/** Time (ms) at which hop `hopIndex` of `key` touches the paper. */
-export function hopLandingTime(key: GlyphKey, flightStartMs: number, hopIndex: number): number {
-  const count = countOf(key)
-  return (
-    flightStartMs +
-    FLIGHT_DURATION_MS[key] * ((hopIndex + (1 - HOP_DWELL)) / count)
-  )
-}
+// ── Convergence ─────────────────────────────────────────────────────────────
 
+/**
+ * A quadratic swoop from the hover point of the flight into the collision
+ * centre, bowed slightly sideways so the three letters fold inward on
+ * different arcs. The easing is applied by the timeline (`power2.in`), so the
+ * curve itself is sampled by arc progress.
+ */
 export function buildConvergenceCurve(
   start: Vector3,
   frame: ViewFrame,
   key: GlyphKey,
 ): QuadraticBezierCurve3 {
   const origin = frame.origin
-  const midpoint = start.clone().lerp(origin, 0.52)
+  const midpoint = start.clone().lerp(origin, 0.54)
   const lateral =
     key === 'f'
-      ? new Vector3(-0.14, -0.05, 0.14)
+      ? new Vector3(-0.06, -0.1, 0.16)
       : key === '3'
-        ? new Vector3(0.04, 0.04, -0.12)
-        : new Vector3(-0.03, 0.12, 0.1)
-  midpoint.add(new Vector3(lateral.x * frame.halfWidth, lateral.y * frame.halfHeight, lateral.z))
+        ? new Vector3(0.1, 0.08, -0.12)
+        : new Vector3(0.02, 0.1, 0.12)
+  midpoint.addScaledVector(lateral, frame.stage)
   return new QuadraticBezierCurve3(start.clone(), midpoint, origin.clone())
 }
 
@@ -375,6 +457,15 @@ export function buildPathTable(
   }
 
   return { points, tangents, speeds, accels, count, maxSpeed: maxSpeed || 1 }
+}
+
+export type PathTable = {
+  points: Float32Array
+  tangents: Float32Array
+  speeds: Float32Array
+  accels: Float32Array
+  count: number
+  maxSpeed: number
 }
 
 export type TrackSample = {

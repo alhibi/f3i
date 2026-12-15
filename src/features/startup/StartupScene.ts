@@ -38,25 +38,20 @@ import {
   ARRIVAL_MS,
   ARRIVAL_SETTLE,
   BREATH_PHASE,
-  FLIGHT_DELAY_MS,
-  HOP_TRACKS,
   HOME_DEPTH,
   HOME_ROTATION,
-  IGNITE_DELAY_MS,
-  IGNITE_HOP_MS,
-  IGNITE_LAND,
-  IGNITE_LIFT,
+  LEAP_HOPS,
   arrivalLift,
   buildConvergenceCurve,
   buildPathTable,
-  hopLandingTime,
+  flightEnd,
   sampleArrival,
-  sampleHopTrack,
-  sampleIgnition,
+  sampleFlight,
+  sampleLeap,
   sampleTrack,
   type ArrivalSample,
-  type HopSample,
-  type IgnitionSample,
+  type FlightSample,
+  type LeapSample,
   type PathTable,
   type TrackSample,
   type ViewFrame,
@@ -72,13 +67,16 @@ import {
 
 const CAMERA_Z = 6.4
 const DEG = Math.PI / 180
+const TAU = Math.PI * 2
 const GLOW_LAYER = 1
 const TRAIL_LAYER = 2
 const ATOM_COUNT = 150
 /** Life of one paper pressure ripple, in milliseconds. */
 const RIPPLE_MS = 420
 /** When the quiet tagline under the rule starts to appear. */
-const TAGLINE_IN_MS = 600
+const TAGLINE_IN_MS = 620
+/** The tagline has left before the letters take off into the bird play. */
+const TAGLINE_OUT_LEAD_MS = 340
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const smooth = (value: number) => {
@@ -135,6 +133,8 @@ type GlyphRig = {
   tangent: Vector3
   /** Contact-shadow width in screen-height units for this glyph. */
   shadowWidth: number
+  /** Normalised flight speed, used for the light velocity stretch. */
+  flightEnergy: number
   visible: boolean
 }
 
@@ -143,8 +143,8 @@ type RippleEvent = {
   time: number
   /** Relative strength of the contact. */
   weight: number
-  /** 0 = first hop landing spot, 1 = second hop landing (home), -1 = home. */
-  hop: number
+  /** Landing spot, as an x offset from home in stage units. */
+  offsetX: number
 }
 
 class EmissiveLayerPass extends Pass {
@@ -271,6 +271,7 @@ export class StartupScene {
   private readonly view: ViewFrame = {
     halfWidth: 1,
     halfHeight: 1,
+    stage: 1,
     origin: new Vector3(),
   }
   private readonly frameOrigin = new Vector3()
@@ -282,6 +283,8 @@ export class StartupScene {
   private wordHalfHeight = 0.06
   /** Paper floor (world y) where contact shadows and ripples are projected. */
   private floorY = 0
+  /** Height of a resting glyph centre above the paper floor, in world units. */
+  private restLift = 0.1
 
   private quality: StartupQuality
   private readonly baseDpr: number
@@ -328,20 +331,24 @@ export class StartupScene {
     contact: 0,
     rebound: 0,
   }
-  private readonly scratchIgnition: IgnitionSample = {
-    progress: 0,
-    crouch: 0,
-    arc: 0,
-    contact: 0,
-  }
-  private readonly scratchHop: HopSample = {
+  private readonly scratchLeap: LeapSample = {
     position: new Vector3(),
     tangent: new Vector3(),
-    airborne: 0,
-    land: 0,
-    takeoff: 0,
     phase: 0,
+    arc: 0,
+    takeoff: 0,
+    land: 0,
+    active: false,
   }
+  private readonly scratchFlight: FlightSample = {
+    position: new Vector3(),
+    velocity: new Vector3(),
+    acceleration: new Vector3(),
+    speed: 0,
+    energy: 0,
+    u: 0,
+  }
+  private readonly flightEndScratch = new Vector3()
   private readonly shadowUniforms = [new Vector4(), new Vector4(), new Vector4()]
   private readonly rippleUniforms = [new Vector4(), new Vector4(), new Vector4()]
   private readonly rippleEvents: RippleEvent[][] = [[], [], []]
@@ -606,11 +613,15 @@ export class StartupScene {
 
     const wordmarkWidth = WORDMARK_METRICS.width / WORDMARK_METRICS.unitsPerEm
     const wordmarkHeight = WORDMARK_METRICS.height / WORDMARK_METRICS.unitsPerEm
-    // Bold enough to hold the title card, with headroom for three hop lanes.
+    // Small and jewel-like: 25% of the viewport width and 18% of its height.
+    // The letters keep plenty of room to leap and fly around each other.
     this.emWorld = Math.min(
-      (0.42 * halfWidth * 2) / wordmarkWidth,
-      (0.3 * halfHeight * 2) / wordmarkHeight,
+      (0.25 * halfWidth * 2) / wordmarkWidth,
+      (0.18 * halfHeight * 2) / wordmarkHeight,
     )
+    // One stage unit drives every move after arrival: leaps, the 3D play loop
+    // and the convergence bow all share it, so the shape holds on any screen.
+    this.view.stage = Math.min(halfWidth * 0.92, halfHeight * 0.95)
     // Radius needed to cover the farthest viewport corner, with a small margin
     // for the organic edge. Keeping this exact makes the aperture open across
     // the whole beat instead of reaching the corners halfway through.
@@ -621,6 +632,7 @@ export class StartupScene {
     this.wordHalfHeight = (wordmarkHeight * this.emWorld) / (viewHeightWorld * 2)
     // The contact floor sits just below the wordmark baseline.
     this.floorY = this.frameOrigin.y - (wordmarkHeight * this.emWorld) / 2 - 0.012
+    this.restLift = (wordmarkHeight * this.emWorld) / 2 + 0.012
 
     this.camera.position.set(0, 0, CAMERA_Z)
     this.camera.lookAt(0, 0, 0)
@@ -676,7 +688,11 @@ export class StartupScene {
         this.frameOrigin.z + HOME_DEPTH[asset.key],
       )
       const convergence = buildPathTable(
-        buildConvergenceCurve(home, this.view, asset.key),
+        buildConvergenceCurve(
+          flightEnd(asset.key, home, this.view, this.flightEndScratch),
+          this.view,
+          asset.key,
+        ),
         72,
       )
 
@@ -685,7 +701,6 @@ export class StartupScene {
         new Euler(rotation[0], rotation[1], rotation[2], 'YXZ'),
       )
       const glyphWorldWidth = (asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld
-      const flightStart = BEAT_MS.flight + FLIGHT_DELAY_MS[asset.key]
       const rig: GlyphRig = {
         asset,
         uniforms,
@@ -699,28 +714,30 @@ export class StartupScene {
         convergence,
         alongScale: Math.max(0.05, glyphWorldWidth * 0.5),
         tangent: new Vector3(),
-        shadowWidth: Math.max(0.014, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95),
+        shadowWidth: Math.max(0.011, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95),
+        flightEnergy: 0,
         visible: true,
       }
-      this.rippleEvents[index] = [
+      const events: RippleEvent[] = [
         {
           time: ARRIVAL_MS[asset.key] + ARRIVAL_DROP * ARRIVAL_DURATION_MS,
-          weight: 0.9,
-          hop: -1,
+          weight: 0.85,
+          offsetX: 0,
         },
         {
           time: ARRIVAL_MS[asset.key] + ARRIVAL_SETTLE * ARRIVAL_DURATION_MS,
-          weight: 0.4,
-          hop: -1,
+          weight: 0.32,
+          offsetX: 0,
         },
-        {
-          time: BEAT_MS.ignite + IGNITE_DELAY_MS[asset.key] + IGNITE_LAND * IGNITE_HOP_MS,
-          weight: 0.8,
-          hop: -1,
-        },
-        { time: hopLandingTime(asset.key, flightStart, 0), weight: 0.55, hop: 0 },
-        { time: hopLandingTime(asset.key, flightStart, 1), weight: 0.55, hop: 1 },
       ]
+      for (const hop of LEAP_HOPS[asset.key]) {
+        events.push({
+          time: BEAT_MS.ignite + hop.end,
+          weight: hop.dx === 0 ? 0.5 : 0.6,
+          offsetX: hop.dx,
+        })
+      }
+      this.rippleEvents[index] = events
 
       uniforms.uAlongScale.value = rig.alongScale
       mesh.position.copy(rig.home)
@@ -746,9 +763,13 @@ export class StartupScene {
       const glyphWorldWidth = (rig.asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld
       rig.alongScale = Math.max(0.05, glyphWorldWidth * 0.5)
       rig.uniforms.uAlongScale.value = rig.alongScale
-      rig.shadowWidth = Math.max(0.014, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95)
+      rig.shadowWidth = Math.max(0.011, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95)
       rig.convergence = buildPathTable(
-        buildConvergenceCurve(rig.home, this.view, rig.asset.key),
+        buildConvergenceCurve(
+          flightEnd(rig.asset.key, rig.home, this.view, this.flightEndScratch),
+          this.view,
+          rig.asset.key,
+        ),
         72,
       )
     }
@@ -1043,10 +1064,12 @@ export class StartupScene {
       const breathing = Math.sin(time * 1.04 + BREATH_PHASE[key]) * 0.0045
       const drift = Math.sin(time * 0.63 + BREATH_PHASE[key] * 1.7) * 0.003
       const side = key === 'f' ? -1 : key === 'i' ? 1 : 0
+      const stage = this.view.stage
 
       if (!visible) {
         this.glyphPositions[i].copy(rig.home)
         rig.tangent.set(0, 0, 1)
+        rig.flightEnergy = 0
         ;(rig.uniforms.uSquash.value as Vector2).set(1, 1)
         rig.uniforms.uDotLift.value = 0
         continue
@@ -1059,100 +1082,126 @@ export class StartupScene {
       let dotLift = 0
 
       if (timeMs < BEAT_MS.flight) {
-        // ── Arrival (0–1150) and ignition (1150–1800) ───────────────────────
-        // Each letter falls as a whole, crisp shape, lands once with weight,
-        // rebounds a little, and settles. A coordinated hop in place follows.
+        // ── Arrival (0–900) and leaps (900–1500) ────────────────────────────
+        // Each small letter drops in, lands softly, settles, then springs into
+        // two buoyant hops. The leap sampler runs from the top of the intro,
+        // so its take-off anticipation (a smooth gaussian before lift-off) has
+        // already eased in at the ignition beat and the hand-over is invisible.
         const arrival = sampleArrival(timeMs, key, this.scratchArrival)
-        const ignition = sampleIgnition(timeMs, BEAT_MS.ignite, key, this.scratchIgnition)
+        const leap = sampleLeap(key, timeMs - BEAT_MS.ignite, rig.home, this.view, this.scratchLeap)
         const fall = 1 - smooth(arrival.drop)
         const fallBow = Math.sin(Math.PI * arrival.drop)
 
-        this.scratchPosition.copy(rig.home)
-        this.scratchPosition.x += side * 0.035 * this.view.halfWidth * fall
-        this.scratchPosition.x += side * 0.01 * this.view.halfWidth * ignition.arc
+        this.scratchPosition.copy(leap.position)
+        this.scratchPosition.x += side * 0.03 * this.view.halfWidth * fall
         this.scratchPosition.y += arrivalLift(arrival) * this.view.halfHeight
-        this.scratchPosition.y +=
-          (ignition.arc * IGNITE_LIFT[key] - ignition.crouch * 0.007) * this.view.halfHeight
         this.scratchPosition.z -= 0.16 * fall
-        this.scratchPosition.z += 0.04 * ignition.arc
         this.scratchPosition.y += breathing * this.emWorld * 0.7
         this.scratchPosition.x += drift * this.emWorld * 0.7
-        rig.tangent.set(0, 0, 1)
+        rig.tangent.copy(leap.tangent)
+        rig.flightEnergy = 0
 
+        const impulse = leap.takeoff + leap.land
         squashY =
           1 -
-          0.15 * arrival.contact -
-          0.055 * arrival.rebound +
-          0.035 * arrival.bounce -
-          0.07 * ignition.crouch +
-          0.05 * ignition.arc -
-          0.11 * ignition.contact
+          0.085 * arrival.contact -
+          0.03 * arrival.rebound +
+          0.02 * arrival.bounce +
+          0.05 * leap.arc -
+          0.06 * impulse
         squashX =
           1 +
-          0.105 * arrival.contact +
-          0.04 * arrival.rebound -
-          0.02 * arrival.bounce +
-          0.05 * ignition.crouch -
-          0.028 * ignition.arc +
-          0.078 * ignition.contact
+          0.06 * arrival.contact +
+          0.02 * arrival.rebound -
+          0.012 * arrival.bounce -
+          0.026 * leap.arc +
+          0.04 * impulse
         // Keep the glyph's resting size: it reads as a solid piece of type.
         scaleFactor = 1
 
-        const arrivalRoll = side * (0.085 * fall + 0.03 * arrival.bounce)
-        const fallPitch = -0.045 * fall + 0.03 * fallBow
-        const roll = arrivalRoll + side * (0.045 * ignition.arc - 0.02 * ignition.crouch)
-        const pitch = fallPitch - 0.022 * ignition.arc + 0.015 * ignition.crouch
-        const yaw = -side * 0.02 * fall + side * 0.018 * ignition.arc
+        // Arrival leans into the sheet; leaps bank lightly with their velocity.
+        const arrivalRoll = side * (0.06 * fall + 0.022 * arrival.bounce)
+        const fallPitch = -0.035 * fall + 0.024 * fallBow
+        const roll = arrivalRoll + clamp(-rig.tangent.x * 0.2, -0.14, 0.14)
+        const pitch = fallPitch + clamp(-rig.tangent.y * 0.16, -0.1, 0.1)
+        const yaw =
+          -side * 0.02 * fall + clamp(Math.atan2(rig.tangent.x, 2.2) * 0.2, -0.1, 0.1)
         orientationBlend = clamp(
-          fall + 0.35 * arrival.bounce + 0.9 * ignition.arc + 0.3 * ignition.crouch,
+          fall + 0.3 * arrival.bounce + leap.arc + 0.5 * impulse,
           0,
           1,
         )
         this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
         this.scratchQuaternion.setFromEuler(this.scratchEuler)
 
-        // The cut dot lags behind the stem: it hops a beat after the landing
-        // and again at the top of the ignition hop.
+        // The cut dot of the i trails its stem: it floats a beat behind the
+        // arrival contact, peaks after the stem on every hop, and lifts a
+        // little around take-off and landing.
         const arrivalDot =
           arrival.progress > ARRIVAL_DROP
             ? Math.sin(Math.PI * clamp((arrival.progress - ARRIVAL_DROP) / 0.36, 0, 1))
             : 0
-        dotLift =
-          0.14 * arrivalDot +
-          0.095 * ignition.arc +
-          0.05 * ignition.crouch +
-          0.03 * ignition.contact
+        const leapDot = leap.active
+          ? Math.sin(Math.PI * clamp((leap.phase - 0.07) / 0.86, 0, 1))
+          : 0
+        dotLift = 0.13 * arrivalDot + 0.1 * leapDot + 0.035 * impulse
       } else if (timeMs < BEAT_MS.gather) {
-        // ── Hopscotch: each letter bounces in its own lane ──────────────────
-        const sample = sampleHopTrack(key, flight, rig.home, this.view, this.scratchHop)
+        // ── Bird play (1500–3360) ───────────────────────────────────────────
+        // The three letters chase each other along a shared 3D play loop: two
+        // circuits with quick darts and soft glides. They bank into the turns,
+        // the i dot floats against the climb, and a light velocity stretch
+        // follows the real direction of travel. The flight ends at zero speed
+        // and upright, hovering for the merge.
+        const sample = sampleFlight(key, flight, rig.home, this.view, this.scratchFlight)
         this.scratchPosition.copy(sample.position)
-        this.scratchPosition.y += breathing * this.emWorld * 0.25
-        rig.tangent.copy(sample.tangent)
-        squashY = 1 + 0.085 * sample.airborne - 0.135 * (sample.land + sample.takeoff)
-        squashX = 1 - 0.045 * sample.airborne + 0.095 * (sample.land + sample.takeoff)
-        // Bank into the direction of travel and come back upright for landing.
-        const depthBias = 1.55 + Math.abs(rig.tangent.z) * 2.1
-        const yaw = clamp(Math.atan2(rig.tangent.x, depthBias) * 0.1, -0.05, 0.05)
-        const pitch = clamp(Math.atan2(-rig.tangent.y, depthBias) * 0.1, -0.065, 0.065)
-        const roll = clamp(-rig.tangent.x * 0.085, -0.055, 0.055)
+        rig.flightEnergy = sample.energy
+        if (sample.speed > 1e-4) {
+          rig.tangent.copy(sample.velocity).multiplyScalar(1 / sample.speed)
+        } else {
+          rig.tangent.set(0, 0, 1)
+        }
+
+        const vx = sample.velocity.x
+        const vy = sample.velocity.y
+        const horizontalSq = vx * vx + vy * vy
+        const turnRate =
+          (vx * sample.acceleration.y - vy * sample.acceleration.x) /
+          (horizontalSq + 0.5 * stage * stage)
+        const envelope =
+          smooth(Math.min(1, sample.u / 0.14)) * (1 - smooth((sample.u - 0.88) / 0.12))
+        const speedScale = sample.speed + 2.2 * stage
+        const roll = clamp(turnRate * 0.075, -0.58, 0.58) * envelope
+        const pitch = clamp((vy / speedScale) * 0.36, -0.26, 0.26) * envelope
+        const yaw = clamp((vx / speedScale) * 0.34, -0.22, 0.22) * envelope
         this.scratchEuler.set(pitch, yaw, roll, 'YXZ')
         this.scratchQuaternion.setFromEuler(this.scratchEuler)
-        orientationBlend = clamp(sample.airborne * 1.05, 0, 1)
-        dotLift = 0.11 * sample.airborne + 0.04 * sample.land
+        orientationBlend = envelope
+
+        // The last leap's landing squash carries into the take-off so the
+        // hand-over from paper to flight has no pop.
+        const carry = Math.exp(-Math.pow((timeMs - BEAT_MS.flight) / 24, 2))
+        squashY = 1 - 0.06 * carry
+        squashX = 1 + 0.04 * carry
+        scaleFactor = 1
+        dotLift =
+          clamp(-vy / (stage * 5), -0.13, 0.13) * envelope +
+          0.025 * envelope * Math.sin(TAU * 2.2 * sample.u + BREATH_PHASE[key]) +
+          0.035 * carry
       } else {
-        // ── Gathering: a short inhale, then a clean accelerating leap inward ─
+        // ── Merge (3360–3600): a short inhale, then three accelerating swoops
         const local = (timeMs - BEAT_MS.gather) / 1000
-        const inhale = Math.sin(Math.PI * clamp(local / 0.11, 0, 1))
-        const launch = Math.sin(Math.PI * clamp((local - 0.08) / 0.1, 0, 1))
+        const inhale = Math.sin(Math.PI * clamp(local / 0.09, 0, 1))
+        const launch = Math.sin(Math.PI * clamp((local - 0.04) / 0.09, 0, 1))
         const sample = sampleTrack(rig.convergence, converge, this.scratchSample)
         this.scratchPosition.copy(sample.position)
         rig.tangent.copy(sample.tangent)
+        rig.flightEnergy = 0
 
-        squashY = 1 - 0.1 * inhale + 0.04 * launch - 0.015 * smooth(converge)
-        squashX = 1 + 0.07 * inhale - 0.018 * launch + 0.008 * smooth(converge)
+        squashY = 1 - 0.07 * inhale + 0.03 * launch - 0.012 * smooth(converge)
+        squashX = 1 + 0.05 * inhale - 0.014 * launch + 0.006 * smooth(converge)
         // Each letter draws in a little as it gathers, so the three meet as a
         // tight kernel of light instead of piling up at full size.
-        scaleFactor = 1 - 0.13 * smooth(converge)
+        scaleFactor = 1 - 0.14 * smooth(converge)
 
         const lean = smooth(converge / 0.6)
         const yaw = clamp(Math.atan2(rig.tangent.x, 1.6) * 0.06 * lean, -0.04, 0.04)
@@ -1162,8 +1211,8 @@ export class StartupScene {
         this.scratchQuaternion.setFromEuler(this.scratchEuler)
         orientationBlend = lean * 0.6
         // The cut dot falls back into the stem just before the body turns to light.
-        dotLift = 0.07 * inhale + 0.08 * launch * (1 - smooth(morph / 0.55))
-        this.scratchPosition.z += 0.03 * inhale - 0.02 * smooth(converge)
+        dotLift = 0.05 * inhale + 0.06 * launch * (1 - smooth(morph / 0.55))
+        this.scratchPosition.z += 0.02 * inhale - 0.02 * smooth(converge)
       }
 
       rig.mesh.position.copy(this.scratchPosition)
@@ -1186,22 +1235,22 @@ export class StartupScene {
       rig.uniforms.uDotLift.value = dotLift
     }
 
-    // ── 2. Camera: steady paper, a slow push-in for the flight, one kick ────
-    const flightEnvelope = smooth((timeMs - BEAT_MS.flight + 180) / 420)
-    const settle =
-      timeMs > BEAT_MS.impact ? Math.max(0, 1 - (timeMs - BEAT_MS.impact) / 240) : 1
+    // ── 2. Camera: steady paper, a gentle follow through the bird play ──────
+    const flightEnvelope =
+      smooth((timeMs - BEAT_MS.flight + 140) / 460) *
+      (1 - smooth((timeMs - BEAT_MS.gather - 30) / 190))
     const kick = state.cameraKick
     const centroidX =
       (this.glyphPositions[0].x + this.glyphPositions[1].x + this.glyphPositions[2].x) / 3
     const centroidY =
       (this.glyphPositions[0].y + this.glyphPositions[1].y + this.glyphPositions[2].y) / 3
-    const camX = centroidX * 0.03 * settle
-    const camY = centroidY * 0.025 * settle
+    const camX = (centroidX - this.frameOrigin.x) * 0.045 * flightEnvelope
+    const camY = (centroidY - this.frameOrigin.y) * 0.035 * flightEnvelope
 
     this.camera.position.set(
       camX,
       camY,
-      CAMERA_Z - 0.09 * flightEnvelope * settle + 0.08 * kick,
+      CAMERA_Z - 0.1 * flightEnvelope + 0.08 * kick,
     )
     this.camera.lookAt(0, 0, 0)
     this.camera.rotateZ(kick * 0.004)
@@ -1294,8 +1343,8 @@ export class StartupScene {
     }
 
     // The tagline belongs to the settled wordmark only: it arrives with the
-    // rule and leaves just before the wordmark gathers.
-    const titleVisible = timeMs >= TAGLINE_IN_MS && timeMs < BEAT_MS.gather - 40
+    // rule and leaves just before the letters take off into the bird play.
+    const titleVisible = timeMs >= TAGLINE_IN_MS && timeMs < BEAT_MS.flight - TAGLINE_OUT_LEAD_MS
     if (titleVisible !== this.titleApplied) {
       this.titleApplied = titleVisible
       this.options.host.parentElement?.classList.toggle('intro--title', titleVisible)
@@ -1321,14 +1370,17 @@ export class StartupScene {
       this.scratchProjection.set(glyph.x, this.floorY, 0).project(this.camera)
       const su = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
       const sv = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
-      const lift = clamp((glyph.y - this.floorY) / (this.view.halfHeight * 2), 0, 0.6)
       const reveal = clamp((rig.uniforms.uReveal.value as number) * 1.6, 0, 1)
-      const height = smooth(clamp(lift / 0.26, 0, 1))
+      // Height above the resting line, in stage units: 0 on the paper and
+      // ~0.55 at the top of a flight loop. The shadow softens with altitude.
+      const height = smooth(
+        clamp((glyph.y - this.floorY - this.restLift) / (this.view.stage * 0.62), 0, 1),
+      )
       shadow.set(
         su,
         sv,
-        rig.shadowWidth * (1 - 0.3 * height),
-        (1 - state.stage) * reveal * (0.2 - 0.12 * height),
+        rig.shadowWidth * (1 - 0.32 * height),
+        (1 - state.stage) * reveal * (0.2 - 0.13 * height),
       )
 
       // The newest contact writes its ripple; older ones have already faded.
@@ -1341,10 +1393,7 @@ export class StartupScene {
         const strength =
           events[e].weight * Math.pow(1 - age, 2) * (1 - smooth(state.stage * 1.7))
         if (strength > 0.003) {
-          const worldX =
-            events[e].hop === 0
-              ? rig.home.x + HOP_TRACKS[rig.asset.key][0].dx * this.view.halfWidth
-              : rig.home.x
+          const worldX = rig.home.x + events[e].offsetX * this.view.stage
           this.scratchProjection.set(worldX, this.floorY, 0).project(this.camera)
           const ru = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
           const rv = clamp(this.scratchProjection.y * 0.5 + 0.5, -0.5, 1.5)
@@ -1392,12 +1441,15 @@ export class StartupScene {
   }
 
   private computeStretch(index: number, timeMs: number, rig: GlyphRig) {
-    // The playful phase keeps the letters solid; only the final leap into the
-    // collision turns them into a stream.
-    if (timeMs < BEAT_MS.gather) return 0.012
+    // Leaps and the merge keep the letters solid. During the bird play each
+    // letter stretches a little along its real velocity — more on a dart,
+    // almost nothing on a glide — so fast passes read as fluid, not clipped.
+    if (timeMs < BEAT_MS.gather) {
+      return 0.012 + Math.min(1, rig.flightEnergy) * 0.065
+    }
     const morph = rig.uniforms.uMorph.value as number
-    // Gathering happens with solid letters. Stretching them along a diagonal
-    // path would shear the stems and make the i look like it is falling over.
+    // The merge starts with solid letters; only the last ~80 ms of the dive
+    // turns them into a stream, so solid stems never shear.
     if (morph < 0.01) return 0.012
     const converge =
       index === 0
@@ -1553,6 +1605,8 @@ export class StartupScene {
     return {
       state,
       emWorld: this.emWorld,
+      stage: this.view.stage,
+      restLift: this.restLift,
       view: { ...this.view, origin: this.view.origin.toArray() },
       frameOrigin: this.frameOrigin.toArray(),
       portalUv: this.portalUv.toArray(),

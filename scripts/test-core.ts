@@ -21,19 +21,20 @@ import {
   ARRIVAL_DROP,
   ARRIVAL_DURATION_MS,
   ARRIVAL_MS,
-  FLIGHT_DELAY_MS,
   FLIGHT_DURATION_MS,
-  HOP_TRACKS,
+  LEAP_HOPS,
+  LEAP_SPAN_MS,
   arrivalLift,
   buildConvergenceCurve,
   buildPathTable,
+  flightEnd,
   sampleArrival,
-  sampleHopTrack,
-  sampleIgnition,
+  sampleFlight,
+  sampleLeap,
   sampleTrack,
   type ArrivalSample,
-  type HopSample,
-  type IgnitionSample,
+  type FlightSample,
+  type LeapSample,
   type ViewFrame,
 } from '../src/features/startup/choreography'
 import { buildGlyphAssets, type GlyphKey } from '../src/features/startup/glyphGeometry'
@@ -259,6 +260,14 @@ check(
   orderedBeats.every((beat, index) => index === 0 || beat > orderedBeats[index - 1]),
   'beat boundaries are strictly increasing',
 )
+check(
+  BEAT_MS.flight - BEAT_MS.ignite === LEAP_SPAN_MS,
+  'the leap beat lasts exactly as long as the authored leap tracks',
+)
+check(
+  BEAT_MS.gather - BEAT_MS.flight === FLIGHT_DURATION_MS,
+  'the bird-play beat lasts exactly as long as the flight sampler assumes',
+)
 check(phaseAt(0) === 'emergence', 'phase 0 is emergence')
 check(phaseAt(BEAT_MS.ignite) === 'ignition', 'ignition starts on its beat')
 check(phaseAt(BEAT_MS.flight) === 'flight', 'flight starts on its beat')
@@ -282,42 +291,59 @@ check(
   'intro starts on a clean first-frame state',
 )
 const timeline = createIntroTimeline(state)
-timeline.time(0.8)
+timeline.time(0.85)
 check(
-  state.revealF === 1 && state.reveal3 === 1 && state.revealI === 1 && state.rule > 0.5,
-  'by 800 ms every letter is revealed and the baseline rule is drawing',
+  state.revealF === 1 && state.reveal3 === 1 && state.revealI === 1 && state.rule > 0.9,
+  'by 850 ms every letter is revealed and the baseline rule is drawn',
 )
 check(
   state.flightF === 0 && state.stage === 0 && state.igniteF === 0,
   'paper stage stays untouched through arrival',
 )
-timeline.time(1.3)
+timeline.time(1.2)
 check(
   state.igniteF > state.ignite3 && state.ignite3 > state.igniteI && state.igniteI > 0,
-  'ignition keeps the f → 3 → i stagger',
+  'leaps keep the f → 3 → i stagger',
 )
-check(state.stage === 0 && state.convergeF === 0, 'ignition stays on paper')
-timeline.time(3.14)
+check(state.stage === 0 && state.convergeF === 0, 'leaps stay on paper')
+timeline.time(1.49)
+check(
+  state.flightF === 0 && state.flight3 === 0 && state.flightI === 0,
+  'the flight starts exactly on its beat',
+)
+timeline.time(1.7)
+check(
+  state.flightF > 0.05 && state.flightF < 0.2 && state.stage === 0,
+  'the flight is under way on paper at 1.7 s',
+)
+check(state.rule < 1, 'the baseline rule leaves as the letters take off')
+timeline.time(3.34)
 check(
   state.flightF > 0.98 && state.flight3 > 0.98 && state.flightI > 0.98,
-  'all three hop tracks finish just before the gather beat',
+  'all three flight loops finish just before the merge beat',
 )
-timeline.time(3.3)
-check(state.rule === 0 && state.stage < 0.2, 'the paper starts dimming as the gather begins')
-check(state.morphF === 0 && state.dimF === 1, 'letters stay solid until the last 90 ms')
-timeline.time(3.4)
-check(state.stage > 0.9 && state.convergeF > 0.2 && state.convergeF < 0.9, 'gather is on the dark stage and mid-flight at 3.4 s')
-timeline.time(3.515)
+check(state.stage === 0 && state.convergeF === 0, 'the flight ends on warm paper')
+timeline.time(3.45)
+check(
+  state.rule === 0 && state.stage > 0.1 && state.stage < 0.5,
+  'the paper starts dimming as the merge begins',
+)
+check(
+  state.convergeF > 0.03 && state.convergeF < 0.9,
+  'the letters are already accelerating inward at 3.45 s',
+)
+check(state.morphF === 0 && state.dimF === 1, 'letters stay solid until the last 80 ms')
+timeline.time(3.595)
 check(
   state.morphF > 0.75 && state.dimF < 0.2 && state.dim3 < 0.25 && state.dimI < 0.3,
   'bodies dissolve into light just before impact',
 )
 timeline.time(BEAT_MS.impact / 1000)
 check(state.dimF === 0 && state.dim3 === 0 && state.dimI === 0, 'no body survives into the impact')
-timeline.time(3.56)
+timeline.time(3.64)
 check(state.core > 0.6 && state.flash > 0.3 && state.portal === 0, 'impact starts with the core and no aperture yet')
-timeline.time(4.3)
-check(state.portal > 0.3 && state.portal < 0.95, 'aperture is mid-open at 4.3 s')
+timeline.time(4.35)
+check(state.portal > 0.3 && state.portal < 0.95, 'aperture is mid-open at 4.35 s')
 check(state.rim > 0 && state.core < 0.2, 'the rim carries the aperture while the core fades')
 timeline.time(INTRO_DURATION_MS / 1000)
 check(
@@ -351,56 +377,220 @@ for (const key of GLYPH_KEYS) {
   )
 }
 
-const frame: ViewFrame = { halfWidth: 1.6, halfHeight: 1.2, origin: new Vector3(0, 0, 0) }
-const hop: HopSample = {
+// Stage frame and realistic homes for the motion samplers.
+const frame: ViewFrame = { halfWidth: 2.2, halfHeight: 1.4, stage: 1.2, origin: new Vector3(0, 0, 0) }
+const homes: Record<GlyphKey, Vector3> = {
+  f: new Vector3(-0.2 * frame.stage, 0, 0.03),
+  '3': new Vector3(0.025 * frame.stage, -0.005 * frame.stage, -0.04),
+  i: new Vector3(0.227 * frame.stage, 0.005 * frame.stage, 0.08),
+}
+const trackSample = { position: new Vector3(), tangent: new Vector3(), speed: 0, accel: 0 }
+
+// Leaps: two overlapping hops per letter, fanning out and landing home together.
+const leap: LeapSample = {
   position: new Vector3(),
   tangent: new Vector3(),
-  airborne: 0,
-  land: 0,
-  takeoff: 0,
   phase: 0,
+  arc: 0,
+  takeoff: 0,
+  land: 0,
+  active: false,
 }
+const leapStartOf: Record<GlyphKey, number> = { f: -1, '3': -1, i: -1 }
 for (const key of GLYPH_KEYS) {
-  const home = new Vector3(-0.6 + GLYPH_KEYS.indexOf(key) * 0.6, 0.1, 0.05)
-  const lastWaypoint = HOP_TRACKS[key][HOP_TRACKS[key].length - 1]
+  const home = homes[key]
+  const hops = LEAP_HOPS[key]
+  check(hops.length === 2, `${key} has two leaps`)
+  const last = hops[hops.length - 1]
+  check(last.dx === 0 && last.dz === 0, `${key} lands its last leap exactly home`)
+  check(last.end === LEAP_SPAN_MS, `${key} lands home on the flight beat`)
   check(
-    lastWaypoint.dx === 0 && lastWaypoint.dy === 0 && lastWaypoint.dz === 0,
-    `${key} has home as its final hop landing`,
+    hops.every((hop, index) => hop.start < hop.end && (index === 0 || hop.start > hops[index - 1].end)),
+    `${key} leaps are ordered and never overlap`,
   )
-  sampleHopTrack(key, 1, home, frame, hop)
-  check(hop.position.distanceTo(home) < 1e-6, `${key} returns exactly home at the end of the flight`)
-  check(hop.airborne < 1e-6 && hop.land < 0.02, `${key} is at rest on its final landing`)
-  sampleHopTrack(key, 0, home, frame, hop)
-  check(hop.position.distanceTo(home) < 1e-6, `${key} starts its hop track at home`)
+  leapStartOf[key] = hops[0].start
+
+  sampleLeap(key, 0, home, frame, leap)
+  check(leap.position.distanceTo(home) < 1e-6, `${key} starts its leaps at home`)
+  sampleLeap(key, LEAP_SPAN_MS, home, frame, leap)
+  check(
+    leap.position.distanceTo(home) < 1e-6 && !leap.active && leap.arc === 0,
+    `${key} rests at home at the end of the leaps`,
+  )
+
+  const first = hops[0]
+  sampleLeap(key, first.end, home, frame, leap)
+  const landX = home.x + first.dx * frame.stage
+  const landZ = home.z + first.dz * frame.stage
+  check(
+    Math.abs(leap.position.x - landX) < 1e-6 &&
+      Math.abs(leap.position.y - home.y) < 1e-6 &&
+      Math.abs(leap.position.z - landZ) < 1e-6,
+    `${key} first leap lands back on the paper at its offset`,
+  )
+
   let peak = 0
-  for (let step = 0; step <= 20; step += 1) {
-    sampleHopTrack(key, step / 20, home, frame, hop)
-    peak = Math.max(peak, hop.position.y - home.y)
+  let maxStep = 0
+  const previous = home.clone()
+  for (let t = 0; t <= LEAP_SPAN_MS; t += 2) {
+    sampleLeap(key, t, home, frame, leap)
+    peak = Math.max(peak, leap.position.y - home.y)
+    if (t > 0) maxStep = Math.max(maxStep, leap.position.distanceTo(previous))
+    previous.copy(leap.position)
   }
-  check(peak > 0.05, `${key} actually leaves the paper during its hop track`)
-  const flightEnd = BEAT_MS.flight + FLIGHT_DELAY_MS[key] + FLIGHT_DURATION_MS[key]
-  check(flightEnd === BEAT_MS.gather, `${key} lands home exactly on the gather beat`)
+  check(peak > 0.15 * frame.stage, `${key} leaves the paper in a high arc`)
+  check(maxStep < 0.06 * frame.stage, `${key} leaps are continuous, with no positional jump`)
 
-  const curve = buildConvergenceCurve(home.clone(), frame, key)
-  const table = buildPathTable(curve, 24)
-  const sample = { position: new Vector3(), tangent: new Vector3(), speed: 0, accel: 0 }
-  sampleTrack(table, 0, sample)
-  check(sample.position.distanceTo(home) < 1e-4, `${key} convergence starts from home`)
-  sampleTrack(table, 1, sample)
+  // Leaps hand over to the flight at zero velocity: the take-off is smooth.
+  sampleLeap(key, LEAP_SPAN_MS - 1, home, frame, leap)
+  const before = leap.position.clone()
+  sampleLeap(key, LEAP_SPAN_MS, home, frame, leap)
   check(
-    sample.position.distanceTo(frame.origin) < 1e-4,
-    `${key} convergence ends at the portal origin`,
+    leap.position.distanceTo(before) < 0.03 * frame.stage,
+    `${key} settles gently into the flight hand-over`,
   )
 }
+check(
+  leapStartOf.f < leapStartOf['3'] && leapStartOf['3'] < leapStartOf.i,
+  'leaps start in the f → 3 → i ripple order',
+)
 
-const ignition: IgnitionSample = { progress: 0, crouch: 0, arc: 0, contact: 0 }
+// Bird play: home → hover loop → convergence, with real 3D separation.
+const flightSample: FlightSample = {
+  position: new Vector3(),
+  velocity: new Vector3(),
+  acceleration: new Vector3(),
+  speed: 0,
+  energy: 0,
+  u: 0,
+}
+const endPoint = new Vector3()
+const flightSamples: Record<GlyphKey, FlightSample>[] = []
+const FLIGHT_STEPS = 180
 for (const key of GLYPH_KEYS) {
-  sampleIgnition(BEAT_MS.ignite + 100 + 530, BEAT_MS.ignite, key, ignition)
+  const home = homes[key]
+  sampleFlight(key, 0, home, frame, flightSample)
   check(
-    ignition.arc < 0.02 && ignition.crouch < 0.02 && ignition.contact < 0.02,
-    `${key} ignition hop ends at rest`,
+    flightSample.position.distanceTo(home) < 1e-6,
+    `${key} starts the flight from its home`,
+  )
+  check(flightSample.speed < 0.05, `${key} takes off with zero speed`)
+  sampleFlight(key, 1, home, frame, flightSample)
+  check(flightSample.speed < 0.05, `${key} hovers at zero speed at the end of the flight`)
+  check(flightSample.u === 1, `${key} finishes its flight exactly on the merge beat`)
+  flightEnd(key, home, frame, endPoint)
+  check(
+    endPoint.distanceTo(flightSample.position) < 1e-5,
+    `${key} flightEnd() matches the final sampled position`,
+  )
+
+  const curve = buildConvergenceCurve(endPoint.clone(), frame, key)
+  const table = buildPathTable(curve, 24)
+  sampleTrack(table, 0, trackSample)
+  check(
+    trackSample.position.distanceTo(endPoint) < 1e-4,
+    `${key} convergence starts where the flight ends`,
+  )
+  sampleTrack(table, 1, trackSample)
+  check(
+    trackSample.position.distanceTo(frame.origin) < 1e-4,
+    `${key} convergence ends at the collision origin`,
   )
 }
+
+for (let step = 0; step <= FLIGHT_STEPS; step += 1) {
+  const u = step / FLIGHT_STEPS
+  const row = {} as Record<GlyphKey, FlightSample>
+  for (const key of GLYPH_KEYS) {
+    const sample: FlightSample = {
+      position: new Vector3(),
+      velocity: new Vector3(),
+      acceleration: new Vector3(),
+      speed: 0,
+      energy: 0,
+      u: 0,
+    }
+    sampleFlight(key, u, homes[key], frame, sample)
+    row[key] = sample
+  }
+  flightSamples.push(row)
+}
+
+let minPair2D = Infinity
+let minPair3D = Infinity
+let minX = Infinity
+let maxX = -Infinity
+let minY = Infinity
+let maxY = -Infinity
+let minZ = Infinity
+let maxZ = -Infinity
+let speedSum = 0
+let speedCount = 0
+let peakSpeed = 0
+for (let step = 0; step <= FLIGHT_STEPS; step += 1) {
+  const u = step / FLIGHT_STEPS
+  const row = flightSamples[step]
+  for (const key of GLYPH_KEYS) {
+    const s = row[key]
+    const rel = s.position.clone().sub(frame.origin)
+    if (u >= 0.2 && u <= 0.96) {
+      minX = Math.min(minX, rel.x)
+      maxX = Math.max(maxX, rel.x)
+      minY = Math.min(minY, rel.y)
+      maxY = Math.max(maxY, rel.y)
+      minZ = Math.min(minZ, rel.z)
+      maxZ = Math.max(maxZ, rel.z)
+    }
+    if (u > 0.05 && u < 0.95) {
+      speedSum += s.speed
+      speedCount += 1
+      peakSpeed = Math.max(peakSpeed, s.speed)
+    }
+    check(
+      s.energy >= 0 && s.energy <= 1.3,
+      `${key} flight energy stays in range at step ${step}`,
+    )
+  }
+  if (u >= 0.22) {
+    for (let a = 0; a < GLYPH_KEYS.length; a += 1) {
+      for (let b = a + 1; b < GLYPH_KEYS.length; b += 1) {
+        const A = row[GLYPH_KEYS[a]].position
+        const B = row[GLYPH_KEYS[b]].position
+        minPair2D = Math.min(minPair2D, Math.hypot(A.x - B.x, A.y - B.y))
+        minPair3D = Math.min(
+          minPair3D,
+          Math.hypot(A.x - B.x, A.y - B.y, A.z - B.z),
+        )
+      }
+    }
+  }
+}
+check(
+  minPair2D > 0.26 * frame.stage && minPair3D > 0.36 * frame.stage,
+  `flight glyphs keep clear of each other (2D ${minPair2D.toFixed(3)}, 3D ${minPair3D.toFixed(3)})`,
+)
+check(
+  minX > -0.85 * frame.stage &&
+    maxX < 0.85 * frame.stage &&
+    minY > -0.1 * frame.stage &&
+    maxY < 0.62 * frame.stage &&
+    minZ > -0.45 * frame.stage &&
+    maxZ < 0.45 * frame.stage,
+  `flight loop stays inside the stage (x ${(minX / frame.stage).toFixed(2)}..${(maxX / frame.stage).toFixed(2)}, y ${(minY / frame.stage).toFixed(2)}..${(maxY / frame.stage).toFixed(2)})`,
+)
+const averageFlightSpeed = speedCount > 0 ? speedSum / speedCount : 0
+check(
+  maxX - minX > 1.2 * frame.stage && maxY - minY > 0.4 * frame.stage,
+  'the flight actually travels around the centre in a wide 3D loop',
+)
+check(
+  peakSpeed > averageFlightSpeed * 2.2,
+  `the bird play has darting speed bursts and slow glides (peak ${(peakSpeed / frame.stage).toFixed(1)} vs mean ${(averageFlightSpeed / frame.stage).toFixed(1)} stage/s)`,
+)
+check(
+  peakSpeed < 26 * frame.stage,
+  `flight speed stays below the sanity cap (peak ${(peakSpeed / frame.stage).toFixed(1)} stage/s)`,
+)
 
 const assets = buildGlyphAssets()
 const dot = assets.find((asset) => asset.key === 'i')?.accent
