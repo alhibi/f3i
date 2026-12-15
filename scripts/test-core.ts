@@ -8,7 +8,7 @@ import { nounScenarios } from '../src/lib/related'
 import { NOUNS } from '../src/data/nouns'
 import { ENCYCLOPEDIA_SCENARIOS } from '../src/data/encyclopedia'
 import type { EncyclopediaScenario } from '../src/lib/encyclopediaTypes'
-import { Vector3 } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
 import {
   BEAT_MS,
   INSPECTION_POINTS,
@@ -22,12 +22,15 @@ import {
   ARRIVAL_DURATION_MS,
   ARRIVAL_MS,
   FLIGHT_DURATION_MS,
+  HOME_DEPTH,
   LEAP_HOPS,
   LEAP_SPAN_MS,
   arrivalLift,
   buildConvergenceCurve,
   buildPathTable,
+  flightAttitude,
   flightEnd,
+  mergeAttitude,
   sampleArrival,
   sampleFlight,
   sampleLeap,
@@ -37,7 +40,22 @@ import {
   type LeapSample,
   type ViewFrame,
 } from '../src/features/startup/choreography'
-import { buildGlyphAssets, type GlyphKey } from '../src/features/startup/glyphGeometry'
+import {
+  ATTITUDE,
+  CAMERA_BASE_DISTANCE,
+  CAMERA_KEYS,
+  CAMERA_RULES,
+  CAMERA_SHOTS,
+  cameraTrackingWeight,
+  sampleCamera,
+  type Attitude,
+  type CameraSample,
+} from '../src/features/startup/direction'
+import {
+  WORDMARK_METRICS,
+  buildGlyphAssets,
+  type GlyphKey,
+} from '../src/features/startup/glyphGeometry'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -395,6 +413,9 @@ const leap: LeapSample = {
   takeoff: 0,
   land: 0,
   active: false,
+  roll: 0,
+  pitch: 0,
+  yaw: 0,
 }
 const leapStartOf: Record<GlyphKey, number> = { f: -1, '3': -1, i: -1 }
 for (const key of GLYPH_KEYS) {
@@ -592,6 +613,462 @@ check(
   `flight speed stays below the sanity cap (peak ${(peakSpeed / frame.stage).toFixed(1)} stage/s)`,
 )
 
+// ── Direction rules: camera shots, framing and attitude ─────────────────────
+const DIR_DEG = Math.PI / 180
+const easeSmooth = (value: number) => {
+  const t = Math.min(1, Math.max(0, value))
+  return t * t * (3 - 2 * t)
+}
+const testView = (width: number, height: number, fov: number): ViewFrame => {
+  const aspect = width / height
+  const halfHeight = Math.tan((fov * DIR_DEG) / 2) * CAMERA_BASE_DISTANCE
+  const halfWidth = halfHeight * aspect
+  return {
+    halfWidth,
+    halfHeight,
+    stage: Math.min(halfWidth * 0.92, halfHeight * 0.95),
+    origin: new Vector3(0, 0, 0),
+  }
+}
+const cameraOut: CameraSample = {
+  position: new Vector3(),
+  target: new Vector3(),
+  roll: 0,
+  distance: 0,
+  azimuth: 0,
+  elevation: 0,
+  track: 0,
+  shot: 'establish',
+}
+const noFocus = new Vector3()
+const phoneView = testView(390, 844, 34)
+
+// Six shots, one per story beat, with no gaps and no cuts.
+check(CAMERA_SHOTS.length === 6, 'the camera has one shot per story beat')
+check(
+  CAMERA_SHOTS[0].start === 0 &&
+    CAMERA_SHOTS[CAMERA_SHOTS.length - 1].end === INTRO_DURATION_MS &&
+    CAMERA_SHOTS.every((shot, index) => index === 0 || shot.start === CAMERA_SHOTS[index - 1].end),
+  'camera shots cover 0..4800 in order with no gap or overlap',
+)
+check(
+  CAMERA_SHOTS[1].start === BEAT_MS.ignite &&
+    CAMERA_SHOTS[2].start === BEAT_MS.flight &&
+    CAMERA_SHOTS[3].start === BEAT_MS.gather &&
+    CAMERA_SHOTS[4].start === BEAT_MS.impact &&
+    CAMERA_SHOTS[5].start === BEAT_MS.aperture,
+  'camera shots change on the canonical beats',
+)
+const firstKey = CAMERA_KEYS[0]
+const lastKey = CAMERA_KEYS[CAMERA_KEYS.length - 1]
+check(
+  firstKey.distance === CAMERA_BASE_DISTANCE &&
+    firstKey.azimuth === 0 &&
+    firstKey.elevation === 0 &&
+    firstKey.targetX === 0 &&
+    firstKey.targetY === 0 &&
+    lastKey.distance === CAMERA_BASE_DISTANCE &&
+    lastKey.azimuth === 0 &&
+    lastKey.elevation === 0 &&
+    lastKey.targetX === 0 &&
+    lastKey.targetY === 0,
+  'the camera track starts and ends on the neutral pose',
+)
+for (const t of [0, BEAT_MS.end - 40, BEAT_MS.end]) {
+  sampleCamera(t, phoneView, noFocus, cameraOut)
+  check(
+    Math.abs(cameraOut.position.x) < 1e-3 &&
+      Math.abs(cameraOut.position.y) < 1e-3 &&
+      Math.abs(cameraOut.position.z - CAMERA_BASE_DISTANCE) < 1e-3 &&
+      cameraOut.target.length() < 1e-6 &&
+      Math.abs(cameraOut.roll) < 1e-6,
+    `camera sits on its neutral pose at ${t} ms`,
+  )
+}
+
+// No cuts: position, target and roll are continuous at 4 ms steps.
+let camMaxStep = 0
+let camMaxTargetStep = 0
+let camMaxRollStep = 0
+let camMaxRoll = 0
+const prevCamPos = new Vector3()
+const prevCamTarget = new Vector3()
+let prevCamRoll = 0
+for (let t = 0; t <= INTRO_DURATION_MS; t += 4) {
+  sampleCamera(t, phoneView, noFocus, cameraOut)
+  if (t > 0) {
+    camMaxStep = Math.max(camMaxStep, cameraOut.position.distanceTo(prevCamPos))
+    camMaxTargetStep = Math.max(camMaxTargetStep, cameraOut.target.distanceTo(prevCamTarget))
+    camMaxRollStep = Math.max(camMaxRollStep, Math.abs(cameraOut.roll - prevCamRoll))
+  }
+  camMaxRoll = Math.max(camMaxRoll, Math.abs(cameraOut.roll))
+  prevCamPos.copy(cameraOut.position)
+  prevCamTarget.copy(cameraOut.target)
+  prevCamRoll = cameraOut.roll
+}
+check(
+  camMaxStep < 0.075,
+  `camera never jumps (max ${camMaxStep.toFixed(4)} world units per 4 ms)`,
+)
+check(
+  camMaxTargetStep < 0.01,
+  `camera target never jumps (max ${camMaxTargetStep.toFixed(4)} per 4 ms)`,
+)
+check(
+  camMaxRollStep < 0.006 && camMaxRoll < 0.05,
+  `camera roll is banked and clamped (max ${(camMaxRoll / DIR_DEG).toFixed(2)}°, step ${camMaxRollStep.toFixed(4)})`,
+)
+
+// Shot rules: the play shot orbits and tracks; the strike pushes in; the hit
+// recoils once; the camera is settled before the aperture opens.
+sampleCamera(BEAT_MS.flight, phoneView, noFocus, cameraOut)
+const azAtTakeOff = cameraOut.azimuth
+const distAtTakeOff = cameraOut.distance
+sampleCamera(BEAT_MS.gather, phoneView, noFocus, cameraOut)
+check(
+  cameraOut.azimuth - azAtTakeOff > 6 && cameraOut.distance > distAtTakeOff,
+  `the play shot pulls back and orbits right (${azAtTakeOff}° → ${cameraOut.azimuth}°, ${distAtTakeOff.toFixed(2)} → ${cameraOut.distance.toFixed(2)})`,
+)
+check(
+  cameraTrackingWeight(BEAT_MS.ignite) === 0 &&
+    Math.abs(cameraTrackingWeight(2400) - CAMERA_RULES.playFollow) < 1e-9 &&
+    cameraTrackingWeight(BEAT_MS.impact) === 0,
+  'operator tracking is off on paper, capped in play and released for the merge',
+)
+sampleCamera(BEAT_MS.impact, phoneView, noFocus, cameraOut)
+const distAtImpact = cameraOut.distance
+let recoilPeak = 0
+for (let t = BEAT_MS.impact; t <= BEAT_MS.aperture; t += 4) {
+  sampleCamera(t, phoneView, noFocus, cameraOut)
+  recoilPeak = Math.max(recoilPeak, cameraOut.distance)
+}
+check(
+  distAtImpact < 5.3 && recoilPeak > distAtImpact + 0.15,
+  `the strike lands close and the hit recoils once (${distAtImpact.toFixed(2)} → ${recoilPeak.toFixed(2)})`,
+)
+sampleCamera(BEAT_MS.aperture, phoneView, noFocus, cameraOut)
+check(Math.abs(cameraOut.roll) < 0.01, 'the camera has settled before the aperture opens')
+
+// Framing: with the real glyph positions, the operator track and the orbit,
+// every letter (including its bounding sphere) stays inside a safe frame.
+const directAssets = buildGlyphAssets()
+const wordmarkWidth = WORDMARK_METRICS.width / WORDMARK_METRICS.unitsPerEm
+const wordmarkHeight = WORDMARK_METRICS.height / WORDMARK_METRICS.unitsPerEm
+const framingState = createIntroState()
+const framingTimeline = createIntroTimeline(framingState)
+const glyphOut = [new Vector3(), new Vector3(), new Vector3()]
+const framingFocus = new Vector3()
+const framingArrival: ArrivalSample = {
+  airborne: 0,
+  drop: 0,
+  progress: 0,
+  bounce: 0,
+  contact: 0,
+  rebound: 0,
+}
+const framingLeap: LeapSample = {
+  position: new Vector3(),
+  tangent: new Vector3(),
+  phase: 0,
+  arc: 0,
+  takeoff: 0,
+  land: 0,
+  active: false,
+  roll: 0,
+  pitch: 0,
+  yaw: 0,
+}
+const framingFlight: FlightSample = {
+  position: new Vector3(),
+  velocity: new Vector3(),
+  acceleration: new Vector3(),
+  speed: 0,
+  energy: 0,
+  u: 0,
+}
+for (const [width, height, fov] of [
+  [390, 844, 34],
+  [320, 568, 34],
+  [1440, 900, 32],
+] as const) {
+  const view = testView(width, height, fov)
+  const aspect = width / height
+  const emWorld = Math.min(
+    (0.5 * view.halfWidth) / wordmarkWidth,
+    (0.36 * view.halfHeight) / wordmarkHeight,
+  )
+  const unit = emWorld / WORDMARK_METRICS.unitsPerEm
+  const rigs = directAssets.map((asset) => {
+    const home = new Vector3(
+      asset.offset.x * unit,
+      asset.offset.y * unit,
+      HOME_DEPTH[asset.key],
+    )
+    const end = new Vector3()
+    flightEnd(asset.key, home, view, end)
+    const convergence = buildPathTable(buildConvergenceCurve(end, view, asset.key), 72)
+    const halfD = ((118 + 26) / 2 / WORDMARK_METRICS.unitsPerEm) * emWorld
+    return {
+      key: asset.key,
+      home,
+      convergence,
+      radius:
+        Math.hypot(asset.halfSize.x * unit, asset.halfSize.y * unit, halfD) * 1.08,
+    }
+  })
+  const camera = new PerspectiveCamera(fov, aspect, 0.1, 60)
+  let minMargin = Infinity
+  let worstMoment = ''
+  for (let t = 520; t <= 3580; t += 20) {
+    framingTimeline.time(t / 1000)
+    rigs.forEach((rig, index) => {
+      const key = rig.key
+      const side = key === 'f' ? -1 : key === 'i' ? 1 : 0
+      if (t < BEAT_MS.flight) {
+        sampleArrival(t, key, framingArrival)
+        sampleLeap(key, t - BEAT_MS.ignite, rig.home, view, framingLeap)
+        const fall = 1 - easeSmooth(framingArrival.drop)
+        glyphOut[index].copy(framingLeap.position)
+        glyphOut[index].x += side * 0.03 * view.halfWidth * fall
+        glyphOut[index].y += arrivalLift(framingArrival) * view.halfHeight
+        glyphOut[index].z -= 0.16 * fall
+      } else if (t < BEAT_MS.gather) {
+        const progress =
+          key === 'f'
+            ? framingState.flightF
+            : key === '3'
+              ? framingState.flight3
+              : framingState.flightI
+        sampleFlight(key, progress, rig.home, view, framingFlight)
+        glyphOut[index].copy(framingFlight.position)
+      } else {
+        const converge =
+          key === 'f'
+            ? framingState.convergeF
+            : key === '3'
+              ? framingState.converge3
+              : framingState.convergeI
+        sampleTrack(rig.convergence, converge, trackSample)
+        glyphOut[index].copy(trackSample.position)
+      }
+    })
+    framingFocus.copy(glyphOut[0]).add(glyphOut[1]).add(glyphOut[2]).multiplyScalar(1 / 3)
+    sampleCamera(t, view, framingFocus, cameraOut)
+    camera.position.copy(cameraOut.position)
+    camera.up.set(0, 1, 0)
+    camera.lookAt(cameraOut.target)
+    camera.rotateZ(cameraOut.roll)
+    camera.updateMatrixWorld()
+    for (let i = 0; i < rigs.length; i += 1) {
+      const distance = camera.position.distanceTo(glyphOut[i])
+      const ndc = glyphOut[i].clone().project(camera)
+      const radiusNdcY = rigs[i].radius / (distance * Math.tan((fov * DIR_DEG) / 2))
+      const radiusNdcX = radiusNdcY / aspect
+      const margin = Math.min(
+        1 - Math.abs(ndc.x) - radiusNdcX,
+        1 - Math.abs(ndc.y) - radiusNdcY,
+      )
+      if (margin < minMargin) {
+        minMargin = margin
+        worstMoment = `${t}ms ${rigs[i].key}`
+      }
+    }
+  }
+  check(
+    minMargin > 0.1,
+    `framing keeps every glyph inside the safe frame (${width}×${height}: worst ${worstMoment}, margin ${minMargin.toFixed(3)} NDC)`,
+  )
+}
+
+// Attitude rules.
+const directionAttitude: Attitude = { pitch: 0, yaw: 0, roll: 0 }
+
+// Flight: first harmonic of the loop phase, eased to level at both hand-overs.
+for (const key of GLYPH_KEYS) {
+  flightAttitude(key, 0, directionAttitude)
+  check(
+    Math.abs(directionAttitude.roll) < 1e-6 &&
+      Math.abs(directionAttitude.pitch) < 1e-6 &&
+      Math.abs(directionAttitude.yaw) < 1e-6,
+    `${key} flight attitude starts level`,
+  )
+  flightAttitude(key, 1, directionAttitude)
+  check(
+    Math.abs(directionAttitude.roll) +
+      Math.abs(directionAttitude.pitch) +
+      Math.abs(directionAttitude.yaw) <
+      1e-4,
+    `${key} flight attitude levels out for the merge`,
+  )
+  let rollHi = -Infinity
+  let rollLo = Infinity
+  let pitchHi = -Infinity
+  let pitchLo = Infinity
+  let yawHi = -Infinity
+  let yawLo = Infinity
+  let maxStep = 0
+  let prevRoll = 0
+  let prevPitch = 0
+  let prevYaw = 0
+  for (let i = 0; i <= 500; i += 1) {
+    flightAttitude(key, i / 500, directionAttitude)
+    rollHi = Math.max(rollHi, directionAttitude.roll)
+    rollLo = Math.min(rollLo, directionAttitude.roll)
+    pitchHi = Math.max(pitchHi, directionAttitude.pitch)
+    pitchLo = Math.min(pitchLo, directionAttitude.pitch)
+    yawHi = Math.max(yawHi, directionAttitude.yaw)
+    yawLo = Math.min(yawLo, directionAttitude.yaw)
+    maxStep = Math.max(
+      maxStep,
+      Math.abs(directionAttitude.roll - prevRoll),
+      Math.abs(directionAttitude.pitch - prevPitch),
+      Math.abs(directionAttitude.yaw - prevYaw),
+    )
+    prevRoll = directionAttitude.roll
+    prevPitch = directionAttitude.pitch
+    prevYaw = directionAttitude.yaw
+  }
+  check(
+    rollHi <= ATTITUDE.flight.bank + 1e-6 &&
+      rollLo >= -ATTITUDE.flight.bank - 1e-6 &&
+      pitchHi <= ATTITUDE.flight.pitch + 1e-6 &&
+      pitchLo >= -ATTITUDE.flight.pitch - 1e-6 &&
+      yawHi <= ATTITUDE.flight.yaw + 1e-6 &&
+      yawLo >= -ATTITUDE.flight.yaw - 1e-6,
+    `${key} flight attitude stays inside its limits`,
+  )
+  check(
+    rollHi > 0.48 &&
+      rollLo < -0.48 &&
+      pitchHi > 0.15 &&
+      pitchLo < -0.15 &&
+      yawHi > 0.3 &&
+      yawLo < -0.3,
+    `${key} flight attitude uses the full bank, nod and turn range on both sides`,
+  )
+  check(
+    maxStep < 0.05,
+    `${key} flight attitude moves smoothly (max ${maxStep.toFixed(4)} rad per 0.002 progress)`,
+  )
+}
+
+// Leaps: anticipation against the jump, nose-up climb, nose-down landing
+// settle, banked and yawed with the horizontal travel, and hard limits.
+for (const key of GLYPH_KEYS) {
+  const home = homes[key]
+  const firstHop = LEAP_HOPS[key][0]
+  const dirX = Math.sign(firstHop.dx)
+  const hopLength = firstHop.end - firstHop.start
+  sampleLeap(key, firstHop.start - 4, home, frame, leap)
+  const anticipRoll = leap.roll
+  const anticipPitch = leap.pitch
+  sampleLeap(key, firstHop.start + hopLength * 0.25, home, frame, leap)
+  const climbPitch = leap.pitch
+  sampleLeap(key, firstHop.start + hopLength * 0.5, home, frame, leap)
+  const apexRoll = leap.roll
+  check(
+    Math.abs(anticipRoll) > 0.03 &&
+      Math.abs(apexRoll) > 0.05 &&
+      Math.sign(anticipRoll) === dirX &&
+      Math.sign(anticipRoll) === -Math.sign(apexRoll),
+    `${key} leaps anticipate against the jump, then bank into it`,
+  )
+  check(
+    anticipPitch > 0.04 && climbPitch < -0.05,
+    `${key} leaps crouch nose-down, then lift nose-up`,
+  )
+  let maxRoll = 0
+  let maxPitch = 0
+  let maxYaw = 0
+  let maxStep = 0
+  let prevRoll = 0
+  let prevPitch = 0
+  let prevYaw = 0
+  for (let ms = -40; ms <= LEAP_SPAN_MS + 100; ms += 2) {
+    sampleLeap(key, ms, home, frame, leap)
+    maxRoll = Math.max(maxRoll, Math.abs(leap.roll))
+    maxPitch = Math.max(maxPitch, Math.abs(leap.pitch))
+    maxYaw = Math.max(maxYaw, Math.abs(leap.yaw))
+    maxStep = Math.max(
+      maxStep,
+      Math.abs(leap.roll - prevRoll),
+      Math.abs(leap.pitch - prevPitch),
+      Math.abs(leap.yaw - prevYaw),
+    )
+    prevRoll = leap.roll
+    prevPitch = leap.pitch
+    prevYaw = leap.yaw
+  }
+  check(
+    maxRoll <= ATTITUDE.leap.bank + 1e-6 &&
+      maxPitch <= ATTITUDE.leap.pitch + 1e-6 &&
+      maxYaw <= ATTITUDE.leap.yaw + 1e-6,
+    `${key} leap attitude stays inside its limits`,
+  )
+  check(
+    maxStep < 0.03,
+    `${key} leap attitude moves smoothly (max ${maxStep.toFixed(4)} rad per 2 ms)`,
+  )
+  for (const hop of LEAP_HOPS[key]) {
+    sampleLeap(key, hop.end + 6, home, frame, leap)
+    check(
+      leap.pitch > 0.05,
+      `${key} hop ending at ${hop.end} ms settles nose-down after contact`,
+    )
+  }
+  sampleLeap(key, LEAP_SPAN_MS + 100, home, frame, leap)
+  check(
+    Math.abs(leap.roll) + Math.abs(leap.pitch) + Math.abs(leap.yaw) < 1e-3,
+    `${key} leap attitude has fully settled before the flight hand-over carry ends`,
+  )
+}
+
+// Merge: each letter folds into its convergence path, level at the hand-over.
+for (const key of GLYPH_KEYS) {
+  const end = new Vector3()
+  flightEnd(key, homes[key], frame, end)
+  const table = buildPathTable(buildConvergenceCurve(end, frame, key), 72)
+  sampleTrack(table, 0, trackSample)
+  mergeAttitude(trackSample.tangent, 0, directionAttitude)
+  check(
+    Math.abs(directionAttitude.roll) +
+      Math.abs(directionAttitude.pitch) +
+      Math.abs(directionAttitude.yaw) <
+      1e-6,
+    `${key} merge attitude starts level`,
+  )
+  let maxRoll = 0
+  let maxPitch = 0
+  let maxYaw = 0
+  let maxStep = 0
+  let prevRoll = 0
+  let prevPitch = 0
+  let prevYaw = 0
+  for (let c = 0; c <= 1.0001; c += 0.01) {
+    sampleTrack(table, c, trackSample)
+    mergeAttitude(trackSample.tangent, c, directionAttitude)
+    maxRoll = Math.max(maxRoll, Math.abs(directionAttitude.roll))
+    maxPitch = Math.max(maxPitch, Math.abs(directionAttitude.pitch))
+    maxYaw = Math.max(maxYaw, Math.abs(directionAttitude.yaw))
+    maxStep = Math.max(
+      maxStep,
+      Math.abs(directionAttitude.roll - prevRoll),
+      Math.abs(directionAttitude.pitch - prevPitch),
+      Math.abs(directionAttitude.yaw - prevYaw),
+    )
+    prevRoll = directionAttitude.roll
+    prevPitch = directionAttitude.pitch
+    prevYaw = directionAttitude.yaw
+  }
+  check(
+    maxRoll <= ATTITUDE.merge.bank + 1e-6 &&
+      maxPitch <= ATTITUDE.merge.pitch + 1e-6 &&
+      maxYaw <= ATTITUDE.merge.yaw + 1e-6 &&
+      maxStep < 0.01,
+    `${key} merge attitude folds in smoothly inside its limits`,
+  )
+}
+
 const assets = buildGlyphAssets()
 const dot = assets.find((asset) => asset.key === 'i')?.accent
 const others = assets.filter((asset) => asset.key !== 'i')
@@ -627,6 +1104,17 @@ for (const file of shaderFiles) {
   }
 }
 check(badCalls.length === 0, `GLSL argument lists have no trailing commas (${badCalls.join('; ')})`)
+
+// The 3D read depends on the fixed studio rig and the copper edge material.
+const glyphShader = readFileSync('src/features/startup/shaders/glyph.ts', 'utf8')
+check(
+  glyphShader.includes('keyDir') &&
+    glyphShader.includes('fillDir') &&
+    glyphShader.includes('rimDir') &&
+    glyphShader.includes('stripA') &&
+    glyphShader.includes('copperLit'),
+  'the glyph material keeps the view-space three-point studio rig and copper reflections',
+)
 
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)

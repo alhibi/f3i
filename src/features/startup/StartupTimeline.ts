@@ -52,7 +52,6 @@ export type IntroState = {
   sparkLife: number
   portal: number
   rim: number
-  cameraKick: number
 }
 
 /**
@@ -128,7 +127,6 @@ export function createIntroState(): IntroState {
     sparkLife: 0,
     portal: 0,
     rim: 0,
-    cameraKick: 0,
   }
 }
 
@@ -220,9 +218,6 @@ export function createIntroTimeline(state: IntroState): gsap.core.Timeline {
     0,
   )
   impact.to(state, { sparkLife: 1.14, duration: 0.85, ease: 'none' }, 0)
-
-  impact.fromTo(state, { cameraKick: 0 }, { cameraKick: 1, duration: 0.05, ease: 'expo.out' }, 0)
-  impact.to(state, { cameraKick: 0, duration: 0.28, ease: 'power2.out' }, 0.05)
 
   impact.to(state, { exposure: 1.08, duration: 0.05, ease: 'expo.out' }, 0)
   impact.to(state, { exposure: 1.04, duration: 0.35, ease: 'power2.out' }, 0.05)
