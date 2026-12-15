@@ -60,11 +60,11 @@ export type IntroState = {
  * debug inspector all read these values, so no second timeline can drift.
  */
 export const BEAT_MS = {
-  ignite: 1150,
-  flight: 1800,
-  gather: 3150,
-  impact: 3520,
-  aperture: 3820,
+  ignite: 900,
+  flight: 1500,
+  gather: 3360,
+  impact: 3600,
+  aperture: 3860,
   end: 4800,
 } as const
 
@@ -72,9 +72,9 @@ export const INTRO_DURATION_MS = BEAT_MS.end
 
 export const INTRO_BEATS = [
   { id: 'emerge', label: 'Emergence', time: 0 },
-  { id: 'ignite', label: 'Ignition', time: BEAT_MS.ignite },
-  { id: 'flight', label: 'Flight', time: BEAT_MS.flight },
-  { id: 'morph', label: 'Transformation', time: BEAT_MS.gather },
+  { id: 'ignite', label: 'Leaps', time: BEAT_MS.ignite },
+  { id: 'flight', label: 'Bird play', time: BEAT_MS.flight },
+  { id: 'morph', label: 'Merge', time: BEAT_MS.gather },
   { id: 'impact', label: 'Collision', time: BEAT_MS.impact },
   { id: 'portal', label: 'Aperture', time: BEAT_MS.aperture },
   { id: 'end', label: 'Application', time: BEAT_MS.end },
@@ -82,7 +82,7 @@ export const INTRO_BEATS = [
 
 /** The exact moments required for visual inspection. */
 export const INSPECTION_POINTS = [
-  0, 250, 550, 1000, 1140, 1450, 1790, 2400, 3140, 3300, 3540, 3760, 4200, 4800,
+  0, 600, 900, 1150, 1480, 1800, 2400, 3000, 3340, 3440, 3560, 3600, 4300, 4800,
 ] as const
 
 export function createIntroState(): IntroState {
@@ -145,63 +145,64 @@ export function phaseAt(ms: number): string {
 export function createIntroTimeline(state: IntroState): gsap.core.Timeline {
   const master = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
 
-  // ── 0 – 1150 ms · the letters fall onto a sheet of paper ─────────────────
+  // ── 0 – 900 ms · three small letters settle onto a sheet of paper ────────
   const emergence = gsap.timeline()
-  emergence.to(state, { ambient: 1.0, duration: 0.6, ease: 'sine.out' }, 0)
-  emergence.to(state, { bloom: 0.4, duration: 0.6, ease: 'sine.out' }, 0)
-  emergence.to(state, { revealF: 1, duration: 0.56, ease: 'power2.out' }, 0)
-  emergence.to(state, { reveal3: 1, duration: 0.56, ease: 'power2.out' }, 0.11)
-  emergence.to(state, { revealI: 1, duration: 0.56, ease: 'power2.out' }, 0.23)
+  emergence.to(state, { ambient: 1.0, duration: 0.5, ease: 'sine.out' }, 0)
+  emergence.to(state, { bloom: 0.4, duration: 0.5, ease: 'sine.out' }, 0)
+  emergence.to(state, { revealF: 1, duration: 0.44, ease: 'power2.out' }, 0)
+  emergence.to(state, { reveal3: 1, duration: 0.44, ease: 'power2.out' }, 0.09)
+  emergence.to(state, { revealI: 1, duration: 0.44, ease: 'power2.out' }, 0.19)
   // The baseline rule draws itself under the settled wordmark.
-  emergence.to(state, { rule: 1, duration: 0.48, ease: 'power2.out' }, 0.58)
+  emergence.to(state, { rule: 1, duration: 0.33, ease: 'power2.out' }, 0.5)
 
-  // ── 1150 – 1800 ms · ignition: a coordinated hop in place ────────────────
+  // ── 900 – 1500 ms · two buoyant leaps per letter ─────────────────────────
+  // The state values ramp the warm rim and copper-dot glow; the leaps
+  // themselves are analytic and live in choreography.ts.
   const ignition = gsap.timeline()
-  ignition.to(state, { igniteF: 1, duration: 0.36, ease: 'sine.inOut' }, 0)
-  ignition.to(state, { ignite3: 1, duration: 0.34, ease: 'sine.inOut' }, 0.035)
-  ignition.to(state, { igniteI: 1, duration: 0.32, ease: 'sine.inOut' }, 0.07)
+  ignition.to(state, { igniteF: 1, duration: 0.58, ease: 'sine.inOut' }, 0)
+  ignition.to(state, { ignite3: 1, duration: 0.555, ease: 'sine.inOut' }, 0.04)
+  ignition.to(state, { igniteI: 1, duration: 0.52, ease: 'sine.inOut' }, 0.08)
   ignition.to(state, { bloom: 0.34, duration: 0.28, ease: 'sine.inOut' }, 0)
-  ignition.to(state, { bloom: 0.42, duration: 0.24, ease: 'sine.inOut' }, 0.36)
-  ignition.to(state, { ambient: 1.015, duration: 0.26, ease: 'sine.inOut' }, 0)
-  ignition.to(state, { ambient: 1.0, duration: 0.26, ease: 'sine.inOut' }, 0.36)
+  ignition.to(state, { bloom: 0.42, duration: 0.22, ease: 'sine.inOut' }, 0.36)
+  ignition.to(state, { ambient: 1.012, duration: 0.26, ease: 'sine.inOut' }, 0)
+  ignition.to(state, { ambient: 1.0, duration: 0.24, ease: 'sine.inOut' }, 0.36)
 
-  // ── 1800 – 3150 ms · hopscotch: all three land together at 3150 ──────────
+  // ── 1500 – 3360 ms · take-off into the shared bird-play loop ─────────────
   const flight = gsap.timeline()
-  flight.to(state, { flightF: 1, duration: 1.35, ease: 'none' }, 0)
-  flight.to(state, { flight3: 1, duration: 1.3, ease: 'none' }, 0.05)
-  flight.to(state, { flightI: 1, duration: 1.25, ease: 'none' }, 0.1)
-  flight.to(state, { trail: 0.18, duration: 0.35, ease: 'sine.out' }, 0)
+  flight.to(state, { flightF: 1, duration: 1.86, ease: 'none' }, 0)
+  flight.to(state, { flight3: 1, duration: 1.86, ease: 'none' }, 0)
+  flight.to(state, { flightI: 1, duration: 1.86, ease: 'none' }, 0)
+  // The rule leaves with the letters; the paper stays clean for the flight.
+  flight.to(state, { rule: 0, duration: 0.26, ease: 'power2.inOut' }, 0)
+  flight.to(state, { trail: 0.16, duration: 0.45, ease: 'sine.out' }, 0.15)
   flight.to(state, { ambient: 1.0, duration: 0.3, ease: 'sine.out' }, 0)
 
-  // ── 3150 – 3520 ms · the wordmark gathers and becomes energy ─────────────
+  // ── 3360 – 3600 ms · the birds dive in and become light ──────────────────
   const transformation = gsap.timeline()
-  transformation.to(state, { tension: 1, duration: 0.17, ease: 'power2.in' }, 0.03)
-  // power2.in keeps the three letters apart for longer, then lets them gather
-  // speed into the centre. Every letter arrives at the same instant.
-  transformation.to(state, { convergeF: 1, duration: 0.32, ease: 'power2.in' }, 0.05)
-  transformation.to(state, { converge3: 1, duration: 0.32, ease: 'power2.in' }, 0.05)
-  transformation.to(state, { convergeI: 1, duration: 0.32, ease: 'power2.in' }, 0.05)
-  // The paper is switched off while the letters leave it: a short dim, not a
-  // slow dissolve through brown.
-  transformation.to(state, { stage: 1, duration: 0.14, ease: 'power2.inOut' }, 0.115)
-  transformation.to(state, { rule: 0, duration: 0.13, ease: 'power2.in' }, 0.02)
-  transformation.to(state, { trail: 0.56, duration: 0.14, ease: 'sine.in' }, 0.03)
-  transformation.to(state, { trail: 0.22, duration: 0.1, ease: 'power2.in' }, 0.26)
-  transformation.to(state, { bloom: 0.6, duration: 0.22, ease: 'sine.in' }, 0.02)
-  transformation.to(state, { bloom: 0.82, duration: 0.12, ease: 'power2.in' }, 0.25)
-  transformation.to(state, { exposure: 1.02, duration: 0.2, ease: 'sine.in' }, 0.05)
-  transformation.to(state, { ambient: 1.22, duration: 0.16, ease: 'sine.in' }, 0.18)
-  // Only the last ~90 ms turn the letters into light. The three finish
-  // together, with dim closing just before the morph ends, so the impact
-  // instant never inherits a lone dark shard.
-  transformation.to(state, { morphF: 1, duration: 0.09, ease: 'power2.in' }, 0.28)
-  transformation.to(state, { morph3: 1, duration: 0.088, ease: 'power2.in' }, 0.282)
-  transformation.to(state, { morphI: 1, duration: 0.086, ease: 'power2.in' }, 0.284)
-  transformation.to(state, { dimF: 0, duration: 0.07, ease: 'power2.in' }, 0.295)
-  transformation.to(state, { dim3: 0, duration: 0.0685, ease: 'power2.in' }, 0.2965)
-  transformation.to(state, { dimI: 0, duration: 0.067, ease: 'power2.in' }, 0.298)
+  transformation.to(state, { tension: 1, duration: 0.13, ease: 'power2.in' }, 0.01)
+  // power2.in holds the trio apart, then lets all three accelerate into the
+  // centre together with zero initial speed, matching the hovering flight end.
+  transformation.to(state, { convergeF: 1, duration: 0.22, ease: 'power2.in' }, 0.02)
+  transformation.to(state, { converge3: 1, duration: 0.22, ease: 'power2.in' }, 0.02)
+  transformation.to(state, { convergeI: 1, duration: 0.22, ease: 'power2.in' }, 0.02)
+  // A crisp crossfade to the dark stage while the letters are already moving.
+  transformation.to(state, { stage: 1, duration: 0.105, ease: 'power2.inOut' }, 0.055)
+  transformation.to(state, { trail: 0.54, duration: 0.105, ease: 'sine.in' }, 0.02)
+  transformation.to(state, { trail: 0.22, duration: 0.085, ease: 'power2.in' }, 0.155)
+  transformation.to(state, { bloom: 0.6, duration: 0.155, ease: 'sine.in' }, 0)
+  transformation.to(state, { bloom: 0.82, duration: 0.085, ease: 'power2.in' }, 0.155)
+  transformation.to(state, { exposure: 1.02, duration: 0.16, ease: 'sine.in' }, 0.03)
+  transformation.to(state, { ambient: 1.22, duration: 0.12, ease: 'sine.in' }, 0.12)
+  // Only the last ~80 ms turn the letters into light. Morph and dim finish
+  // together at the impact instant, so no dark shard survives the collision.
+  transformation.to(state, { morphF: 1, duration: 0.08, ease: 'power2.in' }, 0.16)
+  transformation.to(state, { morph3: 1, duration: 0.079, ease: 'power2.in' }, 0.161)
+  transformation.to(state, { morphI: 1, duration: 0.078, ease: 'power2.in' }, 0.162)
+  transformation.to(state, { dimF: 0, duration: 0.07, ease: 'power2.in' }, 0.17)
+  transformation.to(state, { dim3: 0, duration: 0.069, ease: 'power2.in' }, 0.171)
+  transformation.to(state, { dimI: 0, duration: 0.068, ease: 'power2.in' }, 0.172)
 
-  // ── 3520 – 3820 ms · collision ───────────────────────────────────────────
+  // ── 3600 – 3860 ms · collision ───────────────────────────────────────────
   const impact = gsap.timeline()
   impact.set(state, { stage: 1 }, 0)
   impact.fromTo(state, { core: 0 }, { core: 1, duration: 0.07, ease: 'expo.out' }, 0)
@@ -231,11 +232,11 @@ export function createIntroTimeline(state: IntroState): gsap.core.Timeline {
   impact.to(state, { bloom: 0.9, duration: 0.34, ease: 'power2.out' }, 0.07)
   impact.to(state, { trail: 0, duration: 0.26, ease: 'power2.out' }, 0)
 
-  // ── 3820 – 4800 ms · the application is born through the aperture ────────
+  // ── 3860 – 4800 ms · the application is born through the aperture ────────
   const aperture = gsap.timeline()
   aperture.to(state, { portal: 1, duration: 0.78, ease: 'power1.inOut' }, 0.06)
   aperture.fromTo(state, { rim: 0 }, { rim: 1, duration: 0.14, ease: 'power2.out' }, 0.02)
-  aperture.to(state, { rim: 0, duration: 0.4, ease: 'power2.in' }, 0.56)
+  aperture.to(state, { rim: 0, duration: 0.44, ease: 'power2.in' }, 0.48)
   aperture.to(state, { bloom: 0.56, duration: 0.36, ease: 'sine.out' }, 0.42)
   aperture.to(state, { exposure: 1.0, duration: 0.36, ease: 'sine.out' }, 0.46)
   aperture.to(state, { ambient: 0.72, duration: 0.4, ease: 'sine.out' }, 0.36)
