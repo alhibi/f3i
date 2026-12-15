@@ -324,6 +324,7 @@ export function Adverbs({ onOpen }: Props) {
                               className="adv-tile"
                               type="button"
                               key={adverb.id}
+                              data-focus-key={`adverb:${adverb.id}`}
                               onClick={() => onOpen(adverb.id)}
                               aria-label={`${adverb.lemma} — ${adverb.gloss}`}
                             >
@@ -374,6 +375,7 @@ export function Adverbs({ onOpen }: Props) {
                       <button
                         type="button"
                         className="verb-row-main"
+                        data-focus-key={`adverb:${adverb.id}`}
                         onClick={() => onOpen(adverb.id)}
                       >
                         <span className="verb-row-text">

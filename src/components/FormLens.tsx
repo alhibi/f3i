@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import type { Mood, Tense } from '../lib/grammar'
 import { PERSONS } from '../lib/grammar'
 import type { Verb } from '../lib/types'
@@ -27,6 +27,7 @@ export function FormLens({
 }: Props) {
   const { supported, speaking, speak } = useSpeaker()
   const panelId = useId()
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const current = PERSONS[person]
   const form = reflexiveForm(verb, tense.forms[person], person)
   const matched = matchingExample(verb, tense.id, person, withoutReflexiveForm(verb, form, person))
@@ -55,14 +56,39 @@ export function FormLens({
       </header>
 
       <div className="sheet-body">
-        <div className="person-tabs" role="tablist" aria-label="الضمائر الستة">
+        <div
+          className="person-tabs"
+          role="tablist"
+          aria-label="الضمائر الستة"
+          onKeyDown={(event) => {
+            let next = -1
+            if (event.key === 'ArrowRight') {
+              next = (person + 1) % PERSONS.length
+            } else if (event.key === 'ArrowLeft') {
+              next = (person - 1 + PERSONS.length) % PERSONS.length
+            } else if (event.key === 'Home') {
+              next = 0
+            } else if (event.key === 'End') {
+              next = PERSONS.length - 1
+            }
+            if (next < 0) return
+            event.preventDefault()
+            haptic(4)
+            onPerson(next)
+            tabRefs.current[next]?.focus()
+          }}
+        >
           {PERSONS.map((p, index) => (
             <button
               key={p.de}
+              ref={(node) => {
+                tabRefs.current[index] = node
+              }}
               type="button"
               role="tab"
               aria-selected={index === person}
               aria-controls={panelId}
+              tabIndex={index === person ? 0 : -1}
               className={`person-tab${index === person ? ' is-active' : ''}`}
               onClick={() => {
                 haptic(4)

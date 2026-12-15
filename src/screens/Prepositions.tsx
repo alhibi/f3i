@@ -293,6 +293,7 @@ export function Prepositions({ onOpen }: Props) {
                               className="prep-tile"
                               type="button"
                               key={prep.id}
+                              data-focus-key={`preposition:${prep.id}`}
                               onClick={() => onOpen(prep.id)}
                               aria-label={`${prep.lemma} — ${prep.gloss}`}
                             >

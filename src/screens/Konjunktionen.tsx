@@ -277,6 +277,7 @@ export function Konjunktionen({ onOpen }: Props) {
                         <button
                           type="button"
                           className="verb-row-main"
+                          data-focus-key={`conjunction:${conjunction.id}`}
                           onClick={() => onOpen(conjunction.id)}
                         >
                           <span className="verb-row-text">
@@ -453,6 +454,7 @@ export function Konjunktionen({ onOpen }: Props) {
                             className={`konj-tile konj-tile--${conjunction.kind}`}
                             type="button"
                             key={conjunction.id}
+                            data-focus-key={`conjunction:${conjunction.id}`}
                             onClick={() => onOpen(conjunction.id)}
                             aria-label={`${conjunction.lemma} — ${conjunction.gloss}`}
                           >

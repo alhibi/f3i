@@ -141,7 +141,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       { de: "Ich möchte ein Problem in meiner Wohnung melden.", ar: "أريد الإبلاغ عن مشكلة في شقتي.", note: "افتتاحية منظمة للمكالمة." },
       { de: "Seit wann besteht das Problem?", ar: "منذ متى توجد المشكلة؟", note: "حدد المدة؛ تساعد على تقدير الإصلاح." },
       { de: "Ich habe Fotos und ein kurzes Video gemacht.", ar: "التقطت صورًا وفيديو قصيرًا.", note: "الدليل يقلل الجدل." },
-      { de: "Können Sie einen Termin mit dem Handwerker vereinbaren?", ar: "هل يمكنك ترتيب موعد مع الفني؟", note: "اطلب الترتيب لا مجرد «إصلاح». " },
+      { de: "Können Sie einen Termin mit dem Handwerker vereinbaren?", ar: "هل يمكنك ترتيب موعد مع الفني؟", note: "اطلب الترتيب لا مجرد «إصلاح»." },
       { de: "Bitte geben Sie mir Bescheid, wann jemand kommt.", ar: "أخبرني متى سيأتي أحد.", note: "صياغة مهذبة لكنها واضحة." },
     ],
     after: [
@@ -1200,7 +1200,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     ],
     after: [
       "أعد خطوات الطريق بصوت مسموع («Geradeaus, dann links?») لتتأكد.",
-      "اسأل عن الوقت لا المسافة فقط؛ «zehn Minuten» أوضح من «nicht weit». ",
+      "اسأل عن الوقت لا المسافة فقط؛ «zehn Minuten» أوضح من «nicht weit».",
       "إن لم تفهم، قل «Können Sie das bitte wiederholen?» بدل الإيماء.",
     ],
   },

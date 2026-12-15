@@ -38,9 +38,19 @@ import {
   SavedTabIcon,
   VerbsTabIcon,
 } from './TabIcons'
-import type { TabId } from './TabBar'
+import { HAPTICS_KEY } from '../lib/speech'
 
-export type { TabId } from './TabBar'
+export type TabId =
+  | 'home'
+  | 'adjectives'
+  | 'nouns'
+  | 'articles'
+  | 'pronouns'
+  | 'prepositions'
+  | 'conjunctions'
+  | 'adverbs'
+  | 'encyclopedia'
+  | 'saved'
 
 type ArcDialProps = {
   current: TabId
@@ -82,7 +92,6 @@ const ITEMS: ArcItem[] = [
   { id: 'saved', label: 'محفوظات', path: '/saved', Icon: SavedTabIcon },
 ]
 
-const HAPTICS_KEY = 'f3i:arc-dial-haptics'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const ITEM_COUNT = ITEMS.length
 const MAX_INDEX = ITEM_COUNT - 1

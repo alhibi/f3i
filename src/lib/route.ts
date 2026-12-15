@@ -31,6 +31,7 @@ export type Route =
 
 export function parseHash(hash: string): Route {
   const clean = hash.replace(/^#/, '')
+  if (clean === '/verb/') return { name: 'home' }
   if (clean.startsWith('/verb/')) {
     try {
       return { name: 'verb', inf: decodeURIComponent(clean.slice('/verb/'.length)) }
@@ -207,6 +208,14 @@ export function focusKeyForRoute(route: Route): string | null {
       return `noun:${route.noun}`
     case 'preposition':
       return `preposition:${route.prep}`
+    case 'pronoun':
+      return `pronoun:${route.pronoun}`
+    case 'article':
+      return `article:${route.article}`
+    case 'adverb':
+      return `adverb:${route.adv}`
+    case 'conjunction':
+      return `conjunction:${route.konj}`
     case 'encyclopediaEntry':
       return `entry:${route.entry}`
     case 'encyclopediaScenario':

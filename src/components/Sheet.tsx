@@ -118,7 +118,10 @@ export function Sheet({ open, onClose, label, children }: Props) {
             if (!dragStart.current) return
             setDrag(Math.max(0, event.clientY - dragStart.current.y))
           }}
-          onPointerUp={() => {
+          onPointerUp={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId)
+            }
             if (!dragStart.current) return
             const elapsed = performance.now() - dragStart.current.time
             const shouldClose = drag > 96 || (elapsed < 280 && drag > 30)
@@ -127,7 +130,10 @@ export function Sheet({ open, onClose, label, children }: Props) {
             setDrag(0)
             if (shouldClose) onClose()
           }}
-          onPointerCancel={() => {
+          onPointerCancel={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId)
+            }
             dragStart.current = null
             setDragging(false)
             setDrag(0)
