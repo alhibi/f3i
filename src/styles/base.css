@@ -24,6 +24,16 @@
   --ease: cubic-bezier(0.22, 0.75, 0.24, 1);
   --spring: cubic-bezier(0.2, 0.9, 0.25, 1.06);
   --shadow-soft: 0 16px 36px -26px rgba(29, 24, 18, 0.42);
+  /* The masthead bookplate: tri-colour headband and warm paper glow. */
+  --tri-band: linear-gradient(
+    to left,
+    var(--ink) 0 34%,
+    var(--red) 34% 67%,
+    var(--gold) 67%
+  );
+  --plate-glow:
+    radial-gradient(190px 120px at 88% 55%, rgba(164, 127, 69, 0.17), transparent 72%),
+    radial-gradient(150px 110px at 6% 45%, rgba(153, 43, 36, 0.05), transparent 70%);
   color-scheme: light;
 }
 
