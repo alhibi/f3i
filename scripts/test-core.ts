@@ -13,6 +13,7 @@ import {
   BEAT_MS,
   INSPECTION_POINTS,
   INTRO_DURATION_MS,
+  PORTAL_DELAY_MS,
   createIntroState,
   createIntroTimeline,
   phaseAt,
@@ -51,6 +52,16 @@ import {
   type Attitude,
   type CameraSample,
 } from '../src/features/startup/direction'
+import {
+  HANDOFF,
+  createHandoffSample,
+  fallbackAnchors,
+  portalCoverRadius,
+  sampleHandoff,
+  uvFromViewport,
+  type PixelRect,
+} from '../src/features/startup/handoff'
+import { screenSettleOffset } from '../src/features/startup/domAnchors'
 import {
   WORDMARK_METRICS,
   buildGlyphAssets,
@@ -1069,6 +1080,302 @@ for (const key of GLYPH_KEYS) {
   )
 }
 
+// ── Handoff: the aperture opens from the search field and ends on the brand ─
+// The home screen's two anchors are measured from the DOM, but every rule is
+// pure timeline math; these checks cover phone, tablet and desktop frames.
+const handoffViewports = [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 760, height: 1024 },
+  { width: 1440, height: 900 },
+]
+const handoffFrameFor = (viewport: { width: number; height: number }): PixelRect => {
+  // Desktop fine pointers see the 430px phone frame; touch tablets get the page.
+  if (viewport.width >= 1200 && viewport.height >= 700) {
+    const width = 430
+    const height = Math.min(880, viewport.height - 92)
+    return {
+      left: (viewport.width - width) / 2,
+      top: (viewport.height - height) / 2 - 15,
+      width,
+      height,
+    }
+  }
+  return { left: 0, top: 0, width: viewport.width, height: viewport.height }
+}
+const handoffSealEnd = HANDOFF.seal.holdUntil + HANDOFF.seal.collapseMs
+const handoffEmberEnd = HANDOFF.ember.fadeStart + HANDOFF.ember.fadeMs
+check(
+  HANDOFF.origin.start < HANDOFF.apertureVisibleAt &&
+    HANDOFF.ember.start < HANDOFF.ember.land &&
+    HANDOFF.ember.land <= handoffSealEnd &&
+    handoffSealEnd - HANDOFF.ember.land <= 20 &&
+    handoffSealEnd < HANDOFF.ember.fadeStart &&
+    handoffEmberEnd < INTRO_DURATION_MS &&
+    HANDOFF.apertureVisibleAt === BEAT_MS.aperture + PORTAL_DELAY_MS,
+  'handoff beats sit inside the aperture beat: origin, seal, ember landing and fade',
+)
+
+// DOM pixels → composite UV, and the home screen's entrance offset.
+{
+  const viewport = { width: 390, height: 844 }
+  const centre = uvFromViewport(195, 422, viewport)
+  const corner = uvFromViewport(-50, 9999, viewport)
+  check(
+    Math.abs(centre.x - 0.5) < 1e-9 &&
+      Math.abs(centre.y - 0.5) < 1e-9 &&
+      corner.x === 0.02 &&
+      corner.y === 0.02,
+    'DOM pixels convert to composite UV with the origin at the bottom-left and clamp to the frame',
+  )
+
+  const scope = globalThis as { getComputedStyle?: unknown }
+  const original = scope.getComputedStyle
+  const withTransform = (transform: string) => {
+    scope.getComputedStyle = () => ({ transform })
+  }
+  try {
+    withTransform('matrix(1, 0, 0, 1, 0, 8)')
+    const entering = screenSettleOffset({} as Element)
+    withTransform('matrix(1, 0, 0, 1, 0, 0)')
+    const rested = screenSettleOffset({} as Element)
+    withTransform('matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 6, 0, 1)')
+    const deep = screenSettleOffset({} as Element)
+    withTransform('none')
+    const still = screenSettleOffset({} as Element)
+    check(
+      entering === 8 && rested === 0 && deep === 6 && still === 0 && screenSettleOffset(null) === 0,
+      'the home screen entrance offset is read from the computed transform and is zero at rest',
+    )
+  } finally {
+    scope.getComputedStyle = original
+  }
+}
+// The origin is still hidden by the portal when it starts to move, and the
+// portal is already open long before the seal collapses.
+{
+  const probeState = createIntroState()
+  const probeTimeline = createIntroTimeline(probeState)
+  probeTimeline.time(HANDOFF.origin.start / 1000)
+  const portalAtOriginStart = probeState.portal
+  probeTimeline.time((HANDOFF.apertureVisibleAt - 1) / 1000)
+  const portalBeforeVisible = probeState.portal
+  probeTimeline.time((HANDOFF.apertureVisibleAt + 10) / 1000)
+  const portalJustVisible = probeState.portal
+  probeTimeline.time(HANDOFF.ember.land / 1000)
+  const portalAtLanding = probeState.portal
+  check(
+    portalAtOriginStart === 0 && portalBeforeVisible === 0 && portalJustVisible > 0,
+    'the aperture stays invisible until 3920 ms while its origin starts earlier',
+  )
+  check(
+    portalAtLanding > 0.6 && portalAtLanding < 0.98,
+    'the page is mostly open when the ember lands',
+  )
+  probeTimeline.time(HANDOFF.seal.holdUntil / 1000)
+  check(probeState.rim > 0.2, 'the aperture rim is still alive while the seal holds')
+}
+
+for (const viewport of handoffViewports) {
+  const aspect = viewport.width / viewport.height
+  const frame = handoffFrameFor(viewport)
+  const fallback = fallbackAnchors(frame, viewport)
+  const searchPx = fallback.search.x * viewport.width
+  const searchPy = (1 - fallback.search.y) * viewport.height
+  const brandPx = fallback.brand.x * viewport.width
+  const brandPy = (1 - fallback.brand.y) * viewport.height
+  check(
+    fallback.search.x > 0 &&
+      fallback.search.x < 1 &&
+      fallback.search.y > fallback.frame.y &&
+      fallback.brand.y > fallback.search.y &&
+      searchPy > brandPy + 20 &&
+      fallback.brandRadius > 0,
+    `fallback anchors put the search below the masthead and the brand above it (${viewport.width}×${viewport.height})`,
+  )
+
+  // Use the fallback anchors plus realistic ink radii for the pure sampler.
+  const anchors = fallback
+  const sample = createHandoffSample()
+  const heightUnits = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.hypot((b.x - a.x) * aspect, b.y - a.y)
+
+  sampleHandoff(HANDOFF.origin.start - 20, anchors, aspect, sample)
+  check(
+    Math.abs(sample.apertureX - anchors.frame.x) < 1e-9 &&
+      Math.abs(sample.apertureY - anchors.frame.y) < 1e-9,
+    `aperture origin waits on the impact point before it travels (${viewport.width}×${viewport.height})`,
+  )
+  sampleHandoff(HANDOFF.origin.end, anchors, aspect, sample)
+  const originSettled = { x: sample.apertureX, y: sample.apertureY }
+  check(
+    Math.abs(originSettled.x - anchors.search.x) < 1e-9 &&
+      Math.abs(originSettled.y - anchors.search.y) < 1e-9,
+    `aperture origin rests on the search field before the portal opens (${viewport.width}×${viewport.height})`,
+  )
+  sampleHandoff((HANDOFF.origin.start + HANDOFF.origin.end) / 2, anchors, aspect, sample)
+  check(
+    sample.apertureX >= Math.min(anchors.frame.x, anchors.search.x) - 1e-9 &&
+      sample.apertureX <= Math.max(anchors.frame.x, anchors.search.x) + 1e-9 &&
+      sample.apertureY > anchors.frame.y &&
+      sample.apertureY < anchors.search.y,
+    `the aperture origin travels between the impact and the search field (${viewport.width}×${viewport.height})`,
+  )
+
+  // Cover radius guarantees every viewport corner at the weakest profile.
+  const cover = portalCoverRadius(anchors.search, aspect)
+  let farthest = 0
+  for (const cx of [0, aspect]) {
+    for (const cy of [0, 1]) {
+      farthest = Math.max(
+        farthest,
+        Math.hypot(cx - anchors.search.x * aspect, cy - anchors.search.y),
+      )
+    }
+  }
+  check(
+    cover * HANDOFF.profileFloor >= farthest + 0.04 &&
+      Math.abs(sample.cover - cover) < 1e-9,
+    `the aperture cover radius clears every corner through the weakest profile (${viewport.width}×${viewport.height})`,
+  )
+
+  // Ember endpoints, landing and the tail.
+  sampleHandoff(HANDOFF.ember.start, anchors, aspect, sample)
+  check(
+    Math.abs(sample.emberX - anchors.frame.x) < 1e-9 &&
+      Math.abs(sample.emberY - anchors.frame.y) < 1e-9 &&
+      Math.abs(sample.emberRadius - HANDOFF.ember.startRadius) < 1e-9,
+    `the ember leaves from the impact point at its starting size (${viewport.width}×${viewport.height})`,
+  )
+  check(sample.emberEnergy === 0 || sample.emberEnergy < 0.02, 'the ember fades in from zero energy')
+  sampleHandoff(HANDOFF.ember.land, anchors, aspect, sample)
+  const landRadius = Math.min(
+    HANDOFF.ember.maxLandRadius,
+    Math.max(HANDOFF.ember.minLandRadius, anchors.brandRadius),
+  )
+  check(
+    Math.abs(sample.emberX - anchors.brand.x) < 1e-9 &&
+      Math.abs(sample.emberY - anchors.brand.y) < 1e-9 &&
+      Math.abs(sample.emberRadius - landRadius) < 1e-6 &&
+      sample.emberEnergy > 0.9 &&
+      sample.emberSettle === 0,
+    `the ember lands exactly on the masthead period at dot size (${viewport.width}×${viewport.height})`,
+  )
+  sampleHandoff(HANDOFF.ember.fadeStart + HANDOFF.ember.fadeMs, anchors, aspect, sample)
+  check(
+    sample.emberEnergy === 0 &&
+      sample.tailEnergy === 0 &&
+      sample.sealRadius === 0 &&
+      sample.sealIntensity === 0 &&
+      sample.emberSettle === 1,
+    `the ember, its tail and the seal are completely gone before the overlay leaves (${viewport.width}×${viewport.height})`,
+  )
+  sampleHandoff((HANDOFF.ember.start + HANDOFF.ember.land) / 2, anchors, aspect, sample)
+  const chordMid = {
+    x: ((anchors.frame.x + anchors.brand.x) / 2) * aspect,
+    y: (anchors.frame.y + anchors.brand.y) / 2,
+  }
+  const bow = Math.hypot(sample.emberX * aspect - chordMid.x, sample.emberY - chordMid.y)
+  check(
+    bow > 0.02 && sample.tailEnergy > 0.1 && sample.emberEnergy > 0.5,
+    `the ember bows through the open frame with a live tail (${viewport.width}×${viewport.height})`,
+  )
+  sampleHandoff(HANDOFF.ember.land + 20, anchors, aspect, sample)
+  check(
+    Math.abs(sample.tailEnergy) < 0.02,
+    `the tail dies before the period is stamped (${viewport.width}×${viewport.height})`,
+  )
+
+  // Seal: centred on the brand, holds, then shrinks monotonically to zero.
+  sampleHandoff(HANDOFF.apertureVisibleAt + HANDOFF.seal.fadeInMs, anchors, aspect, sample)
+  const sealHoldRadius = sample.sealRadius
+  const sealedCentre = { x: sample.sealX, y: sample.sealY }
+  check(
+    Math.abs(sample.sealX - anchors.brand.x) < 1e-9 &&
+      Math.abs(sample.sealY - anchors.brand.y) < 1e-9 &&
+      Math.abs(sealHoldRadius - HANDOFF.seal.radius) < 1e-9 &&
+      sample.sealIntensity > 0.4,
+    `the brand seal sits on the period and glows while it holds (${viewport.width}×${viewport.height})`,
+  )
+
+  // Continuity sweep across the whole handoff at 4 ms steps.
+  let maxOriginStep = 0
+  let maxEmberStep = 0
+  let maxSealStep = 0
+  let previous = createHandoffSample()
+  sampleHandoff(3760, anchors, aspect, previous)
+  let lastSealRadius = previous.sealRadius
+  let emberStrayed = false
+  let sealGrew = false
+  let sealCentreDrift = 0
+  for (let t = 3764; t <= INTRO_DURATION_MS; t += 4) {
+    sampleHandoff(t, anchors, aspect, sample)
+    maxOriginStep = Math.max(
+      maxOriginStep,
+      heightUnits(
+        { x: previous.apertureX, y: previous.apertureY },
+        { x: sample.apertureX, y: sample.apertureY },
+      ),
+    )
+    maxEmberStep = Math.max(
+      maxEmberStep,
+      heightUnits(
+        { x: previous.emberX, y: previous.emberY },
+        { x: sample.emberX, y: sample.emberY },
+      ),
+    )
+    maxSealStep = Math.max(maxSealStep, Math.abs(sample.sealRadius - previous.sealRadius))
+    if (t > HANDOFF.seal.holdUntil && sample.sealRadius > lastSealRadius + 1e-9) {
+      sealGrew = true
+    }
+    if (Math.abs(sample.sealX - sealedCentre.x) > 1e-9 || Math.abs(sample.sealY - sealedCentre.y) > 1e-9) {
+      sealCentreDrift += 1
+    }
+    lastSealRadius = sample.sealRadius
+    if (
+      t >= HANDOFF.ember.start &&
+      t <= handoffEmberEnd &&
+      (sample.emberX < 0 ||
+        sample.emberX > 1 ||
+        sample.emberY < 0 ||
+        sample.emberY > 1 ||
+        sample.tailX < 0 ||
+        sample.tailX > 1 ||
+        sample.tailY < 0 ||
+        sample.tailY > 1)
+    ) {
+      emberStrayed = true
+    }
+    if (t >= handoffEmberEnd) {
+      const still =
+        Math.abs(sample.emberX - anchors.brand.x) < 1e-9 &&
+        Math.abs(sample.emberY - anchors.brand.y) < 1e-9 &&
+        sample.emberEnergy === 0 &&
+        sample.sealRadius === 0
+      if (!still) emberStrayed = true
+    }
+    Object.assign(previous, sample)
+  }
+  check(
+    maxOriginStep < 0.03,
+    `the aperture origin glides without a jump (${viewport.width}×${viewport.height}: max ${maxOriginStep.toFixed(4)} height units per 4 ms)`,
+  )
+  check(
+    maxEmberStep < 0.012,
+    `the ember flies without a jump (${viewport.width}×${viewport.height}: max ${maxEmberStep.toFixed(4)} height units per 4 ms)`,
+  )
+  check(
+    maxSealStep < 0.002 && !sealGrew && sealCentreDrift === 0 && !emberStrayed,
+    `the seal holds its centre and only closes; the ember stays on screen and ends on the period (${viewport.width}×${viewport.height})`,
+  )
+  check(
+    HANDOFF.seal.radius > 0.012 &&
+      HANDOFF.seal.radius * viewport.height > 9 &&
+      HANDOFF.seal.radius * viewport.height < 22,
+    `the brand seal is large enough to read but not a blob (${viewport.width}×${viewport.height})`,
+  )
+}
+
 const assets = buildGlyphAssets()
 const dot = assets.find((asset) => asset.key === 'i')?.accent
 const others = assets.filter((asset) => asset.key !== 'i')
@@ -1114,6 +1421,47 @@ check(
     glyphShader.includes('stripA') &&
     glyphShader.includes('copperLit'),
   'the glyph material keeps the view-space three-point studio rig and copper reflections',
+)
+
+// The handoff lives in the composite: a held-back brand seal, and the ember
+// that lands on it as the page opens.
+const compositeShader = readFileSync('src/features/startup/shaders/composite.ts', 'utf8')
+const sealCutsOpening =
+  /float openDistance = min\(signedDistance, mix\(1000\.0, -sealSD, sealActive\)\);/.test(
+    compositeShader,
+  )
+const sealRimMasked =
+  /float rimVisible = 1\.0 - sealActive \* smoothstep\(-aa, aa, sealSD\);/.test(compositeShader)
+const emberDrawnLast =
+  /color = mix\(color, emberColour, emberCoverage\);\s*alpha = max\(alpha, emberCoverage\);/.test(
+    compositeShader,
+  )
+check(
+  compositeShader.includes('uniform vec4 uSeal;') &&
+    compositeShader.includes('uniform vec4 uEmberDot;') &&
+    compositeShader.includes('uniform vec4 uEmberTail;') &&
+    compositeShader.includes('uEmberSettle') &&
+    compositeShader.includes('float sealSD = uSeal.z * sealProfile - length(sealCentered);') &&
+    compositeShader.includes('float emberCoverage = clamp(uEmberDot.w * (core + corona * 0.38) + tail, 0.0, 1.0);') &&
+    sealCutsOpening &&
+    sealRimMasked &&
+    emberDrawnLast,
+  'the composite cuts the opening around the brand seal, masks the main rim inside it and draws the ember last',
+)
+
+// The cover radius must clear the weakest value the organic aperture profile
+// can take: read the real harmonic amplitudes from the shader source.
+const profileBlock = /float apertureProfile\([^)]*\) \{([\s\S]*?)return max\(/.exec(compositeShader)
+const harmonicAmplitudes = profileBlock
+  ? [...profileBlock[1].matchAll(/profile \+= ([0-9.]+) \*/g)].map((match) => Number(match[1]))
+  : []
+const shaderProfileFloor = 1 - harmonicAmplitudes.reduce((sum, value) => sum + value, 0)
+check(
+  harmonicAmplitudes.length === 7 &&
+    profileBlock !== null &&
+    profileBlock[1].includes('float profile = 1.0;') &&
+    shaderProfileFloor >= HANDOFF.profileFloor,
+  `the aperture cover radius clears the shader's own organic profile floor (${shaderProfileFloor.toFixed(3)} >= ${HANDOFF.profileFloor})`,
 )
 
 if (problems > 0) {

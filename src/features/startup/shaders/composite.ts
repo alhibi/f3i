@@ -41,10 +41,15 @@ uniform vec4 uHeat[3];    // xy = screen uv, z = energy, w = radius (height unit
 uniform vec4 uImpact;     // xy = screen uv, z = age 0..1, w = energy
 uniform vec4 uPortal;     // xy = screen uv, z = radius (height units), w = rim intensity
 uniform float uPortalTime;
+uniform vec4 uSeal;       // xy = masthead period uv, z = radius (height units), w = rim intensity
+uniform vec4 uEmberDot;   // xy = current uv, z = core radius (height units), w = energy
+uniform vec4 uEmberTail;  // xy = lagged uv, z = tail width (height units), w = tail energy
+uniform float uEmberSettle; // 0 = white-gold copper, 1 = the brand's vermilion period
 
 uniform vec3 uInk;
 uniform vec3 uIvory;
 uniform vec3 uAmber;
+uniform vec3 uAmberBright;
 uniform vec3 uEmber;
 uniform vec3 uVermilion;
 uniform vec3 uHot;
@@ -131,26 +136,41 @@ void main() {
   float vignette = 1.0 - smoothstep(0.34, 1.3, length((vUv - 0.5) * vec2(aspect, 1.0)));
   color *= mix(0.975 + 0.025 * vignette, 0.84 + 0.16 * vignette, uStage);
 
-  // ---- organic aperture ---------------------------------------------------
+  // ---- organic aperture, with the masthead period held back ----------------
+  float portalActive = step(0.0005, uPortal.z);
   vec2 centered = (vUv - uPortal.xy) * vec2(aspect, 1.0);
   float theta = atan(centered.y, centered.x);
   float profile = apertureProfile(theta, uPortalTime, centered);
   float radius = max(uPortal.z, 0.0001) * profile;
   float signedDistance = radius - length(centered);
 
-  float aa = max(fwidth(signedDistance) * 1.1, 1.0 / uResolution.y);
-  float inside = smoothstep(-aa, aa, signedDistance);
-  // Before the collision the aperture does not exist: the composite is opaque.
-  float alpha = mix(1.0, 1.0 - inside, step(0.0005, uPortal.z));
+  // The period of the masthead f3i. stays behind a small organic seal while
+  // the page opens around it. The seal keeps its own copper rim and closes
+  // into the dot only when the ember lands.
+  vec2 sealCentered = (vUv - uSeal.xy) * vec2(aspect, 1.0);
+  float sealTheta = atan(sealCentered.y, sealCentered.x);
+  float sealProfile = 1.0 + 0.065 * sin(3.0 * sealTheta + 1.15 + uPortalTime * 2.1);
+  sealProfile += 0.034 * sin(5.0 * sealTheta - 0.62 - uPortalTime * 2.9);
+  sealProfile += 0.014 * sin(8.0 * sealTheta + 2.2 + uPortalTime * 3.6);
+  float sealActive = step(0.0005, uSeal.z) * portalActive;
+  float sealSD = uSeal.z * sealProfile - length(sealCentered);
+  float openDistance = min(signedDistance, mix(1000.0, -sealSD, sealActive));
 
+  float aa = max(fwidth(openDistance) * 1.1, 1.0 / uResolution.y);
+  float inside = smoothstep(-aa, aa, openDistance);
+  // Before the collision the aperture does not exist: the composite is opaque.
+  float alpha = mix(1.0, 1.0 - inside, portalActive);
+
+  // The main rim yields to the seal where the seal holds the opening back.
+  float rimVisible = 1.0 - sealActive * smoothstep(-aa, aa, sealSD);
   float rimWidth = mix(0.0022, 0.004, smoothstep(0.02, 0.36, uPortal.z));
-  float rim = exp(-pow(signedDistance / rimWidth, 2.0)) * uPortal.w;
+  float rim = exp(-pow(signedDistance / rimWidth, 2.0)) * uPortal.w * rimVisible;
   float innerFringe =
     smoothstep(0.0, rimWidth, signedDistance) *
     exp(-max(signedDistance, 0.0) / (rimWidth * 2.6)) *
-    uPortal.w;
+    uPortal.w * rimVisible;
   float outerAtmosphere =
-    exp(-max(-signedDistance, 0.0) / 0.09) * uPortal.w;
+    exp(-max(-signedDistance, 0.0) / 0.09) * uPortal.w * rimVisible;
 
   // The perimeter is the last emissive structure of the sequence: a fine
   // white-gold line, a vermilion fringe inside it, and a quiet ember veil out.
@@ -159,8 +179,53 @@ void main() {
   color += rimColour * (rim * 1.15 + innerFringe * 0.3);
   color += uEmber * outerAtmosphere * 0.04;
 
-  alpha = max(alpha, max(rim * 0.92, innerFringe * 0.62));
-  alpha = mix(1.0, alpha, step(0.0005, uPortal.z));
+  alpha = max(alpha, max(rim * 0.92, innerFringe * 0.62) * portalActive);
+
+  // Brand seal rim: a fine copper ring that brightens as the seal closes,
+  // with a warm bleed inside so the held-back dot reads as a live ember knot.
+  float sealRimWidth = mix(0.0017, 0.0028, smoothstep(0.0, 0.012, uSeal.z));
+  float sealRim = exp(-pow(sealSD / sealRimWidth, 2.0)) * uSeal.w * sealActive;
+  float sealInner = exp(-max(sealSD, 0.0) / (sealRimWidth * 2.2)) * uSeal.w * sealActive;
+  float sealHalo = exp(-abs(sealSD) / 0.014) * uSeal.w * sealActive;
+  vec3 sealColour = linearToSRGB(
+    mix(
+      mix(uEmber, uAmberBright, 0.8),
+      uHot,
+      smoothstep(-sealRimWidth, sealRimWidth * 0.45, sealSD)
+    )
+  );
+  color += sealColour * (sealRim * 1.25 + sealInner * 0.42 + sealHalo * 0.2);
+  alpha = max(alpha, clamp(sealRim * 0.95 + sealHalo * 0.1, 0.0, 1.0) * portalActive);
+
+  // ---- the copper dot's last flight ----------------------------------------
+  if (uEmberDot.w > 0.0005) {
+    vec2 relHead = (vUv - uEmberDot.xy) * vec2(aspect, 1.0);
+    vec2 relTail = (vUv - uEmberTail.xy) * vec2(aspect, 1.0);
+    float headDistance = length(relHead);
+    float coreRadius = max(uEmberDot.z, 0.0006);
+    float core = smoothstep(coreRadius * 1.08, coreRadius * 0.32, headDistance);
+    float corona = exp(-pow(headDistance / (coreRadius * 2.9), 2.0));
+
+    float tail = 0.0;
+    if (uEmberTail.w > 0.0005) {
+      vec2 segment = relTail - relHead;
+      float along =
+        clamp(dot(relTail, segment) / max(dot(segment, segment), 1.0e-8), 0.0, 1.0);
+      float tailDistance = length(relTail - segment * along);
+      float tailWidth = max(uEmberTail.z, 0.0006) * (0.25 + 0.75 * along);
+      tail =
+        exp(-pow(tailDistance / tailWidth, 2.0)) *
+        smoothstep(0.0, 0.32, along) *
+        uEmberTail.w;
+    }
+
+    float emberCoverage = clamp(uEmberDot.w * (core + corona * 0.38) + tail, 0.0, 1.0);
+    vec3 gold = linearToSRGB(mix(uAmberBright, uHot, clamp(core * 0.9 + 0.22, 0.0, 1.0)));
+    vec3 stamp = linearToSRGB(mix(uEmber, uVermilion, core * 0.38));
+    vec3 emberColour = mix(gold, stamp, uEmberSettle);
+    color = mix(color, emberColour, emberCoverage);
+    alpha = max(alpha, emberCoverage);
+  }
 
   // A resolution-independent dither: no animated screen noise, no banding.
   color += (hash21(gl_FragCoord.xy) - 0.5) / 255.0;

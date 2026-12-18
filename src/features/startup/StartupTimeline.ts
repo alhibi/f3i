@@ -69,6 +69,9 @@ export const BEAT_MS = {
 
 export const INTRO_DURATION_MS = BEAT_MS.end
 
+/** Delay of the portal tween inside the aperture beat; the rim leads it. */
+export const PORTAL_DELAY_MS = 60
+
 export const INTRO_BEATS = [
   { id: 'emerge', label: 'Emergence', time: 0 },
   { id: 'ignite', label: 'Leaps', time: BEAT_MS.ignite },
@@ -229,7 +232,7 @@ export function createIntroTimeline(state: IntroState): gsap.core.Timeline {
 
   // ── 3860 – 4800 ms · the application is born through the aperture ────────
   const aperture = gsap.timeline()
-  aperture.to(state, { portal: 1, duration: 0.78, ease: 'power1.inOut' }, 0.06)
+  aperture.to(state, { portal: 1, duration: 0.78, ease: 'power1.inOut' }, PORTAL_DELAY_MS / 1000)
   aperture.fromTo(state, { rim: 0 }, { rim: 1, duration: 0.14, ease: 'power2.out' }, 0.02)
   aperture.to(state, { rim: 0, duration: 0.44, ease: 'power2.in' }, 0.48)
   aperture.to(state, { bloom: 0.56, duration: 0.36, ease: 'sine.out' }, 0.42)
