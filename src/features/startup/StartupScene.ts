@@ -66,6 +66,17 @@ import {
   type CameraSample,
 } from './direction'
 import {
+  HANDOFF,
+  createHandoffSample,
+  fallbackAnchors,
+  portalCoverRadius,
+  sampleHandoff,
+  type HandoffAnchors,
+  type HandoffSample,
+  type PixelRect,
+} from './handoff'
+import { readScreenAnchors } from './domAnchors'
+import {
   BEAT_MS,
   INTRO_DURATION_MS,
   createIntroState,
@@ -285,9 +296,21 @@ export class StartupScene {
     origin: new Vector3(),
   }
   private readonly frameOrigin = new Vector3()
+  /** App-frame centre in composite UV: the impact point and wordmark centre. */
   private readonly portalUv = new Vector2(0.5, 0.5)
   private emWorld = 1
-  private maxPortalRadius = 1.8
+  /** Real home-screen anchors for the final handoff (search field + brand dot). */
+  private readonly handoffAnchors: HandoffAnchors = {
+    frame: { x: 0.5, y: 0.5 },
+    search: { x: 0.5, y: 0.875 },
+    brand: { x: 0.94, y: 0.94 },
+    brandRadius: 0.0035,
+  }
+  /** Both anchors were read from the real home screen. */
+  private anchorsValid = false
+  /** Anchors are final for this aperture run (released again on resize). */
+  private handoffFrozen = false
+  private readonly handoffSample: HandoffSample = createHandoffSample()
   /** Wordmark half extents in height-normalized screen units, plus the rule. */
   private wordHalfWidth = 0.2
   private wordHalfHeight = 0.06
@@ -302,6 +325,8 @@ export class StartupScene {
   private readonly bloomSize = new Vector2(1, 1)
 
   private raf = 0
+  private anchorRetryRaf = 0
+  private anchorRetryUntil = 0
   private elapsed = 0
   private lastFrame = 0
   private lastTierChange = 0
@@ -509,9 +534,14 @@ export class StartupScene {
         uImpact: { value: new Vector4(0.5, 0.5, 0, 0) },
         uPortal: { value: new Vector4(0.5, 0.5, 0.004, 0) },
         uPortalTime: { value: 0 },
+        uSeal: { value: new Vector4(0.5, 0.5, 0, 0) },
+        uEmberDot: { value: new Vector4(0.5, 0.5, 0.005, 0) },
+        uEmberTail: { value: new Vector4(0.5, 0.5, 0.005, 0) },
+        uEmberSettle: { value: 0 },
         uInk: { value: new Color(PALETTE.ink) },
         uIvory: { value: new Color(PALETTE.ivory) },
         uAmber: { value: new Color(PALETTE.amber) },
+        uAmberBright: { value: new Color(PALETTE.amberBright) },
         uEmber: { value: new Color(PALETTE.ember) },
         uVermilion: { value: new Color(PALETTE.vermilion) },
         uHot: { value: new Color(PALETTE.hot) },
@@ -647,10 +677,6 @@ export class StartupScene {
     // One stage unit drives every move after arrival: leaps, the 3D play loop
     // and the convergence bow all share it, so the shape holds on any screen.
     this.view.stage = Math.min(halfWidth * 0.92, halfHeight * 0.95)
-    // Radius needed to cover the farthest viewport corner, with a small margin
-    // for the organic edge. Keeping this exact makes the aperture open across
-    // the whole beat instead of reaching the corners halfway through.
-    this.maxPortalRadius = Math.hypot(aspect, 1) * 0.5 * 1.02 + 0.04
     // Screen-height units: p spans 1 across the viewport height.
     const viewHeightWorld = halfHeight * 2
     this.wordHalfWidth = (wordmarkWidth * this.emWorld) / (viewHeightWorld * 2)
@@ -663,6 +689,92 @@ export class StartupScene {
     this.camera.lookAt(0, 0, 0)
     this.camera.updateMatrixWorld()
     this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert()
+
+    // Handoff anchors come from the real home screen. updateView runs on
+    // construction and on every resize; the anchors are read again just before
+    // the aperture opens, once the masthead and search field are painted.
+    this.handoffAnchors.frame.x = this.portalUv.x
+    this.handoffAnchors.frame.y = this.portalUv.y
+    this.refreshHandoffAnchors(rect, width, height)
+    this.anchorsValid = false
+    this.handoffFrozen = false
+    this.handoffSample.cover = portalCoverRadius(this.handoffAnchors.search, aspect)
+  }
+
+  /**
+   * Read the search field and the masthead period from the real home screen.
+   * Missing elements fall back to the fixed masthead geometry, and the
+   * returned flag tells the caller whether both anchors are real yet.
+   */
+  private refreshHandoffAnchors(frame: PixelRect, width: number, height: number): boolean {
+    const viewport = { width, height }
+    const fallback = fallbackAnchors(frame, viewport)
+    const read = readScreenAnchors(this.options.appFrame, viewport)
+    this.handoffAnchors.search = read.search ?? fallback.search
+    this.handoffAnchors.brand = read.brand ?? fallback.brand
+    this.handoffAnchors.brandRadius = read.brand ? read.brandRadius : fallback.brandRadius
+    this.handoffAnchors.frame = { x: this.portalUv.x, y: this.portalUv.y }
+    return Boolean(read.search && read.brand)
+  }
+
+  private ensureHandoffReady(timeMs: number) {
+    if (timeMs < HANDOFF.measureAt || this.handoffFrozen) return
+    // Keep reading through the pre-aperture window: the home screen's own
+    // entrance and late font swaps move the masthead by a few pixels. The
+    // reading comes from the resting layout (see `domAnchors.ts`), and once
+    // the aperture is visible the anchors freeze, so the seal and the ember
+    // can never jump mid-flight. A paused debug seek waits for pending fonts
+    // (and the lazy home route, via `retryHandoffAnchors`) before freezing, so
+    // a fresh jump to a late time still lands on the dot. A resize releases
+    // the anchors again.
+    const width = Math.max(window.innerWidth, 320)
+    const height = Math.max(window.innerHeight, 320)
+    const frame = this.options.appFrame?.getBoundingClientRect() ?? {
+      left: 0,
+      top: 0,
+      width,
+      height,
+    }
+    const fontsPending =
+      this.paused && typeof document !== 'undefined' && document.fonts?.status === 'loading'
+    this.anchorsValid = this.refreshHandoffAnchors(frame, width, height)
+    this.handoffFrozen =
+      this.anchorsValid && timeMs >= HANDOFF.apertureVisibleAt && !fontsPending
+    this.handoffSample.cover = portalCoverRadius(
+      this.handoffAnchors.search,
+      this.camera.aspect,
+    )
+  }
+
+  /** Handoff uniforms are written from one sample so they stay in lockstep. */
+  private syncHandoffUniforms() {
+    const uniforms = this.compositeMaterial.uniforms
+    const handoff = this.handoffSample
+    uniforms.uPortal.value.set(
+      handoff.apertureX,
+      handoff.apertureY,
+      this.state.portal * handoff.cover,
+      this.state.rim,
+    )
+    uniforms.uSeal.value.set(
+      handoff.sealX,
+      handoff.sealY,
+      handoff.sealRadius,
+      handoff.sealIntensity,
+    )
+    uniforms.uEmberDot.value.set(
+      handoff.emberX,
+      handoff.emberY,
+      handoff.emberRadius,
+      handoff.emberEnergy,
+    )
+    uniforms.uEmberTail.value.set(
+      handoff.tailX,
+      handoff.tailY,
+      handoff.tailWidth,
+      handoff.tailEnergy,
+    )
+    uniforms.uEmberSettle.value = handoff.emberSettle
   }
 
   /** View geometry plus the portal uniforms that depend on it. */
@@ -675,12 +787,8 @@ export class StartupScene {
       this.state.rule,
       0,
     )
-    this.compositeMaterial.uniforms.uPortal.value.set(
-      this.portalUv.x,
-      this.portalUv.y,
-      this.state.portal * this.maxPortalRadius,
-      this.state.rim,
-    )
+    sampleHandoff(this.elapsed, this.handoffAnchors, this.camera.aspect, this.handoffSample)
+    this.syncHandoffUniforms()
   }
 
   private buildGlyphRigs() {
@@ -968,6 +1076,9 @@ export class StartupScene {
     if (this.destroyed) return
     this.paused = true
     this.stopLoop()
+    if (this.anchorRetryRaf) cancelAnimationFrame(this.anchorRetryRaf)
+    this.anchorRetryRaf = 0
+    this.anchorRetryUntil = performance.now() + 15000
     this.elapsed = clamp(ms, 0, INTRO_DURATION_MS)
     // Replaying the collision in the inspector must replay its sound too.
     this.impactSoundPlayed = false
@@ -989,6 +1100,29 @@ export class StartupScene {
     this.applyState(this.elapsed)
     this.render()
     this.emitStats(true)
+    this.retryHandoffAnchors()
+  }
+
+  /**
+   * Debug-only: a paused seek can land before the lazy home screen has mounted
+   * or before its fonts have loaded (for example `?introDebug=1&t=4300` on a
+   * fresh load), so the anchors are still the fallback or unsettled. Re-read
+   * on the next frames until the real anchors are measured and frozen, for at
+   * most fifteen seconds, then stop. Real playback reads them every frame up to
+   * the freeze point, so this never runs there.
+   */
+  private retryHandoffAnchors() {
+    if (!this.options.debug || this.handoffFrozen || this.destroyed) return
+    if (this.elapsed < HANDOFF.measureAt || this.anchorRetryRaf) return
+    if (performance.now() > this.anchorRetryUntil) return
+    this.anchorRetryRaf = requestAnimationFrame(() => {
+      this.anchorRetryRaf = 0
+      if (this.destroyed || this.completed || !this.paused || this.handoffFrozen) return
+      this.applyState(this.elapsed)
+      this.render()
+      this.emitStats(true)
+      this.retryHandoffAnchors()
+    })
   }
 
   private clearTrails() {
@@ -1440,12 +1574,9 @@ export class StartupScene {
       state.shockAge,
       Math.pow(Math.max(0, 1 - state.shockAge), 1.8),
     )
-    composite.uPortal.value.set(
-      this.portalUv.x,
-      this.portalUv.y,
-      state.portal * this.maxPortalRadius,
-      state.rim,
-    )
+    this.ensureHandoffReady(timeMs)
+    sampleHandoff(timeMs, this.handoffAnchors, this.camera.aspect, this.handoffSample)
+    this.syncHandoffUniforms()
     composite.uPortalTime.value = Math.max(0, timeMs - BEAT_MS.impact) / 1000
 
     const revealing = state.portal > 0.0008
@@ -1546,6 +1677,8 @@ export class StartupScene {
     if (this.destroyed) return
     this.destroyed = true
     this.stopLoop()
+    if (this.anchorRetryRaf) cancelAnimationFrame(this.anchorRetryRaf)
+    this.anchorRetryRaf = 0
     this.unbindEvents()
     this.audio.dispose()
     this.timeline.kill()
@@ -1625,6 +1758,36 @@ export class StartupScene {
       view: { ...this.view, origin: this.view.origin.toArray() },
       frameOrigin: this.frameOrigin.toArray(),
       portalUv: this.portalUv.toArray(),
+      handoff: {
+        anchors: {
+          frame: [this.handoffAnchors.frame.x, this.handoffAnchors.frame.y] as const,
+          search: [this.handoffAnchors.search.x, this.handoffAnchors.search.y] as const,
+          brand: [this.handoffAnchors.brand.x, this.handoffAnchors.brand.y] as const,
+          brandRadius: this.handoffAnchors.brandRadius,
+        },
+        measured: this.anchorsValid,
+        aperture: [this.handoffSample.apertureX, this.handoffSample.apertureY] as const,
+        cover: this.handoffSample.cover,
+        seal: [
+          this.handoffSample.sealX,
+          this.handoffSample.sealY,
+          this.handoffSample.sealRadius,
+          this.handoffSample.sealIntensity,
+        ] as const,
+        ember: [
+          this.handoffSample.emberX,
+          this.handoffSample.emberY,
+          this.handoffSample.emberRadius,
+          this.handoffSample.emberEnergy,
+        ] as const,
+        tail: [
+          this.handoffSample.tailX,
+          this.handoffSample.tailY,
+          this.handoffSample.tailWidth,
+          this.handoffSample.tailEnergy,
+        ] as const,
+        settle: this.handoffSample.emberSettle,
+      },
       camera: {
         position: this.camera.position.toArray(),
         target: this.scratchCamera.target.toArray(),
