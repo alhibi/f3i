@@ -206,7 +206,9 @@ export function Saved() {
       <div className="top-scrim" aria-hidden="true" />
       <div className="saved-scroll">
         <header className="saved-head">
-          <span className="eyebrow">f3i</span>
+          <span className="saved-brand" dir="ltr">
+            f3i<span className="brand-dot">.</span>
+          </span>
           <h1>محفوظاتي</h1>
           <p>
             {saved.length > 0

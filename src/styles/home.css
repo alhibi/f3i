@@ -12,30 +12,66 @@
   pointer-events: none;
 }
 
+/* ── Masthead: the f3i plate ─────────────────────────────────
+   The brand lockup is the app's bookplate: the wordmark over a
+   tri-colour headband (ink, red, gold), a copper diamond and a
+   fading rule in front of the tagline, and a soft paper glow.
+   Every lexicon tab shares this block, so the identity carries
+   across the whole app. */
 .masthead {
   position: relative;
   z-index: 20;
-  padding: calc(15px + env(safe-area-inset-top, 0px)) 20px 2px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 7px;
+}
+
+.masthead::before {
+  content: '';
+  position: absolute;
+  inset: env(safe-area-inset-top, 0px) 0 0;
+  z-index: -1;
+  background: var(--plate-glow);
+  pointer-events: none;
 }
 
 .masthead-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+}
+
+.brand {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-width: 0;
 }
 
 .brand-line {
+  position: relative;
   display: flex;
   align-items: center;
+  width: fit-content;
+  padding-bottom: 6px;
+}
+
+.brand-line::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 33px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tri-band);
 }
 
 .brand h1 {
   font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
-  font-size: 31px;
+  font-size: 35px;
   font-weight: 500;
-  line-height: 1.14;
-  letter-spacing: -0.035em;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
   color: var(--ink);
   direction: ltr;
   unicode-bidi: isolate;
@@ -47,28 +83,74 @@
 }
 
 .brand p {
-  margin-top: 4px;
-  font-size: 11px;
-  font-weight: 300;
-  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.55;
   color: var(--muted);
 }
 
+.brand p::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.brand p::after {
+  content: '';
+  flex: 1;
+  min-width: 0;
+  height: 1px;
+  background: linear-gradient(
+    to left,
+    rgba(164, 127, 69, 0.55),
+    rgba(164, 127, 69, 0)
+  );
+}
+
+/* A postage-stamp seal: dashed copper inside a quiet ink hairline. */
 .mast-install {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-top: 2px;
+  width: 46px;
+  height: 46px;
+  margin-top: 1px;
   flex: none;
-  border: 1px solid var(--line-2);
+  border: 1px solid rgba(29, 24, 18, 0.22);
   border-radius: 50%;
-  background: rgba(251, 247, 239, 0.55);
+  background: linear-gradient(160deg, #fdfaf4, var(--surface-2));
   color: var(--gold-ink);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 10px 18px -14px rgba(29, 24, 18, 0.55);
   transition:
     background 0.2s ease,
-    transform 0.18s ease;
+    transform 0.18s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.mast-install::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgba(164, 127, 69, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: border-color 0.2s ease;
+}
+
+.mast-install svg {
+  position: relative;
+  z-index: 1;
 }
 
 .mast-install:active {
@@ -76,11 +158,22 @@
   background: var(--surface);
 }
 
+@media (hover: hover) {
+  .mast-install:hover {
+    border-color: rgba(164, 127, 69, 0.55);
+    color: var(--ink);
+  }
+
+  .mast-install:hover::before {
+    border-color: rgba(164, 127, 69, 0.85);
+  }
+}
+
 .controls {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 36;
-  padding: 8px 16px 10px;
+  padding: 9px 16px 11px;
   background: var(--paper);
 }
 
@@ -94,37 +187,66 @@
   pointer-events: none;
 }
 
+/* The search plate: an embossed paper card with a brass lens. */
 .search-field {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  height: 45px;
-  padding: 0 12px;
-  border: 1px solid rgba(29, 24, 18, 0.16);
-  border-radius: 13px;
-  background: var(--surface);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  gap: 10px;
+  height: 48px;
+  padding: 0 9px;
+  border: 1px solid rgba(29, 24, 18, 0.18);
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    #fefcf8 0%,
+    var(--surface) 46%,
+    #f7f1e5 100%
+  );
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 -1px 0 rgba(29, 24, 18, 0.03) inset,
+    0 12px 22px -18px rgba(29, 24, 18, 0.55),
+    0 2px 4px -3px rgba(29, 24, 18, 0.2);
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.25s ease;
 }
 
 .search-field:focus-within {
-  border-color: rgba(164, 127, 69, 0.62);
+  border-color: rgba(164, 127, 69, 0.72);
   box-shadow:
-    0 0 0 3px rgba(164, 127, 69, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.5) inset;
+    0 0 0 4px rgba(164, 127, 69, 0.11),
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 12px 22px -18px rgba(29, 24, 18, 0.5);
 }
 
 .search-icon {
   flex: none;
-  color: var(--faint);
+  width: 30px;
+  height: 30px;
+  padding: 6.5px;
+  border: 1px solid rgba(164, 127, 69, 0.3);
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.search-field:focus-within .search-icon {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--gold);
 }
 
 .search-field input {
   flex: 1;
   min-width: 0;
   height: 100%;
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -135,10 +257,13 @@
   text-align: start;
 }
 
+/* The invitation is set in the display serif; what you type stays sans. */
 .search-field input::placeholder {
-  font-weight: 300;
-  color: var(--faint);
-  opacity: 0.9;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0.95;
 }
 
 .search-field input::-webkit-search-cancel-button,
@@ -148,6 +273,7 @@
 }
 
 .search-clear {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -157,17 +283,49 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(29, 24, 18, 0.07);
-  color: var(--muted);
+  background: rgba(29, 24, 18, 0.06);
+  color: var(--ink-2);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
+.search-clear::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+@media (hover: hover) {
+  .search-clear:hover {
+    background: var(--gold-soft);
+    color: var(--ink);
+  }
+}
+
+/* Filter chips: quiet paper capsules; the active one is an ink seal
+   ringed in copper, like the period of the wordmark. The row bleeds to
+   the screen edge on the inline-end side, so the fade only ever touches
+   a chip that is really scrolling out; a row that fits stays crisp. */
 .chips {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 1px 0 1px;
+  gap: 7px;
+  margin-block-start: 8px;
+  margin-inline: -4px -16px;
+  padding: 4px;
+  padding-inline: 4px 16px;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 calc(100% - 16px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to left,
+    #000 calc(100% - 16px),
+    transparent
+  );
 }
 
 .chips::-webkit-scrollbar {
@@ -178,27 +336,34 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
   flex: none;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(29, 24, 18, 0.18);
   border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
+  background: rgba(251, 247, 239, 0.68);
+  color: var(--ink-2);
   font-family: var(--font-ar);
-  font-size: 10.5px;
-  font-weight: 400;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .chip.is-active {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--paper),
+    0 0 0 2px rgba(164, 127, 69, 0.62),
+    0 10px 16px -12px rgba(29, 24, 18, 0.6);
 }
 
 .chip::after {
@@ -208,10 +373,22 @@
 }
 
 .chip-dot {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--gold);
+}
+
+.chip.is-active .chip-dot {
+  background: #d8b071;
+}
+
+@media (hover: hover) {
+  .chip:not(.is-active):hover {
+    border-color: rgba(164, 127, 69, 0.5);
+    background: var(--surface);
+    color: var(--ink);
+  }
 }
 
 .home-body {
@@ -637,23 +814,98 @@
   display: none;
 }
 
+/* Saved wears the same bookplate as the lexicon tabs: the wordmark over
+   its headband, a copper diamond beside the title, and the fading rule
+   that closes the masthead. The saved list below is untouched. */
 .saved-head {
-  padding: calc(27px + env(safe-area-inset-top, 0px)) 20px 15px;
-  border-bottom: 1px solid var(--line);
+  position: relative;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 16px;
+}
+
+.saved-head::before {
+  content: '';
+  position: absolute;
+  inset: env(safe-area-inset-top, 0px) 0 0;
+  z-index: 0;
+  background: var(--plate-glow);
+  pointer-events: none;
+}
+
+.saved-head::after {
+  content: '';
+  position: absolute;
+  inset-inline: 20px;
+  bottom: 0;
+  height: 9px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath d='M4.5.6 8.4 4.5 4.5 8.4.6 4.5Z' fill='%23a47f45'/%3E%3C/svg%3E")
+      right center / 9px 9px no-repeat,
+    linear-gradient(
+        to left,
+        rgba(164, 127, 69, 0.55),
+        rgba(29, 24, 18, 0.14) 18%,
+        rgba(29, 24, 18, 0.08) 62%,
+        rgba(29, 24, 18, 0)
+      )
+      center / 100% 1px no-repeat;
+}
+
+.saved-brand,
+.saved-head h1,
+.saved-head p {
+  position: relative;
+  z-index: 1;
+}
+
+.saved-brand {
+  display: inline-block;
+  padding-bottom: 5px;
+  color: var(--ink);
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.saved-brand::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 26px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tri-band);
 }
 
 .saved-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 29px;
   font-weight: 700;
   line-height: 1.35;
-  margin-top: 3px;
+}
+
+.saved-head h1::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
 
 .saved-head p {
-  margin-top: 3px;
-  font-size: 11px;
-  font-weight: 300;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 400;
   line-height: 1.7;
   color: var(--muted);
 }
@@ -801,7 +1053,23 @@
 
 @media (max-width: 360px) {
   .brand h1 {
-    font-size: 28px;
+    font-size: 32px;
+  }
+
+  .brand p {
+    font-size: 11px;
+  }
+
+  .search-field input::placeholder {
+    font-size: 13.5px;
+  }
+
+  .chips {
+    gap: 6px;
+  }
+
+  .chip {
+    padding-inline: 11px;
   }
 
   .masthead {
@@ -810,6 +1078,14 @@
 
   .controls {
     padding-inline: 13px;
+  }
+
+  .saved-head {
+    padding-inline: 16px;
+  }
+
+  .saved-head::after {
+    inset-inline: 16px;
   }
 
   .home-body {
@@ -840,18 +1116,22 @@
 
 /* Second filter row: level, theme, or domain. Keeps 320px usable. */
 .chips--levels {
-  margin-top: 6px;
+  margin-top: 0;
 }
 
 .chip--level {
-  min-width: 34px;
-  justify-content: center;
+  min-width: 36px;
+  padding-inline: 0;
+}
+
+.controls > .filter-select-wrap,
+.filter-row {
+  margin-top: 8px;
 }
 
 .filter-row {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
 }
 
 .filter-select-wrap {
@@ -859,26 +1139,29 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
+  gap: 7px;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid rgba(29, 24, 18, 0.15);
+  border-radius: 12px;
+  background: rgba(251, 247, 239, 0.62);
 }
 
 .filter-select-wrap > span {
   flex: none;
-  font-size: 9px;
-  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--gold-ink);
 }
 
 .filter-select {
   flex: 1;
   min-width: 0;
-  padding: 7px 0;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--ink-2);
   font: inherit;
-  font-size: 10.5px;
+  font-size: 11.5px;
+  font-weight: 500;
 }

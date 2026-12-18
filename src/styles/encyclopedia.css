@@ -75,12 +75,12 @@
 
 .enc-view-switch {
   display: flex;
-  gap: 3px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 9px;
   padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(251, 247, 239, 0.46);
+  border: 1px solid rgba(29, 24, 18, 0.15);
+  border-radius: 13px;
+  background: rgba(251, 247, 239, 0.5);
 }
 
 .enc-view-switch button {
@@ -88,12 +88,12 @@
   min-height: 35px;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
-  color: var(--muted);
+  color: var(--ink-2);
   font-family: var(--font-ar);
-  font-size: 10.5px;
-  font-weight: 400;
+  font-size: 11.5px;
+  font-weight: 500;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -101,16 +101,22 @@
 }
 
 .enc-view-switch button.is-active {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 500;
+  background: var(--ink);
+  color: var(--paper);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.56) inset,
-    0 2px 8px -5px rgba(29, 24, 18, 0.22);
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 8px 14px -10px rgba(29, 24, 18, 0.55);
 }
 
-.enc-chips {
-  margin-top: 7px;
+@media (hover: hover) {
+  .enc-view-switch button:not(.is-active):hover {
+    background: rgba(251, 247, 239, 0.7);
+    color: var(--ink);
+  }
+}
+
+.controls .enc-chips {
+  margin-top: 1px;
 }
 
 .enc-guide-link {
