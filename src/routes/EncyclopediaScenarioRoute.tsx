@@ -7,7 +7,7 @@ import { EncyclopediaScenarioDetail } from '../screens/EncyclopediaScenarioDetai
 export default function EncyclopediaScenarioRoute({ id }: { id: string }) {
   const scenario = getEncyclopediaScenario(id)
   useDocumentTitle(
-    scenario ? `${scenario.title} — f3i` : 'لم نجد هذا الموقف — f3i',
+    scenario ? `${scenario.title} — K3` : 'لم نجد هذا الموقف — K3',
   )
   if (!scenario) {
     return (

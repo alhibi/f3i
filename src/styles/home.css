@@ -12,12 +12,13 @@
   pointer-events: none;
 }
 
-/* ── Masthead: the f3i plate ─────────────────────────────────
-   The brand lockup is the app's bookplate: the wordmark over a
-   tri-colour headband (ink, red, gold), a copper diamond and a
-   fading rule in front of the tagline, and a soft paper glow.
-   Every lexicon tab shares this block, so the identity carries
-   across the whole app. */
+/* ── Masthead: the K3 plate ──────────────────────────────────
+   The brand lockup is the app's bookplate: the K3 mark („Der
+   Dreiklang“ — three voices around the Tone) beside the K3.
+   wordmark, over a tri-colour headband (ink, red, gold), a
+   copper diamond and a fading rule in front of the tagline, and
+   a soft paper glow. Every lexicon tab shares this block, so the
+   identity carries across the whole app. */
 .masthead {
   position: relative;
   z-index: 20;
@@ -51,19 +52,26 @@
   position: relative;
   display: flex;
   align-items: center;
+  gap: 9px;
   width: fit-content;
-  padding-bottom: 6px;
+  padding-bottom: 7px;
+  direction: ltr;
 }
 
 .brand-line::after {
   content: '';
   position: absolute;
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  width: 33px;
+  width: 40px;
   height: 2px;
   border-radius: 1px;
   background: var(--tri-band);
+}
+
+.brand-mark {
+  width: 33px;
+  height: 33px;
 }
 
 .brand h1 {
@@ -71,7 +79,7 @@
   font-size: 35px;
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   color: var(--ink);
   direction: ltr;
   unicode-bidi: isolate;
@@ -859,24 +867,31 @@
 }
 
 .saved-brand {
-  display: inline-block;
-  padding-bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 6px;
   color: var(--ink);
   font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
   font-size: 26px;
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+.saved-brand .brand-mark {
+  width: 25px;
+  height: 25px;
 }
 
 .saved-brand::after {
   content: '';
   position: absolute;
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  width: 26px;
+  width: 30px;
   height: 2px;
   border-radius: 1px;
   background: var(--tri-band);

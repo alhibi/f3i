@@ -1,5 +1,6 @@
-// Builds the f3i icon set from the self-hosted Thmanyah Sans outlines.
-// The PNGs are generated from this source every run — never hand-edited.
+// Builds the K3 icon set from the mark geometry (scripts/lib/k3-mark.mjs) and
+// the self-hosted Thmanyah Sans outlines. The PNGs are generated from this
+// source every run — never hand-edited.
 //
 //   npm run icons
 //
@@ -7,12 +8,14 @@
 //   · every PNG background is full-bleed (no baked rounded corners, no
 //     transparent margins) so Android and iOS can mask it themselves;
 //   · the maskable variant keeps the artwork well inside the 80% safe circle;
-//   · the diamond dot of the `i` is the single ember accent of the identity.
+//   · the emblem is „Der Dreiklang“: three voices on one circle around the
+//     copper diamond, in paper, vermilion and amber on the dark plate.
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { layoutWordmark, contourToPathData } from './lib/font-outlines.mjs'
+import { markPaths } from './lib/k3-mark.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'public', 'icons')
@@ -21,67 +24,67 @@ const PAPER = '#F3EDE2'
 const AMBER = '#C79A55'
 const GOLD = '#A47F45'
 const EMBER = '#992B24'
+const VERMILION = '#C2473A'
 const INK = '#17130F'
 
-const geometry = layoutWordmark('f3i', { weight: 'Bold' })
+const mark = markPaths()
+const geometry = layoutWordmark('K3', { weight: 'Bold' })
+const glyphWidth = geometry.bounds.maxX - geometry.bounds.minX
+const glyphHeight = geometry.bounds.maxY - geometry.bounds.minY
+const wordmarkPaths = geometry.glyphs
+  .flatMap((glyph) => glyph.contours.map((contour) => contourToPathData(contour)))
+  .join(' ')
 
-/** Split the outline into the wordmark and the diamond dot of the `i`. */
-function splitArtwork() {
-  const main = []
-  const accent = []
-  for (const glyph of geometry.glyphs) {
-    for (const contour of glyph.contours) {
-      const isDot =
-        glyph.char === 'i' &&
-        (() => {
-          let minY = Infinity
-          let maxY = -Infinity
-          let i = 0
-          while (i < contour.length) {
-            const code = contour[i]
-            let skip = 1
-            if (code === 0 || code === 1) skip = 3
-            else if (code === 2) skip = 5
-            else if (code === 3) skip = 7
-            for (let k = 2; k < skip; k += 2) {
-              minY = Math.min(minY, contour[i + k])
-              maxY = Math.max(maxY, contour[i + k])
-            }
-            i += skip
-          }
-          return minY > geometry.unitsPerEm * 0.3 && maxY - minY < geometry.unitsPerEm * 0.3
-        })()
-      ;(isDot ? accent : main).push(contourToPathData(contour))
-    }
-  }
-  return { main: main.join(' '), accent: accent.join(' ') }
+/**
+ * The emblem in a square of `box` px centred on (cx, cy), colours for the
+ * dark plate: the ink voice becomes paper, the red voice vermilion, the gold
+ * voice amber; the Tone is paper.
+ */
+function emblem(box, cx, cy) {
+  const scale = box / mark.size
+  const fills = { ink: PAPER, red: VERMILION, gold: AMBER }
+  const lobes = mark.order
+    .map((lobe) => `<path d="${mark.lobes[lobe.key]}" fill="${fills[lobe.tone]}"/>`)
+    .join('')
+  const ton = `<path d="${mark.ton.path}" fill="${PAPER}"/>`
+  return `<g transform="translate(${(cx - box / 2).toFixed(2)} ${(cy - box / 2).toFixed(2)}) scale(${scale.toFixed(5)})">${lobes}${ton}</g>`
 }
 
-const artwork = splitArtwork()
-if (!artwork.accent) throw new Error('icon: could not isolate the diamond dot of the i')
+/** The slim tri-band under the wordmark: the small German flag. */
+function triBand(centerX, top, width) {
+  const height = 4
+  const gap = 2.4
+  const bands = ['#7C6852', VERMILION, AMBER]
+  return `<g transform="translate(${(centerX - width / 2).toFixed(2)} ${top})">${bands
+    .map(
+      (colour, index) =>
+        `<rect y="${(index * (height + gap)).toFixed(2)}" width="${width}" height="${height}" rx="${height / 2}" fill="${colour}"/>`,
+    )
+    .join('')}</g>`
+}
 
-function buildSVG({
-  size = 512,
-  content = 0.66,
-  rounded = false,
-  halo = 0.24,
-  rule = true,
-} = {}) {
-  const width = size
-  const height = size
-  const boundsWidth = geometry.bounds.maxX - geometry.bounds.minX
-  const boundsHeight = geometry.bounds.maxY - geometry.bounds.minY
-  const scale = (width * content) / boundsWidth
-  const centerX = width / 2
-  const centerY = height / 2 - (rule ? height * 0.012 : 0)
-  const tx = centerX - ((geometry.bounds.minX + geometry.bounds.maxX) / 2) * scale
-  const ty = centerY + ((geometry.bounds.minY + geometry.bounds.maxY) / 2) * scale
-  const radius = rounded ? size * 0.22 : 0
-  const ruleWidth = width * 0.11
-  const ruleY = ty + -geometry.bounds.minY * scale + height * 0.062
+/** Emblem, K3 wordmark with its amber period, and the tri-band, in 512 space. */
+function stackedContent() {
+  const parts = [emblem(204, 256, 180)]
+  const cap = 90
+  const scale = cap / glyphHeight
+  const width = glyphWidth * scale
+  const baseline = 370
+  const dotRadius = 8.5
+  const total = width + dotRadius * 2 + 8
+  const left = 256 - total / 2
+  parts.push(
+    `<g transform="translate(${left.toFixed(2)} ${baseline}) scale(${scale.toFixed(5)} ${(-scale).toFixed(5)}) translate(${-geometry.bounds.minX} ${-geometry.bounds.minY})"><path d="${wordmarkPaths}" fill="${PAPER}"/></g>`,
+  )
+  parts.push(
+    `<circle cx="${(left + width + dotRadius + 6).toFixed(2)}" cy="${(baseline - cap * 0.14).toFixed(2)}" r="${dotRadius}" fill="${AMBER}"/>`,
+  )
+  parts.push(triBand(256, 414, 86))
+  return parts.join('')
+}
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <defs>
+function frame({ rounded = false, halo = 0.24 } = {}) {
+  return `<defs>
     <linearGradient id="plate" x1="0" y1="0" x2="0.25" y2="1">
       <stop offset="0" stop-color="#262018"/>
       <stop offset="0.52" stop-color="#1B1611"/>
@@ -89,72 +92,62 @@ function buildSVG({
     </linearGradient>
     <radialGradient id="halo" cx="0.5" cy="0.44" r="0.5">
       <stop offset="0" stop-color="${AMBER}" stop-opacity="${halo}"/>
-      <stop offset="0.52" stop-color="${EMBER}" stop-opacity="${halo * 0.42}"/>
+      <stop offset="0.52" stop-color="${EMBER}" stop-opacity="${(halo * 0.42).toFixed(3)}"/>
       <stop offset="1" stop-color="${EMBER}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="mark" x1="0" y1="0" x2="0.2" y2="1">
-      <stop offset="0" stop-color="#FFF9EE"/>
-      <stop offset="0.62" stop-color="${PAPER}"/>
-      <stop offset="1" stop-color="#DCCFB9"/>
-    </linearGradient>
   </defs>
-  <rect width="${width}" height="${height}" ${radius ? `rx="${radius}"` : ''} fill="url(#plate)"/>
-  <ellipse cx="${width / 2}" cy="${height * 0.45}" rx="${width * 0.62}" ry="${height * 0.55}" fill="url(#halo)"/>
-  <g transform="translate(${tx.toFixed(3)} ${ty.toFixed(3)}) scale(${scale.toFixed(5)} ${(-scale).toFixed(5)})">
-    <path d="${artwork.main}" fill="url(#mark)"/>
-    <path d="${artwork.accent}" fill="${AMBER}"/>
-  </g>
-  ${
-    rule
-      ? `<rect x="${(centerX - ruleWidth / 2).toFixed(2)}" y="${ruleY.toFixed(2)}" width="${ruleWidth.toFixed(2)}" height="${Math.max(1.5, width * 0.0055).toFixed(2)}" rx="${Math.max(0.75, width * 0.00275).toFixed(2)}" fill="${GOLD}" fill-opacity="0.72"/>`
-      : ''
-  }
-</svg>`
+  <rect width="512" height="512" ${rounded ? `rx="${rounded}"` : ''} fill="url(#plate)"/>
+  <ellipse cx="256" cy="230" rx="317" ry="282" fill="url(#halo)"/>`
+}
+
+function buildStackedSVG({ halo = 0.24, contentScale = 1 } = {}) {
+  const inner =
+    contentScale === 1
+      ? stackedContent()
+      : `<g transform="translate(256 256) scale(${contentScale}) translate(-256 -256)">${stackedContent()}</g>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${frame({ halo })}${inner}</svg>`
+}
+
+/** The favicon: the emblem alone on a rounded ink tile. */
+function buildFaviconSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512">${frame({ rounded: 112, halo: 0.3 })}${emblem(410, 256, 252)}</svg>`
 }
 
 await mkdir(outDir, { recursive: true })
 
 const targets = [
   // Standard icons: content near the edges is fine; Android masks the square.
-  { file: 'icon-512.png', size: 512, content: 0.67, halo: 0.24 },
-  { file: 'icon-192.png', size: 192, content: 0.67, halo: 0.26 },
-  // Maskable: keep the artwork inside the 80% safe circle (0.58 of the width).
-  { file: 'icon-maskable-512.png', size: 512, content: 0.56, halo: 0.2, rule: false },
+  { file: 'icon-512.png', size: 512, svg: buildStackedSVG({ halo: 0.24 }) },
+  { file: 'icon-192.png', size: 192, svg: buildStackedSVG({ halo: 0.26 }) },
   // iOS applies its own mask and squircle; full-bleed artwork, no baked radius.
-  { file: 'apple-touch-icon.png', size: 180, content: 0.66, halo: 0.26 },
+  { file: 'apple-touch-icon.png', size: 180, svg: buildStackedSVG({ halo: 0.26 }) },
+  // Maskable: keep the artwork inside the 80% safe circle (0.56–0.60 of width).
+  { file: 'icon-maskable-512.png', size: 512, svg: buildStackedSVG({ halo: 0.2, contentScale: 0.94 }) },
 ]
 
 for (const target of targets) {
-  const svg = buildSVG({
-    size: target.size,
-    content: target.content,
-    halo: target.halo,
-    rule: target.rule ?? true,
-  })
-  await sharp(Buffer.from(svg))
+  await sharp(Buffer.from(target.svg))
+    .resize(target.size, target.size, { fit: 'fill' })
     .png({ compressionLevel: 9 })
     .toFile(path.join(outDir, target.file))
   console.log(`wrote ${target.file} (${target.size}px)`)
 }
 
-await sharp(Buffer.from(buildSVG({ size: 512, content: 0.7, halo: 0.26 })))
+const faviconSVG = buildFaviconSVG()
+await writeFile(path.join(outDir, 'favicon.svg'), faviconSVG, 'utf8')
+console.log('wrote favicon.svg (64px, rounded tile)')
+
+await sharp(Buffer.from(faviconSVG))
   .resize(32, 32, { fit: 'fill' })
   .png({ compressionLevel: 9 })
   .toFile(path.join(outDir, 'favicon-32.png'))
 console.log('wrote favicon-32.png (32px)')
 
-await writeFile(
-  path.join(outDir, 'favicon.svg'),
-  buildSVG({ size: 64, content: 0.72, rounded: true, halo: 0.3, rule: false }),
-  'utf8',
-)
-console.log('wrote favicon.svg (64px, rounded tile)')
-
 // Verify the promised invariants: full-bleed opaque backgrounds with no baked
-// corner radius, correct dimensions, and a dark first/last pixel row.
-for (const target of targets) {
-  const file = path.join(outDir, target.file)
-  const image = sharp(file)
+// corner radius, correct dimensions, and an opaque first/last pixel row.
+for (const { file, size } of targets) {
+  const full = path.join(outDir, file)
+  const image = sharp(full)
   const meta = await image.metadata()
   const { data, info } = await image.raw().ensureAlpha().toBuffer({ resolveWithObject: true })
   const alphaAt = (x, y) => data[(y * info.width + x) * info.channels + 3]
@@ -164,13 +157,15 @@ for (const target of targets) {
     alphaAt(0, info.height - 1),
     alphaAt(info.width - 1, info.height - 1),
   ]
-  if (meta.width !== target.size || meta.height !== target.size) {
-    throw new Error(`${target.file}: expected ${target.size}px, got ${meta.width}×${meta.height}`)
+  if (meta.width !== size || meta.height !== size) {
+    throw new Error(`${file}: expected ${size}px, got ${meta.width}×${meta.height}`)
   }
   if (corners.some((alpha) => alpha !== 255)) {
-    throw new Error(`${target.file}: background does not reach the image edges (corner alpha ${corners})`)
+    throw new Error(`${file}: background does not reach the image edges (corner alpha ${corners})`)
   }
-  console.log(`verified ${target.file}: ${meta.width}×${meta.height}, opaque full-bleed corners`)
+  console.log(`verified ${file}: ${meta.width}×${meta.height}, opaque full-bleed corners`)
 }
 
-console.log(`\nicon identity: ${INK} plate · ${PAPER} wordmark · ${AMBER} diamond dot · ${GOLD} rule`)
+console.log(
+  `\nicon identity: ${INK} plate · ${PAPER} / ${VERMILION} / ${AMBER} voices · ${PAPER} Tone · tri-band rule`,
+)

@@ -16,6 +16,7 @@ import {
   Vector4,
   WebGLRenderer,
   WebGLRenderTarget,
+  type BufferGeometry,
   type IUniform,
   Mesh,
 } from 'three'
@@ -26,8 +27,20 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { COMPOSITE_FRAGMENT, COMPOSITE_VERTEX } from './shaders/composite'
 import { ENVIRONMENT_FRAGMENT, TRAIL_FADE_FRAGMENT } from './shaders/environment'
 import { PALETTE } from './shaders/common'
-import { buildGlyphAssets, WORDMARK_METRICS, type GlyphAsset } from './glyphGeometry'
-import { createGlyphMaterial, createGlyphUniforms } from './materials/glyphMaterial'
+import {
+  MARK_METRICS,
+  buildGlyphAssets,
+  buildTonAsset,
+  type GlyphAsset,
+  type GlyphFragments,
+  type TonAsset,
+} from './glyphGeometry'
+import {
+  TON_INK,
+  VOICE_INK,
+  createGlyphMaterial,
+  createGlyphUniforms,
+} from './materials/glyphMaterial'
 import { Atmosphere } from './particles/Atmosphere'
 import { IntroAudio } from './audio'
 import { createGlyphFragmentCloud, ImpactSparks } from './particles/Fragments'
@@ -86,7 +99,6 @@ import {
 } from './StartupTimeline'
 
 const DEG = Math.PI / 180
-const TAU = Math.PI * 2
 const GLOW_LAYER = 1
 const TRAIL_LAYER = 2
 const ATOM_COUNT = 150
@@ -94,7 +106,7 @@ const ATOM_COUNT = 150
 const RIPPLE_MS = 420
 /** When the quiet tagline under the rule starts to appear. */
 const TAGLINE_IN_MS = 620
-/** The tagline has left before the letters take off into the bird play. */
+/** The tagline has left before the voices take off into the bird play. */
 const TAGLINE_OUT_LEAD_MS = 340
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
@@ -137,14 +149,18 @@ export type StartupSceneOptions = {
   onStats?: (stats: StartupStats) => void
 }
 
-type GlyphRig = {
-  asset: GlyphAsset
+type BodyRig = {
   uniforms: Record<string, IUniform>
   mesh: Mesh
   glow: Mesh
   fragmentCloud: ReturnType<typeof createGlyphFragmentCloud>
   beautyMaterial: ShaderMaterial
   glowMaterial: ShaderMaterial
+  visible: boolean
+}
+
+type GlyphRig = BodyRig & {
+  asset: GlyphAsset
   home: Vector3
   homeQuaternion: Quaternion
   convergence: PathTable
@@ -156,8 +172,9 @@ type GlyphRig = {
   flightEnergy: number
   /** Rule-driven attitude applied on top of the home pose, radians. */
   attitude: { pitch: number; yaw: number; roll: number }
-  visible: boolean
 }
+
+type TonRig = BodyRig & { asset: TonAsset }
 
 type RippleEvent = {
   /** Time of the contact, in milliseconds from the top of the intro. */
@@ -265,6 +282,7 @@ export class StartupScene {
 
   private readonly assets: GlyphAsset[]
   private readonly rigs: GlyphRig[] = []
+  private ton: TonRig | null = null
   private readonly environmentMaterial: ShaderMaterial
   private readonly environmentQuad: FullScreenQuad
   private readonly compositeMaterial: ShaderMaterial
@@ -311,7 +329,7 @@ export class StartupScene {
   /** Anchors are final for this aperture run (released again on resize). */
   private handoffFrozen = false
   private readonly handoffSample: HandoffSample = createHandoffSample()
-  /** Wordmark half extents in height-normalized screen units, plus the rule. */
+  /** Mark half extents in height-normalized screen units, plus the rule. */
   private wordHalfWidth = 0.2
   private wordHalfHeight = 0.06
   /** Paper floor (world y) where contact shadows and ripples are projected. */
@@ -666,24 +684,24 @@ export class StartupScene {
     this.frameOrigin.set(ndcX * halfWidth, ndcY * halfHeight, 0)
     this.view.origin.copy(this.frameOrigin)
 
-    const wordmarkWidth = WORDMARK_METRICS.width / WORDMARK_METRICS.unitsPerEm
-    const wordmarkHeight = WORDMARK_METRICS.height / WORDMARK_METRICS.unitsPerEm
-    // Small and jewel-like: 25% of the viewport width and 18% of its height.
-    // The letters keep plenty of room to leap and fly around each other.
+    const markWidth = MARK_METRICS.width / MARK_METRICS.unitsPerEm
+    const markHeight = MARK_METRICS.height / MARK_METRICS.unitsPerEm
+    // Small and jewel-like: 24% of the viewport width and 17% of its height.
+    // The voices keep plenty of room to leap and fly around the Tone.
     this.emWorld = Math.min(
-      (0.25 * halfWidth * 2) / wordmarkWidth,
-      (0.18 * halfHeight * 2) / wordmarkHeight,
+      (0.24 * halfWidth * 2) / markWidth,
+      (0.17 * halfHeight * 2) / markHeight,
     )
     // One stage unit drives every move after arrival: leaps, the 3D play loop
     // and the convergence bow all share it, so the shape holds on any screen.
     this.view.stage = Math.min(halfWidth * 0.92, halfHeight * 0.95)
     // Screen-height units: p spans 1 across the viewport height.
     const viewHeightWorld = halfHeight * 2
-    this.wordHalfWidth = (wordmarkWidth * this.emWorld) / (viewHeightWorld * 2)
-    this.wordHalfHeight = (wordmarkHeight * this.emWorld) / (viewHeightWorld * 2)
-    // The contact floor sits just below the wordmark baseline.
-    this.floorY = this.frameOrigin.y - (wordmarkHeight * this.emWorld) / 2 - 0.012
-    this.restLift = (wordmarkHeight * this.emWorld) / 2 + 0.012
+    this.wordHalfWidth = (markWidth * this.emWorld) / (viewHeightWorld * 2)
+    this.wordHalfHeight = (markHeight * this.emWorld) / (viewHeightWorld * 2)
+    // The contact floor sits just below the mark.
+    this.floorY = this.frameOrigin.y - (markHeight * this.emWorld) / 2 - 0.012
+    this.restLift = (markHeight * this.emWorld) / 2 + 0.012
 
     this.camera.position.set(0, 0, CAMERA_BASE_DISTANCE)
     this.camera.lookAt(0, 0, 0)
@@ -791,29 +809,41 @@ export class StartupScene {
     this.syncHandoffUniforms()
   }
 
+  /** One extruded body: beauty mesh, emissive glow mesh and its fragment cloud. */
+  private createBody(
+    asset: { geometry: BufferGeometry; fragments: GlyphFragments },
+    uniforms: Record<string, IUniform>,
+    glowGain: number,
+  ): BodyRig {
+    const beautyMaterial = createGlyphMaterial(uniforms, 'beauty')
+    const glowMaterial = createGlyphMaterial(uniforms, 'glow', glowGain)
+
+    const mesh = new Mesh(asset.geometry, beautyMaterial)
+    mesh.frustumCulled = false
+    mesh.renderOrder = 1
+    this.scene.add(mesh)
+
+    const glow = new Mesh(asset.geometry, glowMaterial)
+    glow.frustumCulled = false
+    glow.renderOrder = 1
+    glow.layers.enable(GLOW_LAYER)
+    glow.layers.enable(TRAIL_LAYER)
+    this.emissiveScene.add(glow)
+
+    const fragmentCloud = createGlyphFragmentCloud(asset, uniforms, this.quality.dpr)
+    mesh.add(fragmentCloud.beauty)
+    glow.add(fragmentCloud.glow)
+
+    return { uniforms, mesh, glow, fragmentCloud, beautyMaterial, glowMaterial, visible: true }
+  }
+
   private buildGlyphRigs() {
-    const unit = this.emWorld / WORDMARK_METRICS.unitsPerEm
+    const unit = this.emWorld / MARK_METRICS.unitsPerEm
 
     this.assets.forEach((asset, index) => {
-      const uniforms = createGlyphUniforms(asset, index)
-      const beautyMaterial = createGlyphMaterial(uniforms, 'beauty')
-      const glowMaterial = createGlyphMaterial(uniforms, 'glow', 1.2)
-
-      const mesh = new Mesh(asset.geometry, beautyMaterial)
-      mesh.frustumCulled = false
-      mesh.renderOrder = 1
-      this.scene.add(mesh)
-
-      const glow = new Mesh(asset.geometry, glowMaterial)
-      glow.frustumCulled = false
-      glow.renderOrder = 1
-      glow.layers.enable(GLOW_LAYER)
-      glow.layers.enable(TRAIL_LAYER)
-      this.emissiveScene.add(glow)
-
-      const fragmentCloud = createGlyphFragmentCloud(asset, uniforms, this.quality.dpr)
-      mesh.add(fragmentCloud.beauty)
-      glow.add(fragmentCloud.glow)
+      const uniforms = createGlyphUniforms(asset, index, VOICE_INK[asset.key])
+      const body = this.createBody(asset, uniforms, 1.2)
+      const { mesh, glow } = body
 
       const home = new Vector3(
         this.frameOrigin.x + asset.offset.x * unit,
@@ -833,15 +863,10 @@ export class StartupScene {
       const homeQuaternion = new Quaternion().setFromEuler(
         new Euler(rotation[0], rotation[1], rotation[2], 'YXZ'),
       )
-      const glyphWorldWidth = (asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld
+      const glyphWorldWidth = (asset.width / MARK_METRICS.unitsPerEm) * this.emWorld
       const rig: GlyphRig = {
         asset,
-        uniforms,
-        mesh,
-        glow,
-        fragmentCloud,
-        beautyMaterial,
-        glowMaterial,
+        ...body,
         home,
         homeQuaternion,
         convergence,
@@ -850,7 +875,6 @@ export class StartupScene {
         shadowWidth: Math.max(0.011, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95),
         flightEnergy: 0,
         attitude: { pitch: 0, yaw: 0, roll: 0 },
-        visible: true,
       }
       const events: RippleEvent[] = [
         {
@@ -883,10 +907,19 @@ export class StartupScene {
 
       this.rigs.push(rig)
     })
+
+    // The Tone: a small copper diamond that sits at the mark centre.
+    const tonAsset = buildTonAsset()
+    const tonUniforms = createGlyphUniforms(tonAsset, 3, TON_INK)
+    this.ton = {
+      asset: tonAsset,
+      ...this.createBody(tonAsset, tonUniforms, 1.3),
+      visible: false,
+    }
   }
 
   private restageRigs() {
-    const unit = this.emWorld / WORDMARK_METRICS.unitsPerEm
+    const unit = this.emWorld / MARK_METRICS.unitsPerEm
 
     for (const rig of this.rigs) {
       rig.home.set(
@@ -894,7 +927,7 @@ export class StartupScene {
         this.frameOrigin.y + rig.asset.offset.y * unit,
         this.frameOrigin.z + HOME_DEPTH[rig.asset.key],
       )
-      const glyphWorldWidth = (rig.asset.width / WORDMARK_METRICS.unitsPerEm) * this.emWorld
+      const glyphWorldWidth = (rig.asset.width / MARK_METRICS.unitsPerEm) * this.emWorld
       rig.alongScale = Math.max(0.05, glyphWorldWidth * 0.5)
       rig.uniforms.uAlongScale.value = rig.alongScale
       rig.shadowWidth = Math.max(0.011, (glyphWorldWidth / (4 * this.view.halfHeight)) * 0.95)
@@ -1013,6 +1046,7 @@ export class StartupScene {
     this.environmentMaterial.uniforms.uResolution.value.set(drawing.x, drawing.y)
 
     for (const rig of this.rigs) rig.fragmentCloud.setPixelRatio(this.quality.dpr)
+    this.ton?.fragmentCloud.setPixelRatio(this.quality.dpr)
     this.atmosphere.setPixelRatio(this.quality.dpr)
     this.sparks.setPixelRatio(this.quality.dpr)
   }
@@ -1191,19 +1225,28 @@ export class StartupScene {
   private applyState(timeMs: number) {
     const time = timeMs / 1000
     const state = this.state
-    const unit = this.emWorld / WORDMARK_METRICS.unitsPerEm
+    const unit = this.emWorld / MARK_METRICS.unitsPerEm
 
     // ── 1. Glyph positions + orientations (world space, deterministic) ──────
     for (let i = 0; i < this.rigs.length; i += 1) {
       const rig = this.rigs[i]
       const key = rig.asset.key
-      const reveal = key === 'f' ? state.revealF : key === '3' ? state.reveal3 : state.revealI
-      const ignite = key === 'f' ? state.igniteF : key === '3' ? state.ignite3 : state.igniteI
-      const flight = key === 'f' ? state.flightF : key === '3' ? state.flight3 : state.flightI
-      const morph = key === 'f' ? state.morphF : key === '3' ? state.morph3 : state.morphI
+      const reveal =
+        key === 'klang' ? state.revealKlang : key === 'kontext' ? state.revealKontext : state.revealKultur
+      const ignite =
+        key === 'klang' ? state.igniteKlang : key === 'kontext' ? state.igniteKontext : state.igniteKultur
+      const flight =
+        key === 'klang' ? state.flightKlang : key === 'kontext' ? state.flightKontext : state.flightKultur
+      const morph =
+        key === 'klang' ? state.morphKlang : key === 'kontext' ? state.morphKontext : state.morphKultur
       const converge =
-        key === 'f' ? state.convergeF : key === '3' ? state.converge3 : state.convergeI
-      const dim = key === 'f' ? state.dimF : key === '3' ? state.dim3 : state.dimI
+        key === 'klang'
+          ? state.convergeKlang
+          : key === 'kontext'
+            ? state.convergeKontext
+            : state.convergeKultur
+      const dim =
+        key === 'klang' ? state.dimKlang : key === 'kontext' ? state.dimKontext : state.dimKultur
 
       rig.uniforms.uTime.value = time
       rig.uniforms.uReveal.value = reveal
@@ -1223,15 +1266,13 @@ export class StartupScene {
 
       const breathing = Math.sin(time * 1.04 + BREATH_PHASE[key]) * 0.0045
       const drift = Math.sin(time * 0.63 + BREATH_PHASE[key] * 1.7) * 0.003
-      const side = key === 'f' ? -1 : key === 'i' ? 1 : 0
-      const stage = this.view.stage
+      const side = key === 'klang' ? 0 : key === 'kontext' ? -1 : 1
 
       if (!visible) {
         this.glyphPositions[i].copy(rig.home)
         rig.tangent.set(0, 0, 1)
         rig.flightEnergy = 0
         ;(rig.uniforms.uSquash.value as Vector2).set(1, 1)
-        rig.uniforms.uDotLift.value = 0
         continue
       }
 
@@ -1241,12 +1282,11 @@ export class StartupScene {
       let squashX = 1
       let squashY = 1
       let scaleFactor = 1
-      let dotLift = 0
 
       if (timeMs < BEAT_MS.flight) {
         // ── Arrival (0–900) and leaps (900–1500) ────────────────────────────
-        // Each small letter drops in, lands softly, settles, then springs into
-        // two buoyant hops. The leap sampler runs from the top of the intro,
+        // Each voice drops in, lands softly, settles, then springs into two
+        // buoyant hops. The leap sampler runs from the top of the intro,
         // so its take-off anticipation (a smooth gaussian before lift-off) has
         // already eased in at the ignition beat and the hand-over is invisible.
         const arrival = sampleArrival(timeMs, key, this.scratchArrival)
@@ -1289,23 +1329,12 @@ export class StartupScene {
         pitch = arrivalPitch + leap.pitch
         yaw = -side * 0.025 * fall + leap.yaw
 
-        // The cut dot of the i trails its stem: it floats a beat behind the
-        // arrival contact, peaks after the stem on every hop, and lifts a
-        // little around take-off and landing.
-        const arrivalDot =
-          arrival.progress > ARRIVAL_DROP
-            ? Math.sin(Math.PI * clamp((arrival.progress - ARRIVAL_DROP) / 0.36, 0, 1))
-            : 0
-        const leapDot = leap.active
-          ? Math.sin(Math.PI * clamp((leap.phase - 0.07) / 0.86, 0, 1))
-          : 0
-        dotLift = 0.13 * arrivalDot + 0.1 * leapDot + 0.035 * impulse
       } else if (timeMs < BEAT_MS.gather) {
         // ── Bird play (1500–3360) ───────────────────────────────────────────
-        // The three letters chase each other along a shared 3D play loop: two
-        // circuits with quick darts and soft glides. They bank into the turns,
-        // the i dot floats against the climb, and a light velocity stretch
-        // follows the real direction of travel. The flight ends at zero speed
+        // The three voices chase each other around the Tone along a shared 3D
+        // play loop: two circuits with quick darts and soft glides. They bank
+        // into the turns and a light velocity stretch follows the real
+        // direction of travel. The flight ends at zero speed
         // and upright, hovering for the merge.
         const sample = sampleFlight(key, flight, rig.home, this.view, this.scratchFlight)
         this.scratchPosition.copy(sample.position)
@@ -1325,19 +1354,11 @@ export class StartupScene {
 
         // The last leap's landing carry (squash and nose-down settle) bridges
         // the hand-over from paper to flight so there is no pop.
-        const envelope =
-          smooth(Math.min(1, sample.u / ATTITUDE.flight.fadeIn)) *
-          (1 - smooth((sample.u - ATTITUDE.flight.fadeOutStart) / ATTITUDE.flight.fadeOut))
-        const vy = sample.velocity.y
         const carry = Math.exp(-Math.pow((timeMs - BEAT_MS.flight) / 24, 2))
         pitch += ATTITUDE.leap.landPitch * carry
         squashY = 1 - 0.06 * carry
         squashX = 1 + 0.04 * carry
         scaleFactor = 1
-        dotLift =
-          clamp(-vy / (stage * 5), -0.13, 0.13) * envelope +
-          0.025 * envelope * Math.sin(TAU * 2.2 * sample.u + BREATH_PHASE[key]) +
-          0.035 * carry
       } else {
         // ── Merge (3360–3600): a short inhale, then three accelerating swoops
         const local = (timeMs - BEAT_MS.gather) / 1000
@@ -1350,17 +1371,15 @@ export class StartupScene {
 
         squashY = 1 - 0.07 * inhale + 0.03 * launch - 0.012 * smooth(converge)
         squashX = 1 + 0.05 * inhale - 0.014 * launch + 0.006 * smooth(converge)
-        // Each letter draws in a little as it gathers, so the three meet as a
+        // Each voice draws in a little as it gathers, so the three meet as a
         // tight kernel of light instead of piling up at full size.
         scaleFactor = 1 - 0.14 * smooth(converge)
 
-        // Each letter leans into its convergence path and folds inward.
+        // Each voice leans into its convergence path and folds inward.
         mergeAttitude(rig.tangent, converge, this.scratchAttitude)
         pitch = this.scratchAttitude.pitch
         yaw = this.scratchAttitude.yaw
         roll = this.scratchAttitude.roll
-        // The cut dot falls back into the stem just before the body turns to light.
-        dotLift = 0.05 * inhale + 0.06 * launch * (1 - smooth(morph / 0.55))
         this.scratchPosition.z += 0.02 * inhale - 0.02 * smooth(converge)
       }
 
@@ -1385,7 +1404,53 @@ export class StartupScene {
         clamp(squashX, 0.72, 1.28),
         clamp(squashY, 0.72, 1.28),
       )
-      rig.uniforms.uDotLift.value = dotLift
+    }
+
+    // ── 1b. The Tone: the copper diamond that holds the centre of the mark ──
+    const ton = this.ton
+    if (ton) {
+      const tonVisible = timeMs < BEAT_MS.impact + 60
+      const tonReveal = state.tonReveal
+      const tonMorph = state.tonMorph
+      const tonDim = state.tonDim
+      ton.uniforms.uTime.value = time
+      ton.uniforms.uReveal.value = tonReveal
+      ton.uniforms.uIgnite.value = Math.max(state.igniteKlang, state.igniteKontext, state.igniteKultur)
+      ton.uniforms.uMorph.value = tonMorph
+      ton.uniforms.uDim.value = tonDim
+      ton.uniforms.uStage.value = state.stage
+      ton.visible = tonVisible && tonReveal > 0.002
+      ton.mesh.visible = ton.visible && tonDim > 0.02
+      ton.glow.visible = ton.visible
+      ton.fragmentCloud.beauty.visible = ton.visible && tonMorph > 0.001
+      ton.fragmentCloud.glow.visible = ton.visible && tonMorph > 0.001
+      const bob = Math.sin(time * 1.04 + 1.3) * 0.006
+      this.scratchPosition.set(
+        this.frameOrigin.x,
+        this.frameOrigin.y + bob * this.emWorld,
+        this.frameOrigin.z + 0.06,
+      )
+      ton.mesh.position.copy(this.scratchPosition)
+      ton.glow.position.copy(this.scratchPosition)
+      this.scratchEuler.set(
+        0.02 * Math.sin(time * 0.7),
+        0.3 * Math.sin(time * 0.55) + 0.14 * state.tension,
+        0.04 * Math.sin(time * 0.8 + 0.6),
+        'YXZ',
+      )
+      this.scratchQuaternion.setFromEuler(this.scratchEuler)
+      ton.mesh.quaternion.copy(this.scratchQuaternion)
+      ton.glow.quaternion.copy(this.scratchQuaternion)
+      const tonScale =
+        unit *
+        (0.35 + 0.65 * smooth(tonReveal)) *
+        (1 + 0.03 * Math.sin(time * 1.6 + 0.4)) *
+        (1 - 0.2 * smooth(state.convergeKlang))
+      ton.mesh.scale.setScalar(tonScale)
+      ton.glow.scale.setScalar(tonScale)
+      ton.uniforms.uVelocityView.value.set(0, 0, 1)
+      ton.uniforms.uStretch.value = 0.02
+      ton.uniforms.uAlongScale.value = unit * 110
     }
 
     // ── 2. Camera: the keyed shot track in direction.ts ─────────────────────
@@ -1457,7 +1522,7 @@ export class StartupScene {
     }
 
     // ── 4. Secondary systems ─────────────────────────────────────────────────
-    const morphMax = Math.max(state.morphF, state.morph3, state.morphI)
+    const morphMax = Math.max(state.morphKlang, state.morphKontext, state.morphKultur)
 
     this.atmosphere.update(
       time,
@@ -1489,7 +1554,7 @@ export class StartupScene {
     }
 
     // The tagline belongs to the settled wordmark only: it arrives with the
-    // rule and leaves just before the letters take off into the bird play.
+    // rule and leaves just before the voices take off into the bird play.
     const titleVisible = timeMs >= TAGLINE_IN_MS && timeMs < BEAT_MS.flight - TAGLINE_OUT_LEAD_MS
     if (titleVisible !== this.titleApplied) {
       this.titleApplied = titleVisible
@@ -1501,7 +1566,7 @@ export class StartupScene {
       this.options.host.parentElement?.classList.toggle('intro--gather', gathering)
     }
 
-    // Paper contact shadows + landing ripples: the letters stay visibly
+    // Paper contact shadows + landing ripples: the voices stay visibly
     // tethered to the sheet, and every real landing presses it once.
     for (let i = 0; i < this.rigs.length; i += 1) {
       const shadow = this.shadowUniforms[i]
@@ -1520,7 +1585,7 @@ export class StartupScene {
         clamp((glyph.y - this.floorY - this.restLift) / (this.view.stage * 0.62), 0, 1),
       )
       // A light from upper-left casts the shadow a little to the right as the
-      // letter lifts; higher letters get a wider, softer, lighter shadow.
+      // voice lifts; higher voices get a wider, softer, lighter shadow.
       const shadowX = glyph.x + height * this.view.stage * 0.1
       this.scratchProjection.set(shadowX, this.floorY, 0).project(this.camera)
       const su = clamp(this.scratchProjection.x * 0.5 + 0.5, -0.5, 1.5)
@@ -1587,22 +1652,22 @@ export class StartupScene {
   }
 
   private computeStretch(index: number, timeMs: number, rig: GlyphRig) {
-    // Leaps and the merge keep the letters solid. During the bird play each
-    // letter stretches a little along its real velocity — more on a dart,
+    // Leaps and the merge keep the voices solid. During the bird play each
+    // voice stretches a little along its real velocity — more on a dart,
     // almost nothing on a glide — so fast passes read as fluid, not clipped.
     if (timeMs < BEAT_MS.gather) {
       return 0.012 + Math.min(1, rig.flightEnergy) * 0.065
     }
     const morph = rig.uniforms.uMorph.value as number
-    // The merge starts with solid letters; only the last ~80 ms of the dive
-    // turns them into a stream, so solid stems never shear.
+    // The merge starts with solid bodies; only the last ~80 ms of the dive
+    // turns them into a stream, so solid forms never shear.
     if (morph < 0.01) return 0.012
     const converge =
       index === 0
-        ? this.state.convergeF
+        ? this.state.convergeKlang
         : index === 1
-          ? this.state.converge3
-          : this.state.convergeI
+          ? this.state.convergeKontext
+          : this.state.convergeKultur
     const sample = sampleTrack(rig.convergence, converge, this.scratchSample)
     return (0.06 + sample.speed * 0.2 + converge * 0.1) * morph
   }
@@ -1691,6 +1756,15 @@ export class StartupScene {
       rig.fragmentCloud.material.dispose()
     }
     this.rigs.length = 0
+
+    if (this.ton) {
+      this.ton.asset.geometry.dispose()
+      this.ton.beautyMaterial.dispose()
+      this.ton.glowMaterial.dispose()
+      this.ton.fragmentCloud.geometry.dispose()
+      this.ton.fragmentCloud.material.dispose()
+      this.ton = null
+    }
 
     this.atmosphere.dispose()
     this.sparks.dispose()

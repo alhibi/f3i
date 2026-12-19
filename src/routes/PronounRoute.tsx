@@ -7,7 +7,7 @@ import { PronomenDetail } from '../screens/PronomenDetail'
 export default function PronounRoute({ id }: { id: string }) {
   const category = getPronounCategory(id)
   useDocumentTitle(
-    category ? `${category.ar} — f3i` : 'لم نجد هذه العائلة — f3i',
+    category ? `${category.ar} — K3` : 'لم نجد هذه العائلة — K3',
   )
   if (!category) {
     return (

@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   DOMAIN_META,
@@ -417,7 +418,7 @@ export function EncyclopediaDetail({ entry, onBack }: Props) {
             {meta.title} · {entry.level} ·{' '}
             {num(entry.examples.length)} مثالًا · {num(entry.dialogue.length)} سطر حوار
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

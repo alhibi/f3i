@@ -229,7 +229,7 @@ export function focusKeyForRoute(route: Route): string | null {
 
 if (typeof window !== 'undefined') {
   // A reload preserves history.state, but the document is a fresh entry point.
-  // Restarting the depth at zero is what keeps Back from leaving f3i by accident
+  // Restarting the depth at zero is what keeps Back from leaving K3 by accident
   // when the app was opened from a deep link.
   try {
     window.history.replaceState(
@@ -303,7 +303,7 @@ export function replace(path: string) {
 
 /**
  * Browser-style Back with an in-app guard: it only calls history.back() when
- * there is an earlier entry inside f3i. A deep link opened from a chat or a
+ * there is an earlier entry inside K3. A deep link opened from a chat or a
  * search result therefore returns to its section instead of leaving the app.
  */
 export function goBack(fallback: string) {

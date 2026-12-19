@@ -71,12 +71,12 @@ vec3 paperStage(vec2 p, float aspect, float r) {
     paper += uAmber * exp(-distanceToLight / radius * 2.6) * uLights[i].z * 0.045;
   }
 
-  // The baseline rule under the wordmark: a single copper hairline that draws
-  // outward from the centre while the letters settle, then leaves with paper.
+  // The hairline rule under the mark: a single copper line that draws outward
+  // from the centre while the voices settle, then leaves with paper.
   float draw = clamp(uWord.z, 0.0, 1.0);
   if (draw > 0.001) {
     float ruleY = originP.y - uWord.y - 0.016;
-    float reach = uWord.x * 1.06;
+    float reach = uWord.x * 0.58;
     float head = reach * draw;
     float lineX = abs(p.x - originP.x);
     float drawn = 1.0 - smoothstep(head - 0.01, head + 0.002, lineX);

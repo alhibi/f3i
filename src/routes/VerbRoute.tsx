@@ -8,12 +8,12 @@ import { VerbDetail } from '../screens/VerbDetail'
 export default function VerbRoute({ id }: { id: string }) {
   const verb = getVerb(id)
   const { saved, toggleSaved } = useSaved()
-  useDocumentTitle(verb ? `${verb.inf} — f3i` : 'لم نجد هذا الفعل — f3i')
+  useDocumentTitle(verb ? `${verb.inf} — K3` : 'لم نجد هذا الفعل — K3')
   if (!verb) {
     return (
       <MissingScreen
         title="لم نجد هذا الفعل"
-        text="ربما تغيّر الرابط، أو أن الفعل خارج f3i بعد."
+        text="ربما تغيّر الرابط، أو أن الفعل خارج K3 بعد."
         cta="العودة إلى الأفعال"
         fallback="/"
       />

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { BrandMark } from './BrandMark'
 
 type Props = {
   children: ReactNode
@@ -21,7 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('f3i: unhandled render error', error, info.componentStack)
+    console.error('[K3] unhandled render error', error, info.componentStack)
     // If the failure happened while the intro or its lazy chunk was loading,
     // release the paper prelude so the recovery screen is visible.
     const root = document.documentElement
@@ -50,7 +51,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <main className="crash" role="alert">
         <span className="crash-mark" aria-hidden="true">
-          f3i
+          <BrandMark size={54} />
         </span>
         <h1>توقّف العرض هنا</h1>
         <p>

@@ -16,23 +16,23 @@ const smoother = (value: number) => {
 
 /** Home orientation, in radians. Just enough tilt to prove the objects are toys. */
 export const HOME_ROTATION: Record<GlyphKey, readonly [number, number, number]> = {
-  f: [0.015, -0.075, -0.016],
-  '3': [-0.02, 0.055, 0.02],
-  i: [0.008, -0.05, 0.012],
+  klang: [0.015, -0.075, -0.016],
+  kontext: [-0.02, 0.055, 0.02],
+  kultur: [0.008, -0.05, 0.012],
 }
 
 /** Home depth offsets, in world units, for the initial parallax. */
 export const HOME_DEPTH: Record<GlyphKey, number> = {
-  f: 0.03,
-  '3': -0.04,
-  i: 0.08,
+  klang: 0.03,
+  kontext: -0.04,
+  kultur: 0.08,
 }
 
 /** Per-glyph micro-breathing phase. */
 export const BREATH_PHASE: Record<GlyphKey, number> = {
-  f: 0.2,
-  '3': 2.1,
-  i: 4.3,
+  klang: 0.2,
+  kontext: 2.1,
+  kultur: 4.3,
 }
 
 /**
@@ -54,9 +54,9 @@ export type ViewFrame = {
 
 /** Per-glyph arrival start, in milliseconds from the top of the intro. */
 export const ARRIVAL_MS: Record<GlyphKey, number> = {
-  f: 0,
-  '3': 90,
-  i: 190,
+  klang: 0,
+  kontext: 90,
+  kultur: 190,
 }
 
 export const ARRIVAL_DURATION_MS = 520
@@ -70,7 +70,7 @@ export const ARRIVAL_REBOUND = 0.045
 export type ArrivalSample = {
   /** 1 at the top of the fall, 0 after the first contact. */
   airborne: number
-  /** 1 → 0 as the letter falls; 1 on the ground. */
+  /** 1 → 0 as the voice falls; 1 on the ground. */
   drop: number
   /** 0..1 progress inside the arrival. */
   progress: number
@@ -108,11 +108,11 @@ export function arrivalLift(sample: ArrivalSample): number {
 // ── Leaps ───────────────────────────────────────────────────────────────────
 
 /**
- * Two overlapping hops per letter. Every hop lands on the paper (its centre
+ * Two overlapping hops per voice. Every hop lands on the paper (its centre
  * returns to the home height), so each landing has weight and a paper ripple.
- * The tracks fan outward — f to the left, 3 in place, i to the right — never
- * cross, and end at the exact home position on the last beat, on every
- * viewport.
+ * The first hop of each voice blooms outward from the mark centre — ink to the
+ * right, red to the left, gold down-right — the tracks never cross, and every
+ * voice ends at its exact home position on the last beat, on every viewport.
  */
 export type LeapHop = {
   /** Start and end of the hop, in milliseconds from the ignition beat. */
@@ -128,17 +128,17 @@ export type LeapHop = {
 export const LEAP_SPAN_MS = 600
 
 export const LEAP_HOPS: Record<GlyphKey, ReadonlyArray<LeapHop>> = {
-  f: [
-    { start: 0, end: 270, dx: -0.26, dz: 0.05, lift: 0.26 },
+  klang: [
+    { start: 0, end: 270, dx: 0.2, dz: 0.05, lift: 0.28 },
     { start: 306, end: 600, dx: 0, dz: 0, lift: 0.17 },
   ],
-  '3': [
-    { start: 40, end: 300, dx: 0.06, dz: -0.04, lift: 0.34 },
-    { start: 338, end: 600, dx: 0, dz: 0, lift: 0.22 },
+  kontext: [
+    { start: 40, end: 300, dx: -0.24, dz: 0.04, lift: 0.34 },
+    { start: 338, end: 600, dx: 0, dz: 0, lift: 0.21 },
   ],
-  i: [
-    { start: 80, end: 320, dx: 0.24, dz: 0.05, lift: 0.41 },
-    { start: 356, end: 600, dx: 0, dz: 0, lift: 0.28 },
+  kultur: [
+    { start: 80, end: 320, dx: 0.2, dz: -0.05, lift: 0.4 },
+    { start: 356, end: 600, dx: 0, dz: 0, lift: 0.27 },
   ],
 }
 
@@ -267,10 +267,10 @@ export function sampleLeap(
 // ── Bird play ────────────────────────────────────────────────────────────────
 
 /**
- * The letters take off into a shared 3D play loop around the centre, two full
- * circuits in 1.86s. Each glyph is a fixed phase ahead on the same loop, with
- * slightly staggered take-off, so they chase, spread on the wide petals, dip
- * through the middle together, pass in front of and behind one another in
+ * The three voices take off into a shared 3D play loop around the Tone, two
+ * full circuits in 1.86s. Each voice is a fixed phase ahead on the same loop,
+ * with slightly staggered take-off, so they chase, spread on the wide petals,
+ * dip through the middle together, pass in front of and behind one another in
  * depth, and slow into a hovering triangle before the merge.
  *
  * The loop is a closed harmonic curve: three incomplete petals in the screen
@@ -282,9 +282,9 @@ export function sampleLeap(
 export const FLIGHT_DURATION_MS = 1860
 /** Normalised start delay per glyph inside the flight window. */
 export const FLIGHT_DELAY: Record<GlyphKey, number> = {
-  f: 0,
-  '3': 0.018,
-  i: 0.036,
+  klang: 0,
+  kontext: 0.018,
+  kultur: 0.036,
 }
 export const FLIGHT_LAUNCH = 0.16
 export const FLIGHT_TURNS = 2
@@ -313,12 +313,12 @@ const FLIGHT_CURVE = {
 } as const
 
 const FLIGHT_PHASE: Record<GlyphKey, number> = {
-  f: 0.34,
-  '3': 0.34 + 2.0613,
-  i: 0.34 + 4.3424,
+  klang: 0.34,
+  kontext: 0.34 + 2.0613,
+  kultur: 0.34 + 4.3424,
 }
 
-const FLIGHT_KEY_INDEX: Record<GlyphKey, number> = { f: 0, '3': 1, i: 2 }
+const FLIGHT_KEY_INDEX: Record<GlyphKey, number> = { klang: 0, kontext: 1, kultur: 2 }
 
 const FLIGHT_TEMPO = { mix: 0.2, cycles: 2, phase: 0.6 } as const
 const FLIGHT_FLUTTER = { amplitude: 0.012, cycles: 7 } as const
@@ -449,7 +449,7 @@ export function flightAttitude(key: GlyphKey, progress: number, out: Attitude): 
 }
 
 /**
- * Merge attitude: each letter leans into its convergence path and folds
+ * Merge attitude: each voice leans into its convergence path and folds
  * inward, reaching the full pose near the centre. At converge 0 the attitude
  * is exactly zero, matching the end of the hover.
  */
@@ -466,7 +466,7 @@ export function mergeAttitude(tangent: Vector3, converge: number, out: Attitude)
 
 /**
  * A quadratic swoop from the hover point of the flight into the collision
- * centre, bowed slightly sideways so the three letters fold inward on
+ * centre, bowed slightly sideways so the three voices fold inward on
  * different arcs. The easing is applied by the timeline (`power2.in`), so the
  * curve itself is sampled by arc progress.
  */
@@ -478,9 +478,9 @@ export function buildConvergenceCurve(
   const origin = frame.origin
   const midpoint = start.clone().lerp(origin, 0.54)
   const lateral =
-    key === 'f'
+    key === 'klang'
       ? new Vector3(-0.06, -0.1, 0.16)
-      : key === '3'
+      : key === 'kontext'
         ? new Vector3(0.1, 0.08, -0.12)
         : new Vector3(0.02, 0.1, 0.12)
   midpoint.addScaledVector(lateral, frame.stage)

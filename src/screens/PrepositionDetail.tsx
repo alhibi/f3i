@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Preposition, PrepGovernment } from '../lib/prepTypes'
 import {
@@ -350,7 +351,7 @@ export function PrepositionDetail({ prep, onBack }: Props) {
             {senseCountLabel(prep.senses.length)} · {exampleCountLabel(examples)}{' '}
             · {governmentCountLabel(prep.government.length)}
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import {
   useEffect,
   useLayoutEffect,
@@ -238,8 +239,9 @@ export function Nouns({ onOpen }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
+                <BrandMark className="brand-mark" />
                 <h1>
-                  f3i<span className="brand-dot">.</span>
+                  K3<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>أسماء ألمانية للحياة والعمل</p>
@@ -323,7 +325,7 @@ export function Nouns({ onOpen }: Props) {
             <>
               <div className="section-head">
                 <span className="eyebrow">
-                  f3i · {num(NOUNS.length)} اسمًا
+                  K3 · {num(NOUNS.length)} اسمًا
                 </span>
                 <h2 className="section-title">خريطة الأسماء</h2>
                 <p className="section-sub">

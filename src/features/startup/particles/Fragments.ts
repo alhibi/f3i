@@ -12,7 +12,7 @@ import {
   IMPACT_FRAGMENTS_VERTEX,
   SPARK_FRAGMENT,
 } from '../shaders/particles'
-import type { GlyphAsset } from '../glyphGeometry'
+import type { GlyphFragments } from '../glyphGeometry'
 import type { GlyphUniforms } from '../materials/glyphMaterial'
 
 function mulberry32(seed: number) {
@@ -41,7 +41,7 @@ export type GlyphFragmentCloud = {
  * (bevel points included) rather than from a generic box.
  */
 export function createGlyphFragmentCloud(
-  asset: GlyphAsset,
+  asset: { fragments: GlyphFragments },
   sharedUniforms: GlyphUniforms,
   pixelRatio: number,
 ): GlyphFragmentCloud {

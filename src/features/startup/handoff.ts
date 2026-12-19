@@ -5,7 +5,7 @@ import { BEAT_MS, PORTAL_DELAY_MS } from './StartupTimeline'
  *
  * The aperture is not born under the collision any more. A small glow travels
  * from the impact point to the search field and the page opens from there —
- * the first thing the visitor came for. The masthead period of `f3i.` is held
+ * the first thing the visitor came for. The masthead period of `K3.` is held
  * back behind a small organic seal for the whole opening, and the copper dot
  * of the `i` leaves the collision, arcs to the masthead and lands on that
  * seal as its last flight. The seal closes into the dot, the copper cools to
@@ -28,7 +28,7 @@ export type HandoffAnchors = {
   frame: Point
   /** Centre of the home search field: where the page opens first. */
   search: Point
-  /** Ink centre of the period in the masthead `f3i.`. */
+  /** Ink centre of the period in the masthead `K3.`. */
   brand: Point
   /** Ink radius of that period, in screen-height units. */
   brandRadius: number

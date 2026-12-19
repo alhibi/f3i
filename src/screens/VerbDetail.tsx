@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Mood, Tense } from '../lib/grammar'
 import { conjugate } from '../lib/grammar'
@@ -427,7 +428,7 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
           <span>
             {num(total)} صيغة · {num(14)} زمنًا
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
 

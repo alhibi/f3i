@@ -228,7 +228,7 @@ export default function App() {
       </div>
 
       <p className="stage-caption" aria-hidden="true">
-        f3i · تجربة مصممة للهاتف
+        K3 · تجربة مصممة للهاتف
       </p>
 
       {introRequested() && (

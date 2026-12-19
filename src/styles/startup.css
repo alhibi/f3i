@@ -1,4 +1,4 @@
-/* ── f3i · cinematic start-up ─────────────────────────────────────────────
+/* ── K3 · cinematic start-up ─────────────────────────────────────────────
    The overlay is a portal on <body>, above the entire application. Its canvas
    is the only opaque surface until the shader aperture starts to open; at that
    moment `.intro-host.is-revealing` drops the CSS backdrop so the transparent
@@ -49,13 +49,13 @@
 }
 
 /* ── Tagline under the baseline rule ────────────────────────────────────── */
-/* The small wordmark is 25% of the viewport width and 18% of its height, so
-   its half-height is min(8.582vw, 9vh) (aspect 1.4565); the rule sits 1.6vh
-   below the wordmark baseline. Keep these values in sync with updateView(). */
+/* The mark is 24% of the viewport width and 17% of its height, so its
+   half-height is min(11.89vw, 8.5vh); the hairline rule sits 1.6vh below
+   the mark. Keep these values in sync with updateView(). */
 .intro-tagline {
   position: absolute;
   left: 50%;
-  top: calc(50% + min(8.582vw, 9vh) + 1.6vh + 9px);
+  top: calc(50% + min(11.89vw, 8.5vh) + 1.6vh + 9px);
   z-index: 2;
   margin: 0;
   color: rgba(29, 24, 18, 0.56);
@@ -232,30 +232,24 @@
   text-align: center;
 }
 
+.intro-mark__emblem {
+  display: block;
+  width: clamp(58px, 18vw, 72px);
+  height: auto;
+}
+
 .intro-mark__word {
-  position: relative;
   display: inline-block;
-  padding-inline-end: 14px;
   font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(28px, 8vw, 44px);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
-.intro-mark__three {
-  display: inline-block;
-}
-
-.intro-mark__dot {
-  position: absolute;
-  right: 1px;
-  bottom: 7px;
-  width: 5px;
-  height: 5px;
-  background: var(--gold);
-  transform: rotate(45deg);
+.intro-mark__word .brand-dot {
+  color: var(--red);
 }
 
 .intro-mark__rule {

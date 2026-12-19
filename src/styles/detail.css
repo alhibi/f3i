@@ -826,11 +826,19 @@
 
 /* The product signature that closes every detail page. */
 .brand-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+.brand-signature__mark {
+  width: 13px;
+  height: 13px;
 }
 
 /* Bridges between tabs: governed prepositions, scenarios, encyclopedia twins. */

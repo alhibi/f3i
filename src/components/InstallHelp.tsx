@@ -1,5 +1,6 @@
 import { CloseIcon, MenuDotsIcon, ShareIcon } from './Icons'
 import { Sheet } from './Sheet'
+import { BrandMark } from './BrandMark'
 
 type Props = {
   open: boolean
@@ -9,13 +10,14 @@ type Props = {
 
 export function InstallHelp({ open, onClose, ios }: Props) {
   return (
-    <Sheet open={open} onClose={onClose} label="تثبيت f3i">
+    <Sheet open={open} onClose={onClose} label="تثبيت K3">
       <header className="sheet-head">
         <div className="sheet-heading">
-          <p className="sheet-eyebrow" dir="ltr">
-            Install
+          <p className="sheet-eyebrow sheet-eyebrow--brand" dir="ltr">
+            <BrandMark size={14} />
+            K3 · Install
           </p>
-          <h2 className="sheet-title">أضف f3i إلى شاشتك</h2>
+          <h2 className="sheet-title">أضف K3 إلى شاشتك</h2>
         </div>
         <button
           type="button"
@@ -29,7 +31,7 @@ export function InstallHelp({ open, onClose, ios }: Props) {
 
       <div className="sheet-body">
         <p className="install-intro">
-          يعمل f3i كتطبيق أصلي: بملء الشاشة، ومن دون شريط عنوان، وحتى دون
+          يعمل K3 كتطبيق أصلي: بملء الشاشة، ومن دون شريط عنوان، وحتى دون
           إنترنت.
         </p>
 
@@ -55,7 +57,7 @@ export function InstallHelp({ open, onClose, ios }: Props) {
               <span className="step-num">٣</span>
               <div>
                 <strong>اختر «إضافة إلى الشاشة الرئيسية»</strong>
-                <p>ثم اضغط «إضافة». ستظهر أيقونة f3i مع تطبيقاتك.</p>
+                <p>ثم اضغط «إضافة». ستظهر أيقونة K3 مع تطبيقاتك.</p>
               </div>
             </li>
           </ol>
@@ -82,7 +84,7 @@ export function InstallHelp({ open, onClose, ios }: Props) {
               <span className="step-num">٣</span>
               <div>
                 <strong>أكّد التثبيت</strong>
-                <p>ستجد f3i بعدها بين تطبيقات هاتفك، جاهزًا للفتح.</p>
+                <p>ستجد K3 بعدها بين تطبيقات هاتفك، جاهزًا للفتح.</p>
               </div>
             </li>
             </ol>

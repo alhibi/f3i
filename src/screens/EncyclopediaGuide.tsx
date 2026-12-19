@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useRef, useState } from 'react'
 import { TYPE_COUNTS } from '../data/encyclopedia'
 import {
@@ -323,8 +324,8 @@ export function EncyclopediaGuide() {
           </button>
 
           <footer className="detail-foot">
-            <span>دليل التصنيف · f3i</span>
-            <span className="brand-signature">f3i</span>
+            <span>دليل التصنيف · K3</span>
+            <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
           </footer>
         </div>
       </div>

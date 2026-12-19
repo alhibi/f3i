@@ -10,8 +10,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon.svg'],
       manifest: {
-        name: 'f3i — مرجع الألمانية اليومية',
-        short_name: 'f3i',
+        name: 'K3 — مرجع الألمانية اليومية',
+        short_name: 'K3',
         description:
           'مرجع عربي تفاعلي للألمانية: ٢٤٠ فعلًا، ١١٦ صفة، ١٤٠ اسمًا، ٨ عائلات أدوات، ٩ عائلات ضمائر، ٤٢ حرف جر، ٦٠ ظرفًا، ٥٤ أداة ربط، وموسوعة حيّة من ٢٦٤١ مدخلًا و١٤٨ موقفًا: تعابير وتلازمات وصيغ تواصل ومواقف، وتبويب العالم بـ ١٩٦ دولة و١٢٤ نبتة بأسمائها الألمانية ونطقها. يعمل دون إنترنت.',
         lang: 'ar',
@@ -34,14 +34,14 @@ export default defineConfig({
             sizes: '430x932',
             type: 'image/png',
             form_factor: 'narrow',
-            label: 'خريطة الأفعال في f3i',
+            label: 'خريطة الأفعال في K3',
           },
           {
             src: '/screenshots/prepositions.png',
             sizes: '430x932',
             type: 'image/png',
             form_factor: 'narrow',
-            label: 'حروف الجر وحالاتها في f3i',
+            label: 'حروف الجر وحالاتها في K3',
           },
         ],
         shortcuts: [

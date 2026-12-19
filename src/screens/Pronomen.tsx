@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import {
   useEffect,
   useLayoutEffect,
@@ -211,8 +212,9 @@ export function Pronomen({ onOpen }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
+                <BrandMark className="brand-mark" />
                 <h1>
-                  f3i<span className="brand-dot">.</span>
+                  K3<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>الضمائر: من يشير إلى من؟</p>

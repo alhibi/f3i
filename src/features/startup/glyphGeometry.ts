@@ -5,10 +5,21 @@ import {
   Vector2,
   type BufferGeometry,
 } from 'three'
-import { WORDMARK, type GlyphContour, type GlyphOutline } from './glyphOutlines.generated'
+import {
+  MARK_OUTLINE,
+  type GlyphContour,
+  type MarkToneName,
+} from './glyphOutlines.generated'
 
-export const GLYPH_KEYS = ['f', '3', 'i'] as const
+/**
+ * The three voices of the K3 mark («Der Dreiklang»). The start-up cinematic
+ * plays these three bodies and the Tone (the copper diamond at the centre);
+ * at home they rest exactly where the flat mark puts them, so the handoff to
+ * the DOM mark is seamless.
+ */
+export const GLYPH_KEYS = ['klang', 'kontext', 'kultur'] as const
 export type GlyphKey = (typeof GLYPH_KEYS)[number]
+export type { MarkToneName }
 
 export type GlyphFragments = {
   count: number
@@ -21,45 +32,49 @@ export type GlyphFragments = {
 
 export type GlyphAsset = {
   key: GlyphKey
-  char: string
+  tone: MarkToneName
   geometry: BufferGeometry
-  /** Glyph bbox centre in font units, relative to the wordmark centre. */
+  /** Lobe bbox centre in mark units, relative to the Tone (mark centre). */
   offset: { x: number; y: number }
-  /** Glyph bbox half-size in font units (used by the heat core falloff). */
+  /** Lobe bbox half-size in mark units (used by the heat core falloff). */
   halfSize: { x: number; y: number }
-  /** Glyph width in font units (velocity stretch span). */
+  /** Lobe width in mark units (velocity stretch span). */
   width: number
-  /**
-   * A detached accent mark (the cut dot of the `i`), relative to the glyph
-   * pivot and in font units. `null` when the glyph is a single contour.
-   */
-  accent: { x: number; y: number; halfWidth: number; halfHeight: number } | null
   fragments: GlyphFragments
 }
 
-// Extrusion in font units. This is 11.8% of the cap height: cinematic depth,
-// never chunky. The bevel is broad enough to catch a specular line.
-const DEPTH = 118
+/** The Tone: a small copper diamond that sits at the mark centre. */
+export type TonAsset = {
+  geometry: BufferGeometry
+  offset: { x: number; y: number }
+  halfSize: { x: number; y: number }
+  fragments: GlyphFragments
+}
+
+// Extrusion in mark units (the mark is 1000 units across). The depth is
+// generous enough to read as a solid body when a voice banks, but never
+// chunky; the bevel is broad enough to catch a specular line.
+const DEPTH = 104
 const BEVEL_SIZE = 9
 const BEVEL_THICKNESS = 13
 const BEVEL_SEGMENTS = 3
 const CURVE_SEGMENTS = 12
+const TON_DEPTH = 76
+const TON_BEVEL_SIZE = 7
+const TON_BEVEL_THICKNESS = 10
+const TON_FRAGMENT_COUNT = 16
 
-const WORDMARK_CENTER = {
-  x: (WORDMARK.bounds.minX + WORDMARK.bounds.maxX) / 2,
-  y: (WORDMARK.bounds.minY + WORDMARK.bounds.maxY) / 2,
-}
+const MARK_CENTER = MARK_OUTLINE.center
+const MARK_WIDTH = MARK_OUTLINE.bounds.maxX - MARK_OUTLINE.bounds.minX
+const MARK_HEIGHT = MARK_OUTLINE.bounds.maxY - MARK_OUTLINE.bounds.minY
 
-const WORDMARK_WIDTH = WORDMARK.bounds.maxX - WORDMARK.bounds.minX
-const WORDMARK_HEIGHT = WORDMARK.bounds.maxY - WORDMARK.bounds.minY
-
-export const WORDMARK_METRICS = {
-  width: WORDMARK_WIDTH,
-  height: WORDMARK_HEIGHT,
-  unitsPerEm: WORDMARK.unitsPerEm,
-  minX: WORDMARK.bounds.minX,
-  centerX: WORDMARK_CENTER.x,
-  centerY: WORDMARK_CENTER.y,
+export const MARK_METRICS = {
+  width: MARK_WIDTH,
+  height: MARK_HEIGHT,
+  unitsPerEm: MARK_OUTLINE.units,
+  minX: MARK_OUTLINE.bounds.minX - MARK_CENTER.x,
+  centerX: MARK_CENTER.x,
+  centerY: MARK_CENTER.y,
 }
 
 function sampleContour(contour: GlyphContour): Vector2[] {
@@ -69,12 +84,7 @@ function sampleContour(contour: GlyphContour): Vector2[] {
   let y = 0
   while (i < contour.length) {
     const code = contour[i]
-    if (code === 0) {
-      x = contour[i + 1]
-      y = contour[i + 2]
-      points.push(new Vector2(x, y))
-      i += 3
-    } else if (code === 1) {
+    if (code === 0 || code === 1) {
       x = contour[i + 1]
       y = contour[i + 2]
       points.push(new Vector2(x, y))
@@ -182,16 +192,20 @@ function pointInPolygon(point: Vector2, polygon: Vector2[]): boolean {
   return inside
 }
 
-function buildShapes(glyph: GlyphOutline): Shape[] {
-  const sampled = glyph.contours.map((contour) => ({
-    contour,
-    points: sampleContour(contour),
-    area: polygonArea(sampleContour(contour)),
-    holeOf: -1,
-  }))
+function buildShapes(contours: readonly GlyphContour[]): Shape[] {
+  const sampled = contours.map((contour) => {
+    const points = sampleContour(contour)
+    return {
+      contour,
+      points,
+      area: polygonArea(points),
+      holeOf: -1,
+    }
+  })
 
-  // Resolve contour nesting so counters would render as holes if a glyph ever
-  // had them (the f, 3 and i do not, but the pipeline stays honest).
+  // Resolve contour nesting so counters render as holes if a contour ever
+  // carried one (the mark's lobes are single closed outlines, but the
+  // pipeline stays honest).
   sampled.forEach((candidate, index) => {
     if (candidate.points.length < 3) return
     const probe = candidate.points[0]
@@ -233,88 +247,32 @@ function mulberry32(seed: number) {
   }
 }
 
-type ContourBounds = { minX: number; minY: number; maxX: number; maxY: number }
+type MarkBox = { minX: number; minY: number; maxX: number; maxY: number }
 
-function contourBounds(contour: GlyphContour): ContourBounds {
-  let minX = Infinity
-  let minY = Infinity
-  let maxX = -Infinity
-  let maxY = -Infinity
-  const include = (x: number, y: number) => {
-    minX = Math.min(minX, x)
-    maxX = Math.max(maxX, x)
-    minY = Math.min(minY, y)
-    maxY = Math.max(maxY, y)
-  }
-  let i = 0
-  while (i < contour.length) {
-    const code = contour[i]
-    if (code === 0 || code === 1) {
-      include(contour[i + 1], contour[i + 2])
-      i += 3
-    } else if (code === 2) {
-      include(contour[i + 1], contour[i + 2])
-      include(contour[i + 3], contour[i + 4])
-      i += 5
-    } else if (code === 3) {
-      include(contour[i + 1], contour[i + 2])
-      include(contour[i + 3], contour[i + 4])
-      include(contour[i + 5], contour[i + 6])
-      i += 7
-    } else {
-      i += 1
-    }
-  }
-  return { minX, minY, maxX, maxY }
+function squareBox(box: MarkBox): MarkBox {
+  const cx = (box.minX + box.maxX) / 2
+  const cy = (box.minY + box.maxY) / 2
+  const half = Math.max(box.maxX - box.minX, box.maxY - box.minY) / 2
+  return { minX: cx - half, minY: cy - half, maxX: cx + half, maxY: cy + half }
 }
 
-/**
- * Finds the detached accent contour above the main body (the dot of the `i`),
- * so the shader can colour it copper and let it move a beat behind the stem.
- */
-function findAccent(
-  glyph: GlyphOutline,
-  pivotX: number,
-  pivotY: number,
-): GlyphAsset['accent'] {
-  if (glyph.contours.length < 2) return null
-  const bounds = glyph.contours.map((contour) => contourBounds(contour))
-  let main = 0
-  let mainArea = -1
-  bounds.forEach((box, index) => {
-    const area = (box.maxX - box.minX) * (box.maxY - box.minY)
-    if (area > mainArea) {
-      mainArea = area
-      main = index
-    }
-  })
-  for (let index = 0; index < bounds.length; index += 1) {
-    if (index === main) continue
-    const box = bounds[index]
-    if (box.minY <= bounds[main].maxY) continue
-    return {
-      x: (box.minX + box.maxX) / 2 - pivotX,
-      y: (box.minY + box.maxY) / 2 - pivotY,
-      halfWidth: (box.maxX - box.minX) / 2,
-      halfHeight: (box.maxY - box.minY) / 2,
-    }
-  }
-  return null
-}
-
-function buildFragments(glyph: GlyphOutline, index: number): GlyphFragments {
-  const count = 34
+function buildFragments(
+  contours: readonly GlyphContour[],
+  bbox: MarkBox,
+  index: number,
+  count: number,
+): GlyphFragments {
   const random = mulberry32(0x9e3779b9 ^ (index * 2654435761))
   const outline: Vector2[] = []
 
-  for (const shape of buildShapes(glyph)) {
+  for (const shape of buildShapes(contours)) {
     outline.push(...shape.getPoints(3))
     for (const hole of shape.holes) outline.push(...hole.getPoints(3))
   }
   if (outline.length === 0) outline.push(new Vector2(0, 0))
 
-  const centerX = glyph.bbox ? (glyph.bbox.minX + glyph.bbox.maxX) / 2 : 0
-  const centerY = glyph.bbox ? (glyph.bbox.minY + glyph.bbox.maxY) / 2 : 0
+  const centerX = (bbox.minX + bbox.maxX) / 2
+  const centerY = (bbox.minY + bbox.maxY) / 2
 
   const origins = new Float32Array(count * 3)
   const directions = new Float32Array(count * 3)
@@ -346,57 +304,80 @@ function buildFragments(glyph: GlyphOutline, index: number): GlyphFragments {
   return { count, origins, directions, seeds, delays, sizes }
 }
 
-/** Builds the three independent extruded glyph assets for one scene. */
+function extrude(
+  contours: readonly GlyphContour[],
+  bbox: MarkBox,
+  depth: number,
+  bevelSize: number,
+  bevelThickness: number,
+): BufferGeometry {
+  const shapes = buildShapes(contours)
+  const geometry = new ExtrudeGeometry(shapes, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness,
+    bevelSize,
+    bevelSegments: BEVEL_SEGMENTS,
+    curveSegments: CURVE_SEGMENTS,
+    steps: 1,
+  })
+
+  // The mesh is positioned at the body's own bbox centre (offset from the
+  // Tone below), so the geometry itself must be centred on that pivot.
+  const pivotX = (bbox.minX + bbox.maxX) / 2
+  const pivotY = (bbox.minY + bbox.maxY) / 2
+  geometry.translate(-pivotX, -pivotY, 0)
+  geometry.computeBoundingBox()
+  const box = geometry.boundingBox!
+  geometry.translate(0, 0, -(box.min.z + box.max.z) / 2)
+  geometry.computeBoundingBox()
+  geometry.computeBoundingSphere()
+  return geometry
+}
+
+/** Builds the three independent extruded voice bodies for one scene. */
 export function buildGlyphAssets(): GlyphAsset[] {
-  return WORDMARK.glyphs.map((glyph, index) => {
-    const shapes = buildShapes(glyph)
-    const geometry = new ExtrudeGeometry(shapes, {
-      depth: DEPTH,
-      bevelEnabled: true,
-      bevelThickness: BEVEL_THICKNESS,
-      bevelSize: BEVEL_SIZE,
-      bevelSegments: BEVEL_SEGMENTS,
-      curveSegments: CURVE_SEGMENTS,
-      steps: 1,
-    })
-
-    // The mesh is positioned at its glyph centre (offset from the wordmark
-    // centre below), so the geometry itself must be centred on that pivot.
-    // Translating by the wordmark centre here would shift each glyph twice.
-    const bboxEarly = glyph.bbox
-    const pivotX = bboxEarly ? (bboxEarly.minX + bboxEarly.maxX) / 2 : WORDMARK_CENTER.x
-    const pivotY = bboxEarly ? (bboxEarly.minY + bboxEarly.maxY) / 2 : WORDMARK_CENTER.y
-    geometry.translate(-pivotX, -pivotY, 0)
-    geometry.computeBoundingBox()
-    const box = geometry.boundingBox!
-    geometry.translate(0, 0, -(box.min.z + box.max.z) / 2)
-    geometry.computeBoundingBox()
-    geometry.computeBoundingSphere()
-
-    const bbox = glyph.bbox ?? {
-      minX: WORDMARK.bounds.minX,
-      minY: WORDMARK.bounds.minY,
-      maxX: WORDMARK.bounds.maxX,
-      maxY: WORDMARK.bounds.maxY,
-    }
+  return MARK_OUTLINE.lobes.map((lobe, index) => {
+    const bbox = lobe.bbox
     const centerX = (bbox.minX + bbox.maxX) / 2
     const centerY = (bbox.minY + bbox.maxY) / 2
-
     return {
-      key: GLYPH_KEYS[index],
-      char: glyph.char,
-      geometry,
+      key: lobe.key,
+      tone: lobe.tone,
+      geometry: extrude(lobe.contours, bbox, DEPTH, BEVEL_SIZE, BEVEL_THICKNESS),
       offset: {
-        x: centerX - WORDMARK_CENTER.x,
-        y: centerY - WORDMARK_CENTER.y,
+        x: centerX - MARK_CENTER.x,
+        y: centerY - MARK_CENTER.y,
       },
       halfSize: {
         x: Math.max(1, (bbox.maxX - bbox.minX) / 2),
         y: Math.max(1, (bbox.maxY - bbox.minY) / 2),
       },
       width: bbox.maxX - bbox.minX,
-      accent: findAccent(glyph, pivotX, pivotY),
-      fragments: buildFragments(glyph, index),
+      fragments: buildFragments(lobe.contours, squareBox(bbox), index, 34),
     }
   })
+}
+
+/** Builds the Tone: the small copper diamond at the centre of the mark. */
+export function buildTonAsset(): TonAsset {
+  const bbox = MARK_OUTLINE.ton.bbox
+  return {
+    geometry: extrude(
+      MARK_OUTLINE.ton.contours,
+      bbox,
+      TON_DEPTH,
+      TON_BEVEL_SIZE,
+      TON_BEVEL_THICKNESS,
+    ),
+    offset: {
+      x: (bbox.minX + bbox.maxX) / 2 - MARK_CENTER.x,
+      y: (bbox.minY + bbox.maxY) / 2 - MARK_CENTER.y,
+    },
+    halfSize: {
+      x: Math.max(1, (bbox.maxX - bbox.minX) / 2),
+      y: Math.max(1, (bbox.maxY - bbox.minY) / 2),
+    },
+    fragments: buildFragments(MARK_OUTLINE.ton.contours, squareBox(bbox), 3, TON_FRAGMENT_COUNT),
+  }
 }

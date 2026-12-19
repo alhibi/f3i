@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { PronounCategory } from '../lib/pronounTypes'
 import { getPronounCategory } from '../data/pronouns'
@@ -390,7 +391,7 @@ export function PronomenDetail({ category, onBack }: Props) {
             {exampleCountLabel(examples)} ·{' '}
             {tableCountLabel(category.tables.length)} · {category.level}
           </span>
-          <span>f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>
