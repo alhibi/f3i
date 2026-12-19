@@ -89,6 +89,100 @@ test('the home masthead shows the seal tile and brand dot, without a typed K3', 
   expect(visibleText).toBe('.')
 })
 
+test('every tab wears the seal-tile lockup and Klang · Kontext · Kultur above search', async ({
+  page,
+}) => {
+  const tabs = [
+    '/',
+    '/adjectives',
+    '/nouns',
+    '/pronouns',
+    '/articles',
+    '/prepositions',
+    '/adverbs',
+    '/conjunctions',
+    '/encyclopedia',
+    '/world',
+  ]
+  for (const hash of tabs) {
+    const slug = hash.replace(/\W+/g, '') || 'home'
+    await page.goto(`/?intro=0&e2e=masthead-${slug}#${hash}`, { waitUntil: 'domcontentloaded' })
+    const main = page.locator('main.screen').first()
+    const brandLine = main.locator('.brand-line')
+    await expect(brandLine.locator('.brand-mark')).toBeVisible()
+    await expect(brandLine.locator('.brand-dot')).toHaveText('.')
+    await expect(main.getByRole('heading', { level: 1, name: 'K3' })).toBeVisible()
+    // Only the dot is visible text beside the tile: no typeset black K3 remains.
+    const visibleText = await brandLine.evaluate((element) =>
+      (element as HTMLElement).innerText.replace(/\s+/g, ''),
+    )
+    expect(visibleText, hash).toBe('.')
+    const words = main.locator('.masthead .brand .brand-words')
+    await expect(words).toHaveText('Klang·Kontext·Kultur')
+    expect(await words.getAttribute('dir')).toBe('ltr')
+    // The brand line lives in the masthead directly above the controls/search.
+    const order = await main.evaluate((element) => {
+      const brand = element.querySelector('.masthead .brand-words')
+      const search = element.querySelector('.controls .search-field')
+      if (!brand || !search) return false
+      const before = brand.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
+      return Boolean(before)
+    })
+    expect(order, hash).toBe(true)
+  }
+
+  await page.goto('/?intro=0&e2e=masthead-saved#/saved', { waitUntil: 'domcontentloaded' })
+  const savedBrand = page.locator('.saved-brand')
+  await expect(savedBrand.locator('.brand-mark')).toBeVisible()
+  await expect(savedBrand.locator('.brand-dot')).toHaveText('.')
+  const savedText = await savedBrand.evaluate((element) =>
+    (element as HTMLElement).innerText.replace(/\s+/g, ''),
+  )
+  expect(savedText).toBe('.')
+})
+
+test('the scene is millisecond-seekable: the same time paints the same frame', async ({
+  page,
+}) => {
+  await page.goto('/?intro=1&introDebug=1&hud=0&t=0&e2e=intro-determinism', {
+    waitUntil: 'domcontentloaded',
+  })
+  await page.waitForFunction(() =>
+    Boolean((window as unknown as { __f3iIntro?: IntroApi }).__f3iIntro),
+  )
+  const frames = await page.evaluate(() => {
+    const intro = (window as unknown as {
+      __f3iIntro: IntroApi & { seek: (ms: number) => void }
+    }).__f3iIntro
+    const canvas = document.querySelector('.intro__fx') as HTMLCanvasElement
+    const camera = document.querySelector('.intro [data-fx="camera"]') as SVGGElement
+    const snapshot = (ms: number) => {
+      intro.seek(ms)
+      return {
+        canvas: canvas.toDataURL(),
+        camera: camera.getAttribute('transform'),
+        phase: document.querySelector('.intro')?.getAttribute('data-phase'),
+      }
+    }
+    const first = snapshot(1380)
+    snapshot(260)
+    snapshot(1900)
+    const second = snapshot(1380)
+    return {
+      sameCanvas: first.canvas === second.canvas,
+      sameCamera: first.camera === second.camera,
+      phase: second.phase,
+      width: canvas.width,
+      height: canvas.height,
+    }
+  })
+  expect(frames.width).toBeGreaterThan(300)
+  expect(frames.height).toBeGreaterThan(600)
+  expect(frames.sameCanvas).toBe(true)
+  expect(frames.sameCamera).toBe(true)
+  expect(frames.phase).toBe('glutlaeufer')
+})
+
 test('skip is a quiet keyboard control that hands focus to the app', async ({ page }) => {
   await page.goto('/?intro=1&e2e=intro-skip', { waitUntil: 'domcontentloaded' })
   const skip = page.locator('.intro-skip')

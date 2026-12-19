@@ -452,6 +452,7 @@ const artSource = readFileSync('src/features/startup/SignatureArt.tsx', 'utf8')
 const timelineSource = readFileSync('src/features/startup/StartupTimeline.ts', 'utf8')
 const brandMarkSource = readFileSync('src/components/BrandMark.tsx', 'utf8')
 const startupCss = readFileSync('src/styles/startup.css', 'utf8')
+const homeCss = readFileSync('src/styles/home.css', 'utf8')
 const indexHtml = readFileSync('index.html', 'utf8')
 const errorBoundary = readFileSync('src/components/ErrorBoundary.tsx', 'utf8')
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8')) as {
@@ -488,11 +489,16 @@ check(
 check(
   artSource.includes("data-fx=\"reveal-hole\"") &&
     artSource.includes("data-fx=\"beast-mask\"") &&
-    artSource.includes("data-fx=\"three-wipe\"") &&
-    artSource.includes("data-fx=\"k-stem-wipe\"") &&
+    artSource.includes("data-fx=\"camera\"") &&
+    artSource.includes("data-fx=\"three-nib\"") &&
+    artSource.includes("data-fx=\"three-sheen\"") &&
+    artSource.includes("data-fx=\"k-sheen-wrap\"") &&
     artSource.includes("data-fx=\"wait-spark\"") &&
-    artSource.includes("data-fx=\"rim-main\""),
-  'the vector scene exposes masks and hooks for reveal, beast run, flame and handoff',
+    artSource.includes("data-fx=\"rim-main\"") &&
+    artSource.includes('id="k3-mask-three"') &&
+    artSource.includes('id="k3-sheen-band"') &&
+    artSource.includes('id="intro-reveal-mask" maskUnits="userSpaceOnUse" x="-380" y="-150" width="1400" height="920"'),
+  'the vector scene exposes camera, feathered ink masks, nib, sheen, beast, waiting and handoff hooks',
 )
 check(
   artSource.indexOf('data-fx="head"') < artSource.indexOf('data-fx="k"') &&
@@ -500,14 +506,26 @@ check(
   'layer order inks the head behind K, K over the 3, and the beast in front',
 )
 check(
-  sceneSource.includes('e.kStemWipe') &&
-    sceneSource.includes('stroke-dashoffset') &&
+  sceneSource.includes('e.kStemFill') &&
+    sceneSource.includes('e.threeFill') &&
+    sceneSource.includes('e.headFill') &&
+    sceneSource.includes('e.cameraMove') &&
+    sceneSource.includes("svgOrigin: '500 320'") &&
+    sceneSource.includes('applyFlames') &&
+    sceneSource.includes('drawFx') &&
+    sceneSource.includes('drawExitFx') &&
+    sceneSource.includes('mulberry32') &&
     sceneSource.includes("ease: 'power3.inOut'") &&
     sceneSource.includes('measureSealTarget') &&
     sceneSource.includes('getScreenCTM') &&
     sceneSource.includes('setWaiting(true)') &&
     sceneSource.includes('requestSkip()'),
-  'the scene sequences stem, blades, beast mask, seal flight and the waiting hold',
+  'the scene sweeps feathered masks, runs procedural flames and deterministic canvas FX, and flies the seal on handoff',
+)
+check(
+  experienceSource.includes('<canvas className="intro__fx" ref={fxRef}') &&
+    experienceSource.includes('canvas,'),
+  'the entrance overlay carries the canvas ember layer above the SVG',
 )
 check(
   sceneSource.includes('SKIP_CATCHUP_MS') &&
@@ -564,6 +582,60 @@ check(
     !existsSync('src/features/startup/shaders/glyph.ts') &&
     !existsSync('src/features/startup/glyphOutlines.generated.ts'),
   'the previous WebGL scene and its generated 3D outlines are removed, not left unused',
+)
+
+// Mastheads: every tab wears the same seal-tile lockup + red dot, never a
+// typeset black K3, and the brand line above search is Klang · Kontext · Kultur.
+const lexiconTabs = [
+  'Home',
+  'Adjectives',
+  'Adverbs',
+  'Artikel',
+  'Encyclopedia',
+  'Konjunktionen',
+  'Nouns',
+  'Prepositions',
+  'Pronomen',
+  'World',
+] as const
+const tabSources = lexiconTabs.map((name) => ({
+  name,
+  source: readFileSync(`src/screens/${name}.tsx`, 'utf8'),
+}))
+const savedSource = readFileSync('src/screens/Saved.tsx', 'utf8')
+const brandLockupSource = readFileSync('src/components/BrandLockup.tsx', 'utf8')
+check(
+  tabSources.every(
+    ({ source }) => source.includes('<BrandLockup />') && source.includes('<BrandWords />'),
+  ),
+  'every lexicon tab shares the seal-tile lockup and the three K-words above search',
+)
+check(
+  tabSources.every(
+    ({ source }) =>
+      !source.includes('K3<span className="brand-dot">') &&
+      !source.includes('<BrandMark className="brand-mark"'),
+  ) &&
+    savedSource.includes('<BrandLockup as="span" className="saved-brand" />') &&
+    !savedSource.includes('K3<span className="brand-dot">'),
+  'no tab draws a typeset black K3 beside the seal tile (Saved included)',
+)
+check(
+  brandLockupSource.includes('<BrandMark className="brand-mark" title="K3" />') &&
+    brandLockupSource.includes('Klang') &&
+    brandLockupSource.includes('Kontext') &&
+    brandLockupSource.includes('Kultur') &&
+    brandLockupSource.includes('aria-hidden="true"') &&
+    homeCss.includes('.brand p .brand-words') &&
+    homeCss.includes('font-weight: 300') &&
+    homeCss.includes('.saved-brand .brand-mark'),
+  'the shared lockup names K3 accessibly, hides the dot, and sets the three K-words in a soft small Latin line',
+)
+check(
+  startupCss.includes('.intro__fx {') &&
+    startupCss.includes('mask-image: radial-gradient(') &&
+    experienceSource.includes('data-fx="type-item"'),
+  'the overlay styles the FX canvas and the masked running-head lines',
 )
 
 if (problems > 0) {

@@ -142,6 +142,27 @@
   );
 }
 
+/* The three K-words above the search field: soft, small, tracked Latin that
+   reads Klang → Kontext → Kultur in order inside the RTL masthead. */
+.brand p .brand-words {
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.15em;
+  color: rgba(29, 24, 18, 0.58);
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.brand p .brand-words i {
+  margin: 0 0.52em;
+  font-style: normal;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+
 /* A postage-stamp seal: dashed copper inside a quiet ink hairline. */
 .mast-install {
   position: relative;
@@ -889,7 +910,7 @@
 .saved-brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 2px;
   padding-bottom: 6px;
   color: var(--ink);
   font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
@@ -902,8 +923,12 @@
 }
 
 .saved-brand .brand-mark {
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
+}
+
+.saved-brand .brand-dot {
+  margin-inline-start: 0;
 }
 
 .saved-brand::after {

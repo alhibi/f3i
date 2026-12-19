@@ -27,8 +27,9 @@
   z-index: 0;
   background-color: #f3ede2;
   background-image:
-    radial-gradient(ellipse at 50% 44%, rgba(255, 250, 240, 0.34), transparent 62%),
-    radial-gradient(ellipse at 50% 105%, rgba(145, 35, 26, 0.055), transparent 56%);
+    radial-gradient(ellipse 66% 48% at 64% 46%, rgba(240, 174, 69, 0.085), transparent 72%),
+    radial-gradient(ellipse 52% 40% at 50% 42%, rgba(255, 251, 242, 0.42), transparent 68%),
+    radial-gradient(ellipse at 50% 106%, rgba(145, 35, 26, 0.075), transparent 58%);
 }
 
 .intro__curtain::after {
@@ -68,6 +69,24 @@
   pointer-events: none;
 }
 
+.intro__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Bloom, embers, dust and handoff light — drawn above the vector art, below
+   the editorial type. Purely decorative; the SVG stays legible without it. */
+.intro__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .intro-svg {
   position: absolute;
   inset: 0;
@@ -98,6 +117,28 @@
   flex-direction: column;
   gap: 5px;
   padding-top: 3px;
+}
+
+/* Masked lines for the running head: each item slides up from behind its
+   own baseline, so the type is set letterpress-style instead of fading. */
+.intro__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.intro__mask--number {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.intro__top [data-fx="type-item"] {
+  display: inline-block;
+}
+
+.intro__top .intro__kicker[data-fx="type-item"] {
+  display: inline-flex;
 }
 
 .intro__kicker {
@@ -167,12 +208,18 @@
 }
 
 .intro__issue-no {
+  display: inline-block;
   font-family: 'Thmanyah Serif Display', Georgia, serif;
   font-size: clamp(24px, 1.25vw + 16px, 32px);
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.02em;
   color: var(--red);
+  transform-origin: 50% 62%;
+}
+
+.intro__no-inner {
+  display: inline-block;
 }
 
 /* ── Caption under the lockup ────────────────────────────────────────────── */
@@ -414,6 +461,10 @@
 /* ── Reduced-motion: the same composed card, held still ─────────────────── */
 .intro--reduced .intro__curtain::after {
   opacity: 0.35;
+}
+
+.intro--reduced .intro__fx {
+  opacity: 0.92;
 }
 
 .intro--reduced .intro__wait-note {

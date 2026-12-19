@@ -1,4 +1,4 @@
-import { BrandMark } from '../components/BrandMark'
+import { BrandLockup } from '../components/BrandLockup'
 import { useMemo } from 'react'
 import { getAdjective } from '../data/adjectives'
 import { getAdverb } from '../data/adverbs'
@@ -220,10 +220,7 @@ export function Saved() {
       <div className="top-scrim" aria-hidden="true" />
       <div className="saved-scroll">
         <header className="saved-head">
-          <span className="saved-brand" dir="ltr">
-            <BrandMark className="brand-mark" />
-            K3<span className="brand-dot">.</span>
-          </span>
+          <BrandLockup as="span" className="saved-brand" />
           <h1>محفوظاتي</h1>
           <p>
             {saved.length > 0
