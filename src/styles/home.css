@@ -1081,6 +1081,9 @@
 
   .chips {
     gap: 6px;
+    /* Match the 13px controls padding so the bleed never widens the page. */
+    margin-inline: -4px -13px;
+    padding-inline: 4px 13px;
   }
 
   .chip {
