@@ -38,8 +38,8 @@ const EncyclopediaScenarioRoute = lazy(
 )
 const WorldRoute = lazy(() => import('./routes/WorldRoute'))
 
-// The intro is the only consumer of three.js and GSAP. Loading it on demand
-// keeps a returning visit from downloading a scene it will never see.
+// The entrance scene (GSAP + the inline vector signature) is loaded on
+// demand, so a returning visit never downloads a scene it will not see.
 const StartupExperience = lazy(() =>
   import('./components/StartupExperience').then((module) => ({
     default: module.StartupExperience,

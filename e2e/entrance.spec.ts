@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test'
+
+type IntroApi = {
+  seek: (ms: number) => void
+  reveal: () => void
+}
+
+// The app's debug global is declared with its full API in StartupExperience;
+// the spec reads only the two controls it drives.
+
+test('the live home is already visible and animating under the opening circle', async ({
+  page,
+}) => {
+  await page.goto('/?intro=1&introDebug=1&hud=0&e2e=intro-reveal', {
+    waitUntil: 'domcontentloaded',
+  })
+  await expect(page.locator('.intro')).toBeVisible()
+  await page.waitForFunction(
+    () =>
+      Boolean(
+        (window as unknown as { __f3iIntro?: IntroApi }).__f3iIntro,
+      ),
+  )
+
+  await page.evaluate(() => {
+    const intro = (window as unknown as { __f3iIntro?: IntroApi }).__f3iIntro
+    intro?.seek(2560)
+    intro?.reveal()
+  })
+  await expect(page.locator('html')).toHaveClass(/intro-revealing/)
+
+  // Mid-handoff (the exit runs for 700 ms): the page under the opening circle
+  // must be the real home, not an empty paper frame held at opacity 0.
+  await page.waitForTimeout(330)
+  const mid = await page.evaluate(() => {
+    const opacity = (selector: string) =>
+      Number(getComputedStyle(document.querySelector(selector) as Element).opacity)
+    const tier = document.querySelector('.screen--home .pyramid .tier') as HTMLElement
+    return {
+      stillRevealing: document.documentElement.classList.contains('intro-revealing'),
+      screen: opacity('.screen--home'),
+      masthead: opacity('.screen--home .masthead'),
+      search: opacity('.screen--home .search-field'),
+      tier: opacity('.screen--home .pyramid .tier'),
+      tierAnimations: tier.getAnimations().map((animation) => ({
+        name: (animation as CSSAnimation).animationName,
+        state: animation.playState,
+      })),
+    }
+  })
+  expect(mid.stillRevealing).toBe(true)
+  expect(mid.screen).toBeGreaterThan(0.95)
+  expect(mid.masthead).toBeGreaterThan(0.4)
+  expect(mid.search).toBeGreaterThan(0.1)
+  expect(mid.tier).toBeGreaterThan(0.05)
+  expect(mid.tierAnimations).toContainEqual({ name: 'intro-tier-in', state: 'running' })
+
+  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 2500 })
+  await expect(page.locator('html')).toHaveClass(/intro-seen/)
+  const after = await page.evaluate(() => {
+    const home = document.querySelector('.screen--home') as HTMLElement
+    return {
+      screenAnims: home.getAnimations().length,
+      tierAnims: (document.querySelector('.screen--home .pyramid .tier') as HTMLElement).getAnimations().length,
+      masthead: Number(getComputedStyle(document.querySelector('.screen--home .masthead') as Element).opacity),
+      session: sessionStorage.getItem('f3i:intro:v2'),
+    }
+  })
+  expect(after.screenAnims).toBe(0)
+  expect(after.tierAnims).toBe(0)
+  expect(after.masthead).toBe(1)
+  expect(after.session).toBe('1')
+})
+
+test('skip is a quiet keyboard control that hands focus to the app', async ({ page }) => {
+  await page.goto('/?intro=1&e2e=intro-skip', { waitUntil: 'domcontentloaded' })
+  const skip = page.locator('.intro-skip')
+  await expect(skip).toHaveClass(/is-ready/, { timeout: 4000 })
+  await skip.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 3500 })
+  await expect(page.locator('html')).toHaveClass(/intro-seen/)
+  const focus = await page.evaluate(() => ({
+    insideMain: Boolean(document.activeElement?.closest('main')),
+    session: sessionStorage.getItem('f3i:intro:v2'),
+  }))
+  expect(focus.insideMain).toBe(true)
+  expect(focus.session).toBe('1')
+})
+
+test('reduced motion shows the calm card, keeps skip, and hands over without motion', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto('/?intro=1&e2e=intro-reduced', { waitUntil: 'domcontentloaded' })
+  const intro = page.locator('.intro--reduced')
+  await expect(intro).toBeVisible({ timeout: 4000 })
+  const state = await page.evaluate(() => ({
+    skip: Boolean(document.querySelector('.intro--reduced .intro-skip')),
+    animations: document.querySelector('.intro--reduced')?.getAnimations().length ?? 0,
+  }))
+  expect(state.skip).toBe(true)
+  expect(state.animations).toBe(0)
+  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 3500 })
+  await expect(page.locator('html')).toHaveClass(/intro-seen/)
+  const after = await page.evaluate(() => ({
+    surface: Number(getComputedStyle(document.querySelector('.screen--home') as Element).opacity),
+    homeAnims: (document.querySelector('.screen--home') as HTMLElement).getAnimations().length,
+  }))
+  expect(after.surface).toBe(1)
+  expect(after.homeAnims).toBe(0)
+  await context.close()
+})

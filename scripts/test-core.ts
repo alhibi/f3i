@@ -1,6 +1,7 @@
 /**
  * Regression checks for the app shell: URL parsing, focus keys, noun-driven
- * scenario relevance, German voice choice, and cross-tab saved shelf sync.
+ * scenario relevance, German voice choice, cross-tab saved shelf sync, and the
+ * K3 „Der Glutlaut“ entrance contract (clock, geometry, assets, handoff).
  */
 import { focusKeyForRoute, parseHash } from '../src/lib/route'
 import { haptic, pickGermanVoice } from '../src/lib/speech'
@@ -8,70 +9,23 @@ import { nounScenarios } from '../src/lib/related'
 import { NOUNS } from '../src/data/nouns'
 import { ENCYCLOPEDIA_SCENARIOS } from '../src/data/encyclopedia'
 import type { EncyclopediaScenario } from '../src/lib/encyclopediaTypes'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   BEAT_MS,
   INSPECTION_POINTS,
+  INTRO_BEATS,
   INTRO_DURATION_MS,
-  PORTAL_DELAY_MS,
-  createIntroState,
-  createIntroTimeline,
-  phaseAt,
+  READY_TIMEOUT_MS,
+  REDUCED_HOLD_MS,
+  SCENE_DURATION_MS,
+  SETTLE_MS,
+  SKIP_CATCHUP_MS,
+  SKIP_DELAY_MS,
+  TRANSITION_MS,
+  scenePhaseAt,
 } from '../src/features/startup/StartupTimeline'
-import {
-  ARRIVAL_DROP,
-  ARRIVAL_DURATION_MS,
-  ARRIVAL_MS,
-  FLIGHT_DURATION_MS,
-  HOME_DEPTH,
-  LEAP_HOPS,
-  LEAP_SPAN_MS,
-  arrivalLift,
-  buildConvergenceCurve,
-  buildPathTable,
-  flightAttitude,
-  flightEnd,
-  mergeAttitude,
-  sampleArrival,
-  sampleFlight,
-  sampleLeap,
-  sampleTrack,
-  type ArrivalSample,
-  type FlightSample,
-  type LeapSample,
-  type ViewFrame,
-} from '../src/features/startup/choreography'
-import {
-  ATTITUDE,
-  CAMERA_BASE_DISTANCE,
-  CAMERA_KEYS,
-  CAMERA_RULES,
-  CAMERA_SHOTS,
-  cameraTrackingWeight,
-  sampleCamera,
-  type Attitude,
-  type CameraSample,
-} from '../src/features/startup/direction'
-import {
-  HANDOFF,
-  createHandoffSample,
-  fallbackAnchors,
-  portalCoverRadius,
-  sampleHandoff,
-  uvFromViewport,
-  type PixelRect,
-} from '../src/features/startup/handoff'
-import { screenSettleOffset } from '../src/features/startup/domAnchors'
-import {
-  MARK_METRICS,
-  buildGlyphAssets,
-  buildTonAsset,
-  type GlyphKey,
-} from '../src/features/startup/glyphGeometry'
-import { TON_INK, VOICE_INK } from '../src/features/startup/materials/glyphMaterial'
-import { MARK_OUTLINE } from '../src/features/startup/glyphOutlines.generated'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { K3_COMPACT, K3_PALETTE } from '../src/features/brand/mark.compact.generated'
+import { K3_FULL } from '../src/features/brand/mark.full.generated'
 
 let problems = 0
 const check = (condition: boolean, message: string) => {
@@ -277,1255 +231,343 @@ check(
   'toggleSavedItem persists the new item',
 )
 
-// ── Startup title sequence: beats, end state, and motion continuity ────────
-const GLYPH_KEYS: GlyphKey[] = ['klang', 'kontext', 'kultur']
-check(BEAT_MS.end === 4800 && INTRO_DURATION_MS === 4800, 'intro lasts 4.8 s')
-const orderedBeats = [
-  BEAT_MS.ignite,
-  BEAT_MS.flight,
-  BEAT_MS.gather,
-  BEAT_MS.impact,
-  BEAT_MS.aperture,
-  BEAT_MS.end,
-]
+// ── K3 entrance: „Der Glutlaut“ clock, identity data and handoff contract ──
+check(
+  INTRO_DURATION_MS === SETTLE_MS + TRANSITION_MS &&
+    INTRO_DURATION_MS >= 2500 &&
+    INTRO_DURATION_MS <= 3500,
+  `the entrance fits the 2.5–3.5 s budget (${INTRO_DURATION_MS} ms)`,
+)
+check(
+  SETTLE_MS === BEAT_MS.settled && SCENE_DURATION_MS === SETTLE_MS,
+  'the settled beat, settle time and scene duration are one number',
+)
+check(
+  TRANSITION_MS >= 600 && TRANSITION_MS <= 800,
+  `the handoff is a quick, deliberate beat (${TRANSITION_MS} ms)`,
+)
+check(SKIP_DELAY_MS < SETTLE_MS, 'skip becomes available during the scene, not after it')
+check(SKIP_CATCHUP_MS < TRANSITION_MS, 'a skipped scene catches up faster than the handoff itself')
+check(
+  READY_TIMEOUT_MS > SETTLE_MS && REDUCED_HOLD_MS > 0,
+  'readiness waits for the real page, and the reduced-motion card has a calm hold',
+)
+
+const orderedBeats = INTRO_BEATS.map((beat) => beat.time)
+check(
+  orderedBeats.length === 8 &&
+    orderedBeats[0] === 0 &&
+    orderedBeats[orderedBeats.length - 1] === SETTLE_MS,
+  'the eight entrance beats span 0..settled',
+)
 check(
   orderedBeats.every((beat, index) => index === 0 || beat > orderedBeats[index - 1]),
-  'beat boundaries are strictly increasing',
+  'entrance beats are strictly increasing',
 )
 check(
-  BEAT_MS.flight - BEAT_MS.ignite === LEAP_SPAN_MS,
-  'the leap beat lasts exactly as long as the authored leap tracks',
+  BEAT_MS.seed === 0 &&
+    BEAT_MS.sun === 120 &&
+    BEAT_MS.three === 360 &&
+    BEAT_MS.k === 780 &&
+    BEAT_MS.beast === 1180 &&
+    BEAT_MS.life === 1760 &&
+    BEAT_MS.sign === 2140 &&
+    BEAT_MS.settled === 2560,
+  'the authored beat boundaries match the storyboard',
 )
 check(
-  BEAT_MS.gather - BEAT_MS.flight === FLIGHT_DURATION_MS,
-  'the bird-play beat lasts exactly as long as the flight sampler assumes',
+  scenePhaseAt(0) === 'seed' &&
+    scenePhaseAt(BEAT_MS.sun) === 'kindle' &&
+    scenePhaseAt(BEAT_MS.three) === 'three' &&
+    scenePhaseAt(BEAT_MS.k) === 'letter-k' &&
+    scenePhaseAt(BEAT_MS.beast) === 'glutlaeufer' &&
+    scenePhaseAt(BEAT_MS.life) === 'flame-life' &&
+    scenePhaseAt(BEAT_MS.sign) === 'signature' &&
+    scenePhaseAt(SETTLE_MS) === 'settled',
+  'every scene phase starts exactly on its beat',
 )
-check(phaseAt(0) === 'emergence', 'phase 0 is emergence')
-check(phaseAt(BEAT_MS.ignite) === 'ignition', 'ignition starts on its beat')
-check(phaseAt(BEAT_MS.flight) === 'flight', 'flight starts on its beat')
-check(phaseAt(BEAT_MS.gather) === 'transformation', 'gather starts on its beat')
-check(phaseAt(BEAT_MS.impact) === 'collision', 'impact starts on its beat')
-check(phaseAt(BEAT_MS.aperture) === 'aperture', 'aperture starts on its beat')
-check(phaseAt(INTRO_DURATION_MS) === 'revealed', 'phase ends revealed')
 check(
   INSPECTION_POINTS.length === 14 &&
     INSPECTION_POINTS[0] === 0 &&
-    INSPECTION_POINTS[INSPECTION_POINTS.length - 1] === INTRO_DURATION_MS &&
+    INSPECTION_POINTS[INSPECTION_POINTS.length - 1] === SETTLE_MS &&
     INSPECTION_POINTS.every((point, index) =>
       index === 0 ? true : point > INSPECTION_POINTS[index - 1],
     ),
-  'the 14 inspection points cover 0..4800 in order',
+  'the 14 inspection points cover 0..settled in order',
 )
 
-const state = createIntroState()
+// Geometry: one full signature, one compact emblem, one palette.
 check(
-  state.revealKlang === 0 && state.dimKlang === 1 && state.rule === 0 && state.portal === 0 &&
-    state.tonReveal === 0 && state.tonMorph === 0 && state.tonDim === 1,
-  'intro starts on a clean first-frame state',
-)
-const timeline = createIntroTimeline(state)
-timeline.time(0.85)
-check(
-  state.revealKlang === 1 && state.revealKontext === 1 && state.revealKultur === 1 && state.rule > 0.9,
-  'by 850 ms every voice is revealed, the rule is drawn and the Tone has woken',
-)
-check(state.tonReveal === 1, 'the Tone wakes with the hairline rule, from 380 to 820 ms')
-check(
-  state.flightKlang === 0 && state.stage === 0 && state.igniteKlang === 0,
-  'paper stage stays untouched through arrival',
-)
-timeline.time(1.2)
-check(
-  state.igniteKlang > state.igniteKontext && state.igniteKontext > state.igniteKultur && state.igniteKultur > 0,
-  'leaps keep the klang → kontext → kultur stagger',
-)
-check(state.stage === 0 && state.convergeKlang === 0, 'leaps stay on paper')
-timeline.time(1.49)
-check(
-  state.flightKlang === 0 && state.flightKontext === 0 && state.flightKultur === 0,
-  'the flight starts exactly on its beat',
-)
-timeline.time(1.7)
-check(
-  state.flightKlang > 0.05 && state.flightKlang < 0.2 && state.stage === 0,
-  'the flight is under way on paper at 1.7 s',
-)
-check(state.rule < 1, 'the hairline rule leaves as the voices take off')
-timeline.time(3.34)
-check(
-  state.flightKlang > 0.98 && state.flightKontext > 0.98 && state.flightKultur > 0.98,
-  'all three flight loops finish just before the merge beat',
-)
-check(state.stage === 0 && state.convergeKlang === 0, 'the flight ends on warm paper')
-timeline.time(3.45)
-check(
-  state.rule === 0 && state.stage > 0.1 && state.stage < 0.5,
-  'the paper starts dimming as the merge begins',
+  K3_FULL.viewBox === '0 0 1000 640' &&
+    K3_FULL.width === 1000 &&
+    K3_FULL.height === 640,
+  'the full signature keeps its 1000 × 640 artboard',
 )
 check(
-  state.convergeKlang > 0.03 && state.convergeKlang < 0.9,
-  'the voices are already accelerating inward at 3.45 s',
+  K3_FULL.sun.cx === 678 &&
+    K3_FULL.sun.cy === 318 &&
+    K3_FULL.sun.r === 236 &&
+    K3_FULL.sun.rings.length === 10 &&
+    K3_FULL.sun.ticks.length === 36 &&
+    K3_FULL.sun.path.startsWith('M ') &&
+    K3_FULL.sun.outer.startsWith('M '),
+  'the oxblood sun is a hand-cut disc with ten engraved rings and 36 rays',
 )
-check(state.morphKlang === 0 && state.dimKlang === 1, 'voices stay solid until the last 80 ms')
-check(state.tonMorph === 0 && state.tonDim === 1, 'the Tone stays solid beside them until the last 80 ms')
-timeline.time(3.595)
+const pathLengthOk = (d: string, min: number) =>
+  d.startsWith('M ') && d.includes('C ') && d.length > min
 check(
-  state.morphKlang > 0.75 && state.dimKlang < 0.2 && state.dimKontext < 0.25 && state.dimKultur < 0.3,
-  'bodies dissolve into light just before impact',
-)
-check(state.tonMorph > 0.75 && state.tonDim < 0.2, 'the Tone dissolves with the voices')
-timeline.time(BEAT_MS.impact / 1000)
-check(state.dimKlang === 0 && state.dimKontext === 0 && state.dimKultur === 0, 'no body survives into the impact')
-check(state.tonDim === 0, 'the Tone does not survive into the impact either')
-timeline.time(3.64)
-check(state.core > 0.6 && state.flash > 0.3 && state.portal === 0, 'impact starts with the core and no aperture yet')
-timeline.time(4.35)
-check(state.portal > 0.3 && state.portal < 0.95, 'aperture is mid-open at 4.35 s')
-check(state.rim > 0 && state.core < 0.2, 'the rim carries the aperture while the core fades')
-timeline.time(INTRO_DURATION_MS / 1000)
-check(
-  state.portal === 1 && state.rim === 0 && state.core === 0 && state.flash === 0,
-  'the last frame is a fully open, quiet aperture',
+  pathLengthOk(K3_FULL.k.stem, 120) &&
+    pathLengthOk(K3_FULL.k.arm, 80) &&
+    pathLengthOk(K3_FULL.k.leg, 80) &&
+    K3_FULL.k.forkCut.length > 20 &&
+    K3_FULL.k.grainLines.length === 2,
+  'the custom K contributes a bracketed stem, two chiselled blades and carved details',
 )
 check(
-  state.morphKlang === 1 && state.morphKontext === 1 && state.morphKultur === 1 && state.dimKlang === 0,
-  'the end state is settled and deterministic',
+  pathLengthOk(K3_FULL.three.body, 300) && K3_FULL.three.engravings.length === 3,
+  'the custom 3 is a drawn two-bowl flame form, not typeset text',
+)
+check(
+  pathLengthOk(K3_FULL.head.skull, 200) &&
+    pathLengthOk(K3_FULL.head.breath, 80) &&
+    K3_FULL.head.cheek.length === 2 &&
+    K3_FULL.head.ears.length === 2 &&
+    K3_FULL.head.whiskers.length === 2 &&
+    K3_FULL.head.eye.length > 30,
+  'the Glutläufer head carries breath, horns, cheek strokes, whiskers and an eye',
+)
+check(
+  K3_FULL.beast.body.startsWith('M ') &&
+    K3_FULL.beast.body.includes(' L ') &&
+    K3_FULL.beast.body.length > 2500 &&
+    K3_FULL.beast.maskPath.startsWith('M ') &&
+    K3_FULL.beast.maskPath.includes(' L ') &&
+    K3_FULL.beast.maskPath.length > 1200 &&
+    K3_FULL.beast.maskStrokeWidth >= 120 &&
+    K3_FULL.beast.paws.length === 2 &&
+    K3_FULL.beast.claws.length === 4 &&
+    K3_FULL.beast.markings.length === 4 &&
+    K3_FULL.beast.spine.length > 60,
+  'the Glutläufer body is a continuous ribbon with paws, claws, spine and markings',
+)
+check(
+  (K3_FULL.beast.maskPath.match(/ L /g) ?? []).length >= 60,
+  'the creature reveal path is sampled densely enough to read as a smooth run',
+)
+check(
+  K3_FULL.flames.back.length > 500 &&
+    K3_FULL.flames.tall.length > 500 &&
+    K3_FULL.flames.front.length > 500 &&
+    K3_FULL.flames.frontCurl.length > 200 &&
+    K3_FULL.flames.backCurl.length > 200 &&
+    K3_FULL.flames.embers.length === 5 &&
+    K3_FULL.flames.embers.every((ember) => ember.path.startsWith('M ') && ember.r >= 4),
+  'three flame tails, two curls and five rising embers dress the sun edge',
+)
+check(
+  K3_FULL.marks.ruleTop.startsWith('M ') &&
+    K3_FULL.marks.ruleBottom.startsWith('M ') &&
+    K3_FULL.marks.diamondTop.endsWith('Z') &&
+    K3_FULL.marks.crosshair.r === 12,
+  'print rules, diamonds and a registration crosshair frame the signature',
+)
+check(
+  K3_COMPACT.viewBox === '0 0 120 120' &&
+    K3_COMPACT.size === 120 &&
+    K3_COMPACT.plate.width === 120 &&
+    K3_COMPACT.plate.rx === 28 &&
+    K3_COMPACT.frame.rx === 24 &&
+    K3_COMPACT.kTransform.startsWith('translate(') &&
+    K3_COMPACT.threeTransform.startsWith('translate(') &&
+    K3_COMPACT.crest.startsWith('M ') &&
+    K3_COMPACT.k.stem === K3_FULL.k.stem &&
+    K3_COMPACT.three === K3_FULL.three.body,
+  'the compact emblem reuses the very same K and 3 geometry as the full signature',
+)
+const compactWidth = K3_COMPACT.glyphBounds.maxX - K3_COMPACT.glyphBounds.minX
+const compactHeight = K3_COMPACT.glyphBounds.maxY - K3_COMPACT.glyphBounds.minY
+check(
+  compactWidth > 95 &&
+    compactWidth < 112 &&
+    compactHeight > 60 &&
+    compactHeight < 80 &&
+    K3_COMPACT.glyphBounds.minX > 4 &&
+    K3_COMPACT.glyphBounds.maxX < 116,
+  `the compact K3 stays large inside its tile but clear of the rounded edge (${compactWidth.toFixed(1)}×${compactHeight.toFixed(1)})`,
+)
+const paletteValues = Object.values(K3_PALETTE)
+check(
+  paletteValues.length === 7 &&
+    new Set(paletteValues).size === 7 &&
+    K3_PALETTE.paper === '#F3EDE2' &&
+    K3_PALETTE.oxblood === '#91231A' &&
+    K3_PALETTE.ink === '#15100C' &&
+    K3_PALETTE.flame === '#EF5F26' &&
+    K3_PALETTE.saffron === '#F0AE45',
+  'the palette is seven committed inks: paper, cream, ink, oxblood, deep oxblood, flame, saffron',
 )
 
-const arrival: ArrivalSample = { airborne: 0, drop: 0, progress: 0, bounce: 0, contact: 0, rebound: 0 }
-for (const key of GLYPH_KEYS) {
-  const start = ARRIVAL_MS[key]
-  const landAt = start + ARRIVAL_DROP * ARRIVAL_DURATION_MS
-  const endAt = start + ARRIVAL_DURATION_MS
-  sampleArrival(start, key, arrival)
-  check(
-    arrival.airborne === 1 && arrival.drop === 0 && arrivalLift(arrival) > 0.2,
-    `${key} starts its arrival at the top of the fall`,
-  )
-  sampleArrival(landAt, key, arrival)
-  check(
-    arrival.drop === 1 && arrival.airborne === 0 && arrival.contact > 0.9,
-    `${key} has one crisp contact at the end of the fall`,
-  )
-  sampleArrival(endAt, key, arrival)
-  check(
-    Math.abs(arrivalLift(arrival)) < 0.002 && arrival.contact < 0.02 && arrival.rebound < 0.02,
-    `${key} settles exactly on home at the end of its arrival`,
-  )
+// Reusable vector assets are emitted from the same source.
+for (const asset of [
+  'public/brand/k3-signature.svg',
+  'public/brand/k3-signature-mono.svg',
+  'public/brand/k3-emblem.svg',
+  'public/brand/k3-emblem-mono.svg',
+  'public/brand/k3-icon.svg',
+]) {
+  check(existsSync(asset) && readFileSync(asset, 'utf8').includes('<svg'), `${asset} exists as vector SVG`)
+}
+const monoSignature = readFileSync('public/brand/k3-signature-mono.svg', 'utf8')
+check(
+  monoSignature.includes('sig-mono-gap') &&
+    monoSignature.includes('sig-mono-bodycut') &&
+    !monoSignature.includes('#EF5F26') &&
+    !monoSignature.includes('#91231A'),
+  'the monochrome signature uses one ink with carved negative-space gaps',
+)
+const signatureFile = readFileSync('public/brand/k3-signature.svg', 'utf8')
+check(
+  signatureFile.includes('viewBox="0 0 1000 640"') &&
+    signatureFile.includes(K3_PALETTE.flame) &&
+    signatureFile.includes(K3_PALETTE.oxblood) &&
+    signatureFile.includes(K3_PALETTE.saffron) &&
+    signatureFile.includes(K3_FULL.beast.body.slice(0, 80)),
+  'the colour signature vector is generated from the live geometry',
+)
+for (const icon of [
+  'public/icons/icon-512.png',
+  'public/icons/icon-192.png',
+  'public/icons/icon-maskable-512.png',
+  'public/icons/apple-touch-icon.png',
+  'public/icons/favicon-32.png',
+  'public/icons/favicon.svg',
+]) {
+  check(existsSync(icon), `${icon} is generated from the compact emblem`)
 }
 
-// Stage frame and realistic homes for the motion samplers.
-const frame: ViewFrame = { halfWidth: 2.2, halfHeight: 1.4, stage: 1.2, origin: new Vector3(0, 0, 0) }
-// The three lobes of the mark resting around the Tone: top-right, left and bottom.
-const homes: Record<GlyphKey, Vector3> = {
-  klang: new Vector3(0.119 * frame.stage, 0.079 * frame.stage, 0.03),
-  kontext: new Vector3(-0.141 * frame.stage, 0.065 * frame.stage, -0.04),
-  kultur: new Vector3(0.006 * frame.stage, -0.165 * frame.stage, 0.08),
-}
-const trackSample = { position: new Vector3(), tangent: new Vector3(), speed: 0, accel: 0 }
-
-// Leaps: two overlapping hops per voice, fanning out and landing home together.
-const leap: LeapSample = {
-  position: new Vector3(),
-  tangent: new Vector3(),
-  phase: 0,
-  arc: 0,
-  takeoff: 0,
-  land: 0,
-  active: false,
-  roll: 0,
-  pitch: 0,
-  yaw: 0,
-}
-const leapStartOf: Record<GlyphKey, number> = { klang: -1, kontext: -1, kultur: -1 }
-for (const key of GLYPH_KEYS) {
-  const home = homes[key]
-  const hops = LEAP_HOPS[key]
-  check(hops.length === 2, `${key} has two leaps`)
-  const last = hops[hops.length - 1]
-  check(last.dx === 0 && last.dz === 0, `${key} lands its last leap exactly home`)
-  check(last.end === LEAP_SPAN_MS, `${key} lands home on the flight beat`)
-  check(
-    hops.every((hop, index) => hop.start < hop.end && (index === 0 || hop.start > hops[index - 1].end)),
-    `${key} leaps are ordered and never overlap`,
-  )
-  leapStartOf[key] = hops[0].start
-
-  sampleLeap(key, 0, home, frame, leap)
-  check(leap.position.distanceTo(home) < 1e-6, `${key} starts its leaps at home`)
-  sampleLeap(key, LEAP_SPAN_MS, home, frame, leap)
-  check(
-    leap.position.distanceTo(home) < 1e-6 && !leap.active && leap.arc === 0,
-    `${key} rests at home at the end of the leaps`,
-  )
-
-  const first = hops[0]
-  sampleLeap(key, first.end, home, frame, leap)
-  const landX = home.x + first.dx * frame.stage
-  const landZ = home.z + first.dz * frame.stage
-  check(
-    Math.abs(leap.position.x - landX) < 1e-6 &&
-      Math.abs(leap.position.y - home.y) < 1e-6 &&
-      Math.abs(leap.position.z - landZ) < 1e-6,
-    `${key} first leap lands back on the paper at its offset`,
-  )
-
-  let peak = 0
-  let maxStep = 0
-  const previous = home.clone()
-  for (let t = 0; t <= LEAP_SPAN_MS; t += 2) {
-    sampleLeap(key, t, home, frame, leap)
-    peak = Math.max(peak, leap.position.y - home.y)
-    if (t > 0) maxStep = Math.max(maxStep, leap.position.distanceTo(previous))
-    previous.copy(leap.position)
-  }
-  check(peak > 0.15 * frame.stage, `${key} leaves the paper in a high arc`)
-  check(maxStep < 0.06 * frame.stage, `${key} leaps are continuous, with no positional jump`)
-
-  // Leaps hand over to the flight at zero velocity: the take-off is smooth.
-  sampleLeap(key, LEAP_SPAN_MS - 1, home, frame, leap)
-  const before = leap.position.clone()
-  sampleLeap(key, LEAP_SPAN_MS, home, frame, leap)
-  check(
-    leap.position.distanceTo(before) < 0.03 * frame.stage,
-    `${key} settles gently into the flight hand-over`,
-  )
+// Architecture + wiring guards for the entrance implementation.
+const sceneSource = readFileSync('src/features/startup/SignatureScene.ts', 'utf8')
+const experienceSource = readFileSync('src/components/StartupExperience.tsx', 'utf8')
+const artSource = readFileSync('src/features/startup/SignatureArt.tsx', 'utf8')
+const timelineSource = readFileSync('src/features/startup/StartupTimeline.ts', 'utf8')
+const brandMarkSource = readFileSync('src/components/BrandMark.tsx', 'utf8')
+const startupCss = readFileSync('src/styles/startup.css', 'utf8')
+const indexHtml = readFileSync('index.html', 'utf8')
+const errorBoundary = readFileSync('src/components/ErrorBoundary.tsx', 'utf8')
+const packageJson = JSON.parse(readFileSync('package.json', 'utf8')) as {
+  dependencies?: Record<string, string>
+  devDependencies?: Record<string, string>
 }
 check(
-  leapStartOf.klang < leapStartOf.kontext && leapStartOf.kontext < leapStartOf.kultur,
-  'leaps start in the klang → kontext → kultur ripple order',
-)
-
-// Bird play: home → hover loop → convergence, with real 3D separation.
-const flightSample: FlightSample = {
-  position: new Vector3(),
-  velocity: new Vector3(),
-  acceleration: new Vector3(),
-  speed: 0,
-  energy: 0,
-  u: 0,
-}
-const endPoint = new Vector3()
-const flightSamples: Record<GlyphKey, FlightSample>[] = []
-const FLIGHT_STEPS = 180
-for (const key of GLYPH_KEYS) {
-  const home = homes[key]
-  sampleFlight(key, 0, home, frame, flightSample)
-  check(
-    flightSample.position.distanceTo(home) < 1e-6,
-    `${key} starts the flight from its home`,
-  )
-  check(flightSample.speed < 0.05, `${key} takes off with zero speed`)
-  sampleFlight(key, 1, home, frame, flightSample)
-  check(flightSample.speed < 0.05, `${key} hovers at zero speed at the end of the flight`)
-  check(flightSample.u === 1, `${key} finishes its flight exactly on the merge beat`)
-  flightEnd(key, home, frame, endPoint)
-  check(
-    endPoint.distanceTo(flightSample.position) < 1e-5,
-    `${key} flightEnd() matches the final sampled position`,
-  )
-
-  const curve = buildConvergenceCurve(endPoint.clone(), frame, key)
-  const table = buildPathTable(curve, 24)
-  sampleTrack(table, 0, trackSample)
-  check(
-    trackSample.position.distanceTo(endPoint) < 1e-4,
-    `${key} convergence starts where the flight ends`,
-  )
-  sampleTrack(table, 1, trackSample)
-  check(
-    trackSample.position.distanceTo(frame.origin) < 1e-4,
-    `${key} convergence ends at the collision origin`,
-  )
-}
-
-for (let step = 0; step <= FLIGHT_STEPS; step += 1) {
-  const u = step / FLIGHT_STEPS
-  const row = {} as Record<GlyphKey, FlightSample>
-  for (const key of GLYPH_KEYS) {
-    const sample: FlightSample = {
-      position: new Vector3(),
-      velocity: new Vector3(),
-      acceleration: new Vector3(),
-      speed: 0,
-      energy: 0,
-      u: 0,
-    }
-    sampleFlight(key, u, homes[key], frame, sample)
-    row[key] = sample
-  }
-  flightSamples.push(row)
-}
-
-let minPair2D = Infinity
-let minPair3D = Infinity
-let minX = Infinity
-let maxX = -Infinity
-let minY = Infinity
-let maxY = -Infinity
-let minZ = Infinity
-let maxZ = -Infinity
-let speedSum = 0
-let speedCount = 0
-let peakSpeed = 0
-for (let step = 0; step <= FLIGHT_STEPS; step += 1) {
-  const u = step / FLIGHT_STEPS
-  const row = flightSamples[step]
-  for (const key of GLYPH_KEYS) {
-    const s = row[key]
-    const rel = s.position.clone().sub(frame.origin)
-    if (u >= 0.2 && u <= 0.96) {
-      minX = Math.min(minX, rel.x)
-      maxX = Math.max(maxX, rel.x)
-      minY = Math.min(minY, rel.y)
-      maxY = Math.max(maxY, rel.y)
-      minZ = Math.min(minZ, rel.z)
-      maxZ = Math.max(maxZ, rel.z)
-    }
-    if (u > 0.05 && u < 0.95) {
-      speedSum += s.speed
-      speedCount += 1
-      peakSpeed = Math.max(peakSpeed, s.speed)
-    }
-    check(
-      s.energy >= 0 && s.energy <= 1.3,
-      `${key} flight energy stays in range at step ${step}`,
-    )
-  }
-  if (u >= 0.22) {
-    for (let a = 0; a < GLYPH_KEYS.length; a += 1) {
-      for (let b = a + 1; b < GLYPH_KEYS.length; b += 1) {
-        const A = row[GLYPH_KEYS[a]].position
-        const B = row[GLYPH_KEYS[b]].position
-        minPair2D = Math.min(minPair2D, Math.hypot(A.x - B.x, A.y - B.y))
-        minPair3D = Math.min(
-          minPair3D,
-          Math.hypot(A.x - B.x, A.y - B.y, A.z - B.z),
-        )
-      }
-    }
-  }
-}
-check(
-  minPair2D > 0.26 * frame.stage && minPair3D > 0.36 * frame.stage,
-  `flight glyphs keep clear of each other (2D ${minPair2D.toFixed(3)}, 3D ${minPair3D.toFixed(3)})`,
+  !packageJson.dependencies?.three && !packageJson.devDependencies?.['@types/three'],
+  'three.js is gone: the entrance is SVG + GSAP, with no unused WebGL dependency',
 )
 check(
-  minX > -0.85 * frame.stage &&
-    maxX < 0.85 * frame.stage &&
-    minY > -0.1 * frame.stage &&
-    maxY < 0.62 * frame.stage &&
-    minZ > -0.45 * frame.stage &&
-    maxZ < 0.45 * frame.stage,
-  `flight loop stays inside the stage (x ${(minX / frame.stage).toFixed(2)}..${(maxX / frame.stage).toFixed(2)}, y ${(minY / frame.stage).toFixed(2)}..${(maxY / frame.stage).toFixed(2)})`,
-)
-const averageFlightSpeed = speedCount > 0 ? speedSum / speedCount : 0
-check(
-  maxX - minX > 1.2 * frame.stage && maxY - minY > 0.4 * frame.stage,
-  'the flight actually travels around the centre in a wide 3D loop',
+  Boolean(packageJson.dependencies?.gsap),
+  'GSAP stays the single timeline engine of the entrance',
 )
 check(
-  peakSpeed > averageFlightSpeed * 2.2,
-  `the bird play has darting speed bursts and slow glides (peak ${(peakSpeed / frame.stage).toFixed(1)} vs mean ${(averageFlightSpeed / frame.stage).toFixed(1)} stage/s)`,
+  indexHtml.includes('f3i:intro:v2') &&
+    timelineSource.includes("INTRO_SESSION_KEY = 'f3i:intro:v2'") &&
+    experienceSource.includes('INTRO_SESSION_KEY') &&
+    sceneSource.includes('INTRO_SESSION_KEY') &&
+    errorBoundary.includes('f3i:intro:v2') &&
+    !indexHtml.includes('f3i:intro:v1') &&
+    !experienceSource.includes("'f3i:intro:v2'") &&
+    !sceneSource.includes("'f3i:intro:v2'"),
+  'the inline bootstrap, React, the scene and the crash boundary share one session key',
 )
 check(
-  peakSpeed < 26 * frame.stage,
-  `flight speed stays below the sanity cap (peak ${(peakSpeed / frame.stage).toFixed(1)} stage/s)`,
-)
-
-// ── Direction rules: camera shots, framing and attitude ─────────────────────
-const DIR_DEG = Math.PI / 180
-const easeSmooth = (value: number) => {
-  const t = Math.min(1, Math.max(0, value))
-  return t * t * (3 - 2 * t)
-}
-const testView = (width: number, height: number, fov: number): ViewFrame => {
-  const aspect = width / height
-  const halfHeight = Math.tan((fov * DIR_DEG) / 2) * CAMERA_BASE_DISTANCE
-  const halfWidth = halfHeight * aspect
-  return {
-    halfWidth,
-    halfHeight,
-    stage: Math.min(halfWidth * 0.92, halfHeight * 0.95),
-    origin: new Vector3(0, 0, 0),
-  }
-}
-const cameraOut: CameraSample = {
-  position: new Vector3(),
-  target: new Vector3(),
-  roll: 0,
-  distance: 0,
-  azimuth: 0,
-  elevation: 0,
-  track: 0,
-  shot: 'establish',
-}
-const noFocus = new Vector3()
-const phoneView = testView(390, 844, 34)
-
-// Six shots, one per story beat, with no gaps and no cuts.
-check(CAMERA_SHOTS.length === 6, 'the camera has one shot per story beat')
-check(
-  CAMERA_SHOTS[0].start === 0 &&
-    CAMERA_SHOTS[CAMERA_SHOTS.length - 1].end === INTRO_DURATION_MS &&
-    CAMERA_SHOTS.every((shot, index) => index === 0 || shot.start === CAMERA_SHOTS[index - 1].end),
-  'camera shots cover 0..4800 in order with no gap or overlap',
+  brandMarkSource.includes("from '../features/brand/mark.compact.generated'") &&
+    !brandMarkSource.includes('mark.full.generated') &&
+    sceneSource.includes("from '../brand/mark.full.generated'") &&
+    artSource.includes("from '../brand/mark.full.generated'") &&
+    !existsSync('src/features/brand/mark.generated.ts'),
+  'the eager masthead mark loads only the compact emblem data; the full signature stays in the lazy entrance chunk',
 )
 check(
-  CAMERA_SHOTS[1].start === BEAT_MS.ignite &&
-    CAMERA_SHOTS[2].start === BEAT_MS.flight &&
-    CAMERA_SHOTS[3].start === BEAT_MS.gather &&
-    CAMERA_SHOTS[4].start === BEAT_MS.impact &&
-    CAMERA_SHOTS[5].start === BEAT_MS.aperture,
-  'camera shots change on the canonical beats',
-)
-const firstKey = CAMERA_KEYS[0]
-const lastKey = CAMERA_KEYS[CAMERA_KEYS.length - 1]
-check(
-  firstKey.distance === CAMERA_BASE_DISTANCE &&
-    firstKey.azimuth === 0 &&
-    firstKey.elevation === 0 &&
-    firstKey.targetX === 0 &&
-    firstKey.targetY === 0 &&
-    lastKey.distance === CAMERA_BASE_DISTANCE &&
-    lastKey.azimuth === 0 &&
-    lastKey.elevation === 0 &&
-    lastKey.targetX === 0 &&
-    lastKey.targetY === 0,
-  'the camera track starts and ends on the neutral pose',
-)
-for (const t of [0, BEAT_MS.end - 40, BEAT_MS.end]) {
-  sampleCamera(t, phoneView, noFocus, cameraOut)
-  check(
-    Math.abs(cameraOut.position.x) < 1e-3 &&
-      Math.abs(cameraOut.position.y) < 1e-3 &&
-      Math.abs(cameraOut.position.z - CAMERA_BASE_DISTANCE) < 1e-3 &&
-      cameraOut.target.length() < 1e-6 &&
-      Math.abs(cameraOut.roll) < 1e-6,
-    `camera sits on its neutral pose at ${t} ms`,
-  )
-}
-
-// No cuts: position, target and roll are continuous at 4 ms steps.
-let camMaxStep = 0
-let camMaxTargetStep = 0
-let camMaxRollStep = 0
-let camMaxRoll = 0
-const prevCamPos = new Vector3()
-const prevCamTarget = new Vector3()
-let prevCamRoll = 0
-for (let t = 0; t <= INTRO_DURATION_MS; t += 4) {
-  sampleCamera(t, phoneView, noFocus, cameraOut)
-  if (t > 0) {
-    camMaxStep = Math.max(camMaxStep, cameraOut.position.distanceTo(prevCamPos))
-    camMaxTargetStep = Math.max(camMaxTargetStep, cameraOut.target.distanceTo(prevCamTarget))
-    camMaxRollStep = Math.max(camMaxRollStep, Math.abs(cameraOut.roll - prevCamRoll))
-  }
-  camMaxRoll = Math.max(camMaxRoll, Math.abs(cameraOut.roll))
-  prevCamPos.copy(cameraOut.position)
-  prevCamTarget.copy(cameraOut.target)
-  prevCamRoll = cameraOut.roll
-}
-check(
-  camMaxStep < 0.075,
-  `camera never jumps (max ${camMaxStep.toFixed(4)} world units per 4 ms)`,
+  artSource.includes("data-fx=\"reveal-hole\"") &&
+    artSource.includes("data-fx=\"beast-mask\"") &&
+    artSource.includes("data-fx=\"three-wipe\"") &&
+    artSource.includes("data-fx=\"k-stem-wipe\"") &&
+    artSource.includes("data-fx=\"wait-spark\"") &&
+    artSource.includes("data-fx=\"rim-main\""),
+  'the vector scene exposes masks and hooks for reveal, beast run, flame and handoff',
 )
 check(
-  camMaxTargetStep < 0.01,
-  `camera target never jumps (max ${camMaxTargetStep.toFixed(4)} per 4 ms)`,
+  artSource.indexOf('data-fx="head"') < artSource.indexOf('data-fx="k"') &&
+    artSource.indexOf('data-fx="k"') < artSource.indexOf('data-fx="beast"'),
+  'layer order inks the head behind K, K over the 3, and the beast in front',
 )
 check(
-  camMaxRollStep < 0.006 && camMaxRoll < 0.05,
-  `camera roll is banked and clamped (max ${(camMaxRoll / DIR_DEG).toFixed(2)}°, step ${camMaxRollStep.toFixed(4)})`,
-)
-
-// Shot rules: the play shot orbits and tracks; the strike pushes in; the hit
-// recoils once; the camera is settled before the aperture opens.
-sampleCamera(BEAT_MS.flight, phoneView, noFocus, cameraOut)
-const azAtTakeOff = cameraOut.azimuth
-const distAtTakeOff = cameraOut.distance
-sampleCamera(BEAT_MS.gather, phoneView, noFocus, cameraOut)
-check(
-  cameraOut.azimuth - azAtTakeOff > 6 && cameraOut.distance > distAtTakeOff,
-  `the play shot pulls back and orbits right (${azAtTakeOff}° → ${cameraOut.azimuth}°, ${distAtTakeOff.toFixed(2)} → ${cameraOut.distance.toFixed(2)})`,
+  sceneSource.includes('e.kStemWipe') &&
+    sceneSource.includes('stroke-dashoffset') &&
+    sceneSource.includes("ease: 'power3.inOut'") &&
+    sceneSource.includes('measureSealTarget') &&
+    sceneSource.includes('getScreenCTM') &&
+    sceneSource.includes('setWaiting(true)') &&
+    sceneSource.includes('requestSkip()'),
+  'the scene sequences stem, blades, beast mask, seal flight and the waiting hold',
 )
 check(
-  cameraTrackingWeight(BEAT_MS.ignite) === 0 &&
-    Math.abs(cameraTrackingWeight(2400) - CAMERA_RULES.playFollow) < 1e-9 &&
-    cameraTrackingWeight(BEAT_MS.impact) === 0,
-  'operator tracking is off on paper, capped in play and released for the merge',
+  sceneSource.includes('SKIP_CATCHUP_MS') &&
+    experienceSource.includes('waitForHomeReady') &&
+    experienceSource.includes('loadDisplayFonts') &&
+    experienceSource.includes('prefers-reduced-motion') &&
+    experienceSource.includes('REDUCED_HOLD_MS'),
+  'the handoff is gated on real home readiness and fonts, with a measured skip and reduced path',
 )
-sampleCamera(BEAT_MS.impact, phoneView, noFocus, cameraOut)
-const distAtImpact = cameraOut.distance
-let recoilPeak = 0
-for (let t = BEAT_MS.impact; t <= BEAT_MS.aperture; t += 4) {
-  sampleCamera(t, phoneView, noFocus, cameraOut)
-  recoilPeak = Math.max(recoilPeak, cameraOut.distance)
-}
+const revealRunBlock =
+  startupCss.match(
+    /html\.intro-revealing \.screen--home \.masthead,[\s\S]*?animation-play-state: running !important;/,
+  )?.[0] ?? ''
 check(
-  distAtImpact < 5.3 && recoilPeak > distAtImpact + 0.15,
-  `the strike lands close and the hit recoils once (${distAtImpact.toFixed(2)} → ${recoilPeak.toFixed(2)})`,
-)
-sampleCamera(BEAT_MS.aperture, phoneView, noFocus, cameraOut)
-check(Math.abs(cameraOut.roll) < 0.01, 'the camera has settled before the aperture opens')
-
-// Framing: with the real glyph positions, the operator track and the orbit,
-// every voice (including its bounding sphere) stays inside a safe frame.
-const directAssets = buildGlyphAssets()
-const markWidth = MARK_METRICS.width / MARK_METRICS.unitsPerEm
-const markHeight = MARK_METRICS.height / MARK_METRICS.unitsPerEm
-const framingState = createIntroState()
-const framingTimeline = createIntroTimeline(framingState)
-const glyphOut = [new Vector3(), new Vector3(), new Vector3()]
-const framingFocus = new Vector3()
-const framingArrival: ArrivalSample = {
-  airborne: 0,
-  drop: 0,
-  progress: 0,
-  bounce: 0,
-  contact: 0,
-  rebound: 0,
-}
-const framingLeap: LeapSample = {
-  position: new Vector3(),
-  tangent: new Vector3(),
-  phase: 0,
-  arc: 0,
-  takeoff: 0,
-  land: 0,
-  active: false,
-  roll: 0,
-  pitch: 0,
-  yaw: 0,
-}
-const framingFlight: FlightSample = {
-  position: new Vector3(),
-  velocity: new Vector3(),
-  acceleration: new Vector3(),
-  speed: 0,
-  energy: 0,
-  u: 0,
-}
-for (const [width, height, fov] of [
-  [390, 844, 34],
-  [320, 568, 34],
-  [1440, 900, 32],
-] as const) {
-  const view = testView(width, height, fov)
-  const aspect = width / height
-  const emWorld = Math.min(
-    (0.48 * view.halfWidth) / markWidth,
-    (0.34 * view.halfHeight) / markHeight,
-  )
-  const unit = emWorld / MARK_METRICS.unitsPerEm
-  const rigs = directAssets.map((asset) => {
-    const home = new Vector3(
-      asset.offset.x * unit,
-      asset.offset.y * unit,
-      HOME_DEPTH[asset.key],
-    )
-    const end = new Vector3()
-    flightEnd(asset.key, home, view, end)
-    const convergence = buildPathTable(buildConvergenceCurve(end, view, asset.key), 72)
-    const halfD = ((104 + 26) / 2 / MARK_METRICS.unitsPerEm) * emWorld
-    return {
-      key: asset.key,
-      home,
-      convergence,
-      radius:
-        Math.hypot(asset.halfSize.x * unit, asset.halfSize.y * unit, halfD) * 1.08,
-    }
-  })
-  const camera = new PerspectiveCamera(fov, aspect, 0.1, 60)
-  let minMargin = Infinity
-  let worstMoment = ''
-  for (let t = 520; t <= 3580; t += 20) {
-    framingTimeline.time(t / 1000)
-    rigs.forEach((rig, index) => {
-      const key = rig.key
-      const side = key === 'klang' ? 0 : key === 'kontext' ? -1 : 1
-      if (t < BEAT_MS.flight) {
-        sampleArrival(t, key, framingArrival)
-        sampleLeap(key, t - BEAT_MS.ignite, rig.home, view, framingLeap)
-        const fall = 1 - easeSmooth(framingArrival.drop)
-        glyphOut[index].copy(framingLeap.position)
-        glyphOut[index].x += side * 0.03 * view.halfWidth * fall
-        glyphOut[index].y += arrivalLift(framingArrival) * view.halfHeight
-        glyphOut[index].z -= 0.16 * fall
-      } else if (t < BEAT_MS.gather) {
-        const progress =
-          key === 'klang'
-            ? framingState.flightKlang
-            : key === 'kontext'
-              ? framingState.flightKontext
-              : framingState.flightKultur
-        sampleFlight(key, progress, rig.home, view, framingFlight)
-        glyphOut[index].copy(framingFlight.position)
-      } else {
-        const converge =
-          key === 'klang'
-            ? framingState.convergeKlang
-            : key === 'kontext'
-              ? framingState.convergeKontext
-              : framingState.convergeKultur
-        sampleTrack(rig.convergence, converge, trackSample)
-        glyphOut[index].copy(trackSample.position)
-      }
-    })
-    framingFocus.copy(glyphOut[0]).add(glyphOut[1]).add(glyphOut[2]).multiplyScalar(1 / 3)
-    sampleCamera(t, view, framingFocus, cameraOut)
-    camera.position.copy(cameraOut.position)
-    camera.up.set(0, 1, 0)
-    camera.lookAt(cameraOut.target)
-    camera.rotateZ(cameraOut.roll)
-    camera.updateMatrixWorld()
-    for (let i = 0; i < rigs.length; i += 1) {
-      const distance = camera.position.distanceTo(glyphOut[i])
-      const ndc = glyphOut[i].clone().project(camera)
-      const radiusNdcY = rigs[i].radius / (distance * Math.tan((fov * DIR_DEG) / 2))
-      const radiusNdcX = radiusNdcY / aspect
-      const margin = Math.min(
-        1 - Math.abs(ndc.x) - radiusNdcX,
-        1 - Math.abs(ndc.y) - radiusNdcY,
-      )
-      if (margin < minMargin) {
-        minMargin = margin
-        worstMoment = `${t}ms ${rigs[i].key}`
-      }
-    }
-  }
-  check(
-    minMargin > 0.1,
-    `framing keeps every voice inside the safe frame (${width}×${height}: worst ${worstMoment}, margin ${minMargin.toFixed(3)} NDC)`,
-  )
-}
-
-// Attitude rules.
-const directionAttitude: Attitude = { pitch: 0, yaw: 0, roll: 0 }
-
-// Flight: first harmonic of the loop phase, eased to level at both hand-overs.
-for (const key of GLYPH_KEYS) {
-  flightAttitude(key, 0, directionAttitude)
-  check(
-    Math.abs(directionAttitude.roll) < 1e-6 &&
-      Math.abs(directionAttitude.pitch) < 1e-6 &&
-      Math.abs(directionAttitude.yaw) < 1e-6,
-    `${key} flight attitude starts level`,
-  )
-  flightAttitude(key, 1, directionAttitude)
-  check(
-    Math.abs(directionAttitude.roll) +
-      Math.abs(directionAttitude.pitch) +
-      Math.abs(directionAttitude.yaw) <
-      1e-4,
-    `${key} flight attitude levels out for the merge`,
-  )
-  let rollHi = -Infinity
-  let rollLo = Infinity
-  let pitchHi = -Infinity
-  let pitchLo = Infinity
-  let yawHi = -Infinity
-  let yawLo = Infinity
-  let maxStep = 0
-  let prevRoll = 0
-  let prevPitch = 0
-  let prevYaw = 0
-  for (let i = 0; i <= 500; i += 1) {
-    flightAttitude(key, i / 500, directionAttitude)
-    rollHi = Math.max(rollHi, directionAttitude.roll)
-    rollLo = Math.min(rollLo, directionAttitude.roll)
-    pitchHi = Math.max(pitchHi, directionAttitude.pitch)
-    pitchLo = Math.min(pitchLo, directionAttitude.pitch)
-    yawHi = Math.max(yawHi, directionAttitude.yaw)
-    yawLo = Math.min(yawLo, directionAttitude.yaw)
-    maxStep = Math.max(
-      maxStep,
-      Math.abs(directionAttitude.roll - prevRoll),
-      Math.abs(directionAttitude.pitch - prevPitch),
-      Math.abs(directionAttitude.yaw - prevYaw),
-    )
-    prevRoll = directionAttitude.roll
-    prevPitch = directionAttitude.pitch
-    prevYaw = directionAttitude.yaw
-  }
-  check(
-    rollHi <= ATTITUDE.flight.bank + 1e-6 &&
-      rollLo >= -ATTITUDE.flight.bank - 1e-6 &&
-      pitchHi <= ATTITUDE.flight.pitch + 1e-6 &&
-      pitchLo >= -ATTITUDE.flight.pitch - 1e-6 &&
-      yawHi <= ATTITUDE.flight.yaw + 1e-6 &&
-      yawLo >= -ATTITUDE.flight.yaw - 1e-6,
-    `${key} flight attitude stays inside its limits`,
-  )
-  check(
-    rollHi > 0.48 &&
-      rollLo < -0.48 &&
-      pitchHi > 0.15 &&
-      pitchLo < -0.15 &&
-      yawHi > 0.3 &&
-      yawLo < -0.3,
-    `${key} flight attitude uses the full bank, nod and turn range on both sides`,
-  )
-  check(
-    maxStep < 0.05,
-    `${key} flight attitude moves smoothly (max ${maxStep.toFixed(4)} rad per 0.002 progress)`,
-  )
-}
-
-// Leaps: anticipation against the jump, nose-up climb, nose-down landing
-// settle, banked and yawed with the horizontal travel, and hard limits.
-for (const key of GLYPH_KEYS) {
-  const home = homes[key]
-  const firstHop = LEAP_HOPS[key][0]
-  const dirX = Math.sign(firstHop.dx)
-  const hopLength = firstHop.end - firstHop.start
-  sampleLeap(key, firstHop.start - 4, home, frame, leap)
-  const anticipRoll = leap.roll
-  const anticipPitch = leap.pitch
-  sampleLeap(key, firstHop.start + hopLength * 0.25, home, frame, leap)
-  const climbPitch = leap.pitch
-  sampleLeap(key, firstHop.start + hopLength * 0.5, home, frame, leap)
-  const apexRoll = leap.roll
-  check(
-    Math.abs(anticipRoll) > 0.03 &&
-      Math.abs(apexRoll) > 0.05 &&
-      Math.sign(anticipRoll) === dirX &&
-      Math.sign(anticipRoll) === -Math.sign(apexRoll),
-    `${key} leaps anticipate against the jump, then bank into it`,
-  )
-  check(
-    anticipPitch > 0.04 && climbPitch < -0.05,
-    `${key} leaps crouch nose-down, then lift nose-up`,
-  )
-  let maxRoll = 0
-  let maxPitch = 0
-  let maxYaw = 0
-  let maxStep = 0
-  let prevRoll = 0
-  let prevPitch = 0
-  let prevYaw = 0
-  for (let ms = -40; ms <= LEAP_SPAN_MS + 100; ms += 2) {
-    sampleLeap(key, ms, home, frame, leap)
-    maxRoll = Math.max(maxRoll, Math.abs(leap.roll))
-    maxPitch = Math.max(maxPitch, Math.abs(leap.pitch))
-    maxYaw = Math.max(maxYaw, Math.abs(leap.yaw))
-    maxStep = Math.max(
-      maxStep,
-      Math.abs(leap.roll - prevRoll),
-      Math.abs(leap.pitch - prevPitch),
-      Math.abs(leap.yaw - prevYaw),
-    )
-    prevRoll = leap.roll
-    prevPitch = leap.pitch
-    prevYaw = leap.yaw
-  }
-  check(
-    maxRoll <= ATTITUDE.leap.bank + 1e-6 &&
-      maxPitch <= ATTITUDE.leap.pitch + 1e-6 &&
-      maxYaw <= ATTITUDE.leap.yaw + 1e-6,
-    `${key} leap attitude stays inside its limits`,
-  )
-  check(
-    maxStep < 0.03,
-    `${key} leap attitude moves smoothly (max ${maxStep.toFixed(4)} rad per 2 ms)`,
-  )
-  for (const hop of LEAP_HOPS[key]) {
-    sampleLeap(key, hop.end + 6, home, frame, leap)
-    check(
-      leap.pitch > 0.05,
-      `${key} hop ending at ${hop.end} ms settles nose-down after contact`,
-    )
-  }
-  sampleLeap(key, LEAP_SPAN_MS + 100, home, frame, leap)
-  check(
-    Math.abs(leap.roll) + Math.abs(leap.pitch) + Math.abs(leap.yaw) < 1e-3,
-    `${key} leap attitude has fully settled before the flight hand-over carry ends`,
-  )
-}
-
-// Merge: each voice folds into its convergence path, level at the hand-over.
-for (const key of GLYPH_KEYS) {
-  const end = new Vector3()
-  flightEnd(key, homes[key], frame, end)
-  const table = buildPathTable(buildConvergenceCurve(end, frame, key), 72)
-  sampleTrack(table, 0, trackSample)
-  mergeAttitude(trackSample.tangent, 0, directionAttitude)
-  check(
-    Math.abs(directionAttitude.roll) +
-      Math.abs(directionAttitude.pitch) +
-      Math.abs(directionAttitude.yaw) <
-      1e-6,
-    `${key} merge attitude starts level`,
-  )
-  let maxRoll = 0
-  let maxPitch = 0
-  let maxYaw = 0
-  let maxStep = 0
-  let prevRoll = 0
-  let prevPitch = 0
-  let prevYaw = 0
-  for (let c = 0; c <= 1.0001; c += 0.01) {
-    sampleTrack(table, c, trackSample)
-    mergeAttitude(trackSample.tangent, c, directionAttitude)
-    maxRoll = Math.max(maxRoll, Math.abs(directionAttitude.roll))
-    maxPitch = Math.max(maxPitch, Math.abs(directionAttitude.pitch))
-    maxYaw = Math.max(maxYaw, Math.abs(directionAttitude.yaw))
-    maxStep = Math.max(
-      maxStep,
-      Math.abs(directionAttitude.roll - prevRoll),
-      Math.abs(directionAttitude.pitch - prevPitch),
-      Math.abs(directionAttitude.yaw - prevYaw),
-    )
-    prevRoll = directionAttitude.roll
-    prevPitch = directionAttitude.pitch
-    prevYaw = directionAttitude.yaw
-  }
-  check(
-    maxRoll <= ATTITUDE.merge.bank + 1e-6 &&
-      maxPitch <= ATTITUDE.merge.pitch + 1e-6 &&
-      maxYaw <= ATTITUDE.merge.yaw + 1e-6 &&
-      maxStep < 0.01,
-    `${key} merge attitude folds in smoothly inside its limits`,
-  )
-}
-
-// ── Handoff: the aperture opens from the search field and ends on the brand ─
-// The home screen's two anchors are measured from the DOM, but every rule is
-// pure timeline math; these checks cover phone, tablet and desktop frames.
-const handoffViewports = [
-  { width: 320, height: 568 },
-  { width: 390, height: 844 },
-  { width: 760, height: 1024 },
-  { width: 1440, height: 900 },
-]
-const handoffFrameFor = (viewport: { width: number; height: number }): PixelRect => {
-  // Desktop fine pointers see the 430px phone frame; touch tablets get the page.
-  if (viewport.width >= 1200 && viewport.height >= 700) {
-    const width = 430
-    const height = Math.min(880, viewport.height - 92)
-    return {
-      left: (viewport.width - width) / 2,
-      top: (viewport.height - height) / 2 - 15,
-      width,
-      height,
-    }
-  }
-  return { left: 0, top: 0, width: viewport.width, height: viewport.height }
-}
-const handoffSealEnd = HANDOFF.seal.holdUntil + HANDOFF.seal.collapseMs
-const handoffEmberEnd = HANDOFF.ember.fadeStart + HANDOFF.ember.fadeMs
-check(
-  HANDOFF.origin.start < HANDOFF.apertureVisibleAt &&
-    HANDOFF.ember.start < HANDOFF.ember.land &&
-    HANDOFF.ember.land <= handoffSealEnd &&
-    handoffSealEnd - HANDOFF.ember.land <= 20 &&
-    handoffSealEnd < HANDOFF.ember.fadeStart &&
-    handoffEmberEnd < INTRO_DURATION_MS &&
-    HANDOFF.apertureVisibleAt === BEAT_MS.aperture + PORTAL_DELAY_MS,
-  'handoff beats sit inside the aperture beat: origin, seal, ember landing and fade',
-)
-
-// DOM pixels → composite UV, and the home screen's entrance offset.
-{
-  const viewport = { width: 390, height: 844 }
-  const centre = uvFromViewport(195, 422, viewport)
-  const corner = uvFromViewport(-50, 9999, viewport)
-  check(
-    Math.abs(centre.x - 0.5) < 1e-9 &&
-      Math.abs(centre.y - 0.5) < 1e-9 &&
-      corner.x === 0.02 &&
-      corner.y === 0.02,
-    'DOM pixels convert to composite UV with the origin at the bottom-left and clamp to the frame',
-  )
-
-  const scope = globalThis as { getComputedStyle?: unknown }
-  const original = scope.getComputedStyle
-  const withTransform = (transform: string) => {
-    scope.getComputedStyle = () => ({ transform })
-  }
-  try {
-    withTransform('matrix(1, 0, 0, 1, 0, 8)')
-    const entering = screenSettleOffset({} as Element)
-    withTransform('matrix(1, 0, 0, 1, 0, 0)')
-    const rested = screenSettleOffset({} as Element)
-    withTransform('matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 6, 0, 1)')
-    const deep = screenSettleOffset({} as Element)
-    withTransform('none')
-    const still = screenSettleOffset({} as Element)
-    check(
-      entering === 8 && rested === 0 && deep === 6 && still === 0 && screenSettleOffset(null) === 0,
-      'the home screen entrance offset is read from the computed transform and is zero at rest',
-    )
-  } finally {
-    scope.getComputedStyle = original
-  }
-}
-// The origin is still hidden by the portal when it starts to move, and the
-// portal is already open long before the seal collapses.
-{
-  const probeState = createIntroState()
-  const probeTimeline = createIntroTimeline(probeState)
-  probeTimeline.time(HANDOFF.origin.start / 1000)
-  const portalAtOriginStart = probeState.portal
-  probeTimeline.time((HANDOFF.apertureVisibleAt - 1) / 1000)
-  const portalBeforeVisible = probeState.portal
-  probeTimeline.time((HANDOFF.apertureVisibleAt + 10) / 1000)
-  const portalJustVisible = probeState.portal
-  probeTimeline.time(HANDOFF.ember.land / 1000)
-  const portalAtLanding = probeState.portal
-  check(
-    portalAtOriginStart === 0 && portalBeforeVisible === 0 && portalJustVisible > 0,
-    'the aperture stays invisible until 3920 ms while its origin starts earlier',
-  )
-  check(
-    portalAtLanding > 0.6 && portalAtLanding < 0.98,
-    'the page is mostly open when the ember lands',
-  )
-  probeTimeline.time(HANDOFF.seal.holdUntil / 1000)
-  check(probeState.rim > 0.2, 'the aperture rim is still alive while the seal holds')
-}
-
-for (const viewport of handoffViewports) {
-  const aspect = viewport.width / viewport.height
-  const frame = handoffFrameFor(viewport)
-  const fallback = fallbackAnchors(frame, viewport)
-  const searchPx = fallback.search.x * viewport.width
-  const searchPy = (1 - fallback.search.y) * viewport.height
-  const brandPx = fallback.brand.x * viewport.width
-  const brandPy = (1 - fallback.brand.y) * viewport.height
-  check(
-    fallback.search.x > 0 &&
-      fallback.search.x < 1 &&
-      fallback.search.y > fallback.frame.y &&
-      fallback.brand.y > fallback.search.y &&
-      searchPy > brandPy + 20 &&
-      fallback.brandRadius > 0,
-    `fallback anchors put the search below the masthead and the brand above it (${viewport.width}×${viewport.height})`,
-  )
-
-  // Use the fallback anchors plus realistic ink radii for the pure sampler.
-  const anchors = fallback
-  const sample = createHandoffSample()
-  const heightUnits = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-    Math.hypot((b.x - a.x) * aspect, b.y - a.y)
-
-  sampleHandoff(HANDOFF.origin.start - 20, anchors, aspect, sample)
-  check(
-    Math.abs(sample.apertureX - anchors.frame.x) < 1e-9 &&
-      Math.abs(sample.apertureY - anchors.frame.y) < 1e-9,
-    `aperture origin waits on the impact point before it travels (${viewport.width}×${viewport.height})`,
-  )
-  sampleHandoff(HANDOFF.origin.end, anchors, aspect, sample)
-  const originSettled = { x: sample.apertureX, y: sample.apertureY }
-  check(
-    Math.abs(originSettled.x - anchors.search.x) < 1e-9 &&
-      Math.abs(originSettled.y - anchors.search.y) < 1e-9,
-    `aperture origin rests on the search field before the portal opens (${viewport.width}×${viewport.height})`,
-  )
-  sampleHandoff((HANDOFF.origin.start + HANDOFF.origin.end) / 2, anchors, aspect, sample)
-  check(
-    sample.apertureX >= Math.min(anchors.frame.x, anchors.search.x) - 1e-9 &&
-      sample.apertureX <= Math.max(anchors.frame.x, anchors.search.x) + 1e-9 &&
-      sample.apertureY > anchors.frame.y &&
-      sample.apertureY < anchors.search.y,
-    `the aperture origin travels between the impact and the search field (${viewport.width}×${viewport.height})`,
-  )
-
-  // Cover radius guarantees every viewport corner at the weakest profile.
-  const cover = portalCoverRadius(anchors.search, aspect)
-  let farthest = 0
-  for (const cx of [0, aspect]) {
-    for (const cy of [0, 1]) {
-      farthest = Math.max(
-        farthest,
-        Math.hypot(cx - anchors.search.x * aspect, cy - anchors.search.y),
-      )
-    }
-  }
-  check(
-    cover * HANDOFF.profileFloor >= farthest + 0.04 &&
-      Math.abs(sample.cover - cover) < 1e-9,
-    `the aperture cover radius clears every corner through the weakest profile (${viewport.width}×${viewport.height})`,
-  )
-
-  // Ember endpoints, landing and the tail.
-  sampleHandoff(HANDOFF.ember.start, anchors, aspect, sample)
-  check(
-    Math.abs(sample.emberX - anchors.frame.x) < 1e-9 &&
-      Math.abs(sample.emberY - anchors.frame.y) < 1e-9 &&
-      Math.abs(sample.emberRadius - HANDOFF.ember.startRadius) < 1e-9,
-    `the ember leaves from the impact point at its starting size (${viewport.width}×${viewport.height})`,
-  )
-  check(sample.emberEnergy === 0 || sample.emberEnergy < 0.02, 'the ember fades in from zero energy')
-  sampleHandoff(HANDOFF.ember.land, anchors, aspect, sample)
-  const landRadius = Math.min(
-    HANDOFF.ember.maxLandRadius,
-    Math.max(HANDOFF.ember.minLandRadius, anchors.brandRadius),
-  )
-  check(
-    Math.abs(sample.emberX - anchors.brand.x) < 1e-9 &&
-      Math.abs(sample.emberY - anchors.brand.y) < 1e-9 &&
-      Math.abs(sample.emberRadius - landRadius) < 1e-6 &&
-      sample.emberEnergy > 0.9 &&
-      sample.emberSettle === 0,
-    `the ember lands exactly on the masthead period at dot size (${viewport.width}×${viewport.height})`,
-  )
-  sampleHandoff(HANDOFF.ember.fadeStart + HANDOFF.ember.fadeMs, anchors, aspect, sample)
-  check(
-    sample.emberEnergy === 0 &&
-      sample.tailEnergy === 0 &&
-      sample.sealRadius === 0 &&
-      sample.sealIntensity === 0 &&
-      sample.emberSettle === 1,
-    `the ember, its tail and the seal are completely gone before the overlay leaves (${viewport.width}×${viewport.height})`,
-  )
-  sampleHandoff((HANDOFF.ember.start + HANDOFF.ember.land) / 2, anchors, aspect, sample)
-  const chordMid = {
-    x: ((anchors.frame.x + anchors.brand.x) / 2) * aspect,
-    y: (anchors.frame.y + anchors.brand.y) / 2,
-  }
-  const bow = Math.hypot(sample.emberX * aspect - chordMid.x, sample.emberY - chordMid.y)
-  check(
-    bow > 0.02 && sample.tailEnergy > 0.1 && sample.emberEnergy > 0.5,
-    `the ember bows through the open frame with a live tail (${viewport.width}×${viewport.height})`,
-  )
-  sampleHandoff(HANDOFF.ember.land + 20, anchors, aspect, sample)
-  check(
-    Math.abs(sample.tailEnergy) < 0.02,
-    `the tail dies before the period is stamped (${viewport.width}×${viewport.height})`,
-  )
-
-  // Seal: centred on the brand, holds, then shrinks monotonically to zero.
-  sampleHandoff(HANDOFF.apertureVisibleAt + HANDOFF.seal.fadeInMs, anchors, aspect, sample)
-  const sealHoldRadius = sample.sealRadius
-  const sealedCentre = { x: sample.sealX, y: sample.sealY }
-  check(
-    Math.abs(sample.sealX - anchors.brand.x) < 1e-9 &&
-      Math.abs(sample.sealY - anchors.brand.y) < 1e-9 &&
-      Math.abs(sealHoldRadius - HANDOFF.seal.radius) < 1e-9 &&
-      sample.sealIntensity > 0.4,
-    `the brand seal sits on the period and glows while it holds (${viewport.width}×${viewport.height})`,
-  )
-
-  // Continuity sweep across the whole handoff at 4 ms steps.
-  let maxOriginStep = 0
-  let maxEmberStep = 0
-  let maxSealStep = 0
-  let previous = createHandoffSample()
-  sampleHandoff(3760, anchors, aspect, previous)
-  let lastSealRadius = previous.sealRadius
-  let emberStrayed = false
-  let sealGrew = false
-  let sealCentreDrift = 0
-  for (let t = 3764; t <= INTRO_DURATION_MS; t += 4) {
-    sampleHandoff(t, anchors, aspect, sample)
-    maxOriginStep = Math.max(
-      maxOriginStep,
-      heightUnits(
-        { x: previous.apertureX, y: previous.apertureY },
-        { x: sample.apertureX, y: sample.apertureY },
-      ),
-    )
-    maxEmberStep = Math.max(
-      maxEmberStep,
-      heightUnits(
-        { x: previous.emberX, y: previous.emberY },
-        { x: sample.emberX, y: sample.emberY },
-      ),
-    )
-    maxSealStep = Math.max(maxSealStep, Math.abs(sample.sealRadius - previous.sealRadius))
-    if (t > HANDOFF.seal.holdUntil && sample.sealRadius > lastSealRadius + 1e-9) {
-      sealGrew = true
-    }
-    if (Math.abs(sample.sealX - sealedCentre.x) > 1e-9 || Math.abs(sample.sealY - sealedCentre.y) > 1e-9) {
-      sealCentreDrift += 1
-    }
-    lastSealRadius = sample.sealRadius
-    if (
-      t >= HANDOFF.ember.start &&
-      t <= handoffEmberEnd &&
-      (sample.emberX < 0 ||
-        sample.emberX > 1 ||
-        sample.emberY < 0 ||
-        sample.emberY > 1 ||
-        sample.tailX < 0 ||
-        sample.tailX > 1 ||
-        sample.tailY < 0 ||
-        sample.tailY > 1)
-    ) {
-      emberStrayed = true
-    }
-    if (t >= handoffEmberEnd) {
-      const still =
-        Math.abs(sample.emberX - anchors.brand.x) < 1e-9 &&
-        Math.abs(sample.emberY - anchors.brand.y) < 1e-9 &&
-        sample.emberEnergy === 0 &&
-        sample.sealRadius === 0
-      if (!still) emberStrayed = true
-    }
-    Object.assign(previous, sample)
-  }
-  check(
-    maxOriginStep < 0.03,
-    `the aperture origin glides without a jump (${viewport.width}×${viewport.height}: max ${maxOriginStep.toFixed(4)} height units per 4 ms)`,
-  )
-  check(
-    maxEmberStep < 0.012,
-    `the ember flies without a jump (${viewport.width}×${viewport.height}: max ${maxEmberStep.toFixed(4)} height units per 4 ms)`,
-  )
-  check(
-    maxSealStep < 0.002 && !sealGrew && sealCentreDrift === 0 && !emberStrayed,
-    `the seal holds its centre and only closes; the ember stays on screen and ends on the period (${viewport.width}×${viewport.height})`,
-  )
-  check(
-    HANDOFF.seal.radius > 0.012 &&
-      HANDOFF.seal.radius * viewport.height > 9 &&
-      HANDOFF.seal.radius * viewport.height < 22,
-    `the brand seal is large enough to read but not a blob (${viewport.width}×${viewport.height})`,
-  )
-}
-
-// The mark's 3D cast: three identical voices chasing clockwise around the
-// Tone, the diamond at the centre. Each voice wears its band's ink.
-const assets = buildGlyphAssets()
-const ton = buildTonAsset()
-check(
-  assets.map((asset) => asset.key).join(' ') === 'klang kontext kultur' &&
-    assets.map((asset) => asset.tone).join(' ') === 'ink red gold',
-  'the cast keeps the klang → kontext → kultur order and the ink / red / gold tones',
-)
-const voiceAngles = assets
-  .map((asset) => (Math.atan2(asset.offset.y, asset.offset.x) * 180) / Math.PI)
-  .map((angle) => (angle + 360) % 360)
-  .sort((a, b) => a - b)
-const voiceGaps = voiceAngles.map((angle, index) =>
-  index === 0 ? angle + 360 - voiceAngles[voiceAngles.length - 1] : angle - voiceAngles[index - 1],
+  startupCss.includes('mask-image: radial-gradient(') &&
+    startupCss.includes('intro-revealing .screen--home .pyramid.is-entering .tier') &&
+    startupCss.includes('@keyframes intro-tier-in') &&
+    startupCss.includes('html.intro-seen .screen--home .pyramid.is-entering .tier') &&
+    startupCss.includes('@media (prefers-reduced-motion: reduce)'),
+  'the paper curtain opens with a circular mask while home content enters in sequence',
 )
 check(
-  voiceGaps.every((gap) => gap > 112 && gap < 128) &&
-    assets.every((asset) => {
-      const radius = Math.hypot(asset.offset.x, asset.offset.y)
-      return radius > 200 && radius < 340
-    }),
-  `the voices sit evenly around the Tone at 120° (gaps ${voiceGaps.map((gap) => gap.toFixed(1)).join('° / ')}°)`,
+  startupCss.includes(
+    'html.intro-active:not(.intro-revealing) #root * {\n  animation-play-state: paused !important;\n}',
+  ) &&
+    !startupCss.includes('html.intro-active #root *') &&
+    startupCss.includes(
+      'html.intro-revealing .app-frame * {\n  animation-play-state: paused !important;\n}',
+    ) &&
+    startupCss.includes(
+      'html.intro-revealing .screen--home,\nhtml.intro-seen .screen--home {\n  animation: none !important;',
+    ) &&
+    revealRunBlock.includes('.search-field') &&
+    revealRunBlock.includes('.chips') &&
+    revealRunBlock.includes('.section-head') &&
+    revealRunBlock.includes('.pyramid.is-entering .tier') &&
+    revealRunBlock.includes('.install-card') &&
+    !startupCss.includes('.screen--home .arc-dial'),
+  'the hidden-app pause rule releases every home reveal target during intro-revealing so the live page animates under the opening circle',
 )
 check(
-  Math.hypot(ton.offset.x, ton.offset.y) < 1e-6 &&
-    ton.halfSize.x > 40 && ton.halfSize.y > 40 &&
-    ton.geometry.getAttribute('position').count > 60,
-  'the Tone is a small extruded diamond at the mark centre',
-)
-const lobeContours = MARK_OUTLINE.lobes.map((lobe) => lobe.contours[0])
-const lobeArea = (contour: readonly number[]) => {
-  const points: Array<[number, number]> = []
-  for (let i = 0; i < contour.length; ) {
-    const code = contour[i]
-    if (code === 0 || code === 1) {
-      points.push([contour[i + 1], contour[i + 2]])
-      i += 3
-    } else {
-      i += 1
-    }
-  }
-  let area = 0
-  for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
-    area += points[j][0] * points[i][1] - points[i][0] * points[j][1]
-  }
-  return Math.abs(area) / 2
-}
-const lobeAreas = lobeContours.map(lobeArea)
-const lobeVertices = assets.map((asset) => asset.geometry.getAttribute('position').count)
-check(
-  lobeContours.every((contour) => contour.length === lobeContours[0].length) &&
-    lobeAreas.every((area) => Math.abs(area - lobeAreas[0]) < 0.5) &&
-    lobeVertices.every((count) => count === lobeVertices[0] && count > 300),
-  `the three voices are identical solids (equal areas ${lobeAreas.map((area) => area.toFixed(0)).join(' / ')} units², equal vertex counts)`,
+  experienceSource.includes('const showWaiting = waiting || (reduced && reducedHoldPassed && !ready)') &&
+    experienceSource.includes('role="status"') &&
+    experienceSource.includes('reducedHoldPassed') &&
+    experienceSource.includes('{!debug && (') &&
+    !experienceSource.includes('!reduced && !debug') &&
+    sceneSource.includes('reduced: Boolean(this.o.reduced)') &&
+    startupCss.includes('.intro--reduced .intro__wait-note') &&
+    !startupCss.includes('.intro--reduced .intro-skip'),
+  'reduced motion keeps a static wait note and the skip escape hatch, and the scene reports its reduced flag truthfully',
 )
 check(
-  new Set([VOICE_INK.klang, VOICE_INK.kontext, VOICE_INK.kultur, TON_INK]).size === 4,
-  'each voice wears its own ink and the Tone wears copper',
-)
-
-// GLSL ES 3.00 rejects trailing commas in argument lists. A browser's WebGL
-// compiler is less forgiving than TypeScript, so guard the shader source here.
-const shaderFiles: string[] = []
-const collectShaders = (dir: string) => {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) collectShaders(full)
-    else if (/\.(ts|tsx)$/.test(entry.name)) shaderFiles.push(full)
-  }
-}
-collectShaders('src/features/startup')
-const badCalls: string[] = []
-for (const file of shaderFiles) {
-  const source = readFileSync(file, 'utf8')
-  for (const match of source.matchAll(/`([^`]*)`/g)) {
-    const text = match[1]
-    if (!/void\s+main|gl_FragColor|gl_Position|outColor/.test(text)) continue
-    for (const call of text.matchAll(/(\w+\([^;{}]*?)\s*,\s*\)/g)) {
-      if (call[1].includes('(')) badCalls.push(`${file}: ${call[0].slice(-48)}`)
-    }
-  }
-}
-check(badCalls.length === 0, `GLSL argument lists have no trailing commas (${badCalls.join('; ')})`)
-
-// The 3D read depends on the fixed studio rig and the copper edge material.
-const glyphShader = readFileSync('src/features/startup/shaders/glyph.ts', 'utf8')
-check(
-  glyphShader.includes('keyDir') &&
-    glyphShader.includes('fillDir') &&
-    glyphShader.includes('rimDir') &&
-    glyphShader.includes('stripA') &&
-    glyphShader.includes('copperLit') &&
-    !glyphShader.includes('uAccent') &&
-    !glyphShader.includes('uDotLift'),
-  'the glyph material keeps the view-space three-point studio rig and copper reflections, with no cut-dot accent left',
-)
-
-// The handoff lives in the composite: a held-back brand seal, and the ember
-// that lands on it as the page opens.
-const compositeShader = readFileSync('src/features/startup/shaders/composite.ts', 'utf8')
-const sealCutsOpening =
-  /float openDistance = min\(signedDistance, mix\(1000\.0, -sealSD, sealActive\)\);/.test(
-    compositeShader,
-  )
-const sealRimMasked =
-  /float rimVisible = 1\.0 - sealActive \* smoothstep\(-aa, aa, sealSD\);/.test(compositeShader)
-const emberDrawnLast =
-  /color = mix\(color, emberColour, emberCoverage\);\s*alpha = max\(alpha, emberCoverage\);/.test(
-    compositeShader,
-  )
-check(
-  compositeShader.includes('uniform vec4 uSeal;') &&
-    compositeShader.includes('uniform vec4 uEmberDot;') &&
-    compositeShader.includes('uniform vec4 uEmberTail;') &&
-    compositeShader.includes('uEmberSettle') &&
-    compositeShader.includes('float sealSD = uSeal.z * sealProfile - length(sealCentered);') &&
-    compositeShader.includes('float emberCoverage = clamp(uEmberDot.w * (core + corona * 0.38) + tail, 0.0, 1.0);') &&
-    sealCutsOpening &&
-    sealRimMasked &&
-    emberDrawnLast,
-  'the composite cuts the opening around the brand seal, masks the main rim inside it and draws the ember last',
-)
-
-// The cover radius must clear the weakest value the organic aperture profile
-// can take: read the real harmonic amplitudes from the shader source.
-const profileBlock = /float apertureProfile\([^)]*\) \{([\s\S]*?)return max\(/.exec(compositeShader)
-const harmonicAmplitudes = profileBlock
-  ? [...profileBlock[1].matchAll(/profile \+= ([0-9.]+) \*/g)].map((match) => Number(match[1]))
-  : []
-const shaderProfileFloor = 1 - harmonicAmplitudes.reduce((sum, value) => sum + value, 0)
-check(
-  harmonicAmplitudes.length === 7 &&
-    profileBlock !== null &&
-    profileBlock[1].includes('float profile = 1.0;') &&
-    shaderProfileFloor >= HANDOFF.profileFloor,
-  `the aperture cover radius clears the shader's own organic profile floor (${shaderProfileFloor.toFixed(3)} >= ${HANDOFF.profileFloor})`,
+  !existsSync('src/features/startup/StartupScene.ts') &&
+    !existsSync('src/features/startup/shaders/glyph.ts') &&
+    !existsSync('src/features/startup/glyphOutlines.generated.ts'),
+  'the previous WebGL scene and its generated 3D outlines are removed, not left unused',
 )
 
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)
   process.exit(1)
 }
-console.log('core regressions passed: routing, focus keys, speech, scenarios, saved shelf, startup timeline')
+console.log('core regressions passed: routing, focus keys, speech, scenarios, saved shelf, K3 entrance contract')

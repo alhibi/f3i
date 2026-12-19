@@ -13,12 +13,12 @@
 }
 
 /* ── Masthead: the K3 plate ──────────────────────────────────
-   The brand lockup is the app's bookplate: the K3 mark („Der
-   Dreiklang“ — three voices around the Tone) beside the K3.
-   wordmark, over a tri-colour headband (ink, red, gold), a
-   copper diamond and a fading rule in front of the tagline, and
-   a soft paper glow. Every lexicon tab shares this block, so the
-   identity carries across the whole app. */
+   The brand lockup is the app's bookplate: the compact emblem
+   of „Der Glutlaut“ (letterpress K, flame 3, saffron crest in
+   an oxblood seal tile) beside the K3. wordmark, over a tri-colour
+   headband (ink, red, gold), a copper diamond and a fading rule
+   in front of the tagline, and a soft paper glow. Every lexicon
+   tab shares this block, so the identity carries across the app. */
 .masthead {
   position: relative;
   z-index: 20;
