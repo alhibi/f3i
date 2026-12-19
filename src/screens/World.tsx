@@ -9,9 +9,14 @@ import {
 } from 'react'
 import { WORLD_COUNTRIES } from '../data/worldCountries'
 import { WORLD_PLANTS } from '../data/worldPlants'
+import { WORLD_ANIMALS } from '../data/worldAnimals'
 import {
+  ANIMAL_GROUP_COUNT,
   COUNTRIES_WITH_ARTICLE,
   PLANT_FAMILY_COUNT,
+  WORLD_ANIMAL_GROUP_LABELS,
+  WORLD_ANIMAL_GROUP_ORDER,
+  WORLD_ANIMAL_GROUPS,
   WORLD_CONTINENT_LABELS,
   WORLD_CONTINENT_ORDER,
   WORLD_GROUPS,
@@ -19,13 +24,17 @@ import {
   WORLD_PLANT_GROUP_ORDER,
   WORLD_PLANT_GROUPS,
   WORLD_SECTIONS,
+  createAnimalSearchIndex,
   createCountrySearchIndex,
   createPlantSearchIndex,
+  spokenAnimalName,
   spokenCountryName,
   spokenPlantName,
 } from '../lib/world'
 import type {
+  AnimalGroupId,
   PlantGroupId,
+  WorldAnimal,
   WorldContinentId,
   WorldCountry,
   WorldPlant,
@@ -34,17 +43,19 @@ import type {
 import { useInstall } from '../lib/install'
 import { haptic, useSpeaker } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import { AnimalRow } from '../components/AnimalRow'
 import { CountryRow } from '../components/CountryRow'
 import { PlantRow } from '../components/PlantRow'
 import { InstallHelp } from '../components/InstallHelp'
 import { PronunciationKey } from '../components/PronunciationKey'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
-type OpenChapter = 'countries' | 'plants'
-type Filter = 'all' | WorldContinentId | PlantGroupId
+type OpenChapter = 'countries' | 'plants' | 'animals'
+type Filter = 'all' | WorldContinentId | PlantGroupId | AnimalGroupId
 
 const COUNTRY_SEARCH = createCountrySearchIndex()
 const PLANT_SEARCH = createPlantSearchIndex()
+const ANIMAL_SEARCH = createAnimalSearchIndex()
 
 const COUNTRY_FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
@@ -59,6 +70,14 @@ const PLANT_FILTERS: { id: Filter; label: string }[] = [
   ...WORLD_PLANT_GROUP_ORDER.map((group) => ({
     id: group,
     label: WORLD_PLANT_GROUP_LABELS[group],
+  })),
+]
+
+const ANIMAL_FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'الكل' },
+  ...WORLD_ANIMAL_GROUP_ORDER.map((group) => ({
+    id: group,
+    label: WORLD_ANIMAL_GROUP_LABELS[group],
   })),
 ]
 
@@ -78,6 +97,7 @@ const worldCache: {
   chapters: {
     countries: { query: '', filter: 'all', scroll: 0, keyOpen: false },
     plants: { query: '', filter: 'all', scroll: 0, keyOpen: false },
+    animals: { query: '', filter: 'all', scroll: 0, keyOpen: false },
   },
 }
 
@@ -101,7 +121,21 @@ function plantCount(count: number): string {
   return `${num(count)} نبتة`
 }
 
+function animalCount(count: number): string {
+  if (count === 1) return 'حيوان واحد'
+  if (count === 2) return 'حيوانان'
+  if (count <= 10) return `${num(count)} حيوانات`
+  return `${num(count)} حيوانًا`
+}
+
 function resultSummary(count: number, query: string, chapter: OpenChapter): string {
+  if (chapter === 'animals') {
+    if (count === 0) return `لا نتائج لـ«${query}»`
+    if (count === 1) return `حيوان واحد يطابق «${query}»`
+    if (count === 2) return `حيوانان يطابقان «${query}»`
+    if (count <= 10) return `${num(count)} حيوانات تطابق «${query}»`
+    return `${num(count)} حيوانًا يطابق «${query}»`
+  }
   if (chapter === 'plants') {
     if (count === 0) return `لا نتائج لـ«${query}»`
     if (count === 1) return `نبتة واحدة تطابق «${query}»`
@@ -160,6 +194,32 @@ const PLANT_KEY_NOTES: ReactNode[] = [
     والهمزة في وسط الاسم تبدأ مقطعًا جديدًا بعد مدّ: {bdi('Südafrika')}. النطق
     تقريبي؛ واضغط زر السماعة لسماع الاسم بالألمانية إن توفر صوت ألماني في
     جهازك.
+  </>,
+]
+
+const ANIMAL_KEY_NOTES: ReactNode[] = [
+  <>
+    كل أسماء الحيوانات تحمل أداة تعريف ({bdi('der')} / {bdi('die')} /{' '}
+    {bdi('das')})، ولونها يتبع عرف تعلّم الألمانية: {bdi('der')} أزرق،{' '}
+    {bdi('die')} أحمر، {bdi('das')} أخضر. والجمع في الألمانية يأخذ دائمًا{' '}
+    {bdi('die')}.
+  </>,
+  <>
+    «الجمع: …» يعرض صيغة الجمع الألمانية كما تُكتب؛ وما لا يتغير مفرده وجمعه
+    لا يُذكر له جمع، مثل {bdi('der Adler')} و{bdi('das Kaninchen')}. والمجموعة
+    هي التصنيف الحيواني، والنوع طبيعة الحيوان: ثديي أليف، طائر جارح، زاحف
+    سام، حشرة اجتماعية.
+  </>,
+  <>
+    لبعض الحيوانات اسم خاص للمذكر والمؤنث: {bdi('der Hund')} /{' '}
+    {bdi('die Hündin')}، و{bdi('der Kater')} / {bdi('die Katze')}، و{bdi('der Hahn')}{' '}
+    / {bdi('die Henne')}. تجدها في الملاحظة تحت الاسم، وتجد جمع كل حيوان في
+    سطر المجموعة.
+  </>,
+  <>
+    الحركات القصيرة تُقرأ كما هي، وحروف المد (ا، و، ي) تطيل الحركة قبلها،
+    والهمزة في وسط الاسم تبدأ مقطعًا جديدًا بعد مدّ. النطق تقريبي؛ واضغط زر
+    السماعة لسماع الاسم بالألمانية إن توفر صوت ألماني في جهازك.
   </>,
 ]
 
@@ -279,6 +339,45 @@ function SprigGlyph() {
   )
 }
 
+/** An engraved stag head behind the bestiary cover. */
+function StagGlyph() {
+  return (
+    <svg
+      className="fauna-stag"
+      viewBox="0 0 140 150"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="70" cy="78" r="56" />
+        <circle cx="70" cy="78" r="49" strokeDasharray="2 6" />
+        <path d="M70 126V96" />
+        <path d="M64 70C56 58 48 48 36 40" />
+        <path d="M56 60c-8-4-16-6-25-5" />
+        <path d="M48 51c-2-9-2-17 1-26" />
+        <path d="M42 44c-8-2-14-7-18-14" />
+        <path d="M76 70c8-12 16-22 28-30" />
+        <path d="M84 60c8-4 16-6 25-5" />
+        <path d="M92 51c2-9 2-17-1-26" />
+        <path d="M98 44c8-2 14-7 18-14" />
+        <path d="M60 77c-9-5-16-4-22 2 6 5 14 5 22 1" />
+        <path d="M80 77c9-5 16-4 22 2-6 5-14 5-22 1" />
+        <path d="M70 66c9 0 14 8 13 18-1 9-5 18-13 25-8-7-12-16-13-25-1-10 4-18 13-18Z" />
+        <path d="M63 91c2 2 4 3 7 3s5-1 7-3" />
+        <circle cx="64" cy="84" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="76" cy="84" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="70" cy="90.5" r="1.8" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  )
+}
+
 export function World() {
   const [chapter, setChapter] = useState<OpenChapter>(worldCache.chapter)
   const [query, setQuery] = useState(worldCache.chapters[chapter].query)
@@ -320,7 +419,9 @@ export function World() {
       isSearching
         ? chapter === 'countries'
           ? COUNTRY_SEARCH.search(trimmedQuery)
-          : PLANT_SEARCH.search(trimmedQuery)
+          : chapter === 'plants'
+            ? PLANT_SEARCH.search(trimmedQuery)
+            : ANIMAL_SEARCH.search(trimmedQuery)
         : [],
     [chapter, isSearching, trimmedQuery],
   )
@@ -339,23 +440,26 @@ export function World() {
   const activePlantGroup =
     activePlantIndex >= 0 ? WORLD_PLANT_GROUPS[activePlantIndex] : null
 
+  const activeAnimalIndex =
+    chapter === 'animals' && filter !== 'all'
+      ? WORLD_ANIMAL_GROUP_ORDER.indexOf(filter as AnimalGroupId)
+      : -1
+  const activeAnimalGroup =
+    activeAnimalIndex >= 0 ? WORLD_ANIMAL_GROUPS[activeAnimalIndex] : null
+
   const heading = isSearching
     ? {
-        eyebrow: chapter === 'plants' ? 'بحث في النباتات' : 'بحث في البلدان',
+        eyebrow:
+          chapter === 'countries'
+            ? 'بحث في البلدان'
+            : chapter === 'plants'
+              ? 'بحث في النباتات'
+              : 'بحث في الحيوانات',
         title: 'نتائج البحث',
         sub: resultSummary(results.length, trimmedQuery, chapter),
       }
-    : chapter === 'plants'
+    : chapter === 'countries'
       ? {
-          eyebrow: activePlantGroup
-            ? `ورقة ${arabicTwoDigit(activePlantIndex + 1)}`
-            : '',
-          title: activePlantGroup?.label ?? '',
-          sub: activePlantGroup
-            ? `${plantCount(activePlantGroup.plants.length)} · أسماؤها الألمانية وفصائلها`
-            : '',
-        }
-      : {
           eyebrow: activeCountryGroup
             ? `لوحة ${arabicTwoDigit(activeCountryIndex + 1)}`
             : '',
@@ -364,6 +468,25 @@ export function World() {
             ? `${countryCount(activeCountryGroup.countries.length)} · أسماؤها الألمانية ونطقها`
             : '',
         }
+      : chapter === 'plants'
+        ? {
+            eyebrow: activePlantGroup
+              ? `ورقة ${arabicTwoDigit(activePlantIndex + 1)}`
+              : '',
+            title: activePlantGroup?.label ?? '',
+            sub: activePlantGroup
+              ? `${plantCount(activePlantGroup.plants.length)} · أسماؤها الألمانية وفصائلها`
+              : '',
+          }
+        : {
+            eyebrow: activeAnimalGroup
+              ? `لوحة ${arabicTwoDigit(activeAnimalIndex + 1)}`
+              : '',
+            title: activeAnimalGroup?.label ?? '',
+            sub: activeAnimalGroup
+              ? `${animalCount(activeAnimalGroup.animals.length)} · أسماؤها الألمانية ومجموعاتها`
+              : '',
+          }
 
   function revealResults() {
     const element = scrollRef.current
@@ -420,6 +543,12 @@ export function World() {
     speak(spokenPlantName(plant))
   }
 
+  function handleSpeakAnimal(animal: WorldAnimal) {
+    haptic(6)
+    setSpeakingKey(`animal:${animal.de}`)
+    speak(spokenAnimalName(animal))
+  }
+
   function countryRow(country: WorldCountry) {
     return (
       <CountryRow
@@ -444,7 +573,24 @@ export function World() {
     )
   }
 
-  const filters = chapter === 'plants' ? PLANT_FILTERS : COUNTRY_FILTERS
+  function animalRow(animal: WorldAnimal) {
+    return (
+      <AnimalRow
+        key={animal.de}
+        animal={animal}
+        speaking={speaking && speakingKey === `animal:${animal.de}`}
+        canSpeak={supported}
+        onSpeak={handleSpeakAnimal}
+      />
+    )
+  }
+
+  const filters =
+    chapter === 'countries'
+      ? COUNTRY_FILTERS
+      : chapter === 'plants'
+        ? PLANT_FILTERS
+        : ANIMAL_FILTERS
 
   return (
     <main className="screen screen--world">
@@ -488,11 +634,19 @@ export function World() {
               value={query}
               onChange={(event) => changeQuery(event.target.value)}
               placeholder={
-                chapter === 'plants'
-                  ? 'ابحث عن نبتة بالعربية أو بالألمانية…'
-                  : 'ابحث عن دولة بالعربية أو بالألمانية…'
+                chapter === 'countries'
+                  ? 'ابحث عن دولة بالعربية أو بالألمانية…'
+                  : chapter === 'plants'
+                    ? 'ابحث عن نبتة بالعربية أو بالألمانية…'
+                    : 'ابحث عن حيوان بالعربية أو بالألمانية…'
               }
-              aria-label={chapter === 'plants' ? 'ابحث عن نبتة' : 'ابحث عن دولة'}
+              aria-label={
+                chapter === 'countries'
+                  ? 'ابحث عن دولة'
+                  : chapter === 'plants'
+                    ? 'ابحث عن نبتة'
+                    : 'ابحث عن حيوان'
+              }
               enterKeyHint="search"
               inputMode="search"
               autoCapitalize="none"
@@ -516,9 +670,11 @@ export function World() {
             className="chips world-chips"
             role="group"
             aria-label={
-              chapter === 'plants'
-                ? 'تصفية النباتات حسب الفئة'
-                : 'تصفية البلدان حسب القارة'
+              chapter === 'countries'
+                ? 'تصفية البلدان حسب القارة'
+                : chapter === 'plants'
+                  ? 'تصفية النباتات حسب الفئة'
+                  : 'تصفية الحيوانات حسب الفئة'
             }
           >
             {filters.map((item) => (
@@ -559,7 +715,7 @@ export function World() {
                         ? `${num(WORLD_COUNTRIES.length)} دولة · ${num(WORLD_CONTINENT_ORDER.length)} قارات`
                         : section.id === 'plants'
                           ? `${num(WORLD_PLANTS.length)} نبتة · ${num(WORLD_PLANT_GROUP_ORDER.length)} فئات`
-                          : section.preview
+                          : `${num(WORLD_ANIMALS.length)} حيوانًا · ${num(WORLD_ANIMAL_GROUP_ORDER.length)} فئات`
                     const inner = (
                       <>
                         <span className="world-chapter-top">
@@ -673,7 +829,7 @@ export function World() {
                     بالألمانية إن توفر صوت ألماني في جهازك.
                   </p>
                 </>
-              ) : (
+              ) : chapter === 'plants' ? (
                 <>
                   <section className="herb-cover" aria-labelledby="herb-title">
                     <SprigGlyph />
@@ -749,6 +905,82 @@ export function World() {
                     بالألمانية إن توفر صوت ألماني في جهازك.
                   </p>
                 </>
+              ) : (
+                <>
+                  <section className="fauna-cover" aria-labelledby="fauna-title">
+                    <StagGlyph />
+                    <span className="fauna-eyebrow">
+                      القسم الثالث · كتاب الحيوان
+                    </span>
+                    <h2 id="fauna-title" className="section-title fauna-title">
+                      كتاب الحيوان
+                    </h2>
+                    <p className="fauna-lede">
+                      أسماء الحيوانات والطيور والزواحف والأسماك والحشرات
+                      بالألمانية، مع أداة التعريف والجمع والمجموعة، ونطقها مكتوبًا
+                      بالحروف العربية.
+                    </p>
+                    <ul className="fauna-facts">
+                      <li>
+                        <b>{num(WORLD_ANIMALS.length)}</b>
+                        <span>حيوانًا</span>
+                      </li>
+                      <li>
+                        <b>{num(WORLD_ANIMAL_GROUP_ORDER.length)}</b>
+                        <span>فئات</span>
+                      </li>
+                      <li>
+                        <b>{num(ANIMAL_GROUP_COUNT)}</b>
+                        <span>مجموعة</span>
+                      </li>
+                    </ul>
+                  </section>
+
+                  <PronunciationKey
+                    open={keyOpen}
+                    onToggle={toggleKey}
+                    notes={ANIMAL_KEY_NOTES}
+                  />
+
+                  <div className="fauna-groups">
+                    {WORLD_ANIMAL_GROUPS.map((group, index) => (
+                      <section
+                        className="fauna-group"
+                        key={group.group}
+                        aria-labelledby={`fauna-${group.group}`}
+                      >
+                        <header className="fauna-group-head">
+                          <div className="fauna-group-top">
+                            <span className="fauna-group-plate">
+                              لوحة {arabicTwoDigit(index + 1)}
+                            </span>
+                            <span className="fauna-group-count">
+                              {animalCount(group.animals.length)}
+                            </span>
+                          </div>
+                          <h3 id={`fauna-${group.group}`}>
+                            {group.label}
+                            <span className="fauna-group-de" lang="de" dir="ltr">
+                              {group.german}
+                            </span>
+                          </h3>
+                        </header>
+                        <ol className="animal-list">
+                          {group.animals.map((animal) => animalRow(animal))}
+                        </ol>
+                      </section>
+                    ))}
+                  </div>
+
+                  <p className="atlas-colophon">
+                    {num(WORLD_ANIMALS.length)} حيوانًا من البيوت والمزارع
+                    والغابات والبحار والسماء، مرتّبة هجائيًا بالألمانية داخل
+                    كل فئة.
+                    <br />
+                    النطق تقريبي ومكتوب بالحروف العربية؛ وزر السماعة ينطق الاسم
+                    بالألمانية إن توفر صوت ألماني في جهازك.
+                  </p>
+                </>
               )}
             </>
           ) : (
@@ -769,9 +1001,15 @@ export function World() {
                         countryRow(country),
                       )}
                     </ol>
-                  ) : (
+                  ) : chapter === 'plants' ? (
                     <ol className="plant-list">
                       {(results as WorldPlant[]).map((plant) => plantRow(plant))}
+                    </ol>
+                  ) : (
+                    <ol className="animal-list">
+                      {(results as WorldAnimal[]).map((animal) =>
+                        animalRow(animal),
+                      )}
                     </ol>
                   )
                 ) : (
@@ -780,19 +1018,25 @@ export function World() {
                       ؟
                     </span>
                     <h2>
-                      {chapter === 'plants'
-                        ? 'لا نبتة بهذا الاسم'
-                        : 'لا دولة بهذا الاسم'}
+                      {chapter === 'countries'
+                        ? 'لا دولة بهذا الاسم'
+                        : chapter === 'plants'
+                          ? 'لا نبتة بهذا الاسم'
+                          : 'لا حيوان بهذا الاسم'}
                     </h2>
                     <p>
-                      {chapter === 'plants'
-                        ? 'جرّب البحث بالعربية أو بالألمانية، أو باسم الفئة مثل «الأشجار».'
-                        : 'جرّب البحث بالعربية أو بالألمانية، أو باسم القارة مثل «أوروبا».'}
+                      {chapter === 'countries'
+                        ? 'جرّب البحث بالعربية أو بالألمانية، أو باسم القارة مثل «أوروبا».'
+                        : chapter === 'plants'
+                          ? 'جرّب البحث بالعربية أو بالألمانية، أو باسم الفئة مثل «الأشجار».'
+                          : 'جرّب البحث بالعربية أو بالألمانية، أو باسم الفئة مثل «الطيور».'}
                     </p>
                     <div className="suggestions">
-                      {(chapter === 'plants'
-                        ? ['Rose', 'Tulpe', 'بابونج', 'Eiche']
-                        : ['Deutschland', 'Schweiz', 'مصر', 'Türkei']
+                      {(chapter === 'countries'
+                        ? ['Deutschland', 'Schweiz', 'مصر', 'Türkei']
+                        : chapter === 'plants'
+                          ? ['Rose', 'Tulpe', 'بابونج', 'Eiche']
+                          : ['Hund', 'Katze', 'أسد', 'Eule']
                       ).map((suggestion) => (
                         <button
                           key={suggestion}
@@ -820,7 +1064,7 @@ export function World() {
                     </p>
                   </>
                 )
-              ) : (
+              ) : chapter === 'plants' ? (
                 activePlantGroup && (
                   <>
                     <ol className="plant-list">
@@ -829,6 +1073,21 @@ export function World() {
                     <p className="atlas-colophon">
                       {plantCount(activePlantGroup.plants.length)} في{' '}
                       {activePlantGroup.label}. النطق تقريبي بالحروف العربية،
+                      وزر السماعة ينطق الاسم بالألمانية.
+                    </p>
+                  </>
+                )
+              ) : (
+                activeAnimalGroup && (
+                  <>
+                    <ol className="animal-list">
+                      {activeAnimalGroup.animals.map((animal) =>
+                        animalRow(animal),
+                      )}
+                    </ol>
+                    <p className="atlas-colophon">
+                      {animalCount(activeAnimalGroup.animals.length)} في{' '}
+                      {activeAnimalGroup.label}. النطق تقريبي بالحروف العربية،
                       وزر السماعة ينطق الاسم بالألمانية.
                     </p>
                   </>

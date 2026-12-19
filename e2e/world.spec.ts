@@ -13,7 +13,7 @@ async function open(page: Page): Promise<void> {
   await expect(page.locator('.world-chapters')).toBeVisible()
 }
 
-test('the world tab opens on the atlas with three chapters and 196 countries', async ({
+test('the world tab opens on the atlas with three open chapters and 196 countries', async ({
   page,
 }) => {
   await open(page)
@@ -27,8 +27,8 @@ test('the world tab opens on the atlas with three chapters and 196 countries', a
   ).toHaveText('البلدان')
   await expect(
     page.locator('.world-chapter.is-open .world-chapter-name'),
-  ).toHaveText('النباتات')
-  await expect(page.locator('.world-chapter.is-upcoming')).toHaveCount(1)
+  ).toHaveText(['النباتات', 'الحيوانات'])
+  await expect(page.locator('.world-chapter.is-upcoming')).toHaveCount(0)
   await expect(page.locator('.atlas-title')).toHaveText('أطلس البلدان')
   await expect(page.locator('.atlas-group')).toHaveCount(6)
   await expect(page.locator('.country-row')).toHaveCount(196)
@@ -206,4 +206,104 @@ test('the shared pronunciation key lists the plant marks in the herbarium', asyn
     'aria-expanded',
     'false',
   )
+})
+
+test('the chapter rack switches to the bestiary and back', async ({ page }) => {
+  await open(page)
+  await page.locator('.world-chapter--animals').click()
+  await expect(
+    page.locator('.world-chapter.is-current .world-chapter-name'),
+  ).toHaveText('الحيوانات')
+  await expect(page.locator('.fauna-title')).toHaveText('كتاب الحيوان')
+  await expect(page.locator('.fauna-group')).toHaveCount(6)
+  await expect(page.locator('.animal-row')).toHaveCount(120)
+  await expect(page.locator('.animal-de').first()).toContainText('Esel')
+  await expect(page.locator('.animal-art').first()).toHaveText('der')
+  await expect(page.locator('.animal-family').first()).toContainText(
+    'المجموعة الخيلية',
+  )
+  await expect(page.locator('.fauna-group-plate').first()).toHaveText('لوحة ٠١')
+  await expect(page.locator('input[type="search"]').first()).toHaveAttribute(
+    'placeholder',
+    /حيوان/,
+  )
+
+  await page.locator('.world-chapter--countries').click()
+  await expect(page.locator('.atlas-title')).toHaveText('أطلس البلدان')
+  await page.locator('.world-chapter--animals').click()
+  await expect(page.locator('.fauna-title')).toHaveText('كتاب الحيوان')
+  await expect(page.locator('.animal-row')).toHaveCount(120)
+})
+
+test('animal search reaches an animal by Arabic, German or respelled pronunciation', async ({
+  page,
+}) => {
+  await open(page)
+  await page.locator('.world-chapter--animals').click()
+  const input = page.locator('input[type="search"]').first()
+
+  await input.fill('أسد')
+  await expect(page.locator('.animal-row').first().locator('.animal-de')).toContainText(
+    'Löwe',
+  )
+  await expect(page.locator('.animal-say').first()).toHaveText('لُوفِه')
+
+  await input.fill('هوند')
+  await expect(page.locator('.animal-row').first().locator('.animal-de')).toContainText(
+    'Hund',
+  )
+
+  await input.fill('schmetterling')
+  await expect(page.locator('.animal-row').first().locator('.animal-de')).toContainText(
+    'Schmetterling',
+  )
+
+  await input.fill('zzzzzz')
+  await expect(page.locator('.empty h2')).toHaveText('لا حيوان بهذا الاسم')
+
+  await page
+    .locator('.suggestions button')
+    .filter({ hasText: 'Hund' })
+    .click()
+  await expect(page.locator('.animal-row').first().locator('.animal-de')).toContainText(
+    'Hund',
+  )
+})
+
+test('an animal plate chip narrows the bestiary and the shared key shows animal examples', async ({
+  page,
+}) => {
+  await open(page)
+  await page.locator('.world-chapter--animals').click()
+
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'الطيور' })
+    .click()
+  await expect(page.locator('.world-chips button.is-active')).toHaveText('الطيور')
+  await expect(page.locator('.world-chapters')).toHaveCount(0)
+  await expect(page.locator('.section-title')).toHaveText('الطيور')
+  await expect(page.locator('.eyebrow')).toHaveText('لوحة ٠٣')
+  await expect(page.locator('.animal-row')).toHaveCount(24)
+  await expect(page.locator('.animal-de').first()).toContainText('Adler')
+
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'الحشرات واللافقاريات' })
+    .click()
+  await expect(page.locator('.animal-row')).toHaveCount(22)
+  await expect(page.locator('.animal-de').first()).toContainText('Ameise')
+
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'الكل' })
+    .click()
+  await expect(page.locator('.fauna-title')).toHaveText('كتاب الحيوان')
+
+  const toggle = page.locator('.world-key-toggle')
+  await toggle.click()
+  await expect(page.locator('.world-key-item')).toHaveCount(16)
+  await expect(page.locator('.world-key-grid')).toContainText('بْفِيرْد')
+  await expect(page.locator('.world-key-grid')).toContainText('شْتُورْش')
+  await expect(page.locator('.world-key-notes')).toContainText('Hündin')
 })

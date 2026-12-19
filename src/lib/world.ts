@@ -1,18 +1,21 @@
 import { WORLD_COUNTRIES } from '../data/worldCountries'
 import { WORLD_PLANTS } from '../data/worldPlants'
+import { WORLD_ANIMALS } from '../data/worldAnimals'
 import { createSearchIndex, type SearchIndex } from './search'
 import type {
+  AnimalGroupId,
   PlantGroupId,
   WorldContinentId,
   WorldCountry,
   WorldPlant,
+  WorldAnimal,
   WorldSection,
 } from './worldTypes'
 
 /**
- * The World tab is a shelf of chapters with their own character: the atlas
- * of countries, the herbarium of plants, and the fauna bestiary still to
- * come. Countries and plants are open today.
+ * The World tab is a shelf of three open chapters, each with its own
+ * character: the atlas of countries, the herbarium of plants, and the
+ * bestiary of animals.
  */
 export const WORLD_SECTIONS: WorldSection[] = [
   {
@@ -30,32 +33,32 @@ export const WORLD_SECTIONS: WorldSection[] = [
   {
     id: 'animals',
     name: 'الحيوانات',
-    preview: 'حيوانات وطيور وفصائل',
-    status: 'upcoming',
+    preview: 'ثدييات وطيور وأسماك وحشرات',
+    status: 'open',
   },
 ]
 
 /**
- * The pronunciation key shared by every chapter. Each symbol the Arabic
- * respelling borrows from German is named here with a real entry from the
- * atlas or the herbarium as its example.
+ * The pronunciation key shared by the three chapters. Each symbol the
+ * Arabic respelling borrows from German is named here with a real entry
+ * from the atlas, the herbarium or the bestiary as its example.
  */
 export const PRONUNCIATION_KEY_ITEMS: { mark: string; rule: string; ex: string }[] = [
-  { mark: 'ش', rule: 'ch الخفيفة كما في ich، و sch', ex: 'أَيْشِه · شِينَا' },
+  { mark: 'ش', rule: 'ch الخفيفة كما في ich، و sch', ex: 'أَيْشِه · شَاف' },
   { mark: 'خ', rule: 'ch الغليظة كما في Buch', ex: 'بُوخِه · فَاخُولْدَر' },
   { mark: 'تْش', rule: 'tsch', ex: 'تْشِيلِه · دُويْتْشْلَانْد' },
   { mark: 'ج', rule: 'dsch الألمانية', ex: 'جِيبُوتِي' },
-  { mark: 'تْس', rule: 'z و tz', ex: 'تْسُوبِرْن' },
-  { mark: 'ف', rule: 'w و v', ex: 'شْفِيدِن · فِينِتْسُوِيلَا' },
-  { mark: 'ب', rule: 'b أو p', ex: 'بُولِن · نِيبَال' },
-  { mark: 'بْف', rule: 'pf', ex: 'بْفِينْغِسْتْرُوزِه · أَبْفِلْبَاوْم' },
-  { mark: 'غ', rule: 'g الصلبة', ex: 'غْرِيشِنْلَانْد' },
+  { mark: 'تْس', rule: 'z و tz', ex: 'تْسُوبِرْن · تْسِيبْرَا' },
+  { mark: 'ف', rule: 'w و v', ex: 'شْفِيدِن · فُوغِل · فُولْف' },
+  { mark: 'ب', rule: 'b أو p', ex: 'بُولِن · بِير' },
+  { mark: 'بْف', rule: 'pf', ex: 'بْفِينْغِسْتْرُوزِه · بْفِيرْد' },
+  { mark: 'غ', rule: 'g الصلبة', ex: 'غْرِيشِنْلَانْد · غَانْس' },
   { mark: 'ي', rule: 'j', ex: 'يَابَان' },
-  { mark: 'شْت', rule: 'st في أول الاسم', ex: 'شْتِيفْمُوتَرْشِين · شْتِشْبَالْمِه' },
-  { mark: 'ـَايْ', rule: 'ei و ai', ex: 'فْرَنْكْرَايْش' },
-  { mark: 'ـُويْ', rule: 'eu و äu', ex: 'نُويْزِيلَانْد' },
-  { mark: 'ـَاوْ', rule: 'au', ex: 'بْلَاوْرِيغِن · هَايْدِكْرَاوْت' },
-  { mark: 'ـُو', rule: 'u أو ü أو ö', ex: 'تُورْكَاي · أُوسْتِرَايْش' },
+  { mark: 'شْت', rule: 'st في أول الاسم', ex: 'شْتِيفْمُوتَرْشِين · شْتُورْش' },
+  { mark: 'ـَايْ', rule: 'ei و ai', ex: 'فْرَنْكْرَايْش · شْفَايْن' },
+  { mark: 'ـُويْ', rule: 'eu و äu', ex: 'نُويْزِيلَانْد · أُويْلِه' },
+  { mark: 'ـَاوْ', rule: 'au', ex: 'بْلَاوْرِيغِن · مَاوْس' },
+  { mark: 'ـُو', rule: 'u أو ü أو ö', ex: 'تُورْكَاي · هُونْد' },
   { mark: 'ـَه', rule: 'آخر الاسم: e خفيفة كما في Ende', ex: 'مَالْتَه · دَالِيَه' },
 ]
 
@@ -235,6 +238,99 @@ export function createPlantSearchIndex(
         plant.kind,
         plant.plural ?? '',
         WORLD_PLANT_GROUP_LABELS[plant.group],
+      ],
+    })),
+  )
+}
+
+// ── Bestiary of animals ─────────────────────────────────────────────────────
+
+/** Bestiary plate order: from the farm and home to the garden and forest. */
+export const WORLD_ANIMAL_GROUP_ORDER: AnimalGroupId[] = [
+  'petsFarm',
+  'wildMammals',
+  'birds',
+  'reptilesAmphibians',
+  'fishWater',
+  'insects',
+]
+
+export const WORLD_ANIMAL_GROUP_LABELS: Record<AnimalGroupId, string> = {
+  petsFarm: 'حيوانات البيت والمزرعة',
+  wildMammals: 'الثدييات البرية',
+  birds: 'الطيور',
+  reptilesAmphibians: 'الزواحف والبرمائيات',
+  fishWater: 'الأسماك والكائنات المائية',
+  insects: 'الحشرات واللافقاريات',
+}
+
+/** The German name of each plate, shown beside its Arabic title. */
+export const WORLD_ANIMAL_GROUP_GERMAN: Record<AnimalGroupId, string> = {
+  petsFarm: 'Haustiere & Hoftiere',
+  wildMammals: 'Wilde Säugetiere',
+  birds: 'Vögel',
+  reptilesAmphibians: 'Reptilien & Amphibien',
+  fishWater: 'Fische & Wassertiere',
+  insects: 'Insekten & Wirbellose',
+}
+
+/** How many animals each plate carries; the validator enforces it. */
+export const WORLD_ANIMAL_GROUP_TARGETS: Record<AnimalGroupId, number> = {
+  petsFarm: 22,
+  wildMammals: 24,
+  birds: 24,
+  reptilesAmphibians: 14,
+  fishWater: 14,
+  insects: 22,
+}
+
+export const WORLD_ANIMAL_GROUPS = WORLD_ANIMAL_GROUP_ORDER.map((group) => ({
+  group,
+  label: WORLD_ANIMAL_GROUP_LABELS[group],
+  german: WORLD_ANIMAL_GROUP_GERMAN[group],
+  animals: WORLD_ANIMALS.filter((animal) => animal.group === group),
+}))
+
+/** Distinct animal groups (families, orders and broader groups) across the bestiary. */
+export const ANIMAL_GROUP_COUNT = new Set(
+  WORLD_ANIMALS.map((animal) => animal.family),
+).size
+
+/** The form written with its article, e.g. der Hund. */
+export function animalWithArticle(animal: WorldAnimal): string {
+  return `${animal.article} ${animal.de}`
+}
+
+/** The text sent to the German voice, e.g. der Hund. */
+export function spokenAnimalName(animal: WorldAnimal): string {
+  return animalWithArticle(animal)
+}
+
+/**
+ * One index per screen load: German and Arabic names, article forms, plurals
+ * and the respelling outrank notes, group and kind, and a plain Arabic query
+ * without diacritics reaches the vocalised pronunciation (هوند → هُونْد).
+ */
+export function createAnimalSearchIndex(
+  animals: WorldAnimal[] = WORLD_ANIMALS,
+): SearchIndex<WorldAnimal> {
+  return createSearchIndex(
+    animals.map((animal) => ({
+      value: animal,
+      head: [
+        animal.de,
+        animalWithArticle(animal),
+        animal.ar,
+        animal.say,
+        ...(animal.plural ? [animal.plural] : []),
+      ],
+      body: [
+        animal.note ?? '',
+        animal.family,
+        animal.familyDe,
+        animal.kind,
+        WORLD_ANIMAL_GROUP_LABELS[animal.group],
+        WORLD_ANIMAL_GROUP_GERMAN[animal.group],
       ],
     })),
   )
