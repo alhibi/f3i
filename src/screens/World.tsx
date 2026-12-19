@@ -7,37 +7,45 @@ import {
   type ReactNode,
 } from 'react'
 import { WORLD_COUNTRIES } from '../data/worldCountries'
+import { WORLD_PLANTS } from '../data/worldPlants'
 import {
   COUNTRIES_WITH_ARTICLE,
+  PLANT_FAMILY_COUNT,
   WORLD_CONTINENT_LABELS,
   WORLD_CONTINENT_ORDER,
   WORLD_GROUPS,
+  WORLD_PLANT_GROUP_LABELS,
+  WORLD_PLANT_GROUP_ORDER,
+  WORLD_PLANT_GROUPS,
   WORLD_SECTIONS,
   createCountrySearchIndex,
+  createPlantSearchIndex,
   spokenCountryName,
+  spokenPlantName,
 } from '../lib/world'
 import type {
+  PlantGroupId,
   WorldContinentId,
   WorldCountry,
+  WorldPlant,
   WorldSectionId,
 } from '../lib/worldTypes'
 import { useInstall } from '../lib/install'
 import { haptic, useSpeaker } from '../lib/speech'
 import { normalize, num } from '../lib/text'
 import { CountryRow } from '../components/CountryRow'
+import { PlantRow } from '../components/PlantRow'
 import { InstallHelp } from '../components/InstallHelp'
-import {
-  ChevronDownIcon,
-  CloseIcon,
-  InstallIcon,
-  SearchIcon,
-} from '../components/Icons'
+import { PronunciationKey } from '../components/PronunciationKey'
+import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
-type Filter = 'all' | WorldContinentId
+type OpenChapter = 'countries' | 'plants'
+type Filter = 'all' | WorldContinentId | PlantGroupId
 
 const COUNTRY_SEARCH = createCountrySearchIndex()
+const PLANT_SEARCH = createPlantSearchIndex()
 
-const FILTERS: { id: Filter; label: string }[] = [
+const COUNTRY_FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
   ...WORLD_CONTINENT_ORDER.map((continent) => ({
     id: continent,
@@ -45,37 +53,31 @@ const FILTERS: { id: Filter; label: string }[] = [
   })),
 ]
 
-/**
- * The atlas pronunciation key. Every symbol the Arabic respelling borrows
- * from German is named here with a real country as its example.
- */
-const KEY_ITEMS: { mark: string; rule: string; ex: string }[] = [
-  { mark: 'ش', rule: 'ch الخفيفة كما في ich، و sch', ex: 'إِش · شِينَا' },
-  { mark: 'خ', rule: 'ch الغليظة كما في Buch', ex: 'بُوخ' },
-  { mark: 'تْش', rule: 'tsch', ex: 'تْشِيلِه · دُويْتْشْلَانْد' },
-  { mark: 'ج', rule: 'dsch الألمانية', ex: 'جِيبُوتِي' },
-  { mark: 'تْس', rule: 'z و tz', ex: 'تْسُوبِرْن' },
-  { mark: 'ف', rule: 'w و v', ex: 'شْفِيدِن · فِينِتْسُوِيلَا' },
-  { mark: 'ب', rule: 'b أو p', ex: 'بُولِن · نِيبَال' },
-  { mark: 'غ', rule: 'g الصلبة', ex: 'غْرِيشِنْلَانْد' },
-  { mark: 'ي', rule: 'j', ex: 'يَابَان' },
-  { mark: 'ـَايْ', rule: 'ei و ai', ex: 'فْرَنْكْرَايْش' },
-  { mark: 'ـُويْ', rule: 'eu و äu', ex: 'نُويْزِيلَانْد' },
-  { mark: 'ـَاوْ', rule: 'au', ex: 'أَوْسْتْرَالِيَن' },
-  { mark: 'ـُو', rule: 'u أو ü أو ö', ex: 'تُورْكَاي · أُوسْتِرَايْش' },
-  { mark: 'ـَه', rule: 'آخر الاسم: e خفيفة كما في Ende', ex: 'مَالْتَه · تْشِيلِه' },
+const PLANT_FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'الكل' },
+  ...WORLD_PLANT_GROUP_ORDER.map((group) => ({
+    id: group,
+    label: WORLD_PLANT_GROUP_LABELS[group],
+  })),
 ]
 
-const worldCache: {
+type ChapterState = {
   query: string
   filter: Filter
   scroll: number
   keyOpen: boolean
+}
+
+/** Each open chapter keeps its own search, filter, scroll and key state. */
+const worldCache: {
+  chapter: OpenChapter
+  chapters: Record<OpenChapter, ChapterState>
 } = {
-  query: '',
-  filter: 'all',
-  scroll: 0,
-  keyOpen: false,
+  chapter: 'countries',
+  chapters: {
+    countries: { query: '', filter: 'all', scroll: 0, keyOpen: false },
+    plants: { query: '', filter: 'all', scroll: 0, keyOpen: false },
+  },
 }
 
 function arabicTwoDigit(value: number): string {
@@ -91,7 +93,21 @@ function countryCount(count: number): string {
   return `${num(count)} دولة`
 }
 
-function resultSummary(count: number, query: string): string {
+function plantCount(count: number): string {
+  if (count === 1) return 'نبتة واحدة'
+  if (count === 2) return 'نبتتان'
+  if (count <= 10) return `${num(count)} نباتات`
+  return `${num(count)} نبتة`
+}
+
+function resultSummary(count: number, query: string, chapter: OpenChapter): string {
+  if (chapter === 'plants') {
+    if (count === 0) return `لا نتائج لـ«${query}»`
+    if (count === 1) return `نبتة واحدة تطابق «${query}»`
+    if (count === 2) return `نبتتان تطابقان «${query}»`
+    if (count <= 10) return `${num(count)} نباتات تطابق «${query}»`
+    return `${num(count)} نبتة تطابق «${query}»`
+  }
   if (count === 0) return `لا نتائج لـ«${query}»`
   if (count === 1) return `دولة واحدة تطابق «${query}»`
   if (count === 2) return `دولتان تطابقان «${query}»`
@@ -106,6 +122,45 @@ function bdi(text: string): ReactNode {
     </bdi>
   )
 }
+
+const COUNTRY_KEY_NOTES: ReactNode[] = [
+  <>
+    معظم أسماء الدول محايدة وتأتي بلا أداة: {bdi('Deutschland')}. الأداة
+    الظاهرة ({bdi('der')} / {bdi('die')} / {bdi('das')}) جزء من الاسم، ولونها
+    يتبع عرف تعلّم الألمانية: {bdi('der')} أزرق، {bdi('die')} أحمر،{' '}
+    {bdi('das')} أخضر.
+  </>,
+  <>
+    «جمع» تعني اسمًا لا مفرد له، مثل {bdi('die Niederlande')} و{bdi('die USA')}؛
+    ومع الأداة يتغيّر آخر الاسم أحيانًا: {bdi('die Vereinigten Staaten')}.
+  </>,
+  <>
+    الحركات القصيرة تُقرأ كما هي، وحروف المد (ا، و، ي) تطيل الحركة قبلها،
+    والهمزة في وسط الاسم تبدأ مقطعًا جديدًا بعد مدّ: {bdi('Südafrika')}. النطق
+    تقريبي؛ واضغط زر السماعة لسماع الاسم بالألمانية إن توفر صوت ألماني في
+    جهازك.
+  </>,
+]
+
+const PLANT_KEY_NOTES: ReactNode[] = [
+  <>
+    كل أسماء النباتات تحمل أداة تعريف ({bdi('der')} / {bdi('die')} /{' '}
+    {bdi('das')})، ولونها يتبع عرف تعلّم الألمانية: {bdi('der')} أزرق،{' '}
+    {bdi('die')} أحمر، {bdi('das')} أخضر. والجمع في الألمانية يأخذ دائمًا{' '}
+    {bdi('die')}.
+  </>,
+  <>
+    «الجمع: …» يعرض صيغة الجمع الألمانية كما تُكتب؛ وما لا جمع له في الاستعمال
+    اليومي لا يُذكر له جمع. و«الفصيلة» هي الانتماء النباتي، و«النوع» شكل النمو
+    أو الاستعمال: شجرة نفضية، عشبة عطرية، زهرة بصيلة.
+  </>,
+  <>
+    الحركات القصيرة تُقرأ كما هي، وحروف المد (ا، و، ي) تطيل الحركة قبلها،
+    والهمزة في وسط الاسم تبدأ مقطعًا جديدًا بعد مدّ: {bdi('Südafrika')}. النطق
+    تقريبي؛ واضغط زر السماعة لسماع الاسم بالألمانية إن توفر صوت ألماني في
+    جهازك.
+  </>,
+]
 
 function ChapterGlyph({ id }: { id: WorldSectionId }) {
   if (id === 'countries') {
@@ -195,30 +250,39 @@ function CompassGlyph() {
   )
 }
 
-function KeyGlyph() {
+/** A pressed sprig behind the herbarium cover. */
+function SprigGlyph() {
   return (
     <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      className="herb-sprig"
+      viewBox="0 0 120 160"
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="15.4" cy="8.6" r="4.1" />
-      <path d="m12.5 11.6-7.9 7.9v2.1h2.2v-1.5h1.6v-1.6h1.5l1.3-1.3" />
+      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+        <path d="M60 154C58 118 62 82 60 20" />
+        <path d="M60 128c-18-4-28-16-30-32 16 2 28 14 30 32Z" />
+        <path d="M60 112c18-4 28-16 30-32-16 2-28 14-30 32Z" />
+        <path d="M60 88c-16-4-25-15-27-29 14 2 25 13 27 29Z" />
+        <path d="M60 72c16-4 25-15 27-29-14 2-25 13-27 29Z" />
+        <path d="M60 50c-12-3-19-11-21-22 11 2 19 10 21 22Z" />
+        <path d="M60 38c12-3 19-11 21-22-11 2-19 10-21 22Z" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="60" cy="16" r="5" />
+        <circle cx="51" cy="22" r="4" />
+        <circle cx="69" cy="22" r="4" />
+        <circle cx="60" cy="26" r="3.4" />
+      </g>
     </svg>
   )
 }
 
 export function World() {
-  const [query, setQuery] = useState(worldCache.query)
-  const [filter, setFilter] = useState<Filter>(worldCache.filter)
-  const [keyOpen, setKeyOpen] = useState(worldCache.keyOpen)
+  const [chapter, setChapter] = useState<OpenChapter>(worldCache.chapter)
+  const [query, setQuery] = useState(worldCache.chapters[chapter].query)
+  const [filter, setFilter] = useState<Filter>(worldCache.chapters[chapter].filter)
+  const [keyOpen, setKeyOpen] = useState(worldCache.chapters[chapter].keyOpen)
   const [helpOpen, setHelpOpen] = useState(false)
   const [speakingKey, setSpeakingKey] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -227,50 +291,78 @@ export function World() {
 
   useLayoutEffect(() => {
     const element = scrollRef.current
-    if (element) element.scrollTop = worldCache.scroll
-  }, [])
+    if (element) element.scrollTop = worldCache.chapters[chapter].scroll
+  }, [chapter])
 
   useEffect(() => {
-    worldCache.query = query
-  }, [query])
+    worldCache.chapter = chapter
+  }, [chapter])
 
   useEffect(() => {
-    worldCache.filter = filter
-  }, [filter])
+    worldCache.chapters[chapter].query = query
+  }, [chapter, query])
 
   useEffect(() => {
-    worldCache.keyOpen = keyOpen
-  }, [keyOpen])
+    worldCache.chapters[chapter].filter = filter
+  }, [chapter, filter])
+
+  useEffect(() => {
+    worldCache.chapters[chapter].keyOpen = keyOpen
+  }, [chapter, keyOpen])
 
   const trimmedQuery = query.trim()
   const isSearching = normalize(trimmedQuery).length > 0
   const showOverview = !isSearching && filter === 'all'
 
   const results = useMemo(
-    () => (isSearching ? COUNTRY_SEARCH.search(trimmedQuery) : []),
-    [isSearching, trimmedQuery],
+    () =>
+      isSearching
+        ? chapter === 'countries'
+          ? COUNTRY_SEARCH.search(trimmedQuery)
+          : PLANT_SEARCH.search(trimmedQuery)
+        : [],
+    [chapter, isSearching, trimmedQuery],
   )
 
-  const activeGroupIndex =
-    filter === 'all' ? -1 : WORLD_CONTINENT_ORDER.indexOf(filter)
-  const activeGroup =
-    activeGroupIndex >= 0 ? WORLD_GROUPS[activeGroupIndex] : null
+  const activeCountryIndex =
+    chapter === 'countries' && filter !== 'all'
+      ? WORLD_CONTINENT_ORDER.indexOf(filter as WorldContinentId)
+      : -1
+  const activeCountryGroup =
+    activeCountryIndex >= 0 ? WORLD_GROUPS[activeCountryIndex] : null
+
+  const activePlantIndex =
+    chapter === 'plants' && filter !== 'all'
+      ? WORLD_PLANT_GROUP_ORDER.indexOf(filter as PlantGroupId)
+      : -1
+  const activePlantGroup =
+    activePlantIndex >= 0 ? WORLD_PLANT_GROUPS[activePlantIndex] : null
 
   const heading = isSearching
     ? {
-        eyebrow: 'بحث في البلدان',
+        eyebrow: chapter === 'plants' ? 'بحث في النباتات' : 'بحث في البلدان',
         title: 'نتائج البحث',
-        sub: resultSummary(results.length, trimmedQuery),
+        sub: resultSummary(results.length, trimmedQuery, chapter),
       }
-    : {
-        eyebrow: activeGroup
-          ? `لوحة ${arabicTwoDigit(activeGroupIndex + 1)}`
-          : '',
-        title: activeGroup?.label ?? '',
-        sub: activeGroup
-          ? `${countryCount(activeGroup.countries.length)} · أسماؤها الألمانية ونطقها`
-          : '',
-      }
+    : chapter === 'plants'
+      ? {
+          eyebrow: activePlantGroup
+            ? `ورقة ${arabicTwoDigit(activePlantIndex + 1)}`
+            : '',
+          title: activePlantGroup?.label ?? '',
+          sub: activePlantGroup
+            ? `${plantCount(activePlantGroup.plants.length)} · أسماؤها الألمانية وفصائلها`
+            : '',
+        }
+      : {
+          eyebrow: activeCountryGroup
+            ? `لوحة ${arabicTwoDigit(activeCountryIndex + 1)}`
+            : '',
+          title: activeCountryGroup?.label ?? '',
+          sub: activeCountryGroup
+            ? `${countryCount(activeCountryGroup.countries.length)} · أسماؤها الألمانية ونطقها`
+            : '',
+        }
 
   function revealResults() {
     const element = scrollRef.current
@@ -294,6 +386,16 @@ export function World() {
     requestAnimationFrame(revealResults)
   }
 
+  function switchChapter(next: OpenChapter) {
+    if (next === chapter) return
+    haptic(6)
+    const saved = worldCache.chapters[next]
+    setChapter(next)
+    setQuery(saved.query)
+    setFilter(saved.filter)
+    setKeyOpen(saved.keyOpen)
+  }
+
   function toggleKey() {
     haptic(5)
     setKeyOpen((open) => !open)
@@ -305,23 +407,43 @@ export function World() {
     if (result === 'help') setHelpOpen(true)
   }
 
-  function handleSpeak(country: WorldCountry) {
+  function handleSpeakCountry(country: WorldCountry) {
     haptic(6)
-    setSpeakingKey(country.de)
+    setSpeakingKey(`country:${country.de}`)
     speak(spokenCountryName(country))
   }
 
-  function row(country: WorldCountry) {
+  function handleSpeakPlant(plant: WorldPlant) {
+    haptic(6)
+    setSpeakingKey(`plant:${plant.de}`)
+    speak(spokenPlantName(plant))
+  }
+
+  function countryRow(country: WorldCountry) {
     return (
       <CountryRow
         key={country.de}
         country={country}
-        speaking={speaking && speakingKey === country.de}
+        speaking={speaking && speakingKey === `country:${country.de}`}
         canSpeak={supported}
-        onSpeak={handleSpeak}
+        onSpeak={handleSpeakCountry}
       />
     )
   }
+
+  function plantRow(plant: WorldPlant) {
+    return (
+      <PlantRow
+        key={plant.de}
+        plant={plant}
+        speaking={speaking && speakingKey === `plant:${plant.de}`}
+        canSpeak={supported}
+        onSpeak={handleSpeakPlant}
+      />
+    )
+  }
+
+  const filters = chapter === 'plants' ? PLANT_FILTERS : COUNTRY_FILTERS
 
   return (
     <main className="screen screen--world">
@@ -330,7 +452,7 @@ export function World() {
         className="home-scroll"
         ref={scrollRef}
         onScroll={(event) => {
-          worldCache.scroll = event.currentTarget.scrollTop
+          worldCache.chapters[chapter].scroll = event.currentTarget.scrollTop
         }}
       >
         <header className="masthead">
@@ -363,8 +485,12 @@ export function World() {
               type="search"
               value={query}
               onChange={(event) => changeQuery(event.target.value)}
-              placeholder="ابحث عن دولة بالعربية أو بالألمانية…"
-              aria-label="ابحث عن دولة"
+              placeholder={
+                chapter === 'plants'
+                  ? 'ابحث عن نبتة بالعربية أو بالألمانية…'
+                  : 'ابحث عن دولة بالعربية أو بالألمانية…'
+              }
+              aria-label={chapter === 'plants' ? 'ابحث عن نبتة' : 'ابحث عن دولة'}
               enterKeyHint="search"
               inputMode="search"
               autoCapitalize="none"
@@ -387,9 +513,13 @@ export function World() {
           <div
             className="chips world-chips"
             role="group"
-            aria-label="تصفية البلدان حسب القارة"
+            aria-label={
+              chapter === 'plants'
+                ? 'تصفية النباتات حسب الفئة'
+                : 'تصفية البلدان حسب القارة'
+            }
           >
-            {FILTERS.map((item) => (
+            {filters.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -421,12 +551,15 @@ export function World() {
                 <ol className="world-chapter-list">
                   {WORLD_SECTIONS.map((section, index) => {
                     const open = section.status === 'open'
-                    return (
-                      <li
-                        key={section.id}
-                        className={`world-chapter world-chapter--${section.id}${open ? ' is-current' : ' is-upcoming'}`}
-                        aria-current={open ? 'true' : undefined}
-                      >
+                    const current = open && section.id === chapter
+                    const meta =
+                      section.id === 'countries'
+                        ? `${num(WORLD_COUNTRIES.length)} دولة · ${num(WORLD_CONTINENT_ORDER.length)} قارات`
+                        : section.id === 'plants'
+                          ? `${num(WORLD_PLANTS.length)} نبتة · ${num(WORLD_PLANT_GROUP_ORDER.length)} فئات`
+                          : section.preview
+                    const inner = (
+                      <>
                         <span className="world-chapter-top">
                           <span className="world-chapter-icon" aria-hidden="true">
                             <ChapterGlyph id={section.id} />
@@ -440,133 +573,181 @@ export function World() {
                         <span className="world-chapter-name">
                           {section.name}
                         </span>
-                        <span className="world-chapter-meta">
-                          {open
-                            ? `${num(WORLD_COUNTRIES.length)} دولة · ${num(WORLD_CONTINENT_ORDER.length)} قارات`
-                            : section.preview}
-                        </span>
+                        <span className="world-chapter-meta">{meta}</span>
+                      </>
+                    )
+                    return (
+                      <li key={section.id}>
+                        {open ? (
+                          <button
+                            type="button"
+                            className={`world-chapter world-chapter--${section.id}${current ? ' is-current' : ' is-open'}`}
+                            aria-current={current ? 'true' : undefined}
+                            onClick={() =>
+                              switchChapter(section.id as OpenChapter)
+                            }
+                          >
+                            {inner}
+                          </button>
+                        ) : (
+                          <div
+                            className={`world-chapter world-chapter--${section.id} is-upcoming`}
+                          >
+                            {inner}
+                          </div>
+                        )}
                       </li>
                     )
                   })}
                 </ol>
               </section>
 
-              <section className="atlas-cover" aria-labelledby="atlas-title">
-                <CompassGlyph />
-                <span className="atlas-eyebrow">
-                  القسم الأول · أطلس البلدان
-                </span>
-                <h2 id="atlas-title" className="section-title atlas-title">
-                  أطلس البلدان
-                </h2>
-                <p className="atlas-lede">
-                  أسماء جميع الدول بالألمانية، مع أداة التعريف حيث تلزم، ونطقها
-                  مكتوبًا بالحروف العربية.
-                </p>
-                <ul className="atlas-facts">
-                  <li>
-                    <b>{num(WORLD_COUNTRIES.length)}</b>
-                    <span>دولة</span>
-                  </li>
-                  <li>
-                    <b>{num(WORLD_CONTINENT_ORDER.length)}</b>
-                    <span>قارات</span>
-                  </li>
-                  <li>
-                    <b>{num(COUNTRIES_WITH_ARTICLE)}</b>
-                    <span>بأداة تعريف</span>
-                  </li>
-                </ul>
-              </section>
-
-              <div className={`world-key${keyOpen ? ' is-open' : ''}`}>
-                <button
-                  type="button"
-                  className="world-key-toggle"
-                  aria-expanded={keyOpen}
-                  aria-controls="world-phonetic-key"
-                  onClick={toggleKey}
-                >
-                  <span className="world-key-mark" aria-hidden="true">
-                    <KeyGlyph />
-                  </span>
-                  <span className="world-key-copy">
-                    <b>مفتاح النطق</b>
-                    <span>كيف نقرأ الحروف العربية في هذه الصفحة؟</span>
-                  </span>
-                  <ChevronDownIcon size={16} className="world-key-chevron" />
-                </button>
-                {keyOpen && (
-                  <div className="world-key-panel" id="world-phonetic-key">
-                    <dl className="world-key-grid">
-                      {KEY_ITEMS.map((item) => (
-                        <div className="world-key-item" key={item.mark}>
-                          <dt>
-                            <span className="world-key-glyph">{item.mark}</span>
-                          </dt>
-                          <dd>
-                            <span className="world-key-rule">{item.rule}</span>
-                            <span className="world-key-ex">{item.ex}</span>
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <ul className="world-key-notes">
+              {chapter === 'countries' ? (
+                <>
+                  <section className="atlas-cover" aria-labelledby="atlas-title">
+                    <CompassGlyph />
+                    <span className="atlas-eyebrow">
+                      القسم الأول · أطلس البلدان
+                    </span>
+                    <h2 id="atlas-title" className="section-title atlas-title">
+                      أطلس البلدان
+                    </h2>
+                    <p className="atlas-lede">
+                      أسماء جميع الدول بالألمانية، مع أداة التعريف حيث تلزم،
+                      ونطقها مكتوبًا بالحروف العربية.
+                    </p>
+                    <ul className="atlas-facts">
                       <li>
-                        معظم أسماء الدول محايدة وتأتي بلا أداة: {bdi('Deutschland')}.
-                        الأداة الظاهرة ({bdi('der')} / {bdi('die')} / {bdi('das')})
-                        جزء من الاسم، ولونها يتبع عرف تعلّم الألمانية: {bdi('der')}{' '}
-                        أزرق، {bdi('die')} أحمر، {bdi('das')} أخضر.
+                        <b>{num(WORLD_COUNTRIES.length)}</b>
+                        <span>دولة</span>
                       </li>
                       <li>
-                        «جمع» تعني اسمًا لا مفرد له، مثل {bdi('die Niederlande')} و{' '}
-                        {bdi('die USA')}؛ ومع الأداة يتغيّر آخر الاسم أحيانًا:{' '}
-                        {bdi('die Vereinigten Staaten')}.
+                        <b>{num(WORLD_CONTINENT_ORDER.length)}</b>
+                        <span>قارات</span>
                       </li>
                       <li>
-                        الحركات القصيرة تُقرأ كما هي، وحروف المد (ا، و، ي)
-                        تطيل الحركة قبلها، والهمزة في وسط الاسم تبدأ مقطعًا
-                        جديدًا بعد مدّ: {bdi('Südafrika')}. النطق تقريبي؛ واضغط
-                        زر السماعة لسماع الاسم بالألمانية إن توفر صوت ألماني
-                        في جهازك.
+                        <b>{num(COUNTRIES_WITH_ARTICLE)}</b>
+                        <span>بأداة تعريف</span>
                       </li>
                     </ul>
-                  </div>
-                )}
-              </div>
-
-              <div className="atlas-groups">
-                {WORLD_GROUPS.map((group, index) => (
-                  <section
-                    className="atlas-group"
-                    key={group.continent}
-                    aria-labelledby={`atlas-${group.continent}`}
-                  >
-                    <header className="atlas-group-head">
-                      <div className="atlas-group-top">
-                        <span className="atlas-group-plate">
-                          لوحة {arabicTwoDigit(index + 1)}
-                        </span>
-                        <span className="atlas-group-count">
-                          {countryCount(group.countries.length)}
-                        </span>
-                      </div>
-                      <h3 id={`atlas-${group.continent}`}>{group.label}</h3>
-                    </header>
-                    <ol className="country-list">
-                      {group.countries.map((country) => row(country))}
-                    </ol>
                   </section>
-                ))}
-              </div>
 
-              <p className="atlas-colophon">
-                {num(WORLD_COUNTRIES.length)} دولة: الدول الأعضاء في الأمم
-                المتحدة ({num(193)}) والفاتيكان وفلسطين وكوسوفو.
-                <br />
-                النطق تقريبي ومكتوب بالحروف العربية؛ وزر السماعة ينطق الاسم
-                بالألمانية إن توفر صوت ألماني في جهازك.
-              </p>
+                  <PronunciationKey
+                    open={keyOpen}
+                    onToggle={toggleKey}
+                    notes={COUNTRY_KEY_NOTES}
+                  />
+
+                  <div className="atlas-groups">
+                    {WORLD_GROUPS.map((group, index) => (
+                      <section
+                        className="atlas-group"
+                        key={group.continent}
+                        aria-labelledby={`atlas-${group.continent}`}
+                      >
+                        <header className="atlas-group-head">
+                          <div className="atlas-group-top">
+                            <span className="atlas-group-plate">
+                              لوحة {arabicTwoDigit(index + 1)}
+                            </span>
+                            <span className="atlas-group-count">
+                              {countryCount(group.countries.length)}
+                            </span>
+                          </div>
+                          <h3 id={`atlas-${group.continent}`}>{group.label}</h3>
+                        </header>
+                        <ol className="country-list">
+                          {group.countries.map((country) => countryRow(country))}
+                        </ol>
+                      </section>
+                    ))}
+                  </div>
+
+                  <p className="atlas-colophon">
+                    {num(WORLD_COUNTRIES.length)} دولة: الدول الأعضاء في الأمم
+                    المتحدة ({num(193)}) والفاتيكان وفلسطين وكوسوفو.
+                    <br />
+                    النطق تقريبي ومكتوب بالحروف العربية؛ وزر السماعة ينطق الاسم
+                    بالألمانية إن توفر صوت ألماني في جهازك.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <section className="herb-cover" aria-labelledby="herb-title">
+                    <SprigGlyph />
+                    <span className="herb-eyebrow">
+                      القسم الثاني · معشبة النباتات
+                    </span>
+                    <h2 id="herb-title" className="section-title herb-title">
+                      معشبة النباتات
+                    </h2>
+                    <p className="herb-lede">
+                      أسماء النباتات والزهور والأشجار بالألمانية، مع أداة
+                      التعريف والجمع والفصيلة النباتية، ونطقها مكتوبًا بالحروف
+                      العربية.
+                    </p>
+                    <ul className="herb-facts">
+                      <li>
+                        <b>{num(WORLD_PLANTS.length)}</b>
+                        <span>نبتة</span>
+                      </li>
+                      <li>
+                        <b>{num(WORLD_PLANT_GROUP_ORDER.length)}</b>
+                        <span>فئات</span>
+                      </li>
+                      <li>
+                        <b>{num(PLANT_FAMILY_COUNT)}</b>
+                        <span>فصيلة</span>
+                      </li>
+                    </ul>
+                  </section>
+
+                  <PronunciationKey
+                    open={keyOpen}
+                    onToggle={toggleKey}
+                    notes={PLANT_KEY_NOTES}
+                  />
+
+                  <div className="herb-groups">
+                    {WORLD_PLANT_GROUPS.map((group, index) => (
+                      <section
+                        className="herb-group"
+                        key={group.group}
+                        aria-labelledby={`herb-${group.group}`}
+                      >
+                        <header className="herb-group-head">
+                          <div className="herb-group-top">
+                            <span className="herb-group-sheet">
+                              ورقة {arabicTwoDigit(index + 1)}
+                            </span>
+                            <span className="herb-group-count">
+                              {plantCount(group.plants.length)}
+                            </span>
+                          </div>
+                          <h3 id={`herb-${group.group}`}>
+                            {group.label}
+                            <span className="herb-group-de" lang="de" dir="ltr">
+                              {group.german}
+                            </span>
+                          </h3>
+                        </header>
+                        <ol className="plant-list">
+                          {group.plants.map((plant) => plantRow(plant))}
+                        </ol>
+                      </section>
+                    ))}
+                  </div>
+
+                  <p className="atlas-colophon">
+                    {num(WORLD_PLANTS.length)} نبتة من الحدائق والغابات
+                    والمطابخ والغرف الألمانية، مرتّبة هجائيًا بالألمانية داخل
+                    كل فئة.
+                    <br />
+                    النطق تقريبي ومكتوب بالحروف العربية؛ وزر السماعة ينطق الاسم
+                    بالألمانية إن توفر صوت ألماني في جهازك.
+                  </p>
+                </>
+              )}
             </>
           ) : (
             <section aria-label={heading.title}>
@@ -580,44 +761,73 @@ export function World() {
 
               {isSearching ? (
                 results.length > 0 ? (
-                  <ol className="country-list">
-                    {results.map((country) => row(country))}
-                  </ol>
+                  chapter === 'countries' ? (
+                    <ol className="country-list">
+                      {(results as WorldCountry[]).map((country) =>
+                        countryRow(country),
+                      )}
+                    </ol>
+                  ) : (
+                    <ol className="plant-list">
+                      {(results as WorldPlant[]).map((plant) => plantRow(plant))}
+                    </ol>
+                  )
                 ) : (
                   <div className="empty">
                     <span className="empty-mark" aria-hidden="true">
                       ؟
                     </span>
-                    <h2>لا دولة بهذا الاسم</h2>
+                    <h2>
+                      {chapter === 'plants'
+                        ? 'لا نبتة بهذا الاسم'
+                        : 'لا دولة بهذا الاسم'}
+                    </h2>
                     <p>
-                      جرّب البحث بالعربية أو بالألمانية، أو باسم القارة مثل
-                      «أوروبا».
+                      {chapter === 'plants'
+                        ? 'جرّب البحث بالعربية أو بالألمانية، أو باسم الفئة مثل «الأشجار».'
+                        : 'جرّب البحث بالعربية أو بالألمانية، أو باسم القارة مثل «أوروبا».'}
                     </p>
                     <div className="suggestions">
-                      {['Deutschland', 'Schweiz', 'مصر', 'Türkei'].map(
-                        (suggestion) => (
-                          <button
-                            key={suggestion}
-                            type="button"
-                            onClick={() => changeQuery(suggestion)}
-                          >
-                            {suggestion}
-                          </button>
-                        ),
-                      )}
+                      {(chapter === 'plants'
+                        ? ['Rose', 'Tulpe', 'بابونج', 'Eiche']
+                        : ['Deutschland', 'Schweiz', 'مصر', 'Türkei']
+                      ).map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => changeQuery(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )
-              ) : (
-                activeGroup && (
+              ) : chapter === 'countries' ? (
+                activeCountryGroup && (
                   <>
                     <ol className="country-list">
-                      {activeGroup.countries.map((country) => row(country))}
+                      {activeCountryGroup.countries.map((country) =>
+                        countryRow(country),
+                      )}
                     </ol>
                     <p className="atlas-colophon">
-                      {countryCount(activeGroup.countries.length)} في{' '}
-                      {activeGroup.label}. النطق تقريبي بالحروف العربية، وزر
-                      السماعة ينطق الاسم بالألمانية.
+                      {countryCount(activeCountryGroup.countries.length)} في{' '}
+                      {activeCountryGroup.label}. النطق تقريبي بالحروف العربية،
+                      وزر السماعة ينطق الاسم بالألمانية.
+                    </p>
+                  </>
+                )
+              ) : (
+                activePlantGroup && (
+                  <>
+                    <ol className="plant-list">
+                      {activePlantGroup.plants.map((plant) => plantRow(plant))}
+                    </ol>
+                    <p className="atlas-colophon">
+                      {plantCount(activePlantGroup.plants.length)} في{' '}
+                      {activePlantGroup.label}. النطق تقريبي بالحروف العربية،
+                      وزر السماعة ينطق الاسم بالألمانية.
                     </p>
                   </>
                 )

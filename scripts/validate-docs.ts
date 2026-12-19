@@ -13,6 +13,11 @@ import { PREPOSITIONS } from '../src/data/prepositions'
 import { ADVERBS } from '../src/data/adverbs'
 import { CONJUNCTIONS } from '../src/data/conjunctions'
 import { WORLD_COUNTRIES } from '../src/data/worldCountries'
+import { WORLD_PLANTS } from '../src/data/worldPlants'
+import {
+  PLANT_FAMILY_COUNT,
+  PRONUNCIATION_KEY_ITEMS,
+} from '../src/lib/world'
 import {
   ENCYCLOPEDIA_ENTRIES,
   ENCYCLOPEDIA_SCENARIOS,
@@ -46,6 +51,7 @@ const descriptionTokens = (n: (value: number) => string) => [
   `${n(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا`,
   `${n(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا`,
   `${n(WORLD_COUNTRIES.length)} دولة`,
+  `${n(WORLD_PLANTS.length)} نبتة`,
 ]
 
 const index = readFileSync('index.html', 'utf8')
@@ -78,6 +84,9 @@ const readmeTokens = [
   `${western(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا`,
   `${western(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا`,
   `${western(WORLD_COUNTRIES.length)} دولة`,
+  `${western(WORLD_PLANTS.length)} نبتة`,
+  `${western(PLANT_FAMILY_COUNT)} فصيلة نباتية`,
+  `${western(PRONUNCIATION_KEY_ITEMS.length)} رمزًا`,
 ]
 for (const token of readmeTokens) {
   if (!readme.includes(token)) fail(`README.md is stale: missing «${token}»`)
