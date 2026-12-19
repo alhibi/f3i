@@ -1,15 +1,18 @@
 import { WORLD_COUNTRIES } from '../data/worldCountries'
+import { WORLD_PLANTS } from '../data/worldPlants'
 import { createSearchIndex, type SearchIndex } from './search'
 import type {
+  PlantGroupId,
   WorldContinentId,
   WorldCountry,
+  WorldPlant,
   WorldSection,
 } from './worldTypes'
 
 /**
  * The World tab is a shelf of chapters with their own character: the atlas
- * of countries first, then the herbarium of plants and the fauna bestiary.
- * Only the countries chapter is open today.
+ * of countries, the herbarium of plants, and the fauna bestiary still to
+ * come. Countries and plants are open today.
  */
 export const WORLD_SECTIONS: WorldSection[] = [
   {
@@ -21,8 +24,8 @@ export const WORLD_SECTIONS: WorldSection[] = [
   {
     id: 'plants',
     name: 'النباتات',
-    preview: 'زهور وأشجار وورود',
-    status: 'upcoming',
+    preview: 'زهور وأشجار وأعشاب',
+    status: 'open',
   },
   {
     id: 'animals',
@@ -31,6 +34,32 @@ export const WORLD_SECTIONS: WorldSection[] = [
     status: 'upcoming',
   },
 ]
+
+/**
+ * The pronunciation key shared by every chapter. Each symbol the Arabic
+ * respelling borrows from German is named here with a real entry from the
+ * atlas or the herbarium as its example.
+ */
+export const PRONUNCIATION_KEY_ITEMS: { mark: string; rule: string; ex: string }[] = [
+  { mark: 'ش', rule: 'ch الخفيفة كما في ich، و sch', ex: 'أَيْشِه · شِينَا' },
+  { mark: 'خ', rule: 'ch الغليظة كما في Buch', ex: 'بُوخِه · فَاخُولْدَر' },
+  { mark: 'تْش', rule: 'tsch', ex: 'تْشِيلِه · دُويْتْشْلَانْد' },
+  { mark: 'ج', rule: 'dsch الألمانية', ex: 'جِيبُوتِي' },
+  { mark: 'تْس', rule: 'z و tz', ex: 'تْسُوبِرْن' },
+  { mark: 'ف', rule: 'w و v', ex: 'شْفِيدِن · فِينِتْسُوِيلَا' },
+  { mark: 'ب', rule: 'b أو p', ex: 'بُولِن · نِيبَال' },
+  { mark: 'بْف', rule: 'pf', ex: 'بْفِينْغِسْتْرُوزِه · أَبْفِلْبَاوْم' },
+  { mark: 'غ', rule: 'g الصلبة', ex: 'غْرِيشِنْلَانْد' },
+  { mark: 'ي', rule: 'j', ex: 'يَابَان' },
+  { mark: 'شْت', rule: 'st في أول الاسم', ex: 'شْتِيفْمُوتَرْشِين · شْتِشْبَالْمِه' },
+  { mark: 'ـَايْ', rule: 'ei و ai', ex: 'فْرَنْكْرَايْش' },
+  { mark: 'ـُويْ', rule: 'eu و äu', ex: 'نُويْزِيلَانْد' },
+  { mark: 'ـَاوْ', rule: 'au', ex: 'بْلَاوْرِيغِن · هَايْدِكْرَاوْت' },
+  { mark: 'ـُو', rule: 'u أو ü أو ö', ex: 'تُورْكَاي · أُوسْتِرَايْش' },
+  { mark: 'ـَه', rule: 'آخر الاسم: e خفيفة كما في Ende', ex: 'مَالْتَه · دَالِيَه' },
+]
+
+// ── Atlas of countries ──────────────────────────────────────────────────────
 
 /** Atlas plate order: the journey starts in Europe and ends in Oceania. */
 export const WORLD_CONTINENT_ORDER: WorldContinentId[] = [
@@ -118,6 +147,94 @@ export function createCountrySearchIndex(
         country.say,
         country.note ?? '',
         WORLD_CONTINENT_LABELS[country.continent],
+      ],
+    })),
+  )
+}
+
+// ── Herbarium of plants ─────────────────────────────────────────────────────
+
+/** Herbarium sheet order: from the flower bed to the forest and the pond. */
+export const WORLD_PLANT_GROUP_ORDER: PlantGroupId[] = [
+  'flowers',
+  'trees',
+  'shrubs',
+  'herbs',
+  'houseplants',
+  'forestWater',
+]
+
+export const WORLD_PLANT_GROUP_LABELS: Record<PlantGroupId, string> = {
+  flowers: 'الزهور والورود',
+  trees: 'الأشجار',
+  shrubs: 'الشجيرات والمتسلقات',
+  herbs: 'الأعشاب والتوابل',
+  houseplants: 'نباتات الغرف',
+  forestWater: 'نباتات الغابة والماء',
+}
+
+/** The German name of each sheet, shown beside its Arabic title. */
+export const WORLD_PLANT_GROUP_GERMAN: Record<PlantGroupId, string> = {
+  flowers: 'Blumen & Rosen',
+  trees: 'Bäume',
+  shrubs: 'Sträucher & Kletterpflanzen',
+  herbs: 'Kräuter & Gewürze',
+  houseplants: 'Zimmerpflanzen',
+  forestWater: 'Wald- & Wasserpflanzen',
+}
+
+/** How many plants each sheet carries; the validator enforces it. */
+export const WORLD_PLANT_GROUP_TARGETS: Record<PlantGroupId, number> = {
+  flowers: 30,
+  trees: 24,
+  shrubs: 16,
+  herbs: 24,
+  houseplants: 16,
+  forestWater: 14,
+}
+
+export const WORLD_PLANT_GROUPS = WORLD_PLANT_GROUP_ORDER.map((group) => ({
+  group,
+  label: WORLD_PLANT_GROUP_LABELS[group],
+  german: WORLD_PLANT_GROUP_GERMAN[group],
+  plants: WORLD_PLANTS.filter((plant) => plant.group === group),
+}))
+
+/** Distinct botanical families across the herbarium. */
+export const PLANT_FAMILY_COUNT = new Set(
+  WORLD_PLANTS.map((plant) => plant.family),
+).size
+
+/** The form written with its article, e.g. die Rose. */
+export function plantWithArticle(plant: WorldPlant): string {
+  return `${plant.article} ${plant.de}`
+}
+
+/** The text sent to the German voice, e.g. die Rose. */
+export function spokenPlantName(plant: WorldPlant): string {
+  return plantWithArticle(plant)
+}
+
+/**
+ * One index per screen load: German and Arabic names outrank the respelling,
+ * notes, family and kind, and a plain Arabic query without diacritics
+ * reaches the vocalised pronunciation (روزه → رُوزِه).
+ */
+export function createPlantSearchIndex(
+  plants: WorldPlant[] = WORLD_PLANTS,
+): SearchIndex<WorldPlant> {
+  return createSearchIndex(
+    plants.map((plant) => ({
+      value: plant,
+      head: [plant.de, plantWithArticle(plant), plant.ar],
+      body: [
+        plant.say,
+        plant.note ?? '',
+        plant.family,
+        plant.familyDe,
+        plant.kind,
+        plant.plural ?? '',
+        WORLD_PLANT_GROUP_LABELS[plant.group],
       ],
     })),
   )

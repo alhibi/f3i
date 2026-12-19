@@ -46,14 +46,15 @@ if (WORLD_SECTIONS.length !== 3) {
 if (WORLD_SECTIONS[0]?.id !== 'countries' || WORLD_SECTIONS[0]?.status !== 'open') {
   fail('the countries chapter must be the first open chapter')
 }
+if (WORLD_SECTIONS[1]?.id !== 'plants' || WORLD_SECTIONS[1]?.status !== 'open') {
+  fail('the plants chapter must be the second open chapter')
+}
+if (WORLD_SECTIONS[2]?.id !== 'animals' || WORLD_SECTIONS[2]?.status !== 'upcoming') {
+  fail('the animals chapter must stay upcoming')
+}
 for (const section of WORLD_SECTIONS) {
   if (!section.name.trim()) fail(`${section.id}: empty chapter name`)
   if (!section.preview.trim()) fail(`${section.id}: empty chapter preview`)
-}
-for (const section of WORLD_SECTIONS.slice(1)) {
-  if (section.status !== 'upcoming') {
-    fail(`${section.id}: only countries is open in this release`)
-  }
 }
 
 // ── Continents ──────────────────────────────────────────────────────────────
