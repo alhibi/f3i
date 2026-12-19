@@ -72,6 +72,23 @@ test('the live home is already visible and animating under the opening circle', 
   expect(after.session).toBe('1')
 })
 
+test('the home masthead shows the seal tile and brand dot, without a typed K3', async ({
+  page,
+}) => {
+  await page.goto('/?intro=0&e2e=home-masthead-tile', { waitUntil: 'domcontentloaded' })
+  const brandLine = page.locator('.screen--home .brand-line')
+  const mark = brandLine.locator('.brand-mark')
+  await expect(mark).toBeVisible()
+  await expect(brandLine.locator('.brand-dot')).toHaveText('.')
+  await expect(page.getByRole('heading', { level: 1, name: 'K3' })).toBeVisible()
+  expect(await mark.getAttribute('aria-label')).toBe('K3')
+  // The dot is the only visible text left in the lockup: the tile carries K3.
+  const visibleText = await brandLine.evaluate((element) =>
+    (element as HTMLElement).innerText.replace(/\s+/g, ''),
+  )
+  expect(visibleText).toBe('.')
+})
+
 test('skip is a quiet keyboard control that hands focus to the app', async ({ page }) => {
   await page.goto('/?intro=1&e2e=intro-skip', { waitUntil: 'domcontentloaded' })
   const skip = page.locator('.intro-skip')

@@ -176,7 +176,7 @@ depth without any 3D effect.
    copy.
 3. The seal starts at the sun's exact on-screen rect (measured through the SVG
    `getScreenCTM`), border-radius 50%, then FLIPs over 560 ms (`power3.inOut`) to
-   the measured rect of `.screen--home .brand-mark` (33 px in the masthead), its
+   the measured rect of `.screen--home .brand-mark` (36 px on the home masthead), its
    radius becoming the tile's 23.333%. It fades out over the last 85 ms as the real
    mark underneath is already opaque.
 4. Skip/top labels/tagline/print marks fade first; the overlay unmounts at 700 ms.
