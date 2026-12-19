@@ -5,15 +5,18 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react'
 import { WORLD_COUNTRIES } from '../data/worldCountries'
 import { WORLD_PLANTS } from '../data/worldPlants'
 import { WORLD_ANIMALS } from '../data/worldAnimals'
+import { WORLD_TOPIC_MAP, spokenTopicEntry } from '../data/worldTopics'
 import {
   ANIMAL_GROUP_COUNT,
   COUNTRIES_WITH_ARTICLE,
   PLANT_FAMILY_COUNT,
+  TOPIC_SECTION_IDS,
   WORLD_ANIMAL_GROUP_LABELS,
   WORLD_ANIMAL_GROUP_ORDER,
   WORLD_ANIMAL_GROUPS,
@@ -31,9 +34,16 @@ import {
   spokenCountryName,
   spokenPlantName,
 } from '../lib/world'
+import {
+  ALL_WORLD_SEARCH,
+  TOPIC_SEARCHES,
+  type WorldSearchHit,
+} from '../lib/topicSearch'
 import type {
   AnimalGroupId,
   PlantGroupId,
+  TopicSectionId,
+  TopicTermRef,
   WorldAnimal,
   WorldContinentId,
   WorldCountry,
@@ -48,10 +58,14 @@ import { CountryRow } from '../components/CountryRow'
 import { PlantRow } from '../components/PlantRow'
 import { InstallHelp } from '../components/InstallHelp'
 import { PronunciationKey } from '../components/PronunciationKey'
+import { TopicExplorer } from '../components/TopicExplorer'
+import { TopicGlyph } from '../components/TopicGlyph'
+import { TopicTermCard } from '../components/TopicTermCard'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
-type OpenChapter = 'countries' | 'plants' | 'animals'
+type OpenChapter = WorldSectionId
 type Filter = 'all' | WorldContinentId | PlantGroupId | AnimalGroupId
+type SearchScope = 'section' | 'all'
 
 const COUNTRY_SEARCH = createCountrySearchIndex()
 const PLANT_SEARCH = createPlantSearchIndex()
@@ -86,19 +100,33 @@ type ChapterState = {
   filter: Filter
   scroll: number
   keyOpen: boolean
+  /** Topic chapters only: the open category and type, and the search scope. */
+  categoryId: string | null
+  typeId: string | null
+  scope: SearchScope
 }
 
-/** Each open chapter keeps its own search, filter, scroll and key state. */
+function emptyChapterState(): ChapterState {
+  return {
+    query: '',
+    filter: 'all',
+    scroll: 0,
+    keyOpen: false,
+    categoryId: null,
+    typeId: null,
+    scope: 'section',
+  }
+}
+
+/** Each section keeps its own search, filter, scroll, key and topic path. */
 const worldCache: {
   chapter: OpenChapter
   chapters: Record<OpenChapter, ChapterState>
 } = {
   chapter: 'countries',
-  chapters: {
-    countries: { query: '', filter: 'all', scroll: 0, keyOpen: false },
-    plants: { query: '', filter: 'all', scroll: 0, keyOpen: false },
-    animals: { query: '', filter: 'all', scroll: 0, keyOpen: false },
-  },
+  chapters: Object.fromEntries(
+    WORLD_SECTIONS.map((section) => [section.id, emptyChapterState()]),
+  ) as Record<OpenChapter, ChapterState>,
 }
 
 function arabicTwoDigit(value: number): string {
@@ -148,6 +176,22 @@ function resultSummary(count: number, query: string, chapter: OpenChapter): stri
   if (count === 2) return `دولتان تطابقان «${query}»`
   if (count <= 10) return `${num(count)} دول تطابق «${query}»`
   return `${num(count)} دولة تطابق «${query}»`
+}
+
+function topicResultSummary(count: number, query: string): string {
+  if (count === 0) return `لا نتائج لـ«${query}»`
+  if (count === 1) return `مفردة واحدة تطابق «${query}»`
+  if (count === 2) return `مفردتان تطابقان «${query}»`
+  if (count <= 10) return `${num(count)} مفردات تطابق «${query}»`
+  return `${num(count)} مفردة تطابق «${query}»`
+}
+
+function worldResultSummary(count: number, query: string): string {
+  if (count === 0) return `لا نتائج لـ«${query}»`
+  if (count === 1) return `نتيجة واحدة تطابق «${query}»`
+  if (count === 2) return `نتيجتان تطابقان «${query}»`
+  if (count <= 10) return `${num(count)} نتائج تطابق «${query}»`
+  return `${num(count)} نتيجة تطابق «${query}»`
 }
 
 function bdi(text: string): ReactNode {
@@ -379,10 +423,14 @@ function StagGlyph() {
 }
 
 export function World() {
+  const savedChapter = worldCache.chapters[worldCache.chapter]
   const [chapter, setChapter] = useState<OpenChapter>(worldCache.chapter)
-  const [query, setQuery] = useState(worldCache.chapters[chapter].query)
-  const [filter, setFilter] = useState<Filter>(worldCache.chapters[chapter].filter)
-  const [keyOpen, setKeyOpen] = useState(worldCache.chapters[chapter].keyOpen)
+  const [query, setQuery] = useState(savedChapter.query)
+  const [filter, setFilter] = useState<Filter>(savedChapter.filter)
+  const [keyOpen, setKeyOpen] = useState(savedChapter.keyOpen)
+  const [categoryId, setCategoryId] = useState<string | null>(savedChapter.categoryId)
+  const [typeId, setTypeId] = useState<string | null>(savedChapter.typeId)
+  const [scope, setScope] = useState<SearchScope>(savedChapter.scope)
   const [helpOpen, setHelpOpen] = useState(false)
   const [speakingKey, setSpeakingKey] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -410,20 +458,68 @@ export function World() {
     worldCache.chapters[chapter].keyOpen = keyOpen
   }, [chapter, keyOpen])
 
+  useEffect(() => {
+    worldCache.chapters[chapter].categoryId = categoryId
+  }, [chapter, categoryId])
+
+  useEffect(() => {
+    worldCache.chapters[chapter].typeId = typeId
+  }, [chapter, typeId])
+
+  useEffect(() => {
+    worldCache.chapters[chapter].scope = scope
+  }, [chapter, scope])
+
   const trimmedQuery = query.trim()
   const isSearching = normalize(trimmedQuery).length > 0
+  const topic = TOPIC_SECTION_IDS.has(chapter)
+    ? WORLD_TOPIC_MAP[chapter as TopicSectionId]
+    : null
   const showOverview = !isSearching && filter === 'all'
+  const showRack = !isSearching && (topic ? categoryId === null : filter === 'all')
+
+  useEffect(() => {
+    if (!showRack) return
+    const current = document.querySelector<HTMLElement>(
+      '.world-chapter-list .world-chapter.is-current',
+    )
+    const rail = current?.closest<HTMLElement>('.world-chapter-list')
+    if (!current || !rail) return
+    // Scroll only the chapter rail, never the page: scrollIntoView would also
+    // shift the RTL home scroll container horizontally to centre the card.
+    const railRect = rail.getBoundingClientRect()
+    const itemRect = current.getBoundingClientRect()
+    const delta =
+      itemRect.left + itemRect.width / 2 - (railRect.left + railRect.width / 2)
+    rail.scrollLeft += delta
+  }, [chapter, showRack])
+
+  const allScopeSearch = isSearching && scope === 'all'
 
   const results = useMemo(
     () =>
-      isSearching
+      isSearching && !topic && scope === 'section'
         ? chapter === 'countries'
           ? COUNTRY_SEARCH.search(trimmedQuery)
           : chapter === 'plants'
             ? PLANT_SEARCH.search(trimmedQuery)
             : ANIMAL_SEARCH.search(trimmedQuery)
         : [],
-    [chapter, isSearching, trimmedQuery],
+    [chapter, isSearching, scope, topic, trimmedQuery],
+  )
+
+  const worldResults = useMemo(
+    () =>
+      allScopeSearch ? ALL_WORLD_SEARCH.search(trimmedQuery) : [],
+    [allScopeSearch, trimmedQuery],
+  )
+
+  const topicResults = useMemo(
+    () =>
+      isSearching && topic && scope === 'section'
+        ? TOPIC_SEARCHES[topic.id].search(trimmedQuery)
+        : [],
+    [isSearching, scope, topic, trimmedQuery],
   )
 
   const activeCountryIndex =
@@ -448,16 +544,22 @@ export function World() {
     activeAnimalIndex >= 0 ? WORLD_ANIMAL_GROUPS[activeAnimalIndex] : null
 
   const heading = isSearching
-    ? {
-        eyebrow:
-          chapter === 'countries'
-            ? 'بحث في البلدان'
-            : chapter === 'plants'
-              ? 'بحث في النباتات'
-              : 'بحث في الحيوانات',
-        title: 'نتائج البحث',
-        sub: resultSummary(results.length, trimmedQuery, chapter),
-      }
+    ? allScopeSearch
+      ? {
+          eyebrow: 'بحث في كل الأقسام',
+          title: 'نتائج البحث',
+          sub: worldResultSummary(worldResults.length, trimmedQuery),
+        }
+      : {
+          eyebrow:
+            chapter === 'countries'
+              ? 'بحث في البلدان'
+              : chapter === 'plants'
+                ? 'بحث في النباتات'
+                : 'بحث في الحيوانات',
+          title: 'نتائج البحث',
+          sub: resultSummary(results.length, trimmedQuery, chapter),
+        }
     : chapter === 'countries'
       ? {
           eyebrow: activeCountryGroup
@@ -500,6 +602,7 @@ export function World() {
   function changeQuery(value: string) {
     setQuery(value)
     if (normalize(value) && filter !== 'all') setFilter('all')
+    if (!normalize(value) && scope !== 'section') setScope('section')
     requestAnimationFrame(revealResults)
   }
 
@@ -507,6 +610,21 @@ export function World() {
     haptic(5)
     setFilter(next)
     setQuery('')
+    setScope('section')
+    requestAnimationFrame(revealResults)
+  }
+
+  function changeScope(next: SearchScope) {
+    if (next === scope) return
+    haptic(5)
+    setScope(next)
+    requestAnimationFrame(revealResults)
+  }
+
+  function navigateTopic(next: { categoryId: string | null; typeId: string | null }) {
+    haptic(5)
+    setCategoryId(next.categoryId)
+    setTypeId(next.typeId)
     requestAnimationFrame(revealResults)
   }
 
@@ -518,6 +636,9 @@ export function World() {
     setQuery(saved.query)
     setFilter(saved.filter)
     setKeyOpen(saved.keyOpen)
+    setCategoryId(saved.categoryId)
+    setTypeId(saved.typeId)
+    setScope(saved.scope)
   }
 
   function toggleKey() {
@@ -549,10 +670,20 @@ export function World() {
     speak(spokenAnimalName(animal))
   }
 
+  function topicKey(ref: TopicTermRef): string {
+    return `topic:${ref.section.id}/${ref.category.id}/${ref.type.id}/${ref.entry.de}`
+  }
+
+  function handleSpeakTopic(ref: TopicTermRef) {
+    haptic(6)
+    setSpeakingKey(topicKey(ref))
+    speak(spokenTopicEntry(ref.entry))
+  }
+
   function countryRow(country: WorldCountry) {
     return (
       <CountryRow
-        key={country.de}
+        key={`country:${country.de}`}
         country={country}
         speaking={speaking && speakingKey === `country:${country.de}`}
         canSpeak={supported}
@@ -564,7 +695,7 @@ export function World() {
   function plantRow(plant: WorldPlant) {
     return (
       <PlantRow
-        key={plant.de}
+        key={`plant:${plant.de}`}
         plant={plant}
         speaking={speaking && speakingKey === `plant:${plant.de}`}
         canSpeak={supported}
@@ -576,11 +707,40 @@ export function World() {
   function animalRow(animal: WorldAnimal) {
     return (
       <AnimalRow
-        key={animal.de}
+        key={`animal:${animal.de}`}
         animal={animal}
         speaking={speaking && speakingKey === `animal:${animal.de}`}
         canSpeak={supported}
         onSpeak={handleSpeakAnimal}
+      />
+    )
+  }
+
+  function topicRow(ref: TopicTermRef) {
+    const key = `topic:${ref.section.id}:${ref.entry.de}`
+    return (
+      <TopicTermCard
+        key={key}
+        termRef={ref}
+        speaking={speaking && speakingKey === topicKey(ref)}
+        canSpeak={supported}
+        onSpeak={handleSpeakTopic}
+      />
+    )
+  }
+
+  function worldHitRow(hit: WorldSearchHit) {
+    if (hit.kind === 'country') return countryRow(hit.country)
+    if (hit.kind === 'plant') return plantRow(hit.plant)
+    if (hit.kind === 'animal') return animalRow(hit.animal)
+    return (
+      <TopicTermCard
+        key={hit.key}
+        termRef={hit.ref}
+        speaking={speaking && speakingKey === topicKey(hit.ref)}
+        canSpeak={supported}
+        onSpeak={handleSpeakTopic}
+        showPath
       />
     )
   }
@@ -591,6 +751,26 @@ export function World() {
       : chapter === 'plants'
         ? PLANT_FILTERS
         : ANIMAL_FILTERS
+
+  const topicSuggestions = topic
+    ? [
+        topic.categories[0]?.types[0]?.entries[0]?.de,
+        topic.categories[0]?.types[0]?.entries[1]?.de,
+        topic.categories[1]?.types[0]?.entries[0]?.de,
+        topic.categories[2]?.types[0]?.entries[0]?.de,
+      ].filter((value): value is string => Boolean(value))
+    : []
+
+  const rackStyle = (id: TopicSectionId) => {
+    const theme = WORLD_TOPIC_MAP[id].theme
+    return {
+      '--chapter-accent': theme.accent,
+      '--chapter-deep': theme.deep,
+      '--chapter-ink': theme.ink,
+      '--chapter-cream': theme.cream,
+      '--chapter-soft': theme.soft,
+    } as CSSProperties
+  }
 
   return (
     <main className="screen screen--world">
@@ -611,7 +791,7 @@ export function World() {
                   K3<span className="brand-dot">.</span>
                 </h1>
               </div>
-              <p>أسماء العالم بالألمانية ونطقها</p>
+              <p>موسوعة العالم بالألمانية ونطقها</p>
             </div>
             {!installed && (
               <button
@@ -634,18 +814,22 @@ export function World() {
               value={query}
               onChange={(event) => changeQuery(event.target.value)}
               placeholder={
-                chapter === 'countries'
-                  ? 'ابحث عن دولة بالعربية أو بالألمانية…'
-                  : chapter === 'plants'
-                    ? 'ابحث عن نبتة بالعربية أو بالألمانية…'
-                    : 'ابحث عن حيوان بالعربية أو بالألمانية…'
+                topic
+                  ? 'ابحث عن مفردة بالعربية أو بالألمانية…'
+                  : chapter === 'countries'
+                    ? 'ابحث عن دولة بالعربية أو بالألمانية…'
+                    : chapter === 'plants'
+                      ? 'ابحث عن نبتة بالعربية أو بالألمانية…'
+                      : 'ابحث عن حيوان بالعربية أو بالألمانية…'
               }
               aria-label={
-                chapter === 'countries'
-                  ? 'ابحث عن دولة'
-                  : chapter === 'plants'
-                    ? 'ابحث عن نبتة'
-                    : 'ابحث عن حيوان'
+                topic
+                  ? 'ابحث في موسوعة العالم'
+                  : chapter === 'countries'
+                    ? 'ابحث عن دولة'
+                    : chapter === 'plants'
+                      ? 'ابحث عن نبتة'
+                      : 'ابحث عن حيوان'
               }
               enterKeyHint="search"
               inputMode="search"
@@ -666,100 +850,199 @@ export function World() {
             )}
           </div>
 
-          <div
-            className="chips world-chips"
-            role="group"
-            aria-label={
-              chapter === 'countries'
-                ? 'تصفية البلدان حسب القارة'
-                : chapter === 'plants'
-                  ? 'تصفية النباتات حسب الفئة'
-                  : 'تصفية الحيوانات حسب الفئة'
-            }
-          >
-            {filters.map((item) => (
+          {!topic && (
+            <div
+              className="chips world-chips"
+              role="group"
+              aria-label={
+                chapter === 'countries'
+                  ? 'تصفية البلدان حسب القارة'
+                  : chapter === 'plants'
+                    ? 'تصفية النباتات حسب الفئة'
+                    : 'تصفية الحيوانات حسب الفئة'
+              }
+            >
+              {filters.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`chip${filter === item.id ? ' is-active' : ''}`}
+                  aria-pressed={filter === item.id}
+                  onClick={() => changeFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {isSearching && (
+            <div className="topic-scope" role="group" aria-label="نطاق البحث">
               <button
-                key={item.id}
                 type="button"
-                className={`chip${filter === item.id ? ' is-active' : ''}`}
-                aria-pressed={filter === item.id}
-                onClick={() => changeFilter(item.id)}
+                className={`topic-scope-btn${scope === 'section' ? ' is-active' : ''}`}
+                aria-pressed={scope === 'section'}
+                onClick={() => changeScope('section')}
               >
-                {item.label}
+                هذا القسم
               </button>
-            ))}
-          </div>
+              <button
+                type="button"
+                className={`topic-scope-btn${scope === 'all' ? ' is-active' : ''}`}
+                aria-pressed={scope === 'all'}
+                onClick={() => changeScope('all')}
+              >
+                كل الأقسام
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="home-body world-body">
-          {showOverview ? (
-            <>
-              <section
-                className="world-chapters"
-                aria-labelledby="world-chapters-title"
-              >
-                <div className="world-chapters-head">
-                  <h2 className="eyebrow" id="world-chapters-title">
-                    أقسام العالم
-                  </h2>
-                  <span className="world-chapters-count">
-                    {num(WORLD_SECTIONS.length)} أقسام
-                  </span>
-                </div>
-                <ol className="world-chapter-list">
-                  {WORLD_SECTIONS.map((section, index) => {
-                    const open = section.status === 'open'
-                    const current = open && section.id === chapter
-                    const meta =
-                      section.id === 'countries'
-                        ? `${num(WORLD_COUNTRIES.length)} دولة · ${num(WORLD_CONTINENT_ORDER.length)} قارات`
-                        : section.id === 'plants'
-                          ? `${num(WORLD_PLANTS.length)} نبتة · ${num(WORLD_PLANT_GROUP_ORDER.length)} فئات`
-                          : `${num(WORLD_ANIMALS.length)} حيوانًا · ${num(WORLD_ANIMAL_GROUP_ORDER.length)} فئات`
-                    const inner = (
-                      <>
-                        <span className="world-chapter-top">
-                          <span className="world-chapter-icon" aria-hidden="true">
+          {showRack && (
+            <section
+              className="world-chapters"
+              aria-labelledby="world-chapters-title"
+            >
+              <div className="world-chapters-head">
+                <h2 className="eyebrow" id="world-chapters-title">
+                  أقسام العالم
+                </h2>
+                <span className="world-chapters-count">
+                  {num(WORLD_SECTIONS.length)} قسمًا
+                </span>
+              </div>
+              <ol className="world-chapter-list">
+                {WORLD_SECTIONS.map((section, index) => {
+                  const open = section.status === 'open'
+                  const current = open && section.id === chapter
+                  const topicSection = TOPIC_SECTION_IDS.has(section.id)
+                    ? WORLD_TOPIC_MAP[section.id as TopicSectionId]
+                    : null
+                  const meta = topicSection
+                    ? `${num(topicSection.entryCount)} مفردة · ${num(topicSection.categoryCount)} فئات`
+                    : section.id === 'countries'
+                      ? `${num(WORLD_COUNTRIES.length)} دولة · ${num(WORLD_CONTINENT_ORDER.length)} قارات`
+                      : section.id === 'plants'
+                        ? `${num(WORLD_PLANTS.length)} نبتة · ${num(WORLD_PLANT_GROUP_ORDER.length)} فئات`
+                        : `${num(WORLD_ANIMALS.length)} حيوانًا · ${num(WORLD_ANIMAL_GROUP_ORDER.length)} فئات`
+                  const inner = (
+                    <>
+                      <span className="world-chapter-top">
+                        <span className="world-chapter-icon" aria-hidden="true">
+                          {topicSection ? (
+                            <TopicGlyph id={topicSection.id} size={17} />
+                          ) : (
                             <ChapterGlyph id={section.id} />
-                          </span>
-                          <span className="world-chapter-badge">
-                            {open
-                              ? `القسم ${arabicTwoDigit(index + 1)}`
-                              : 'قريبًا'}
-                          </span>
+                          )}
                         </span>
-                        <span className="world-chapter-name">
-                          {section.name}
+                        <span className="world-chapter-badge">
+                          {open ? `القسم ${arabicTwoDigit(index + 1)}` : 'قريبًا'}
                         </span>
-                        <span className="world-chapter-meta">{meta}</span>
-                      </>
-                    )
-                    return (
-                      <li key={section.id}>
-                        {open ? (
-                          <button
-                            type="button"
-                            className={`world-chapter world-chapter--${section.id}${current ? ' is-current' : ' is-open'}`}
-                            aria-current={current ? 'true' : undefined}
-                            onClick={() =>
-                              switchChapter(section.id as OpenChapter)
-                            }
-                          >
-                            {inner}
-                          </button>
-                        ) : (
-                          <div
-                            className={`world-chapter world-chapter--${section.id} is-upcoming`}
-                          >
-                            {inner}
-                          </div>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ol>
-              </section>
+                      </span>
+                      <span className="world-chapter-name">{section.name}</span>
+                      <span className="world-chapter-meta">{meta}</span>
+                    </>
+                  )
+                  return (
+                    <li key={section.id}>
+                      {open ? (
+                        <button
+                          type="button"
+                          className={`world-chapter world-chapter--${section.id}${topicSection ? ' world-chapter--topic' : ''}${current ? ' is-current' : ' is-open'}`}
+                          style={topicSection ? rackStyle(topicSection.id) : undefined}
+                          aria-current={current ? 'true' : undefined}
+                          onClick={() => switchChapter(section.id)}
+                        >
+                          {inner}
+                        </button>
+                      ) : (
+                        <div
+                          className={`world-chapter world-chapter--${section.id} is-upcoming`}
+                        >
+                          {inner}
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+          )}
 
+          {topic ? (
+            isSearching ? (
+              <section aria-label="نتائج البحث">
+                <div className="section-head results-head">
+                  <span className="eyebrow">
+                    {scope === 'all' ? 'بحث في كل الأقسام' : `بحث في ${topic.name}`}
+                  </span>
+                  <h2 className="section-title">نتائج البحث</h2>
+                  <p className="section-sub" aria-live="polite">
+                    {scope === 'all'
+                      ? worldResultSummary(worldResults.length, trimmedQuery)
+                      : topicResultSummary(
+                          (topicResults as TopicTermRef[]).length,
+                          trimmedQuery,
+                        )}
+                  </p>
+                </div>
+
+                {(scope === 'all' ? worldResults.length : topicResults.length) > 0 ? (
+                  scope === 'all' ? (
+                    <ol className="world-search-results">
+                      {worldResults.map((hit) => worldHitRow(hit))}
+                    </ol>
+                  ) : (
+                    <ol className="topic-term-list">
+                      {(topicResults as TopicTermRef[]).map((ref) =>
+                        topicRow(ref),
+                      )}
+                    </ol>
+                  )
+                ) : (
+                  <div className="empty">
+                    <span className="empty-mark" aria-hidden="true">
+                      ؟
+                    </span>
+                    <h2>لا مفردة بهذا الاسم</h2>
+                    <p>
+                      {scope === 'all'
+                        ? 'جرّب البحث بالعربية أو بالألمانية في كل الأقسام، أو بدّل إلى «هذا القسم».'
+                        : 'جرّب البحث بالعربية أو بالألمانية داخل هذا القسم، أو بدّل إلى «كل الأقسام».'}
+                    </p>
+                    <div className="suggestions">
+                      {(scope === 'all'
+                        ? ['Berg', 'Sonne', 'قمر', 'مطر']
+                        : topicSuggestions
+                      ).map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => changeQuery(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            ) : (
+              <TopicExplorer
+                topic={topic}
+                categoryId={categoryId}
+                typeId={typeId}
+                onNavigate={navigateTopic}
+                keyOpen={keyOpen}
+                onToggleKey={toggleKey}
+                canSpeak={supported}
+                speakingKey={speaking ? speakingKey : null}
+                onSpeak={handleSpeakTopic}
+              />
+            )
+          ) : showOverview ? (
+            <>
               {chapter === 'countries' ? (
                 <>
                   <section className="atlas-cover" aria-labelledby="atlas-title">
@@ -994,7 +1277,35 @@ export function World() {
               </div>
 
               {isSearching ? (
-                results.length > 0 ? (
+                allScopeSearch ? (
+                  worldResults.length > 0 ? (
+                    <ol className="world-search-results">
+                      {worldResults.map((hit) => worldHitRow(hit))}
+                    </ol>
+                  ) : (
+                    <div className="empty">
+                      <span className="empty-mark" aria-hidden="true">
+                        ؟
+                      </span>
+                      <h2>لا نتيجة بهذا الاسم</h2>
+                      <p>
+                        جرّب البحث بالعربية أو بالألمانية في كل الأقسام، أو بدّل
+                        إلى «هذا القسم».
+                      </p>
+                      <div className="suggestions">
+                        {['Berg', 'Sonne', 'مطر', 'قمر'].map((suggestion) => (
+                          <button
+                            key={suggestion}
+                            type="button"
+                            onClick={() => changeQuery(suggestion)}
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                ) : results.length > 0 ? (
                   chapter === 'countries' ? (
                     <ol className="country-list">
                       {(results as WorldCountry[]).map((country) =>

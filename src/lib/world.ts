@@ -1,23 +1,28 @@
 import { WORLD_COUNTRIES } from '../data/worldCountries'
 import { WORLD_PLANTS } from '../data/worldPlants'
 import { WORLD_ANIMALS } from '../data/worldAnimals'
-import { createSearchIndex, type SearchIndex } from './search'
+import { WORLD_TOPICS } from '../data/worldTopics'
+import { createSearchIndex, type SearchIndex, type SearchSource } from './search'
+import { TOPIC_ORDER } from './worldTopicThemes'
 import type {
   AnimalGroupId,
   PlantGroupId,
+  TopicSectionId,
   WorldContinentId,
   WorldCountry,
   WorldPlant,
   WorldAnimal,
   WorldSection,
+  WorldSectionId,
 } from './worldTypes'
 
 /**
- * The World tab is a shelf of three open chapters, each with its own
- * character: the atlas of countries, the herbarium of plants, and the
- * bestiary of animals.
+ * The World tab is a shelf of twenty open sections: the three original
+ * chapters (the atlas of countries, the herbarium of plants and the
+ * bestiary of animals) followed by the seventeen exploratory encyclopedia
+ * topics. Each section owns its own colour, glyph and navigation.
  */
-export const WORLD_SECTIONS: WorldSection[] = [
+const ORIGINAL_WORLD_SECTIONS: WorldSection[] = [
   {
     id: 'countries',
     name: 'البلدان',
@@ -38,10 +43,25 @@ export const WORLD_SECTIONS: WorldSection[] = [
   },
 ]
 
+export const WORLD_SECTIONS: WorldSection[] = [
+  ...ORIGINAL_WORLD_SECTIONS,
+  ...WORLD_TOPICS.map((topic) => ({
+    id: topic.id,
+    name: topic.name,
+    preview: topic.preview,
+    status: 'open' as const,
+  })),
+]
+
+/** The seventeen exploratory topic ids, in rack order. */
+export const TOPIC_SECTION_IDS = new Set<WorldSectionId>(
+  TOPIC_ORDER as TopicSectionId[],
+)
+
 /**
- * The pronunciation key shared by the three chapters. Each symbol the
- * Arabic respelling borrows from German is named here with a real entry
- * from the atlas, the herbarium or the bestiary as its example.
+ * The pronunciation key shared by all twenty sections. Each symbol the
+ * Arabic respelling borrows from German is named here with real entries
+ * from the atlas, the herbarium and the bestiary as examples.
  */
 export const PRONUNCIATION_KEY_ITEMS: { mark: string; rule: string; ex: string }[] = [
   { mark: 'ش', rule: 'ch الخفيفة كما في ich، و sch', ex: 'أَيْشِه · شَاف' },
@@ -133,26 +153,28 @@ export function spokenCountryName(country: WorldCountry): string {
  * Arabic query without diacritics reaches the vocalised pronunciation
  * (دويتشلاند → دُويْتْشْلَانْد).
  */
+export function countrySearchSource(country: WorldCountry): SearchSource<WorldCountry> {
+  return {
+    value: country,
+    head: [
+      country.de,
+      countryWithArticle(country),
+      countryHeadword(country),
+      country.ar,
+      ...(country.aliases ?? []),
+    ],
+    body: [
+      country.say,
+      country.note ?? '',
+      WORLD_CONTINENT_LABELS[country.continent],
+    ],
+  }
+}
+
 export function createCountrySearchIndex(
   countries: WorldCountry[] = WORLD_COUNTRIES,
 ): SearchIndex<WorldCountry> {
-  return createSearchIndex(
-    countries.map((country) => ({
-      value: country,
-      head: [
-        country.de,
-        countryWithArticle(country),
-        countryHeadword(country),
-        country.ar,
-        ...(country.aliases ?? []),
-      ],
-      body: [
-        country.say,
-        country.note ?? '',
-        WORLD_CONTINENT_LABELS[country.continent],
-      ],
-    })),
-  )
+  return createSearchIndex(countries.map(countrySearchSource))
 }
 
 // ── Herbarium of plants ─────────────────────────────────────────────────────
@@ -223,24 +245,27 @@ export function spokenPlantName(plant: WorldPlant): string {
  * notes, family and kind, and a plain Arabic query without diacritics
  * reaches the vocalised pronunciation (روزه → رُوزِه).
  */
+export function plantSearchSource(plant: WorldPlant): SearchSource<WorldPlant> {
+  return {
+    value: plant,
+    head: [plant.de, plantWithArticle(plant), plant.ar],
+    body: [
+      plant.say,
+      plant.note ?? '',
+      plant.family,
+      plant.familyDe,
+      plant.kind,
+      plant.plural ?? '',
+      WORLD_PLANT_GROUP_LABELS[plant.group],
+      WORLD_PLANT_GROUP_GERMAN[plant.group],
+    ],
+  }
+}
+
 export function createPlantSearchIndex(
   plants: WorldPlant[] = WORLD_PLANTS,
 ): SearchIndex<WorldPlant> {
-  return createSearchIndex(
-    plants.map((plant) => ({
-      value: plant,
-      head: [plant.de, plantWithArticle(plant), plant.ar],
-      body: [
-        plant.say,
-        plant.note ?? '',
-        plant.family,
-        plant.familyDe,
-        plant.kind,
-        plant.plural ?? '',
-        WORLD_PLANT_GROUP_LABELS[plant.group],
-      ],
-    })),
-  )
+  return createSearchIndex(plants.map(plantSearchSource))
 }
 
 // ── Bestiary of animals ─────────────────────────────────────────────────────
@@ -311,27 +336,29 @@ export function spokenAnimalName(animal: WorldAnimal): string {
  * and the respelling outrank notes, group and kind, and a plain Arabic query
  * without diacritics reaches the vocalised pronunciation (هوند → هُونْد).
  */
+export function animalSearchSource(animal: WorldAnimal): SearchSource<WorldAnimal> {
+  return {
+    value: animal,
+    head: [
+      animal.de,
+      animalWithArticle(animal),
+      animal.ar,
+      animal.say,
+      ...(animal.plural ? [animal.plural] : []),
+    ],
+    body: [
+      animal.note ?? '',
+      animal.family,
+      animal.familyDe,
+      animal.kind,
+      WORLD_ANIMAL_GROUP_LABELS[animal.group],
+      WORLD_ANIMAL_GROUP_GERMAN[animal.group],
+    ],
+  }
+}
+
 export function createAnimalSearchIndex(
   animals: WorldAnimal[] = WORLD_ANIMALS,
 ): SearchIndex<WorldAnimal> {
-  return createSearchIndex(
-    animals.map((animal) => ({
-      value: animal,
-      head: [
-        animal.de,
-        animalWithArticle(animal),
-        animal.ar,
-        animal.say,
-        ...(animal.plural ? [animal.plural] : []),
-      ],
-      body: [
-        animal.note ?? '',
-        animal.family,
-        animal.familyDe,
-        animal.kind,
-        WORLD_ANIMAL_GROUP_LABELS[animal.group],
-        WORLD_ANIMAL_GROUP_GERMAN[animal.group],
-      ],
-    })),
-  )
+  return createSearchIndex(animals.map(animalSearchSource))
 }
