@@ -12,7 +12,7 @@ export const ZERO_ARTICLE: ArticleCategory = {
   intro:
     'المتعلم يبحث عن أداة لكل اسم، لكن الألمانية تترك بعض الأسماء بلا أداة عن قصد. الجمع غير المحدد، والمواد، والمهن، واللغات، والأعلام، وتعبيرات مثل zu Fuß وHunger haben: كلها بلا أداة. وحذف الأداة يغيّر المعنى أحياناً: Kaffee trinken ليس einen Kaffee trinken.',
   caseLogic:
-    'الحالة تظهر على الصفة إن وجدت: guter Wein (Nominativ)، guten Wein (Akkusativ)، gutem Wein (Dativ)، guten Weines (Genitiv). وإذا لم توجد صفة، تظهر الحالة في الاسم نفسه حيث يمكن: den Kindern، des Mannes.',
+    'الحالة تظهر على الصفة إن وجدت: guter Wein (Nominativ)، guten Wein (Akkusativ)، gutem Wein (Dativ)، guten Weines (Genitiv). وإذا لم توجد صفة، تظهر الحالة في الاسم نفسه حيث يمكن: Kindern (Dativ جمع)، Mannes (Genitiv).',
   agreement:
     'لا أداة تحمل الجنس، فالصفة هي التي تحمله في Nominativ وAkkusativ: guter Wein، gutes Bier، gute Milch. في الجمع تأخذ الصفة -e: gute Weine. هذا هو التصريف القوي، وسببه غياب الأداة.',
   position:
@@ -82,7 +82,7 @@ export const ZERO_ARTICLE: ArticleCategory = {
       de: 'Berufe, Nationalitäten, Sprachen',
       columns: ['السياق', 'الجملة', 'لماذا بلا أداة؟', 'الترجمة'],
       note:
-        'المهنة والجنسية بعد sein/werden/als تأتي بلا أداة لأنها تصف دوراً لا فرداً معروفاً. أما اللغة فاسم بلا أداة في الاستعمال العادي. وإذا أضفت صفة، ظهرت النهاية القوية: Sie ist eine gute Ärztin (بأداة وصفة) / Sie spricht gutes Deutsch (بلا أداة وصفة).',
+        'المهنة والجنسية بعد sein/werden/als تأتي بلا أداة لأنها تصف دوراً لا فرداً معروفاً. أما اللغة فاسم بلا أداة في الاستعمال العادي. وإذا أضفت صفة، عادت الأداة أو ظهرت النهاية القوية: Sie ist eine gute Ärztin (بأداة وصفة) / Sie spricht gutes Deutsch (بلا أداة وصفة).',
       rows: [
         {
           label: 'مهنة',
@@ -129,7 +129,7 @@ export const ZERO_ARTICLE: ArticleCategory = {
       de: 'Namen und Länder',
       columns: ['النوع', 'بلا أداة', 'بأداة', 'القاعدة'],
       note:
-        'معظم البلدان والمدن محايدة وتستغني عن الأداة، ويُستخدم معها nach للاتجاه وin للمكان. البلدان المؤنثة والجمع والمذكورة تحتاج أداة، ومعها in + الحالة، لا nach.',
+        'معظم البلدان والمدن محايدة وتستغني عن الأداة، ويُستخدم معها nach للاتجاه وin للمكان. البلدان المؤنثة والجمع والمذكّرة تحتاج أداة، ومعها in + الحالة، لا nach.',
       rows: [
         {
           label: 'أشخاص',
@@ -175,7 +175,7 @@ export const ZERO_ARTICLE: ArticleCategory = {
         { label: 'zu Hause', cells: ['في البيت', 'مكان.'] },
         { label: 'Rad fahren', cells: ['يركب الدراجة', 'نشاط، لا مركبة معينة.'] },
         { label: 'Sport machen', cells: ['يمارس الرياضة', 'نشاط عام.'] },
-        { label: 'Klavier spielen', cells: ['يعزف البيانو', 'آلة كفنّ.'] },
+        { label: 'Klavier spielen', cells: ['يعزف البيانو', 'آلة موسيقية.'] },
         { label: 'Hunger haben', cells: ['يجوع', 'تعبير ثابت.'] },
         { label: 'Angst haben', cells: ['يخاف', 'تعبير ثابت.'] },
         { label: 'auf Deutsch', cells: ['بالألمانية', 'لغة بعد auf.'] },
@@ -200,8 +200,8 @@ export const ZERO_ARTICLE: ArticleCategory = {
           cells: ['Fisch mögen', 'den Fisch mögen', 'الطعام مقابل سمكة معروفة.'],
         },
         {
-          label: 'النوم / الاتجاه',
-          cells: ['ins Bett gehen', 'zum Bett gehen', 'النوم مقابل المشي إلى السرير.'],
+          label: 'وقت / الوقت الكافي',
+          cells: ['Zeit haben', 'die Zeit haben', 'وقت متاح مقابل الوقت الكافي أو المحدد.'],
         },
         {
           label: 'مهنة / تقييم',

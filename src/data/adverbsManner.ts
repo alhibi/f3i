@@ -168,7 +168,7 @@ export const ART_ADVERBIEN: Adverb[] = [
     ],
     structures: [
       t('so + Adjektiv/Adverb', 'بهذه الدرجة، قبل الصفة أو الظرف.'),
-      t('so ... wie', 'بقد ... مثل، في المقارنة المساوية.'),
+      t('so ... wie', 'بقدر ... مثل، في المقارنة المساوية.'),
       t('so ... dass', 'إلى درجة أن ...، في تركيب النتيجة.'),
       t('so oder so', 'على كل حال، في كلتا الحالتين.'),
       t('so etwas', 'شيء كهذا.'),
@@ -277,7 +277,7 @@ export const ART_ADVERBIEN: Adverb[] = [
     ],
     structures: [
       t('zusammen + Verb', 'معًا، مع الفعل المصرّف.'),
-      t('zusammen mit + Dat', 'معًا مع ...، لإضافة الطرف الآخر.'),
+      t('zusammen mit + Dat', 'مع ... معًا، أو بالاشتراك مع ...، لإضافة الطرف الآخر.'),
       t('zusammenarbeiten', 'يعمل معًا، فعل منفصل.'),
       t('zusammen sein', 'يكونان معًا، في علاقة أو مكان.'),
     ],

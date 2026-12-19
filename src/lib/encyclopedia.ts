@@ -4,6 +4,7 @@ import type {
   EncyclopediaRegister,
   EncyclopediaType,
 } from './encyclopediaTypes'
+import { num } from './text'
 
 export const ENCYCLOPEDIA_TYPE_ORDER: EncyclopediaType[] = [
   'redemittel',
@@ -128,7 +129,7 @@ export const TYPE_META: Record<
     definition:
       'زوج من الكلمات يمثل طرفي معنى واحد، مثل heiß/kalt، أو يعكس اتجاه فعل، مثل kommen/gehen.',
     boundary:
-      'ليس كل نفي ضدًا: «nicht gut» ليست ضد «gut» بالضرورة، و«teuer» قد يكون ضدها «günstig» لا «billig» في كل نبرة.',
+      'ليس كل نفي ضدًا: «nicht gut» ليست ضد «gut» بالضرورة، و«teuer» قد يكون ضدها «günstig» لا «billig» في كل سياق.',
   },
   contrast: {
     title: 'الفروق الدقيقة',
@@ -146,7 +147,7 @@ export const TYPE_META: Record<
     definition:
       'صياغة تبدو صحيحة للمتعلم لكنها غير طبيعية أو غير صحيحة في الألمانية الحية.',
     boundary:
-      'الهدف تعليمي: نعرض الخطأ ثم الصواب وسبب الخطأ، لا نقدّم الخطأ على أنه استعمال صحيح.',
+      'الهدف توضيحي: نعرض الخطأ ثم الصواب وسبب الخطأ، لا نقدّم الخطأ على أنه استعمال صحيح.',
   },
 }
 
@@ -255,4 +256,106 @@ export function domainLabel(domain: EncyclopediaDomain): string {
 
 export function registerLabel(register: EncyclopediaRegister): string {
   return REGISTER_META[register].short
+}
+
+type CountForms = {
+  one: string
+  two: string
+  few: string
+  acc: string
+  gen: string
+}
+
+/** Arabic counted noun: dual, plural (3–10), singular accusative (11–99), singular genitive (100+). */
+function countForm(count: number, forms: CountForms): string {
+  if (count === 1) return forms.one
+  if (count === 2) return forms.two
+  const lastTwo = count % 100
+  if (lastTwo >= 3 && lastTwo <= 10) return `${num(count)} ${forms.few}`
+  if (lastTwo >= 11 && lastTwo <= 99) return `${num(count)} ${forms.acc}`
+  return `${num(count)} ${forms.gen}`
+}
+
+export function exampleCountLabel(count: number): string {
+  if (count === 0) return 'لا أمثلة'
+  return countForm(count, {
+    one: 'مثال واحد',
+    two: 'مثالان',
+    few: 'أمثلة',
+    acc: 'مثالًا',
+    gen: 'مثال',
+  })
+}
+
+export function lineCountLabel(count: number): string {
+  if (count === 0) return 'لا أسطر'
+  return countForm(count, {
+    one: 'سطر واحد',
+    two: 'سطران',
+    few: 'أسطر',
+    acc: 'سطرًا',
+    gen: 'سطر',
+  })
+}
+
+export function dialogueLinesLabel(count: number): string {
+  if (count === 0) return 'لا أسطر حوار'
+  return countForm(count, {
+    one: 'سطر واحد من الحوار',
+    two: 'سطران من الحوار',
+    few: 'أسطر حوار',
+    acc: 'سطرًا من الحوار',
+    gen: 'سطر من الحوار',
+  })
+}
+
+export function entryCountLabel(count: number): string {
+  if (count === 0) return 'لا مداخل'
+  return countForm(count, {
+    one: 'مدخل واحد',
+    two: 'مدخلان',
+    few: 'مداخل',
+    acc: 'مدخلًا',
+    gen: 'مدخل',
+  })
+}
+
+export function entryMatchLabel(count: number, query: string): string {
+  if (count === 0) return `لا مداخل تطابق «${query}»`
+  if (count === 1) return `مدخل واحد يطابق «${query}»`
+  if (count === 2) return `مدخلان يطابقان «${query}»`
+  const lastTwo = count % 100
+  if (lastTwo >= 3 && lastTwo <= 10) return `${num(count)} مداخل تطابق «${query}»`
+  if (lastTwo >= 11 && lastTwo <= 99) return `${num(count)} مدخلًا يطابق «${query}»`
+  return `${num(count)} مدخل يطابق «${query}»`
+}
+
+export function scenarioCountLabel(count: number): string {
+  if (count === 0) return 'لا مواقف'
+  return countForm(count, {
+    one: 'موقف واحد',
+    two: 'موقفان',
+    few: 'مواقف',
+    acc: 'موقفًا',
+    gen: 'موقف',
+  })
+}
+
+export function scenarioMatchLabel(count: number, query: string): string {
+  if (count === 0) return `لا مواقف تطابق «${query}»`
+  if (count === 1) return `موقف واحد يطابق «${query}»`
+  if (count === 2) return `موقفان يطابقان «${query}»`
+  const lastTwo = count % 100
+  if (lastTwo >= 3 && lastTwo <= 10) return `${num(count)} مواقف تطابق «${query}»`
+  if (lastTwo >= 11 && lastTwo <= 99) return `${num(count)} موقفًا يطابق «${query}»`
+  return `${num(count)} موقف يطابق «${query}»`
+}
+
+export function moreEntriesLabel(count: number): string {
+  if (count === 1) return 'مدخلًا واحدًا آخر'
+  if (count === 2) return 'مدخلين آخرين'
+  const lastTwo = count % 100
+  if (lastTwo >= 3 && lastTwo <= 10) return `${num(count)} مداخل أخرى`
+  if (lastTwo >= 11 && lastTwo <= 99) return `${num(count)} مدخلًا آخر`
+  return `${num(count)} مدخل آخر`
 }

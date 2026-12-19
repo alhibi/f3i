@@ -343,7 +343,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
         why: 'السؤال غير المباشر بلا أداة استفهام يأخذ ob. wenn ستُفهم شرطًا أو تكرارًا.',
       },
     ],
-    note: 'ob لها أيضًا استعمال قديم في الحرف الجار بالجر بمعنى «بسبب/بشأن»: ob des Wetters. لكنها هنا أداة ربط تابعة.',
+    note: 'ob لها أيضًا استعمال قديم في الجرّ بمعنى «بسبب/بشأن»: ob des Wetters. لكنها هنا أداة ربط تابعة.',
   },
   {
     id: 'damit',
@@ -351,7 +351,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     kind: 'subordinating',
     relation: 'final',
     level: 'A2',
-    gloss: 'كي: غرض بفاعلين مختلفين',
+    gloss: 'كي: غرض وهدف',
     job: 'تفتح جملة غرضية تُبيّن الهدف من الفعل الرئيسي، وغالبًا حين يختلف فاعل الجملتين أو لا يمكن استخدام المصدر.',
     logic: 'علاقة غرض: الجملة التابعة تجيب عن «لماذا؟» بمعنى القصد والهدف.',
     order: 'الفعل المصرّف في نهاية الجملة التابعة: ..., damit du mich verstehst. وإذا تقدمت، يأتي فعل الرئيسية ثانيًا.',
@@ -365,7 +365,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
       {
         de: 'Sie schickt die Adresse, damit wir sie finden.',
         ar: 'ترسل العنوان كي نجده.',
-        order: 'فاعلان مختلفان: Ich / wir',
+        order: 'فاعلان مختلفان: sie / wir',
       },
     ],
     contrasts: [
@@ -628,7 +628,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
     contrasts: [
       {
         other: 'seit',
-        diff: 'seit تعمل حرف جر مع اسم (seit einem Jahr) وأداة ربط أيضًا (seit er hier ist)؛ seitdem تؤكد استمرار الحالة.',
+        diff: 'كلتاهما تفتحان جملة لبداية فترة مستمرة حتى الآن؛ seitdem أكثر توكيدًا للربط بما سبق وقد تعمل ظرفًا مستقلًا، وseit أخف وأشيع.',
       },
       {
         other: 'seid',
@@ -857,7 +857,7 @@ export const SUBORDINATING_CONJUNCTIONS: Conjunction[] = [
         why: 'الفعل المصرّف في نهاية الجملة التابعة، والمفعول قبله.',
       },
     ],
-    note: 'التركيب المقابل الإيجابي هو damit؛ والنفي مع الفاعل نفسه هو ohne … zu.',
+    note: 'مع الفاعل نفسه يُستعمل ohne … zu. وdamit تركيب غرضي إيجابي؛ يقابله ohne dass حين يُنفى حدوث غرض أو نتيجة متوقعة، وليس في كل استعمالات ohne dass (مثل: Er ging, ohne dass ich es merkte).',
   },
   {
     id: 'anstatt-dass',

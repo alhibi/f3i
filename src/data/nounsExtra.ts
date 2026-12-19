@@ -131,8 +131,8 @@ export const EXTRA_NOUNS: Noun[] = [
       },
       {
         kasus: 'gen',
-        de: 'Wegen der Apotheke fahre ich in die Stadt.',
-        ar: 'بسبب الصيدلية أذهب إلى وسط المدينة.',
+        de: 'Die Mitarbeiter der Apotheke im Krankenhaus arbeiten rund um die Uhr.',
+        ar: 'يعمل موظفو صيدلية المستشفى على مدار الساعة.',
         sense: 2,
       },
     ],
@@ -360,7 +360,7 @@ export const EXTRA_NOUNS: Noun[] = [
       {
         kasus: 'dat',
         de: 'Mit der Krankmeldung reicht man oft auch die AU ein.',
-        ar: 'مع تبليغ المرض تُقدّم غالبًا شهادة العجز الطبية.',
+        ar: 'غالبًا ما تُرفق شهادة عدم القدرة على العمل (AU) بتبليغ المرض.',
         sense: 2,
       },
       {
@@ -410,7 +410,7 @@ export const EXTRA_NOUNS: Noun[] = [
     domain: 'work',
     countability: 'mass',
     ar: 'العمل من المنزل',
-    note: 'يُستعمل بلا أداة غالبًا: «im Homeoffice». الجمع نادر، والبديل الرسمي «mobiles Arbeiten».',
+    note: 'يُستعمل غالبًا مع in + Dativ: «im Homeoffice». الجمع نادر، والبديل الرسمي «mobiles Arbeiten».',
     senses: [
       {
         ar: 'العمل من المنزل بالحاسوب والاتصال',
@@ -438,7 +438,7 @@ export const EXTRA_NOUNS: Noun[] = [
       {
         kasus: 'dat',
         de: 'Im Homeoffice fehlt mir der direkte Austausch.',
-        ar: 'في العمل من المنزل يفتقدني التواصل المباشر.',
+        ar: 'أفتقد التواصل المباشر في العمل من المنزل.',
         sense: 1,
       },
       {
@@ -582,7 +582,7 @@ export const EXTRA_NOUNS: Noun[] = [
       {
         kasus: 'nom',
         de: 'Das Gefühl von Sicherheit fehlt mir hier.',
-        ar: 'شعور الأمان يفتقدني هنا.',
+        ar: 'أفتقد هنا شعور الأمان.',
         sense: 1,
       },
       {
@@ -913,7 +913,7 @@ export const EXTRA_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Wegen des Feiertags öffnet die Bank später.',
         ar: 'بسبب العطلة يفتح البنك متأخرًا.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [

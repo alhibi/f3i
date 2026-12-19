@@ -118,7 +118,7 @@ export const foodTopic: WorldTopicData = {
         {
           id: 'food-tableware',
           name: 'أدوات المائدة',
-          german: 'Tischgeschirr & Besteck',
+          german: 'Geschirr & Besteck',
           intro: 'ما نأكل عليه ونشرب به.',
           entries: [
             entry('Teller', 'طبق', 'تِلَّر', 'der', null, 'وعاء مسطّح للطعام'),

@@ -30,7 +30,10 @@ const ELEMENTS: ArticleTable = {
     },
     {
       label: 'الاسم',
-      cells: ['المعنى، و-س في المضاف إليه، و-ن في جمع الداتيف', 'des Mannes، den Kindern'],
+      cells: [
+        'المعنى، و-س في المضاف إليه، و-ن في جمع الداتيف غالباً (den Kindern؛ den Frauen، den Autos بلا زيادة)',
+        'des Mannes، den Kindern',
+      ],
     },
   ],
 }
@@ -41,12 +44,12 @@ const DER_ENDINGS: ArticleTable = {
   de: 'Der-Wörter: der, dieser, jener, jeder, alle',
   columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
   note:
-    'هذه نهايات فقط، لا صيغ كاملة. أضفها إلى الجذر: dies- + -er = dieser، jed- + -em = jedem. كل der-words تأخذها، ومنها dieser وjener وderselbe وderjenige وsolcher وwelcher وjeder وalle وbeide.',
+    'هذه نهايات فقط، لا صيغ كاملة. أضفها إلى الجذر: dies- + -er = dieser، jed- + -em = jedem. تأخذها dieser وjener وwelcher وsolcher وjeder وalle وbeide. أما derselbe وderjenige فيدمجان der مع selbe/jenige: يتصرف الجزء الأول كأداة تعريف، ويأخذ الثاني -e أو -en (denselben، demselben).',
   rows: [
-    { label: 'Nominativ', cells: ['-r', '-e', '-s', '-e'], key: true },
-    { label: 'Akkusativ', cells: ['-n', '-e', '-s', '-e'] },
-    { label: 'Dativ', cells: ['-m', '-r', '-m', '-n'] },
-    { label: 'Genitiv', cells: ['-s', '-r', '-s', '-r'] },
+    { label: 'Nominativ', cells: ['-er', '-e', '-es', '-e'], key: true },
+    { label: 'Akkusativ', cells: ['-en', '-e', '-es', '-e'] },
+    { label: 'Dativ', cells: ['-em', '-er', '-em', '-en'] },
+    { label: 'Genitiv', cells: ['-es', '-er', '-es', '-er'] },
   ],
 }
 
@@ -59,9 +62,9 @@ const EIN_ENDINGS: ArticleTable = {
     'الشرطة تعني «بلا نهاية». هذه الفراغات هي سبب التصريف المختلط: ein Mann، kein Mann، mein Mann. في الجمع لا يوجد ein، لكن kein وmein يأخذان -e/-en/-er.',
   rows: [
     { label: 'Nominativ', cells: ['—', '-e', '—', '-e'], key: true },
-    { label: 'Akkusativ', cells: ['-n', '-e', '—', '-e'] },
-    { label: 'Dativ', cells: ['-m', '-r', '-m', '-n'] },
-    { label: 'Genitiv', cells: ['-s', '-r', '-s', '-r'] },
+    { label: 'Akkusativ', cells: ['-en', '-e', '—', '-e'] },
+    { label: 'Dativ', cells: ['-em', '-er', '-em', '-en'] },
+    { label: 'Genitiv', cells: ['-es', '-er', '-es', '-er'] },
   ],
 }
 
@@ -184,7 +187,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: 'ما حالته في الجملة؟',
-    body: 'فاعل Nominativ، مفعول مباشر Akkusativ، مفعول غير مباشر أو بعد حرف جر Dativ، مضاف إليه Genitiv. الحالة من الوظيفة.',
+    body: 'فاعل Nominativ، مفعول مباشر Akkusativ، مفعول غير مباشر أو بعد حرف جر يطلبه (Dativ أو Akkusativ)، مضاف إليه Genitiv. الحالة من الوظيفة.',
   },
   {
     title: 'أين تقع النهاية؟',
@@ -260,9 +263,11 @@ export function ArtikelGuide() {
               <article className="art-family">
                 <h3>der-words: النهاية كاملة</h3>
                 <p>
-                  der، dieser، jener، derselbe، derjenige، solcher، welcher،
-                  jeder، alle، beide. النهاية هي نفسها في كلها، وتتغير مع الحالة
-                  والجنس والعدد فقط.
+                  der، dieser، jener، solcher، welcher، jeder، alle، beide.
+                  النهاية هي نفسها في هذه العائلات، وتتغير مع الحالة والجنس
+                  والعدد فقط. أما derselbe وderjenige فيتصرف جزؤهما الأول
+                  كأداة تعريف وثانيهما كصفة ضعيفة: denselben، demselben،
+                  desselben.
                 </p>
               </article>
               <article className="art-family">

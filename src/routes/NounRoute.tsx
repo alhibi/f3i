@@ -11,7 +11,7 @@ export default function NounRoute({ id }: { id: string }) {
     return (
       <MissingScreen
         title="لم نجد هذا الاسم"
-        text="ربما تغيّر الرابط، أو أن الاسم خارج K3 بعد."
+        text="ربما تغيّر الرابط، أو أن الاسم خارج المرجع بعد."
         cta="العودة إلى الأسماء"
         fallback="/nouns"
       />

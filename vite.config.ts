@@ -75,7 +75,7 @@ export default defineConfig({
           {
             name: 'المحفوظات',
             short_name: 'محفوظات',
-            description: 'الأفعال التي حفظتها على هذا الجهاز',
+            description: 'كل ما حفظته من التطبيق على هذا الجهاز',
             url: '/#/saved',
             icons: [
               { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

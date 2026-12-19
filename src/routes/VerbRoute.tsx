@@ -13,7 +13,7 @@ export default function VerbRoute({ id }: { id: string }) {
     return (
       <MissingScreen
         title="لم نجد هذا الفعل"
-        text="ربما تغيّر الرابط، أو أن الفعل خارج K3 بعد."
+        text="ربما تغيّر الرابط، أو أن الفعل خارج المرجع بعد."
         cta="العودة إلى الأفعال"
         fallback="/"
       />

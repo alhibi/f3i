@@ -34,15 +34,15 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Freesie', ar: 'فريزيا', say: 'فْرِيزِيَه', article: 'die', plural: 'Freesien',
-    family: 'الفصيلة السوسنية', familyDe: 'Schwertliliengewächse', kind: 'زهرة بصيلة معمّرة', group: 'flowers',
+    family: 'الفصيلة السوسنية', familyDe: 'Schwertliliengewächse', kind: 'زهرة بصيلية معمّرة', group: 'flowers',
   },
   {
     de: 'Geranie', ar: 'إبرة الراعي', say: 'غِيرَانِيَه', article: 'die', plural: 'Geranien',
-    family: 'الفصيلة الغرنوقية', familyDe: 'Storchschnabelgewächse', kind: 'زهرة أصص معمّرة', group: 'flowers',
+    family: 'الفصيلة الغرنوقية', familyDe: 'Storchschnabelgewächse', kind: 'زهرة أصيصية معمّرة', group: 'flowers',
   },
   {
     de: 'Gladiole', ar: 'غلاديولس', say: 'غْلَادْيُولِه', article: 'die', plural: 'Gladiolen',
-    family: 'الفصيلة السوسنية', familyDe: 'Schwertliliengewächse', kind: 'زهرة بصيلة معمّرة', group: 'flowers',
+    family: 'الفصيلة السوسنية', familyDe: 'Schwertliliengewächse', kind: 'زهرة بصيلية معمّرة', group: 'flowers',
   },
   {
     de: 'Hortensie', ar: 'هيدرانجيا', say: 'هُورْتِينْزِيَه', article: 'die', plural: 'Hortensien',
@@ -50,7 +50,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Hyazinthe', ar: 'ياقوتية', say: 'هُوَاتْسِينْتِه', article: 'die', plural: 'Hyazinthen',
-    family: 'الفصيلة الهليونية', familyDe: 'Spargelgewächse', kind: 'زهرة بصيلة معمّرة', group: 'flowers',
+    family: 'الفصيلة الهليونية', familyDe: 'Spargelgewächse', kind: 'زهرة بصيلية معمّرة', group: 'flowers',
   },
   {
     de: 'Kamille', ar: 'بابونج', say: 'كَامِلِه', article: 'die', plural: 'Kamillen',
@@ -63,11 +63,11 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Krokus', ar: 'كروكس', say: 'كْرُوكُوس', article: 'der', plural: 'Krokusse',
-    family: 'الفصيلة السوسنية', familyDe: 'Schwertliliengewächse', kind: 'زهرة بصيلة مبكرة', group: 'flowers',
+    family: 'الفصيلة السوسنية', familyDe: 'Schwertliliengewächse', kind: 'زهرة بصيلية مبكرة', group: 'flowers',
   },
   {
     de: 'Lilie', ar: 'زنبق', say: 'لِيلِيَه', article: 'die', plural: 'Lilien',
-    family: 'الفصيلة الزنبقية', familyDe: 'Liliengewächse', kind: 'زهرة بصيلة معمّرة', group: 'flowers',
+    family: 'الفصيلة الزنبقية', familyDe: 'Liliengewächse', kind: 'زهرة بصيلية معمّرة', group: 'flowers',
   },
   {
     de: 'Löwenzahn', ar: 'طرخشقون', say: 'لُوفِنْتْسَان', article: 'der', plural: 'Löwenzähne',
@@ -85,7 +85,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Narzisse', ar: 'نرجس', say: 'نَارْتْسِسِه', article: 'die', plural: 'Narzissen',
-    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'زهرة بصيلة معمّرة', group: 'flowers',
+    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'زهرة بصيلية معمّرة', group: 'flowers',
   },
   {
     de: 'Nelke', ar: 'قرنفل', say: 'نِلْكِه', article: 'die', plural: 'Nelken',
@@ -94,8 +94,8 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Osterglocke', ar: 'نرجس أصفر', say: 'أُوسْتَرْغْلُوكِه', article: 'die', plural: 'Osterglocken',
-    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'زهرة بصيلة معمّرة',
-    note: 'تُعرف أيضًا بـ Narzisse وتزهر في الربيع.', group: 'flowers',
+    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'زهرة بصيلية معمّرة',
+    note: 'هي نوع من النرجس (Narzisse) يزهر في الربيع.', group: 'flowers',
   },
   {
     de: 'Pfingstrose', ar: 'بيونيا', say: 'بْفِينْغِسْتْرُوزِه', article: 'die', plural: 'Pfingstrosen',
@@ -112,7 +112,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Schneeglöckchen', ar: 'قطرة الثلج', say: 'شْنِيهْغْلُوكْشِين', article: 'das',
-    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'زهرة بصيلة مبكرة', group: 'flowers',
+    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'زهرة بصيلية مبكرة', group: 'flowers',
   },
   {
     de: 'Sonnenblume', ar: 'عبّاد الشمس', say: 'زُونِنْبْلُومِه', article: 'die', plural: 'Sonnenblumen',
@@ -125,7 +125,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Tulpe', ar: 'توليب', say: 'تُولْبِه', article: 'die', plural: 'Tulpen',
-    family: 'الفصيلة الزنبقية', familyDe: 'Liliengewächse', kind: 'زهرة بصيلة معمّرة', group: 'flowers',
+    family: 'الفصيلة الزنبقية', familyDe: 'Liliengewächse', kind: 'زهرة بصيلية معمّرة', group: 'flowers',
   },
   {
     de: 'Veilchen', ar: 'بنفسج', say: 'فَايْلْشِين', article: 'das',
@@ -297,7 +297,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   {
     de: 'Oleander', ar: 'دفلى', say: 'أُولِيَانْدَر', article: 'der',
     family: 'الفصيلة الدفلية', familyDe: 'Hundsgiftgewächse', kind: 'شجيرة مزهرة دائمة الخضرة',
-    note: 'جميع أجزائه سامة.', group: 'shrubs',
+    note: 'جميع أجزائها سامة.', group: 'shrubs',
   },
   {
     de: 'Rhododendron', ar: 'رودودندرون', say: 'رُودُودِينْدْرُون', article: 'der', plural: 'Rhododendren',
@@ -306,7 +306,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   {
     de: 'Stechpalme', ar: 'بهشية', say: 'شْتِشْبَالْمِه', article: 'die', plural: 'Stechpalmen',
     family: 'الفصيلة البهشية', familyDe: 'Stechpalmengewächse', kind: 'شجيرة تحوط دائمة الخضرة',
-    note: 'تزين أوراقها الحمراء والخضراء زينة الميلاد.', group: 'shrubs',
+    note: 'تزيّن أغصانها الخضراء وثمارها الحمراء زينة الميلاد.', group: 'shrubs',
   },
   {
     de: 'Wacholder', ar: 'عرعر', say: 'فَاخُولْدَر', article: 'der',
@@ -346,7 +346,7 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Knoblauch', ar: 'ثوم', say: 'كْنُوبْلَاوْخ', article: 'der',
-    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'عشبة بصيلة', group: 'herbs',
+    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'عشبة بصيلية', group: 'herbs',
   },
   {
     de: 'Koriander', ar: 'كزبرة', say: 'كُورْيَانْدَر', article: 'der',
@@ -424,36 +424,36 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Alpenveilchen', ar: 'بخور مريم', say: 'أَلْبِنْفَايْلْشِين', article: 'das',
-    family: 'الفصيلة الربيعية', familyDe: 'Primelgewächse', kind: 'نبتة أصص مزهرة', group: 'houseplants',
+    family: 'الفصيلة الربيعية', familyDe: 'Primelgewächse', kind: 'نبتة أصيصية مزهرة', group: 'houseplants',
   },
   {
     de: 'Amaryllis', ar: 'أمارلس', say: 'أَمَارُولِيس', article: 'die', plural: 'Amaryllen',
-    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'نبتة أصص بصيلية', group: 'houseplants',
+    family: 'الفصيلة النرجسية', familyDe: 'Amaryllisgewächse', kind: 'نبتة أصيصية بصيلية', group: 'houseplants',
   },
   {
     de: 'Bogenhanf', ar: 'سانسيفيريا', say: 'بُوغِنْهَانْف', article: 'der',
-    family: 'الفصيلة الهليونية', familyDe: 'Spargelgewächse', kind: 'نبتة غرف عصارية',
+    family: 'الفصيلة الهليونية', familyDe: 'Spargelgewächse', kind: 'نبتة داخلية عصارية',
     note: 'تُعرف أيضًا بـ Sansevieria ولسان الحماة.', group: 'houseplants',
   },
   {
     de: 'Bromelie', ar: 'بروميليا', say: 'بْرُومِيلِيَه', article: 'die', plural: 'Bromelien',
-    family: 'الفصيلة البروميلية', familyDe: 'Bromeliengewächse', kind: 'نبتة غرف استوائية', group: 'houseplants',
+    family: 'الفصيلة البروميلية', familyDe: 'Bromeliengewächse', kind: 'نبتة داخلية استوائية', group: 'houseplants',
   },
   {
     de: 'Efeutute', ar: 'بوتس', say: 'إِيفُويْتُوتِه', article: 'die', plural: 'Efeututen',
-    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة غرف متسلقة', group: 'houseplants',
+    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة داخلية متسلقة', group: 'houseplants',
   },
   {
     de: 'Einblatt', ar: 'زنبقة السلام', say: 'أَيْنْبْلَات', article: 'das', plural: 'Einblätter',
-    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة غرف مزهرة', group: 'houseplants',
+    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة داخلية مزهرة', group: 'houseplants',
   },
   {
     de: 'Grünlilie', ar: 'نبتة العنكبوت', say: 'غْرُونْلِيلِيَه', article: 'die', plural: 'Grünlilien',
-    family: 'الفصيلة الهليونية', familyDe: 'Spargelgewächse', kind: 'نبتة غرف معلّقة', group: 'houseplants',
+    family: 'الفصيلة الهليونية', familyDe: 'Spargelgewächse', kind: 'نبتة داخلية معلّقة', group: 'houseplants',
   },
   {
     de: 'Gummibaum', ar: 'شجرة المطاط', say: 'غُومِيبَاوْم', article: 'der', plural: 'Gummibäume',
-    family: 'الفصيلة التوتية', familyDe: 'Maulbeergewächse', kind: 'شجرة غرف دائمة الخضرة', group: 'houseplants',
+    family: 'الفصيلة التوتية', familyDe: 'Maulbeergewächse', kind: 'شجرة داخلية دائمة الخضرة', group: 'houseplants',
   },
   {
     de: 'Kaktee', ar: 'صبار', say: 'كَاكْتِيه', article: 'die', plural: 'Kakteen',
@@ -462,27 +462,27 @@ export const WORLD_PLANTS: WorldPlant[] = [
   },
   {
     de: 'Monstera', ar: 'مونستيرا', say: 'مُونْسْتِيرَا', article: 'die', plural: 'Monsteras',
-    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة غرف متسلقة', group: 'houseplants',
+    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة داخلية متسلقة', group: 'houseplants',
   },
   {
     de: 'Orchidee', ar: 'سحلبية', say: 'أُورْشِيدِيه', article: 'die', plural: 'Orchideen',
-    family: 'الفصيلة السحلبية', familyDe: 'Orchideengewächse', kind: 'نبتة غرف مزهرة', group: 'houseplants',
+    family: 'الفصيلة السحلبية', familyDe: 'Orchideengewächse', kind: 'نبتة داخلية مزهرة', group: 'houseplants',
   },
   {
     de: 'Palme', ar: 'نخلة', say: 'بَالْمِه', article: 'die', plural: 'Palmen',
-    family: 'الفصيلة النخيلية', familyDe: 'Palmengewächse', kind: 'شجرة غرف دائمة الخضرة', group: 'houseplants',
+    family: 'الفصيلة النخيلية', familyDe: 'Palmengewächse', kind: 'شجرة داخلية دائمة الخضرة', group: 'houseplants',
   },
   {
     de: 'Philodendron', ar: 'فيلودندرون', say: 'فِيلُودِينْدْرُون', article: 'der', plural: 'Philodendren',
-    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة غرف متسلقة', group: 'houseplants',
+    family: 'الفصيلة القلقاسية', familyDe: 'Aronstabgewächse', kind: 'نبتة داخلية متسلقة', group: 'houseplants',
   },
   {
     de: 'Weihnachtsstern', ar: 'نجمة الميلاد', say: 'فَايْنَاخْتْسْشْتِرْن', article: 'der', plural: 'Weihnachtssterne',
-    family: 'الفصيلة الفربيونية', familyDe: 'Wolfsmilchgewächse', kind: 'نبتة غرف موسمية', group: 'houseplants',
+    family: 'الفصيلة الفربيونية', familyDe: 'Wolfsmilchgewächse', kind: 'نبتة داخلية موسمية', group: 'houseplants',
   },
   {
     de: 'Zitronenbaum', ar: 'شجرة الليمون', say: 'تْسِيتْرُونِنْبَاوْم', article: 'der', plural: 'Zitronenbäume',
-    family: 'الفصيلة السذابية', familyDe: 'Rautengewächse', kind: 'شجرة أصص مثمرة', group: 'houseplants',
+    family: 'الفصيلة السذابية', familyDe: 'Rautengewächse', kind: 'شجرة أصيصية مثمرة', group: 'houseplants',
   },
 
   // ── نباتات الغابة والماء ─────────────────────────────────────────────────

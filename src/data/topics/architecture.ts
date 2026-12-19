@@ -22,7 +22,7 @@ export const architectureTopic: WorldTopicData = {
           entries: [
             entry('Haus', 'منزل', 'هَاوْس', 'das', 'Häuser', 'مبنى للسكن'),
             entry('Wohnung', 'شقة', 'فُونُونْغ', 'die', 'Wohnungen', 'وحدة سكنية داخل مبنى'),
-            entry('Hochhaus', 'برج سكني', 'هُوخْهَاوْس', 'das', 'Hochhäuser', 'مبنى شاهق متعدد الطوابق'),
+            entry('Hochhaus', 'مبنى شاهق', 'هُوخْهَاوْس', 'das', 'Hochhäuser', 'مبنى شاهق متعدد الطوابق'),
             entry('Turm', 'برج', 'تُورْم', 'der', 'Türme', 'بناء طويل وضيق'),
           ],
         },
@@ -96,9 +96,9 @@ export const architectureTopic: WorldTopicData = {
           german: 'Baustelle & Material',
           intro: 'ورشة البناء والرافعة ومواد البناء.',
           entries: [
-            entry('Baustelle', 'ورشة بناء', 'بَاوْشْتِيلِه', 'die', 'Baustellen', 'مكان إقامة البناء'),
+            entry('Baustelle', 'موقع بناء', 'بَاوْشْتِيلِه', 'die', 'Baustellen', 'مكان إقامة البناء'),
             entry('Kran', 'رافعة', 'كْرَان', 'der', 'Kräne', 'آلة لرفع الأثقال'),
-            entry('Ziegel', 'قرميد', 'تْسِيغِل', 'der', null, 'طوبة بناء'),
+            entry('Ziegel', 'طوب', 'تْسِيغِل', 'der', null, 'طوبة بناء'),
             entry('Beton', 'خرسانة', 'بِيتُون', 'der', null, 'مادة بناء من الإسمنت والحصى'),
           ],
         },

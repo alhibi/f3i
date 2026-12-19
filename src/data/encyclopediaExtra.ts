@@ -262,8 +262,8 @@ export const EXTRA_ENTRIES: EncyclopediaEntry[] = [
     ],
     examples: [
       {
-        de: 'Bitte teile die Nachricht nicht weiter.',
-        ar: 'من فضلك لا تشارك الرسالة مرة أخرى.',
+        de: 'Bitte teile die Nachricht nicht.',
+        ar: 'من فضلك لا تشارك الرسالة.',
       },
       {
         de: 'Er hat die Nachricht in der Gruppe geteilt.',

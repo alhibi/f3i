@@ -1049,9 +1049,9 @@ export const EVERYDAY_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich esse eine Mahlzeit.',
-        right: 'Ich nehme eine Mahlzeit ein. / Ich esse zu Mittag.',
-        why: 'مع Mahlzeit تُستعمل einnehmen في الفصحى؛ «essen» صحيحة لكنها غير طبيعية هنا.',
+        wrong: 'Nach dem Mahlzeit gehen wir spazieren.',
+        right: 'Nach der Mahlzeit gehen wir spazieren.',
+        why: 'Mahlzeit مؤنثة: die Mahlzeit، وبعد nach تأخذ Dativ: nach der Mahlzeit.',
       },
     ],
   },
@@ -1250,7 +1250,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
         kasus: 'akk',
         de: 'Wir prüfen jede Möglichkeit.',
         ar: 'ندرس كل احتمال.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'dat',
@@ -1268,7 +1268,7 @@ export const EVERYDAY_NOUNS: Noun[] = [
     collocations: [
       { de: 'die Möglichkeit haben', ar: 'تتاح له الفرصة' },
       { de: 'eine Möglichkeit nutzen', ar: 'يستفيد من فرصة' },
-      { de: 'alle Möglichkeiten ausschöpfen', ar: 'يستنفد كل الخيارات' },
+      { de: 'alle Möglichkeiten ausschöpfen', ar: 'يستغل كل الإمكانات المتاحة' },
     ],
     derivations: [
       { de: 'möglich', ar: 'ممكن', kind: 'صفة' },

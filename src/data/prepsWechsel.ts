@@ -14,7 +14,7 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
     note: 'im ليس مرادفًا لـam: im للشهر أو داخل مكان مغلق، وam لليوم أو التاريخ أو الملاصقة.',
     wechsel: {
       wo: e('Ich bin im Kino.', 'أنا داخل السينما.'),
-      wohin: e('Ich gehe ins Kino.', 'أدخل إلى السينما.'),
+      wohin: e('Ich gehe ins Kino.', 'أذهب إلى السينما.'),
     },
     senses: [
       s(
@@ -26,7 +26,7 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
         {
           label: 'اتجاه إلى الداخل',
           de: 'Wir gehen in die Bibliothek.',
-          ar: 'ندخل إلى المكتبة.',
+          ar: 'نذهب إلى المكتبة.',
         },
       ),
       s(
@@ -110,7 +110,7 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
         {
           label: 'تأمّل في الموضوع',
           de: 'Ich denke über dich nach.',
-          ar: 'أتأمل فيك وأفكر فيك بعمق.',
+          ar: 'أفكر فيك بعمق.',
         },
       ),
     ],
@@ -560,7 +560,7 @@ export const WECHSEL_PREPOSITIONS: Preposition[] = [
     level: 'B1',
     gloss: 'بين طرفين، أو بين خيارين',
     caseNote:
-      'zwischen يحكم Dativ للموقع بين طرفين، وAkkusativ للحركة إلى ما بينهما. مع جمع الجر تأخذ الصفة والاسم علامة -n.',
+      'zwischen يحكم Dativ للموقع بين طرفين، وAkkusativ للحركة إلى ما بينهما. مع جمع الجر تأخذ الصفة -en، ويأخذ الاسم -n إن لم يكن جمعُه منتهيًا بـ -n أو -s: zwischen den beiden Tischen، zwischen den Autos.',
     wechsel: {
       wo: e(
         'Die Bank ist zwischen dem Supermarkt und der Apotheke.',

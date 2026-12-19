@@ -11,6 +11,7 @@ export type ConjunctionRelation =
   | 'causal'
   | 'concessive'
   | 'temporal'
+  | 'local'
   | 'conditional'
   | 'final'
   | 'consecutive'

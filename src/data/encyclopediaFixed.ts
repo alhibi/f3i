@@ -379,7 +379,7 @@ export const FIXED_ENTRIES: EncyclopediaEntry[] = [
   f({
     id: 'fixed-schoen-dich-zu-sehen',
     de: 'Schön, dich zu sehen.',
-    ar: 'جميل أن أراك. تعبير لقاء دافئ، أقل حماسًا من «لange nicht gesehen» وأكثر هدوءًا.',
+    ar: 'جميل أن أراك. تعبير لقاء دافئ، أقل حماسًا من «Lange nicht gesehen» وأكثر هدوءًا.',
     function: 'التعبير عن سرور اللقاء بشخص مألوف.',
     situations: ['استقبال صديق في البيت', 'لقاء زميل بعد إجازة', 'نهاية مكالمة فيديو'],
     register: 'informal',
@@ -1052,7 +1052,7 @@ export const FIXED_ENTRIES: EncyclopediaEntry[] = [
     grammar: 'صيغة ثابتة؛ nichts في موقع الفاعل و zu danken تركيب مصدري. لا تُصرّف.',
     fixed: 'لا تقل Nichts zu danke؛ الصيغة الثابتة nichts zu danken. لا تستخدمها لرفض طلب؛ وظيفتها ردّ الشكر.',
     variants: [v('Nichts zu danken, gern gemacht.', 'تضيف تأكيدًا ودّيًا أن المساعدة كانت بسرور.')],
-    examples: [ex('Nichts zu danken, das war doch selbstverständlich.', 'لا شكر على واجب، كان ذلك بديهيًا.')],
+    examples: [ex('Nichts zu danken, das war doch selbstverständlich.', 'لا شكر على واجب، كان ذلك واجبًا عليّ.')],
     dialogue: [
       a('Vielen Dank für alles!', 'شكرًا جزيلًا على كل شيء!'),
       b('Nichts zu danken.', 'لا شكر على واجب.'),
@@ -2343,7 +2343,7 @@ export const FIXED_ENTRIES: EncyclopediaEntry[] = [
   f({
     id: 'fixed-ganz-gut',
     de: 'Ganz gut.',
-    ar: 'جيد جدًا / جيد بما يكفي. تقييم إيجابي هادئ، أقل حماسًا من Super.',
+    ar: 'جيد / لا بأس به. تقييم إيجابي هادئ، أقل حماسًا من Super ومن Sehr gut.',
     function: 'التعبير عن رضا معتدل عن حال أو شيء.',
     situations: ['ردًّا على سؤال عن الحال', 'بعد تجربة مطعم', 'تقييم عمل'],
     register: 'neutral',
@@ -2353,10 +2353,10 @@ export const FIXED_ENTRIES: EncyclopediaEntry[] = [
     grammar: 'صيغة ثابتة؛ ganz ظرف يخفف الصفة. لا تُصرّف.',
     fixed: 'لا تخلطها بـ Sehr gut، التي تعني «جيد جدًا» بقوة أعلى. لا تستخدمها كردّ رسمي على شكوى.',
     variants: [v('Ganz gut, danke.', 'ردّ مهذّب على سؤال عن الحال.')],
-    examples: [ex('Wie war das Konzert? — Ganz gut.', 'كيف كانت الحفلة؟ — جيدة جدًا.' )],
+    examples: [ex('Wie war das Konzert? — Ganz gut.', 'كيف كان الحفل الموسيقي؟ — جيد.')],
     dialogue: [
       a('Wie geht’s dir?', 'كيف حالك؟'),
-      b('Ganz gut, danke.', 'جيد جدًا، شكرًا.'),
+      b('Ganz gut, danke.', 'جيد، شكرًا.'),
     ],
     tags: ['تقييم', 'هادئ', 'إيجابي'],
   }),

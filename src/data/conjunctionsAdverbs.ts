@@ -125,7 +125,7 @@ export const ADVERBIAL_CONJUNCTIONS: Conjunction[] = [
         why: 'dennoch لا تفتح جملة تابعة. إن أردت التبعية استخدم obwohl، وإن أردت الظرف فاجعله في Vorfeld مع فعل ثانٍ.',
       },
     ],
-    note: 'dennoch لا تُدرّج، وليست مرادفًا حرفيًا لـaber. هي ظرف يعلن التنازل من موقع مستقل.',
+    note: 'dennoch ليست أداة ربط ولا مرادفًا حرفيًا لـaber؛ هي ظرف يعلن التنازل من موقع مستقل.',
   },
   {
     id: 'ausserdem',
@@ -251,7 +251,7 @@ export const ADVERBIAL_CONJUNCTIONS: Conjunction[] = [
         why: 'sonst في Vorfeld، فالفعل المصرّف يأتي قبله مباشرة.',
       },
     ],
-    note: 'sonst لها أيضًا معنى «عادةً/في غير هذا الوقت»: Wie geht es dir sonst? هنا ظرف زمان أو حال، لا ربط شرطي.',
+    note: 'sonst لها أيضًا معنى «عادةً/في الأحوال الأخرى»: Wie geht es dir sonst? هنا ظرف زمان أو حال، لا ربط شرطي.',
   },
   {
     id: 'also',

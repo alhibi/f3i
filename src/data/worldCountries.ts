@@ -185,7 +185,7 @@ export const WORLD_COUNTRIES: WorldCountry[] = [
     continent: 'europe',
     article: 'das',
     articleForm: 'Vereinigte Königreich',
-    note: 'تُعرف أيضًا بـ Großbritannien',
+    note: 'بريطانيا العظمى جزء منها؛ ويُستعمل Großbritannien اختصارًا شائعًا للمملكة.',
   },
 
   // ── آسيا ────────────────────────────────────────────────────────────────
@@ -242,7 +242,7 @@ export const WORLD_COUNTRIES: WorldCountry[] = [
     continent: 'asia',
   },
   { de: 'Kuwait', ar: 'الكويت', say: 'كُوَايْت', continent: 'asia' },
-  { de: 'Laos', ar: 'لاوس', say: 'لَاوْس', continent: 'asia' },
+  { de: 'Laos', ar: 'لاوس', say: 'لَاوُوس', continent: 'asia' },
   {
     de: 'Libanon',
     ar: 'لبنان',

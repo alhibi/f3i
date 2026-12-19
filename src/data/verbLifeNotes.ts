@@ -5,7 +5,7 @@
  */
 export const VERB_LIFE_NOTES: Record<string, string> = {
   zahlen:
-    'في المطعم والمحل نقول «Ich möchte bitte zahlen» أو «Zahlen, bitte». أما bezahlen فتحتاج مفعولًا صريحًا: die Rechnung bezahlen.',
+    'في المطعم والمحل نقول «Ich möchte bitte zahlen» أو «Zahlen, bitte». أما bezahlen فتأتي غالبًا مع المفعول: die Rechnung bezahlen، وتأتي بلا مفعول صريح مع طريقة الدفع: mit Karte bezahlen.',
   aufhören:
     'تعني «يتوقف عن شيء» مع mit + Dativ: Hör mit dem Rauchen auf! وفي الأمر اليومي القصير «Hör auf!» تعني «كفى!».',
   dauern:
@@ -37,7 +37,7 @@ export const VERB_LIFE_NOTES: Record<string, string> = {
   klappen:
     'عامية شائعة بمعنى «ينجح» أو «يسير على ما يرام»: Hat alles geklappt? في الكتابة الرسمية استخدم funktionieren أو gelingen.',
   stimmen:
-    '«يكون صحيحًا»: Stimmt das? و«يناسب» في الحساب: Stimmt so. يقولها النادل أو الزبون بمعنى «احتفظ بالباقي».',
+    '«يكون صحيحًا»: Stimmt das? وفي المطعم يقولها الزبون وهو يدفع بمعنى «احتفظ بالباقي»: Stimmt so.',
   wechseln:
     '«يغيّر أو يبدّل»: Ich wechsle den Job، ومع الاتجاه zu + Dativ. و« Geld wechseln» = يغيّر العملة. لا تخلطها مع ändern.',
   absagen:

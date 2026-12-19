@@ -12,6 +12,7 @@ import {
   adjectiveDetail,
   arDefinite,
   exampleCount,
+  formCount,
   THEME_LABEL,
   THEME_ORDER,
 } from '../lib/adjectives'
@@ -104,6 +105,12 @@ const TOTAL_EXAMPLES = ADJECTIVES.reduce(
   (total, adjective) => total + exampleCount(adjectiveDetail(adjective)),
   0,
 )
+
+const FORM_COUNTS = ADJECTIVES.map((adjective) =>
+  formCount(adjectiveDetail(adjective)),
+)
+const MIN_FORMS = Math.min(...FORM_COUNTS)
+const MAX_FORMS = Math.max(...FORM_COUNTS)
 
 const indexCache: {
   query: string
@@ -335,7 +342,7 @@ export function Adjectives({ onOpen }: Props) {
                 </span>
                 <h2 className="section-title">خريطة الصفات</h2>
                 <p className="section-sub">
-                  كلّما كبرت الصفة، كان أكثر حضورًا. اضغط عليها لتراها كاملة.
+                  كلّما كبرت الصفة، كانت أكثر حضورًا. اضغط عليها لتراها كاملة.
                 </p>
               </div>
 
@@ -431,7 +438,10 @@ export function Adjectives({ onOpen }: Props) {
             </div>
             <p className="footer-stat">
               {num(ADJECTIVES.length)} صفة · {num(TOTAL_EXAMPLES)} مثالًا ·{' '}
-              {num(7)} صيغ
+              {MIN_FORMS === MAX_FORMS
+                ? num(MAX_FORMS)
+                : `${num(MIN_FORMS)}–${num(MAX_FORMS)}`}{' '}
+              صيغ
             </p>
             <p className="footer-note">صُمِّمت لتُقرأ كما تُسمع.</p>
             <p className="footer-credit">

@@ -40,7 +40,7 @@ export function InstallHelp({ open, onClose, ios }: Props) {
             <li>
               <span className="step-num">١</span>
               <div>
-                <strong>افتحها في Safari</strong>
+                <strong>افتح K3 في Safari</strong>
                 <p>أضف الصفحة إلى الشاشة الرئيسية من متصفح Safari على iPhone أو iPad.</p>
               </div>
             </li>
@@ -97,9 +97,9 @@ export function InstallHelp({ open, onClose, ios }: Props) {
         )}
 
         <div className="install-benefits">
-          <p>تفتح بملء الشاشة دون شريط المتصفح.</p>
-          <p>تعمل دون إنترنت بعد أول زيارة.</p>
-          <p>تبقى على شاشتك مثل أي تطبيق أصلي.</p>
+          <p>يفتح بملء الشاشة دون شريط المتصفح.</p>
+          <p>يعمل دون إنترنت بعد أول زيارة.</p>
+          <p>يبقى على شاشتك مثل أي تطبيق أصلي.</p>
         </div>
       </div>
     </Sheet>

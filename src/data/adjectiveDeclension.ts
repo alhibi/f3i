@@ -54,20 +54,19 @@ export const ENDINGS: Record<DeclensionStrength, string[][]> = {
   ],
 }
 
-/** The stem the endings attach to: teuer → teur, hoch → hoh, müde → müde. */
+/** The stem the endings attach to: teuer → teur, hoch → hoh; -e stems are handled in inflectAdjective. */
 export function adjectiveStem(id: string, stem?: string): string {
   return stem ?? id
 }
 
 /**
- * Adjectives that already end in -e take -r and -s instead of -er and -es:
- * müde → müder, müdes. All other endings attach unchanged.
+ * Adjectives that already end in -e drop that -e before the ending:
+ * müde → müder, müde, müdes, müden, müdem. All other stems attach the
+ * ending unchanged.
  */
 export function inflectAdjective(stem: string, ending: string): string {
-  if (!stem.endsWith('e')) return `${stem}${ending}`
-  if (ending === 'er') return `${stem}r`
-  if (ending === 'es') return `${stem}s`
-  return `${stem}${ending}`
+  const base = stem.endsWith('e') ? stem.slice(0, -1) : stem
+  return `${base}${ending}`
 }
 
 function articleFor(

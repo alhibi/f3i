@@ -46,7 +46,7 @@ export function PrepositionGuide({ onBack, onOpen }: Props) {
           >
             <ChevronRightIcon size={21} />
           </button>
-          <span className="appbar-title">دليل الحروف</span>
+          <span className="appbar-title">دليل حروف الجر</span>
           <div className="appbar-actions" />
         </header>
 
@@ -86,7 +86,7 @@ export function PrepositionGuide({ onBack, onOpen }: Props) {
                 <p className="prep-q-de" dir="ltr" lang="de">
                   Ich gehe <em>ins</em> Kino.
                 </p>
-                <p className="prep-q-ar">أدخل إلى السينما.</p>
+                <p className="prep-q-ar">أذهب إلى السينما.</p>
               </div>
             </div>
             <p className="prep-q-note">

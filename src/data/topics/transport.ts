@@ -35,7 +35,7 @@ export const transportTopic: WorldTopicData = {
           entries: [
             entry('Straße', 'شارع', 'شْتْرَاسِه', 'die', 'Straßen', 'طريق معبّد'),
             entry('Gehweg', 'رصيف', 'غِيهْفِيغ', 'der', 'Gehwege', 'ممر للمشاة'),
-            entry('Schiene', 'سكة حديد', 'شِينِه', 'die', 'Schienen', 'قضيب تسير عليه القطارات'),
+            entry('Schiene', 'قضيب سكة', 'شِينِه', 'die', 'Schienen', 'قضيب تسير عليه القطارات'),
             entry('Ampel', 'إشارة مرور', 'أَمْبِل', 'die', 'Ampeln', 'إشارة ضوئية تنظم السير'),
           ],
         },
@@ -118,7 +118,7 @@ export const transportTopic: WorldTopicData = {
           entries: [
             entry('Reise', 'رحلة', 'رَايْزِه', 'die', 'Reisen', 'سفر إلى مكان بعيد'),
             entry('Fahrt', 'جولة أو رحلة', 'فَارْت', 'die', 'Fahrten', 'انتقال بمركبة'),
-            entry('Umweg', 'طريق جانبي', 'أُومْفِيغ', 'der', 'Umwege', 'طريق أطول من المباشر'),
+            entry('Umweg', 'طريق غير مباشر', 'أُومْفِيغ', 'der', 'Umwege', 'طريق أطول من المباشر'),
           ],
         },
         {

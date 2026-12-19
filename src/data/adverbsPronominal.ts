@@ -240,7 +240,7 @@ export const PRONOMINAL_ADVERBIEN: Adverb[] = [
         'بسبب ماذا، لموقف',
         'über welche Sache',
         'Worüber ärgerst du dich?',
-        'بسبب ماذا أنت غاضب؟',
+        'مِمَّ أنت غاضب؟',
       ),
     ],
     structures: [

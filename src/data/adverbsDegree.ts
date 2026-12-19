@@ -84,7 +84,7 @@ export const GRAD_ADVERBIEN: Adverb[] = [
         'على وجه الخصوص',
         'vor allem',
         'Besonders im Winter ist es hier ruhig.',
-        'خاصةً في الشتاء، الهدوء سائد هنا.',
+        'خاصةً في الشتاء يكون المكان هادئًا هنا.',
       ),
     ],
     structures: [
@@ -144,7 +144,7 @@ export const GRAD_ADVERBIEN: Adverb[] = [
     structures: [
       t('kaum + Verb', 'بالكاد، مع الفعل المصرّف.'),
       t('kaum ... als', 'بمجرد أن ...، في التركيب الزمني.'),
-      t('kaum noch', 'بالكاد بعد الآن.'),
+      t('kaum noch', 'بالكاد الآن، أو لم يعد إلا بالكاد.'),
       t('kaum zu glauben', 'يصعب تصديقه.'),
     ],
     contrasts: [

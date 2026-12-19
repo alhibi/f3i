@@ -70,7 +70,8 @@ function singularAgree(adj: Adjective, noun: BankNoun, nounKey?: string): string
  * Arabic marks plurality differently for humans and things: people take a
  * plural adjective, everything else takes the feminine singular.
  */
-function pluralAgree(adj: Adjective, noun: BankNoun): string {
+function pluralAgree(adj: Adjective, noun: BankNoun, nounKey?: string): string {
+  if (nounKey && adj.arNounPlural?.[nounKey]) return adj.arNounPlural[nounKey]
   // Children stay in the general agreement even in the plural; otherwise
   // jung would turn «أطفال» into «شباب» if a child noun reached a plural frame.
   const agree = noun.human && !noun.child && adj.arHuman ? adj.arHuman : adj.arAgree
@@ -130,7 +131,7 @@ function pluralExample(adj: Adjective, nounKey: string, key: string): AdjExample
   return example(
     key,
     `${form.charAt(0).toUpperCase()}${form.slice(1)} ${item.plural}.`,
-    `${item.arPlural} ${pluralAgree(adj, item)}.`,
+    `${item.arPlural} ${pluralAgree(adj, item, nounKey)}.`,
   )
 }
 
@@ -164,6 +165,14 @@ function buildDegrees(adj: Adjective): DegreeBlock[] {
     ),
   ]
 
+  // Adjectives standard German does not normally compare keep only the
+  // positive examples; their page explains the point in the note.
+  if (adj.nonGradable) {
+    return [
+      { id: 'positive', label: 'Positiv', ar: 'الأساس', form: adj.id, examples: positive },
+    ]
+  }
+
   const comparative: AdjExample[] = adj.pairs.map((pair, index) =>
     example(
       `comparative-${index}`,
@@ -183,7 +192,7 @@ function buildDegrees(adj: Adjective): DegreeBlock[] {
 
   const isPhrase = adj.compAr.includes(' ')
   const supAr = arDefinite(adj.compAr)
-  const superlative: AdjExample[] = [
+  const generatedSuperlative: AdjExample[] = [
     example(
       'superlative-0',
       `Das ist das ${superlativeAttributive(adj)} ${n1.de}.`,
@@ -217,7 +226,7 @@ function buildDegrees(adj: Adjective): DegreeBlock[] {
       label: 'Superlativ',
       ar: 'التفضيل',
       form: `am ${adj.sup}`,
-      examples: superlative,
+      examples: adj.superlativeOverride ?? generatedSuperlative,
     },
   ]
 }

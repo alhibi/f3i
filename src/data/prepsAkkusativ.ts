@@ -170,10 +170,22 @@ export const AKKUSATIV_PREPOSITIONS: Preposition[] = [
       ),
       s(
         'temporal',
-        'وقت تقريبي، أو علاج لشيء',
-        'ungefähre Zeit oder Mittel gegen etwas',
+        'وقت تقريبي',
+        'ungefähre Zeit',
         'Gegen acht Uhr kommt der Bus.',
         'حوالي الثامنة يأتي الباص.',
+        {
+          label: 'وقت لاحق',
+          de: 'Gegen Abend wird es kühl.',
+          ar: 'نحو المساء يصبح الجو باردًا.',
+        },
+      ),
+      s(
+        'other',
+        'علاج أو وقاية من شيء',
+        'Mittel gegen etwas',
+        'Diese Tabletten helfen gegen Kopfschmerzen.',
+        'هذه الأقراص تساعد ضد الصداع.',
         {
           label: 'دواء ضد شيء',
           de: 'ein Mittel gegen Kopfschmerzen',
@@ -362,7 +374,7 @@ export const AKKUSATIV_PREPOSITIONS: Preposition[] = [
         {
           label: 'وجهة نهائية',
           de: 'Der Zug fährt nach Hamburg.',
-          ar: 'القطار يسافر إلى هامبورغ.',
+          ar: 'القطار يسير إلى هامبورغ.',
         },
       ),
       s(

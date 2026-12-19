@@ -51,7 +51,7 @@ export const SOCIAL_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Grenzen der Freundschaft sind unterschiedlich.',
         ar: 'حدود الصداقة تختلف من شخص لآخر.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -461,9 +461,9 @@ export const SOCIAL_NOUNS: Noun[] = [
       },
     ],
     collocations: [
-      { de: 'einen Streit haben', ar: 'يكون في خلاف' },
+      { de: 'einen Streit haben', ar: 'يتشاجران' },
       { de: 'den Streit beilegen', ar: 'يسوي الخلاف' },
-      { de: 'in Streit geraten', ar: 'ينزلق إلى خلاف' },
+      { de: 'in Streit geraten', ar: 'يدخل في خلاف' },
     ],
     derivations: [
       { de: 'streiten', ar: 'يتجادل', kind: 'فعل' },
@@ -509,7 +509,7 @@ export const SOCIAL_NOUNS: Noun[] = [
       {
         ar: 'إغاثة أو إنقاذ',
         de: 'Rettung, Beistand',
-        note: 'في «erste Hilfe».',
+        note: 'في «Erste Hilfe».',
       },
       {
         ar: 'شخص أو شيء يساعد',
@@ -527,7 +527,7 @@ export const SOCIAL_NOUNS: Noun[] = [
       {
         kasus: 'akk',
         de: 'Die Passantin leistete sofort Erste Hilfe.',
-        ar: 'قدّمت المارة الإسعافات الأولية فورًا.',
+        ar: 'قدّمت عابرةُ سبيلٍ الإسعافات الأولية فورًا.',
         sense: 2,
       },
       {
@@ -546,7 +546,7 @@ export const SOCIAL_NOUNS: Noun[] = [
     collocations: [
       { de: 'um Hilfe bitten', ar: 'يطلب المساعدة' },
       { de: 'Hilfe leisten', ar: 'يقدم مساعدة' },
-      { de: 'erste Hilfe', ar: 'الإسعاف الأولي' },
+      { de: 'Erste Hilfe', ar: 'الإسعافات الأولية' },
     ],
     derivations: [
       { de: 'helfen', ar: 'يساعد', kind: 'فعل' },
@@ -789,7 +789,7 @@ export const SOCIAL_NOUNS: Noun[] = [
       { de: 'eine Verabredung absagen', ar: 'يلغي موعدًا' },
     ],
     derivations: [
-      { de: 'sich verabreden', ar: 'يتواعد', kind: 'فعل' },
+      { de: 'sich verabreden', ar: 'يتفق على لقاء', kind: 'فعل' },
       { de: 'verabredungsgemäß', ar: 'وفق الاتفاق', kind: 'صفة' },
       { de: 'die Verabredungszeit', ar: 'وقت الموعد', kind: 'اسم مركب' },
     ],
@@ -1058,9 +1058,9 @@ export const SOCIAL_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'eine Menge von Leuten',
-        right: 'eine Menge Leute',
-        why: 'بعد Menge يأتي الاسم مباشرة في هذا التعبير.',
+        wrong: 'Das ist eine Menge von Arbeit.',
+        right: 'Das ist eine Menge Arbeit.',
+        why: 'بعد Menge يأتي الاسم مباشرة بلا von: eine Menge Arbeit، eine Menge Leute.',
       },
     ],
   },
@@ -1467,9 +1467,9 @@ export const SOCIAL_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich habe ein Missverständnis.',
-        right: 'Es gab ein Missverständnis.',
-        why: 'سوء الفهم يحدث أو يقع، والألمانية تقول «es gab» أكثر من امتلاكه.',
+        wrong: 'Wegen einem Missverständnis kamen wir zu spät.',
+        right: 'Wegen eines Missverständnisses kamen wir zu spät.',
+        why: 'wegen يأخذ Genitiv: wegen eines Missverständnisses، والمضاف إليه ينتهي بـ -nisses.',
       },
     ],
   },

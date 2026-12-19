@@ -204,12 +204,18 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
             </span>
             <span className="flag-text">صفة</span>
             <span className="flag-sep" aria-hidden="true" />
-            <span className="flag-text">
-              المقارنة{' '}
-              <bdi dir="ltr" lang="de">
-                {adjective.comp}
-              </bdi>
-            </span>
+            {adjective.nonGradable ? (
+              <span className="flag-text">
+                {adjective.rareGradation ? 'تُقارن نادرًا' : 'لا تُقارن عادةً'}
+              </span>
+            ) : (
+              <span className="flag-text">
+                المقارنة{' '}
+                <bdi dir="ltr" lang="de">
+                  {adjective.comp}
+                </bdi>
+              </span>
+            )}
             <span className="flag-life">{THEME_LABEL[adjective.theme]}</span>
           </div>
 
@@ -238,13 +244,17 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
           <div>
             <span>المقارنة</span>
             <strong dir="ltr" lang="de">
-              {adjective.comp}
+              {adjective.nonGradable && !adjective.rareGradation
+                ? '—'
+                : adjective.comp}
             </strong>
           </div>
           <div>
             <span>التفضيل</span>
             <strong dir="ltr" lang="de">
-              am {adjective.sup}
+              {adjective.nonGradable && !adjective.rareGradation
+                ? '—'
+                : `am ${adjective.sup}`}
             </strong>
           </div>
         </section>
@@ -291,20 +301,28 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
             </span>
             <h2 className="section-title">صيغ الصفة</h2>
             <p className="section-sub">
-              كيف تتغيّر الصفة مع المقارنة والجنس والعدد. ثلاثة أمثلة لكل
-              صيغة، ومعنى عربي لكل مثال.
+              {adjective.nonGradable
+                ? 'كيف تتغيّر الصفة مع الجنس والعدد. ثلاثة أمثلة لكل صيغة، ومعنى عربي لكل مثال.'
+                : 'كيف تتغيّر الصفة مع المقارنة والجنس والعدد. ثلاثة أمثلة لكل صيغة، ومعنى عربي لكل مثال.'}
             </p>
           </div>
 
-          <section className="mood" aria-label="درجات المقارنة">
+          <section
+            className="mood"
+            aria-label={adjective.nonGradable ? 'الأساس' : 'درجات المقارنة'}
+          >
             <header className="mood-head">
-              <h3>درجات المقارنة</h3>
+              <h3>{adjective.nonGradable ? 'الأساس' : 'درجات المقارنة'}</h3>
               <span className="mood-de" dir="ltr" lang="de">
-                Steigerung
+                {adjective.nonGradable ? 'Grundstufe' : 'Steigerung'}
               </span>
             </header>
             <p className="mood-desc">
-              ثلاث درجات: الأساس، والمقارنة، والتفضيل. لكل درجة ثلاثة أمثلة.
+              {adjective.nonGradable
+                ? adjective.rareGradation
+                  ? 'تُقارن هذه الصفة نادرًا في الألمانية المعيارية؛ الصيغتان النادرتان في الأعلى، ونعرض مثال الأساس وحده.'
+                  : 'هذه الصفة لا تُقارن عادةً في الألمانية المعيارية، فنعرض مثال الأساس وحده.'
+                : 'ثلاث درجات: الأساس، والمقارنة، والتفضيل. لكل درجة ثلاثة أمثلة.'}
             </p>
             <div className="tense-grid">
               {detail.degrees.map((block) => (
@@ -327,8 +345,8 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
               </span>
             </header>
             <p className="mood-desc">
-              الصفة تتبع الاسم في جنسه وعدده. أربع حالات، وثلاثة أمثلة لكل
-              حالة.
+              الصفة تتبع الاسم في جنسه وعدده. أربعة أشكال، وثلاثة أمثلة لكل
+              شكل.
             </p>
             <div className="tense-grid">
               {detail.genders.map((block) => (

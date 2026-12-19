@@ -1337,7 +1337,7 @@ const BASE_VERBS: Verb[] = [
     kind: 'weak',
     level: 'B1',
     rektion: 'von + Dativ / mit + Dativ',
-    ex: ['Der Film handelt von einer Familie.', 'يتناول الفيلم عائلة.'],
+    ex: ['Der Film handelt von einer Familie.', 'يدور الفيلم حول عائلة.'],
   },
   {
     inf: 'erreichen',
@@ -2315,7 +2315,7 @@ const BASE_VERBS: Verb[] = [
     kind: 'strong',
     level: 'A1',
     rektion: 'Akkusativ',
-    ex: ['Er ruft ein Taxi.', 'ينادي سيارة أجرة.'],
+    ex: ['Er ruft ein Taxi.', 'يستدعي سيارة أجرة.'],
   },
   {
     inf: 'anrufen',
@@ -2672,7 +2672,7 @@ const BASE_VERBS: Verb[] = [
     kind: 'weak',
     level: 'A2',
     rektion: 'Akkusativ',
-    ex: ['Tippe den Text langsam.', 'أدخل النص ببطء.'],
+    ex: ['Tippe den Text langsam.', 'اكتب النص ببطء.'],
     note: 'للكتابة على الشاشة أو لوحة المفاتيح.',
   },
   {

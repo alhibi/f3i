@@ -14,6 +14,7 @@ import {
   exampleCount,
   exampleCountLabel,
   searchSummary,
+  tableCountLabel,
 } from '../lib/pronouns'
 import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
@@ -167,7 +168,7 @@ export function Pronomen({ onOpen }: Props) {
           title: 'تسع عائلات، وقراران',
           sub: `${num(PRONOUNS.length)} عائلات · ${num(
             categoryExampleTotal(PRONOUNS),
-          )} أمثلة · ${num(categoryTableTotal(PRONOUNS))} جداول`,
+          )} أمثلة · ${tableCountLabel(categoryTableTotal(PRONOUNS))}`,
         }
 
   function revealResults() {
@@ -364,7 +365,7 @@ export function Pronomen({ onOpen }: Props) {
                 </span>
                 <h2 id="pron-intro-title">الضمير يعود، والأداة تحدد</h2>
                 <p>
-                  أول قرار: هل الكلمة ضمير يقف وحده، أم أداة تحدد اسماً بعده؟
+                  أول قرار: هل الكلمة ضمير يقف وحده، أم أداة تسبق اسماً؟
                   ثاني قرار: ما وظيفته في الجملة؟ من هذين القرارين تخرج الحالة،
                   ومن الاسم المرجع يخرج الجنس والعدد.
                 </p>
@@ -386,7 +387,7 @@ export function Pronomen({ onOpen }: Props) {
                   onClick={() => go('/pronouns/guide')}
                 >
                   <InfoIcon size={15} />
-                  <span>دليل الضمائر: قراران لا قرار</span>
+                  <span>دليل الضمائر: قراران لا قرار واحد</span>
                   <ChevronLeftIcon size={14} />
                 </button>
                 <button

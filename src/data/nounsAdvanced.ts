@@ -124,7 +124,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'akk',
         de: 'Ich abonniere die Zeitung seit einem Jahr.',
         ar: 'أشترك في الصحيفة منذ عام.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'dat',
@@ -161,9 +161,9 @@ export const ADVANCED_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich lese die Zeitung auf der Zeitung.',
+        wrong: 'Ich lese die Nachricht auf der Zeitung.',
         right: 'Ich lese die Nachricht in der Zeitung.',
-        why: 'الصحيفة وعاء للخبر: in der Zeitung، لا on der Zeitung.',
+        why: 'الخبر يُقرأ في الصحيفة: in der Zeitung، لا auf der Zeitung.',
       },
     ],
   },
@@ -240,7 +240,7 @@ export const ADVANCED_NOUNS: Noun[] = [
       {
         wrong: 'Ich rufe dich mit dem Telefon an.',
         right: 'Ich rufe dich per Telefon an.',
-        why: 'لوسيلة الاتصال الرسمية نقول per Telefon أو telefonisch، وليس mit dem Telefon في هذا السياق.',
+        why: 'لوسيلة الاتصال نقول per Telefon أو telefonisch، وليس mit dem Telefon في هذا السياق.',
       },
     ],
   },
@@ -262,11 +262,6 @@ export const ADVANCED_NOUNS: Noun[] = [
         ar: 'هاتف محمول شخصي',
         de: 'mobiles Telefon für den persönlichen Gebrauch',
       },
-      {
-        ar: 'رقم الهاتف المحمول نفسه',
-        de: 'Mobilnummer als Kontaktweg',
-        register: 'colloquial',
-      },
     ],
     examples: [
       {
@@ -285,7 +280,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Ich suche mit dem Handy nach der Adresse.',
         ar: 'أبحث عن العنوان بالهاتف.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
@@ -316,9 +311,9 @@ export const ADVANCED_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich habe kein Handy dabei, ich habe nur ein Telefon.',
-        right: 'Ich habe kein Handy dabei, ich habe nur ein Festnetztelefon.',
-        why: 'Telefon قد يُفهم هاتفًا محمولًا أيضًا؛ للتوضيح قل Festnetztelefon.',
+        wrong: 'Ich habe zwei Handy.',
+        right: 'Ich habe zwei Handys.',
+        why: 'جمع Handy هو Handys، لا Handy.',
       },
     ],
   },
@@ -548,9 +543,9 @@ export const ADVANCED_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich gehe in die Bank.',
-        right: 'Ich gehe zur Bank.',
-        why: 'للذهاب إلى مؤسسة نستخدم zu + Dativ: zur Bank، لا in die Bank.',
+        wrong: 'Ich habe ein Konto in der Bank.',
+        right: 'Ich habe ein Konto bei der Bank.',
+        why: 'الحساب مرتبط بالمؤسسة المالية: ein Konto bei der Bank، لا in der Bank.',
       },
     ],
   },
@@ -566,7 +561,7 @@ export const ADVANCED_NOUNS: Noun[] = [
     domain: 'work',
     countability: 'count',
     ar: 'حساب مصرفي',
-    note: 'الجمع Konten، والمضاف إليه Kontos. في النمسا قد يُسمع Konto أيضًا.',
+    note: 'الجمع Konten (وأحيانًا Kontos)، والمضاف إليه Kontos. وفي سويسرا يُستعمل أيضًا الجمع Konti.',
     senses: [
       {
         ar: 'حساب بنكي',
@@ -660,7 +655,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'nom',
         de: 'Das Krankenhaus liegt am Stadtrand.',
         ar: 'المستشفى على أطراف المدينة.',
-        sense: 1,
+        sense: 2,
       },
       {
         kasus: 'akk',
@@ -750,7 +745,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Ich reagiere empfindlich auf das Medikament.',
         ar: 'أتفاعل بحساسية مع الدواء.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
@@ -834,7 +829,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Der Wert der Gesundheit zeigt sich im Alter.',
         ar: 'تظهر قيمة الصحة مع التقدم في العمر.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -937,9 +932,9 @@ export const ADVANCED_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich bin gut in Körper.',
-        right: 'Ich bin körperlich fit.',
-        why: 'لا تُستعمل in Körper بهذا المعنى؛ الصفة körperlich أو التركيب körperlich fit.',
+        wrong: 'Sport ist gut für der Körper.',
+        right: 'Sport ist gut für den Körper.',
+        why: 'für يأخذ Akkusativ، وKörper مذكر: für den Körper.',
       },
     ],
   },
@@ -989,7 +984,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Form des Kopfes ist auffällig.',
         ar: 'شكل الرأس لافت.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1061,7 +1056,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Das Glas liegt in der Hand.',
         ar: 'الكأس في اليد.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
@@ -1110,7 +1105,7 @@ export const ADVANCED_NOUNS: Noun[] = [
     domain: 'everyday',
     countability: 'count',
     ar: 'عين',
-    note: 'المضاف إليه Auges، والجمع Augen. العين organ داخلي، والنظرة Blick.',
+    note: 'المضاف إليه Auges، والجمع Augen. العين عضو حسي للرؤية، والنظرة Blick.',
     senses: [
       {
         ar: 'العين كعضو للبصر',
@@ -1145,7 +1140,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Farbe des Auges ist braun.',
         ar: 'لون العين بني.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1223,7 +1218,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Farbe der Kleidung gefällt mir.',
         ar: 'يعجبني لون الملابس.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1266,7 +1261,7 @@ export const ADVANCED_NOUNS: Noun[] = [
     domain: 'everyday',
     countability: 'count',
     ar: 'رحلة',
-    note: 'الرحلة الطويلة Reise، والرحلة القصيرة أو السفر اليومي Fahrt. السفر كفعل Reisen.',
+    note: 'الرحلة الطويلة Reise، والرحلة القصيرة أو السفر اليومي Fahrt. السفر كفعل reisen، وأما das Reisen فهو اسم المصدر.',
     senses: [
       {
         ar: 'رحلة إلى مكان بعيد',
@@ -1295,7 +1290,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Auf der Reise habe ich viel gelesen.',
         ar: 'قرأت كثيرًا أثناء الرحلة.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
@@ -1461,7 +1456,7 @@ export const ADVANCED_NOUNS: Noun[] = [
     collocations: [
       { de: 'ein Hotel buchen', ar: 'يحجز فندقًا' },
       { de: 'im Hotel übernachten', ar: 'يبيت في الفندق' },
-      { de: 'vom Hotel abholen lassen', ar: 'يُطلب منه النقل من الفندق' },
+      { de: 'vom Hotel abholen lassen', ar: 'يُطلب من الفندق أن ينقلَه' },
     ],
     derivations: [
       { de: 'die Hotelrezeption', ar: 'استقبال الفندق', kind: 'اسم مركب' },
@@ -1498,7 +1493,7 @@ export const ADVANCED_NOUNS: Noun[] = [
     domain: 'everyday',
     countability: 'count',
     ar: 'مطعم',
-    note: 'الجمع Restaurants. في سويسرا قد يُكتب Restaurante. النادل Kellner.',
+    note: 'الجمع Restaurants. النادل Kellner.',
     senses: [
       {
         ar: 'مكان لتناول الطعام مقابل المال',
@@ -1519,8 +1514,8 @@ export const ADVANCED_NOUNS: Noun[] = [
       },
       {
         kasus: 'akk',
-        de: 'Ich reserviere das Restaurant für acht Uhr.',
-        ar: 'أحجز المطعم للثامنة.',
+        de: 'Ich reserviere einen Tisch im Restaurant für acht Uhr.',
+        ar: 'أحجز طاولة في المطعم للثامنة.',
         sense: 1,
       },
       {
@@ -1558,9 +1553,9 @@ export const ADVANCED_NOUNS: Noun[] = [
     ],
     mistakes: [
       {
-        wrong: 'Ich gehe zu dem Restaurant.',
-        right: 'Ich gehe in das Restaurant.',
-        why: 'الدخول إلى مكان لتناول الطعام يُقال ins Restaurant، لا zum Restaurant.',
+        wrong: 'Die Restaurant ist heute voll.',
+        right: 'Das Restaurant ist heute voll.',
+        why: 'Restaurant محايد: das Restaurant، والجمع Restaurants.',
       },
     ],
   },
@@ -1682,13 +1677,13 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Ich habe Fragen zu der Steuer.',
         ar: 'لدي أسئلة بخصوص الضريبة.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
         de: 'Die Höhe der Steuer hängt vom Einkommen ab.',
         ar: 'يعتمد مقدار الضريبة على الدخل.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1766,7 +1761,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Bewältigung der Herausforderung dauerte Monate.',
         ar: 'استغرق تجاوز التحدي أشهرًا.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1838,7 +1833,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Der Bericht beschäftigt sich mit der Entwicklung.',
         ar: 'يتناول التقرير التطور.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
@@ -1922,7 +1917,7 @@ export const ADVANCED_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Grenzen der Verantwortung sind nicht klar.',
         ar: 'حدود المسؤولية غير واضحة.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [

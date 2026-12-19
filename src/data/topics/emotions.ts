@@ -129,7 +129,7 @@ export const emotionsTopic: WorldTopicData = {
           intro: 'كلمات الارتياح والانفعال والثقة والمزاج.',
           entries: [
             entry('Erleichterung', 'ارتياح', 'إِيرْلَايْشِتِرُونْغ', 'die', null, 'زوال همّ أو خوف'),
-            entry('Aufregung', 'انفعال', 'أُوفْرِيغُونْغ', 'die', 'Aufregungen', 'اضطراب وتهيّج'),
+            entry('Aufregung', 'انفعال', 'أَوْفْرِيغُونْغ', 'die', 'Aufregungen', 'اضطراب وتهيّج'),
             entry('Vertrauen', 'ثقة', 'فِيرْتْرَاوِن', 'das', null, 'اطمئنان إلى شخص'),
             entry('Stimmung', 'مزاج', 'شْتِيمُونْغ', 'die', 'Stimmungen', 'حالة نفسية مؤقتة'),
           ],

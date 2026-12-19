@@ -76,7 +76,7 @@ for (const adj of ADJECTIVES) {
     ...detail.degrees.flatMap((block) => block.examples),
     ...detail.genders.flatMap((block) => block.examples),
   ]
-  assert.equal(exampleCount(detail), 22, `${adj.id}: example count`)
+  assert.equal(exampleCount(detail), adj.nonGradable ? 16 : 22, `${adj.id}: example count`)
   sentenceTotal += all.length
 
   const german = new Set<string>()
@@ -112,20 +112,24 @@ for (const adj of ADJECTIVES) {
     })
   }
 
-  // Positive, comparative and superlative frames.
+  // Positive, comparative and superlative frames. Non-gradable adjectives
+  // (gleich, möglich, besetzt) carry only the positive degree block.
+  assert.equal(detail.degrees.length, adj.nonGradable ? 1 : 3, `${adj.id}: degree blocks`)
   const [positive, comparative, superlative] = detail.degrees
   assert.equal(positive.form, adj.id, `${adj.id}: positive form`)
-  assert.equal(comparative.form, adj.comp, `${adj.id}: comparative form`)
-  assert.equal(superlative.form, `am ${adj.sup}`, `${adj.id}: superlative form`)
   for (const item of positive.examples) assert.ok(item.de.includes(` ist ${adj.id}.`), `${adj.id}: positive ${item.de}`)
-  for (const item of comparative.examples) {
-    assert.ok(item.de.includes(` ${adj.comp} `), `${adj.id}: comparative ${item.de}`)
-  }
-  for (const item of superlative.examples) {
-    assert.ok(
-      item.de.startsWith('Das ist das ') || item.de.includes(` am ${adj.sup}.`),
-      `${adj.id}: superlative ${item.de}`,
-    )
+  if (!adj.nonGradable) {
+    assert.equal(comparative.form, adj.comp, `${adj.id}: comparative form`)
+    assert.equal(superlative.form, `am ${adj.sup}`, `${adj.id}: superlative form`)
+    for (const item of comparative.examples) {
+      assert.ok(item.de.includes(` ${adj.comp} `), `${adj.id}: comparative ${item.de}`)
+    }
+    for (const item of superlative.examples) {
+      assert.ok(
+        item.de.startsWith('Das ist das ') || item.de.includes(` am ${adj.sup}.`),
+        `${adj.id}: superlative ${item.de}`,
+      )
+    }
   }
 }
 
@@ -377,7 +381,7 @@ assert.match(
 )
 
 console.log(
-  `Adjective/article audit passed: ${ADJECTIVES.length} adjectives × 22 sentences (${sentenceTotal}), ` +
+  `Adjective/article audit passed: ${ADJECTIVES.length} adjectives (${sentenceTotal} sentences), ` +
     `${Object.keys(paradigms).length} inflection paradigms, ${Object.keys(degrees).length} degree series, ` +
     `${Object.keys(grids).length} article grids, ${ARTICLES.length} article categories.`,
 )

@@ -81,6 +81,22 @@ export type Adjective = {
    * the bank noun, and only used for the positive agreement.
    */
   arNoun?: Record<string, string>
+  /** Per-noun Arabic override for non-human plurals (e.g. Äpfel → تفاح حامض). */
+  arNounPlural?: Record<string, string>
+  /**
+   * True for adjectives standard German does not normally compare (möglich,
+   * besetzt, gleich in the "same" sense). The detail page then shows the
+   * positive examples only and explains the point in its note.
+   */
+  nonGradable?: boolean
+  /**
+   * True when comparison is rare but real (gleich, möglich): the page still
+   * shows the comparative and superlative forms, marked as rare, while the
+   * examples stay at the positive degree to avoid forcing odd sentences.
+   */
+  rareGradation?: boolean
+  /** Hand-written superlative examples when the generic frame would mislead. */
+  superlativeOverride?: AdjExample[]
   /** Arabic comparative = superlative (the elative), e.g. “أكبر”. */
   compAr: string
   /** Inflection stem when the positive drops letters (teuer → teur). */

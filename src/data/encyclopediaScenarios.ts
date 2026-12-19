@@ -94,11 +94,11 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       { speaker: "B", de: "950 Euro warm. Die Nebenkosten sind darin enthalten.", ar: "950 يورو شاملًا التكاليف الجانبية." },
       { speaker: "A", de: "Ist die Einbauküche im Preis enthalten?", ar: "هل المطبخ المجهّز مشمول في السعر؟" },
       { speaker: "B", de: "Ja, die bleibt drin. Der Kühlschrank gehört auch dazu.", ar: "نعم، سيبقى. والثلاجة أيضًا ضمنه." },
-      { speaker: "A", de: "Wie ist die Verbindung zur U-Bahn?", ar: "كيف الاتصال بمترو الأنفاق؟" },
+      { speaker: "A", de: "Wie ist die Verbindung zur U-Bahn?", ar: "كيف الوصول إلى المترو؟" },
       { speaker: "B", de: "Fünf Minuten zu Fuß, und die S-Bahn ist auch nicht weit.", ar: "خمس دقائق مشيًا، والقطار السريع ليس بعيدًا أيضًا." },
       { speaker: "A", de: "Ab wann wäre die Wohnung frei?", ar: "متى تصبح الشقة متاحة؟" },
       { speaker: "B", de: "Ab dem 1. Februar. Wie lange möchten Sie bleiben?", ar: "من الأول من فبراير. كم مدة بقائك؟" },
-      { speaker: "A", de: "Langfristig. Gibt es einen Keller und einen Fahrradraum?", ar: "طويلًا. هل يوجد قبو وغرفة للدراجات؟" },
+      { speaker: "A", de: "Langfristig. Gibt es einen Keller und einen Fahrradraum?", ar: "لمدة طويلة. هل يوجد قبو وغرفة للدراجات؟" },
       { speaker: "B", de: "Beides. Ich schicke Ihnen die Details per E-Mail.", ar: "كلاهما. سأرسل لك التفاصيل بالبريد الإلكتروني." },
     ],
     keyPhrases: [
@@ -112,7 +112,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     after: [
       "اسأل عن «Kaltmiete» و«Warmmiete» و«Kaution» و«Nebenkosten»؛ لا تخلط بينها.",
       "التفاصيل الشفهية لا تكفي؛ اطلب أن تُكتب في العرض أو العقد.",
-      "لا تدفع أي مبلغ قبل رؤية العقد وفهم بند التأمين والوديعة.",
+      "لا تدفع أي مبلغ قبل رؤية العقد وفهم بند التأمين (Kaution).",
     ],
   },
   {
@@ -171,11 +171,11 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       { speaker: "B", de: "Mache ich. Danke, dass du so freundlich gefragt hast.", ar: "سأفعل. شكرًا لأنك سألت بلطف." },
     ],
     keyPhrases: [
-      { de: "Entschuldigen Sie die Störung.", ar: "أعتذر عن الإزعاج.", note: "تفتح موضوعًا حساسًا بنبرة أقل عدائية." },
+      { de: "Entschuldige die Störung.", ar: "أعتذر عن الإزعاج.", note: "تفتح موضوعًا حساسًا بنبرة أقل عدائية." },
       { de: "Ich bin der Nachbar von unten.", ar: "أنا جارك من الأسفل.", note: "عرّف بنفسك أولًا." },
       { de: "Es war gestern ziemlich laut.", ar: "كان الصوت مرتفعًا أمس.", note: "اذكر الحادثة لا شخص الجار." },
-      { de: "Könnten Sie ab 22 Uhr etwas leiser sein?", ar: "هل يمكنكم خفض الصوت بعد العاشرة؟", note: "طلب محدد وقابل للتنفيذ." },
-      { de: "Danke für Ihr Verständnis.", ar: "شكرًا لتفهمك.", note: "صيغة إغلاق مهذبة حتى لو لم يُحل الأمر بعد." },
+      { de: "Könntet ihr ab 22 Uhr etwas leiser sein?", ar: "هل يمكنكم خفض الصوت بعد العاشرة؟", note: "طلب محدد وقابل للتنفيذ." },
+      { de: "Danke fürs Verständnis.", ar: "شكرًا لتفهمك.", note: "صيغة إغلاق مهذبة حتى لو لم يُحل الأمر بعد." },
     ],
     after: [
       "ابدأ بالحادثة والوقت، لا بعبارة «أنتم دائمًا». العموميات تجعل الدفاع أسهل.",
@@ -327,13 +327,13 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     level: "B1",
     goal: "معرفة خطوات الإرجاع والاستبدال، وموعد الاسترداد، وما يجب أن يكون في الطرد.",
     situation:
-      "وصلت جاكيت بقياس غير مناسب من متجر إلكتروني. تريد إرجاعها أو استبدالها، وتتصل بخدمة العملاء للتأكد من الخطوات.",
+      "وصلت سترة بقياس غير مناسب من متجر إلكتروني. تريد إرجاعها أو استبدالها، وتتصل بخدمة العملاء للتأكد من الخطوات.",
     register: "رسمي ومهذب؛ Sie",
     lines: [
-      { speaker: "A", de: "Guten Tag, ich möchte diese Jacke zurückschicken.", ar: "مرحبًا، أريد إرجاع هذه الجاكيت." },
+      { speaker: "A", de: "Guten Tag, ich möchte diese Jacke zurückschicken.", ar: "مرحبًا، أريد إرجاع هذه السترة." },
       { speaker: "B", de: "Haben Sie die Bestellnummer?", ar: "هل لديك رقم الطلب؟" },
       { speaker: "A", de: "Ja, hier auf dem Lieferschein.", ar: "نعم، هنا على ورقة التسليم." },
-      { speaker: "B", de: "War die Jacke schon getragen?", ar: "هل استُخدمت الجاكيت؟" },
+      { speaker: "B", de: "War die Jacke schon getragen?", ar: "هل سبق ارتداؤها؟" },
       { speaker: "A", de: "Nein, nur anprobiert. Das Etikett ist noch dran.", ar: "لا، قمت بتجربتها فقط. البطاقة لا تزال عليها." },
       { speaker: "B", de: "Gut. Drucken Sie das Retourenlabel aus und geben Sie das Paket bei der Post ab.", ar: "جيد. اطبع ملصق الإرجاع وسلّم الطرد في مكتب البريد." },
       { speaker: "A", de: "Wann bekomme ich das Geld zurück?", ar: "متى أستعيد المبلغ؟" },
@@ -342,7 +342,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       { speaker: "B", de: "Ja, wählen Sie die gewünschte Größe im Retourenformular.", ar: "نعم، اختر المقاس المطلوب في نموذج الإرجاع." },
     ],
     keyPhrases: [
-      { de: "Ich möchte das zurückschicken.", ar: "أريد إرجاع هذا.", note: "zurückschicken عامية-محايدة، وzurückgeben أوسع." },
+      { de: "Ich möchte das zurückschicken.", ar: "أريد إرجاع هذا.", note: "zurückschicken عامية-محايدة، و«zurückgeben» أوسع." },
       { de: "Hier ist meine Bestellnummer.", ar: "هذا رقم طلبي.", note: "الرقم أهم من وصف المنتج." },
       { de: "Das Retourenlabel habe ich schon.", ar: "لدي ملصق الإرجاع بالفعل.", note: "اذكره لتختصر الخطوات." },
       { de: "Wann erfolgt die Erstattung?", ar: "متى يتم استرداد المبلغ؟", note: "صيغة مؤدبة وأكثر دقة من «Wann kommt das Geld?»." },
@@ -367,7 +367,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     lines: [
       { speaker: "A", de: "Guten Tag, ich möchte dieses Gerät reklamieren.", ar: "مرحبًا، أريد تقديم شكوى بشأن هذا الجهاز." },
       { speaker: "B", de: "Was funktioniert nicht?", ar: "ما الذي لا يعمل؟" },
-      { speaker: "A", de: "Es lässt sich nicht mehr einschalten. Ich habe es vor drei Monaten gekauft.", ar: "لم يعد يعمل عند تشغيله. اشتريته قبل ثلاثة أشهر." },
+      { speaker: "A", de: "Es lässt sich nicht mehr einschalten. Ich habe es vor drei Monaten gekauft.", ar: "لم يعد يمكن تشغيله. اشتريته قبل ثلاثة أشهر." },
       { speaker: "B", de: "Haben Sie den Kassenbon?", ar: "هل لديك إيصال الشراء؟" },
       { speaker: "A", de: "Ja, hier. Kann ich es reparieren lassen oder bekomme ich ein neues?", ar: "نعم، ها هو. هل يمكنني إصلاحه أم أحصل على جديد؟" },
       { speaker: "B", de: "Wir schicken es zuerst zur Prüfung ein.", ar: "سنرسله أولًا للفحص." },
@@ -377,7 +377,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     keyPhrases: [
       { de: "Ich möchte das reklamieren.", ar: "أريد تقديم شكوى بشأن هذا.", note: "reklamieren في المتجر تعني المطالبة بمعالجة عيب." },
       { de: "Das Gerät funktioniert nicht richtig.", ar: "الجهاز لا يعمل بشكل صحيح.", note: "وصف محايد أفضل من «إنه سيئ»." },
-      { de: "Hier ist der Kassenbon.", ar: "هذا إيصال الشراء.", note: "الكassenbon دليل الشراء المعتاد." },
+      { de: "Hier ist der Kassenbon.", ar: "هذا إيصال الشراء.", note: "«Kassenbon» دليل الشراء المعتاد." },
       { de: "Können Sie es reparieren?", ar: "هل يمكنكم إصلاحه؟", note: "سؤال مباشر عن الخيار الأول." },
       { de: "Wie lange dauert die Bearbeitung?", ar: "كم تستغرق المعالجة؟", note: "اسأل عن المدة قبل ترك المنتج." },
     ],
@@ -573,13 +573,13 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       { speaker: "A", de: "Das war nicht meine Absicht. Ich meinte, dass wir die Aufgabe anders aufteilen könnten.", ar: "لم يكن ذلك قصدي. كنت أعني أننا نستطيع تقسيم المهمة بشكل مختلف." },
       { speaker: "B", de: "Okay, dann habe ich das falsch gelesen. Es klang ziemlich direkt.", ar: "حسنًا، إذن قرأتها خطأً. بدت مباشرة جدًا." },
       { speaker: "A", de: "Verstehe. Ich hätte es klarer formulieren sollen. Entschuldige.", ar: "أفهم. كان ينبغي أن أصوغها بوضوح أكبر. أعتذر." },
-      { speaker: "B", de: "Schon gut. Lass uns kurz besprechen, wer was macht.", ar: "لا بأس. لنتحدث قليلًا عن من يفعل ماذا." },
+      { speaker: "B", de: "Schon gut. Lass uns kurz besprechen, wer was macht.", ar: "لا بأس. لنتحدث قليلًا عن مَن يفعل ماذا." },
       { speaker: "A", de: "Gern. Ich schicke dir danach eine kurze Zusammenfassung.", ar: "بكل سرور. سأرسل لك ملخصًا قصيرًا بعد ذلك." },
       { speaker: "B", de: "Perfekt, danke.", ar: "ممتاز، شكرًا." },
     ],
     keyPhrases: [
       { de: "Hast du kurz Zeit?", ar: "هل لديك لحظة؟", note: "افتتاحية غير مفاجئة لمحادثة حساسة." },
-      { de: "Das kam anders rüber als gedacht.", ar: "وصل الأمر بشكل مختلف عما قصدت.", note: "رüberkommen عامية-محايدة شائعة." },
+      { de: "Das kam anders rüber als gedacht.", ar: "وصل الأمر بشكل مختلف عما قصدت.", note: "rüberkommen عامية شائعة." },
       { de: "So war das nicht gemeint.", ar: "لم يكن هذا المقصود.", note: "توضيح النية من دون لوم." },
       { de: "Ich habe es als … verstanden.", ar: "فهمته على أنه …", note: "صيغة أصف فيها أثري لا شخصك." },
       { de: "Lass uns das kurz klären.", ar: "لنوضح الأمر سريعًا.", note: "تدعو إلى حل لا إلى نقاش طويل." },
@@ -601,7 +601,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       "تحتاج مساعدة في الانتقال يوم السبت. تسأل صديقًا لديه التزامات، وتريد أن يكون الطلب واضحًا وغير ضاغط.",
     register: "غير رسمي؛ du مع صديق",
     lines: [
-      { speaker: "A", de: "Sag mal, könntest du mir einen Gefallen tun?", ar: "قل لي، هل يمكنك أن تصنع لي معروفًا؟" },
+      { speaker: "A", de: "Sag mal, könntest du mir einen Gefallen tun?", ar: "قل لي، هل يمكنك أن تسدي لي معروفًا؟" },
       { speaker: "B", de: "Kommt drauf an. Worum geht es?", ar: "يعتمد. ما هو؟" },
       { speaker: "A", de: "Ich ziehe am Samstag um. Könntest du mir von 10 bis 13 Uhr helfen?", ar: "سأنتقل السبت. هل يمكنك مساعدتي من العاشرة إلى الواحدة؟" },
       { speaker: "B", de: "Am Samstag habe ich bis 12 Uhr einen Termin. Danach könnte ich kommen.", ar: "لدي موعد السبت حتى الثانية عشرة. يمكنني القدوم بعدها." },
@@ -801,14 +801,14 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     level: "B2",
     goal: "الإبلاغ عن فقدان أغراض، وتقديم التفاصيل، وطلب وثيقة للجهة الرسمية من دون اتهام أو ادعاء قانوني.",
     situation:
-      "فقدت محفظتك وهاتفك في الحافلة. سعّرت بطاقاتك وأبلغت المشغّل، وتذهب إلى مركز الشرطة لعمل إفادة فقدان.",
+      "فقدت محفظتك وهاتفك في الحافلة. أوقفت بطاقاتك وأبلغت المشغّل، وتذهب إلى مركز الشرطة لعمل إفادة فقدان.",
     register: "رسمي؛ Sie مع الشرطة",
     lines: [
       { speaker: "A", de: "Guten Tag, ich möchte eine Verlustanzeige machen.", ar: "مرحبًا، أريد تقديم إفادة فقدان." },
       { speaker: "B", de: "Was haben Sie verloren?", ar: "ماذا فقدت؟" },
       { speaker: "A", de: "Meine Geldbörse und mein Handy. Ich glaube, ich habe sie im Bus liegen lassen.", ar: "محفظتي وهاتفي. أعتقد أنني تركتها في الحافلة." },
       { speaker: "B", de: "Haben Sie schon versucht, das Handy zu orten?", ar: "هل حاولت تحديد موقع الهاتف؟" },
-      { speaker: "A", de: "Ja, es ist ausgeschaltet. Meine Karten habe ich sperren lassen.", ar: "نعم، إنه مغلق. لقد أوقفت بطاقاتي." },
+      { speaker: "A", de: "Ja, es ist ausgeschaltet. Meine Karten habe ich sperren lassen.", ar: "نعم، إنه مغلق. طلبت إيقاف بطاقاتي." },
       { speaker: "B", de: "Wo sind Sie zuletzt eingestiegen?", ar: "أين صعدت آخر مرة؟" },
       { speaker: "A", de: "An der Haltestelle Marktplatz, gegen 18 Uhr.", ar: "عند محطة سوق المدينة، نحو السادسة مساءً." },
       { speaker: "B", de: "Ich nehme die Angaben auf. Für die Versicherung bekommen Sie eine Bescheinigung.", ar: "سأسجل البيانات. ستحصل على شهادة للتأمين." },
@@ -1159,7 +1159,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
     keyPhrases: [
       { de: "Das tut mir leid.", ar: "أعتذر.", note: "اعتذار مباشر، لا «آسف إن كنت فهمت خطأً»." },
       { de: "Ich hätte nicht so reagieren sollen.", ar: "لم يكن ينبغي أن أرد بهذا الشكل.", note: "صيغة ندم للماضي." },
-      { de: "Ich verstehe, dass du verletzt bist.", ar: "أفهم أنك جرحت.", note: "تعترف بالأثر قبل الدفاع عن النية." },
+      { de: "Ich verstehe, dass du verletzt bist.", ar: "أفهم أنك تأذيت.", note: "تعترف بالأثر قبل الدفاع عن النية." },
       { de: "Können wir offen darüber reden?", ar: "هل يمكننا التحدث بصراحة؟", note: "تدعو إلى حوار لا محاكمة." },
       { de: "Was brauchst du jetzt?", ar: "ماذا تحتاج الآن؟", note: "سؤال يترك المساحة للطرف الآخر." },
     ],
@@ -1187,7 +1187,7 @@ export const SCENARIOS: EncyclopediaScenario[] = [
       { speaker: "A", de: "Ist es weit zu Fuß?", ar: "هل هي بعيدة سيرًا؟" },
       { speaker: "B", de: "Etwa zehn Minuten. Sie können auch die Straßenbahn nehmen.", ar: "نحو عشر دقائق. يمكنك أيضًا استخدام الترام." },
       { speaker: "A", de: "Welche Linie fährt dorthin?", ar: "أي خط يذهب إلى هناك؟" },
-      { speaker: "B", de: "Linie 12 bis zur Haltestelle Hauptbahnhof.", ar: "الخط 12 حتى محطة المحطة الرئيسية." },
+      { speaker: "B", de: "Linie 12 bis zur Haltestelle Hauptbahnhof.", ar: "الخط 12 حتى المحطة الرئيسية." },
       { speaker: "A", de: "Danke, Sie haben mir sehr geholfen.", ar: "شكرًا، لقد ساعدتني كثيرًا." },
     ],
     keyPhrases: [

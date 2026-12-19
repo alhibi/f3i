@@ -4,6 +4,8 @@ import {
   DOMAIN_META,
   REGISTER_META,
   TYPE_META,
+  dialogueLinesLabel,
+  exampleCountLabel,
 } from '../lib/encyclopedia'
 import { entryBridge } from '../lib/related'
 import { go } from '../lib/route'
@@ -34,7 +36,7 @@ function typeHint(entry: EncyclopediaEntry): string {
     case 'redemittel':
       return 'قيمتها في وظيفتها: ماذا تفعل بالكلام؟ اعرف قوتها، ورسميتها، وما تخففه أو تصلبه قبل أن تستعملها.'
     case 'word':
-      return 'الكلمة تُحفظ مع مقالتها وجمعها وسياقها. لا تنقل معنى عربيًا واحدًا إلى كل جملة.'
+      return 'الكلمة تُحفظ مع مقالتها وجمعها وسياقها. لا تنقل معنًى عربيًا واحدًا إلى كل جملة.'
     case 'term':
       return 'المصطلح دقيق داخل مجاله. خارج المجال قد يبدو غريبًا أو يحمل معنى آخر.'
     case 'abbreviation':
@@ -416,7 +418,8 @@ export function EncyclopediaDetail({ entry, onBack }: Props) {
         <footer className="detail-foot">
           <span>
             {meta.title} · {entry.level} ·{' '}
-            {num(entry.examples.length)} مثالًا · {num(entry.dialogue.length)} سطر حوار
+            {exampleCountLabel(entry.examples.length)} ·{' '}
+            {dialogueLinesLabel(entry.dialogue.length)}
           </span>
           <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>

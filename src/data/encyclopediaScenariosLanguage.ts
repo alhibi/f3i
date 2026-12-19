@@ -65,11 +65,11 @@ export const LANGUAGE_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'B', de: 'Zwei Wochen. Ich besuche meine Schwester in Köln.', ar: 'أسبوعين. أزور أختي في كولونيا.' },
       { speaker: 'A', de: 'Haben Sie etwas zu verzollen?', ar: 'هل معك شيء يجب التصريح عنه جمركيًا؟' },
       { speaker: 'B', de: 'Nein, nur Kleidung und ein paar Geschenke.', ar: 'لا، فقط ملابس وبعض الهدايا.' },
-      { speaker: 'A', de: 'Danke. Wo ist Ihre Anschlussverbindung?', ar: 'شكرًا. أين رحلتك أو مواصلة سفرك؟' },
+      { speaker: 'A', de: 'Danke. Wo ist Ihre Anschlussverbindung?', ar: 'شكرًا. أين مواصلة الرحلة؟' },
       { speaker: 'B', de: 'Mein Zug nach Köln geht in einer Stunde. Wo ist der Bahnhof?', ar: 'قطاري إلى كولونيا بعد ساعة. أين محطة القطار؟' },
       { speaker: 'A', de: 'Folgen Sie den Schildern «Züge». Der Bahnhof ist direkt unter dem Terminal.', ar: 'اتبع اللوحات المؤدية إلى «القطارات». المحطة أسفل صالة الوصول مباشرة.' },
       { speaker: 'B', de: 'Danke. Und wo bekomme ich meine Tasche?', ar: 'شكرًا. ومن أين آخذ حقيبتي؟' },
-      { speaker: 'A', de: 'Gepäckausgabe B, nach der Passkontrolle rechts.', ar: 'استلام الأمتعة B، بعد مراقبة الجوازات إلى اليمين.' },
+      { speaker: 'A', de: 'Gepäckausgabe B, nach der Passkontrolle rechts.', ar: 'منطقة استلام الأمتعة B، بعد مراقبة الجوازات إلى اليمين.' },
     ],
     keyPhrases: [
       { de: 'Ihren Reisepass bitte.', ar: 'جواز سفرك من فضلك.', note: 'صيغة مختصرة رسمية؛ لا حاجة إلى جملة كاملة.' },
@@ -77,7 +77,7 @@ export const LANGUAGE_SCENARIOS: EncyclopediaScenario[] = [
       { de: 'Haben Sie etwas zu verzollen?', ar: 'هل معك ما يجب التصريح عنه جمركيًا؟', note: 'سؤال جمركي قياسي، والجواب «Nein» مع وصف موجز.' },
       { de: 'Wo ist meine Anschlussverbindung?', ar: 'أين مواصلة سفري؟', note: 'Anschluss تعني الرحلة أو القطار التالي، لا الاتصال الهاتفي.' },
       { de: 'Folgen Sie den Schildern.', ar: 'اتبع اللوحات الإرشادية.', note: 'فعل أمر رسمي مع Dativ؛ صيغة متكررة في المطارات.' },
-      { de: 'Gepäckausgabe B, nach der Passkontrolle rechts.', ar: 'استلام الأمتعة B، بعد مراقبة الجوازات يمينًا.', note: 'الأسماء المركّبة في المطارات تُحفظ كوحدة.' },
+      { de: 'Gepäckausgabe B, nach der Passkontrolle rechts.', ar: 'منطقة استلام الأمتعة B، بعد مراقبة الجوازات يمينًا.', note: 'الأسماء المركّبة في المطارات تُحفظ كوحدة.' },
     ],
     after: [
       'احمل جواز السفر وبطاقة الصعود في متناول اليد؛ الموظف قد يسأل عن مدة الإقامة وعنوان السكن.',
@@ -574,7 +574,7 @@ export const LANGUAGE_SCENARIOS: EncyclopediaScenario[] = [
       { de: 'Erst reden wir noch einmal in Ruhe.', ar: 'أولًا نتحدث مرة أخرى بهدوء.', note: 'تأجيل القرار الحاسم بلا رفضه، يحمي العلاقة.' },
     ],
     after: [
-      'ناقش الإيجار والوديعة وتوزيع الفواتير قبل الانتقال؛ المال سبب شائع للخلاف.',
+      'ناقش الإيجار والتأمين (Kaution) وتوزيع الفواتير قبل الانتقال؛ المال سبب شائع للخلاف.',
       '«zusammenziehen» يعني الانتقال إلى سكن واحد؛ «zusammen sein» يعني أنكما في علاقة.',
       'اتفاق مكتوب على الأعمال المنزلية قد يبدو باردًا، لكنه يمنع النقاش اليومي المتكرر.',
     ],

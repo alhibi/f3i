@@ -57,7 +57,7 @@ export const CORE_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Temperatur des Wassers steigt langsam.',
         ar: 'درجة حرارة الماء ترتفع ببطء.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -895,13 +895,14 @@ export const CORE_NOUNS: Noun[] = [
       { de: 'der Zug fällt aus', ar: 'القطار ملغى' },
     ],
     derivations: [
-      { de: 'der Zugführer', ar: 'قائد القطار', kind: 'اسم مركب' },
+      { de: 'der Zugführer', ar: 'مسؤول القطار (مراقب الرحلة)', kind: 'اسم مركب' },
       { de: 'das Zugticket', ar: 'تذكرة القطار', kind: 'اسم مركب' },
       { de: 'zügig', ar: 'سريع ومستمر', kind: 'صفة' },
     ],
     confusions: [
       { other: 'die Bahn', diff: 'السكة أو شركة القطارات، لا القطار المحدد.' },
       { other: 'der Bus', diff: 'حافلة تسير على الطريق، لا على السكة.' },
+      { other: 'der Lokführer', diff: 'Lokführer هو سائق القطار، وZugführer مسؤول عن الرحلة داخل القطار.' },
     ],
     mistakes: [
       {
@@ -932,7 +933,7 @@ export const CORE_NOUNS: Noun[] = [
       { kasus: 'nom', de: 'Der Bus kommt in fünf Minuten.', ar: 'الحافلة تصل بعد خمس دقائق.', sense: 1 },
       { kasus: 'akk', de: 'Wir nehmen den Bus zum Bahnhof.', ar: 'نأخذ الحافلة إلى المحطة.', sense: 1 },
       { kasus: 'dat', de: 'Im Bus ist es heute voll.', ar: 'الحافلة مزدحمة اليوم.', sense: 1 },
-      { kasus: 'gen', de: 'Die Fahrerin des Busses wartet noch.', ar: 'سائقة الحافلة ما زالت تنتظر.', sense: 2 },
+      { kasus: 'gen', de: 'Die Fahrerin des Busses wartet noch.', ar: 'سائقة الحافلة ما زالت تنتظر.', sense: 1 },
     ],
     collocations: [
       { de: 'den Bus nehmen', ar: 'يأخذ الحافلة' },
@@ -1438,8 +1439,8 @@ export const CORE_NOUNS: Noun[] = [
     examples: [
       { kasus: 'nom', de: 'Die Woche hat sieben Tage.', ar: 'الأسبوع فيه سبعة أيام.', sense: 1 },
       { kasus: 'akk', de: 'Ich brauche noch eine Woche.', ar: 'أحتاج أسبوعًا آخر.', sense: 1 },
-      { kasus: 'dat', de: 'In der nächsten Woche habe ich Urlaub.', ar: 'في الأسبوع القادم لدي إجازة.', sense: 2 },
-      { kasus: 'gen', de: 'Die Termine der Woche stehen im Kalender.', ar: 'مواعيد الأسبوع في التقويم.', sense: 2 },
+      { kasus: 'dat', de: 'In der nächsten Woche habe ich Urlaub.', ar: 'في الأسبوع القادم لدي إجازة.', sense: 1 },
+      { kasus: 'gen', de: 'Die Termine der Woche stehen im Kalender.', ar: 'مواعيد الأسبوع في التقويم.', sense: 1 },
     ],
     collocations: [
       { de: 'diese Woche', ar: 'هذا الأسبوع' },
@@ -1607,7 +1608,7 @@ export const CORE_NOUNS: Noun[] = [
       { kasus: 'nom', de: 'Die Zeit vergeht schnell.', ar: 'الوقت يمر سريعًا.', sense: 1 },
       { kasus: 'akk', de: 'Ich habe heute keine Zeit.', ar: 'ليس لدي وقت اليوم.', sense: 1 },
       { kasus: 'dat', de: 'Mit der Zeit wird es leichter.', ar: 'مع الوقت يصبح أسهل.', sense: 1 },
-      { kasus: 'gen', de: 'Der Lauf der Zeit lässt sich nicht aufhalten.', ar: 'لا يمكن إيقاف مرور الزمن.', sense: 2 },
+      { kasus: 'gen', de: 'Der Lauf der Zeit lässt sich nicht aufhalten.', ar: 'لا يمكن إيقاف مرور الزمن.', sense: 1 },
     ],
     collocations: [
       { de: 'Zeit haben', ar: 'لديه وقت' },

@@ -33,7 +33,9 @@ export const spaceTopic: WorldTopicData = {
             entry('Jupiter', 'المشتري', 'يُوبِتِر', 'der', null, 'أكبر كواكب النظام الشمسي', {
               note: 'اسم علم بلا جمع.',
             }),
-            entry('Saturn', 'زحل', 'زَاتُورْن', 'der', null, 'كوكب تشتهر به الحلقات'),
+            entry('Saturn', 'زحل', 'زَاتُورْن', 'der', null, 'كوكب تشتهر به الحلقات', {
+              note: 'اسم علم بلا جمع.',
+            }),
           ],
         },
         {

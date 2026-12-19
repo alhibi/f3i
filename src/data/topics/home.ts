@@ -21,7 +21,7 @@ export const homeTopic: WorldTopicData = {
           intro: 'أسماء الغرف الأساسية في البيت.',
           entries: [
             entry('Wohnzimmer', 'غرفة الجلوس', 'فُونْتْسِيمَر', 'das', null, 'غرفة المعيشة'),
-            entry('Schlafzimmer', 'غرفة النوم', 'شْلَافْتْسِيمَر', 'das', null, 'غرفة السرير'),
+            entry('Schlafzimmer', 'غرفة النوم', 'شْلَافْتْسِيمَر', 'das', null, 'غرفة مخصّصة للنوم'),
             entry('Küche', 'مطبخ', 'كُوشِه', 'die', 'Küchen', 'غرفة الطهي'),
             entry('Bad', 'حمّام', 'بَاد', 'das', 'Bäder', 'غرفة الاستحمام'),
           ],
@@ -107,7 +107,7 @@ export const homeTopic: WorldTopicData = {
       id: 'home-tools',
       name: 'الأدوات والورشة',
       german: 'Werkzeug & Handarbeit',
-      blurb: 'أدوات التثبيت والنشر والقياس في البيت والورشة.',
+      blurb: 'أدوات التثبيت والقياس في البيت والورشة.',
       types: [
         {
           id: 'home-hand-tools',
@@ -124,7 +124,7 @@ export const homeTopic: WorldTopicData = {
         {
           id: 'home-measuring-repair',
           name: 'الحفر والقياس',
-          german: 'Bohren & Messen',
+          german: 'Bohren, Messen & Leitern',
           intro: 'أدوات الثقب وفحص الاستواء والصعود.',
           entries: [
             entry('Bohrer', 'مثقاب', 'بُورَر', 'der', null, 'أداة حفر الثقوب'),

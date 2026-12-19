@@ -68,7 +68,7 @@ export function PronomenGuide({ onBack, onOpen }: Props) {
                 <span className="pron-decision-num">1</span>
                 <h3>المرجع</h3>
                 <p>
-                  من الاسم الذي يعود عليه الضمير: مذكر، مؤنث، محايد، أم جمع؟
+                  ما الاسم الذي يعود عليه الضمير: مذكر، مؤنث، محايد، أم جمع؟
                 </p>
                 <code dir="ltr" lang="de">
                   der Mann → der / dessen
@@ -82,7 +82,7 @@ export function PronomenGuide({ onBack, onOpen }: Props) {
                 <span className="pron-decision-num">2</span>
                 <h3>الوظيفة</h3>
                 <p>
-                  من دور الضمير داخل الجملة: فاعل، مفعول مباشر، غير مباشر، أم
+                  ما دور الضمير داخل الجملة: فاعل، مفعول مباشر، غير مباشر، أم
                   مضاف إليه؟
                 </p>
                 <code dir="ltr" lang="de">
@@ -301,8 +301,10 @@ export function PronomenGuide({ onBack, onOpen }: Props) {
             <h2 id="pron-transfer-title">أين تنتقل عادة العربية إلى الألمانية؟</h2>
             <ul className="pron-transfer-list">
               <li>
-                <b>الجنس لا يتبع المتكلم:</b> «هي» في الألمانية sie، لكن صيغة
-                المؤنث لا تعني أن المتكلمة أنثى؛ ich نفسها للمتكلم والمتكلمة.
+                <b>جنس الضمير يتبع المرجع لا المتكلم:</b> ich وdu صيغتان
+                محايدتان يستخدمهما الذكر والأنثى، أما er/sie/es فتتبع جنس الاسم
+                الذي تعود عليه؛ فقد تعني sie «هي» أو شيئًا مؤنثًا، ولا علاقة
+                لذلك بجنس المتكلم.
               </li>
               <li>
                 <b>الضمير الموصول لا يطابق حالة الاسم:</b> الجنس والعدد من

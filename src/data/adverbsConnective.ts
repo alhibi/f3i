@@ -86,7 +86,7 @@ export const VERKNUEPFUNG_ADVERBIEN: Adverb[] = [
         'بالإضافة إلى ذلك',
         'zudem',
         'Das Hotel ist teuer; außerdem ist es weit weg.',
-        'الفندق غالٍ؛ بالإضافة إلى ذلك هو بعيد.',
+        'الفندق غالٍ؛ كما أنه بعيد.',
       ),
       s(
         'علاوة على ذلك، كحجة إضافية',
@@ -203,7 +203,7 @@ export const VERKNUEPFUNG_ADVERBIEN: Adverb[] = [
         'عدا ذلك أو غير ذلك',
         'ansonsten',
         'Hast du sonst noch Fragen?',
-        'هل لديك أسئلة أخرى غير ذلك؟',
+        'هل لديك أي أسئلة أخرى؟',
       ),
       s(
         'عادةً أو في العادة',
