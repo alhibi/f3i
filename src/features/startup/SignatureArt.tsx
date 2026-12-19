@@ -359,7 +359,6 @@ export function SignatureArt({ svgRef }: Props) {
                 ))}
               </g>
               <g
-                data-fx="sun-rings-light"
                 fill="none"
                 stroke={P.cream}
                 strokeWidth="1.4"

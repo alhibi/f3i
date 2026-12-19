@@ -12,15 +12,15 @@
   pointer-events: none;
 }
 
-/* ── Masthead: the K3 plate ──────────────────────────────────
+/* ── Masthead: the seal-tile bookplate ───────────────────────
    The brand lockup is the app's bookplate: the compact emblem
    of „Der Glutlaut“ (letterpress K, flame 3, saffron crest in
-   an oxblood seal tile) beside the K3. wordmark, over a tri-colour
-   headband (ink, red, gold), a copper diamond and a fading rule
-   in front of the tagline, and a soft paper glow. Every lexicon
-   tab shares this block, so the identity carries across the app.
-   On Home the tile itself is the wordmark: it is followed by the
-   brand dot only, so K3 is never shown twice. */
+   an oxblood seal tile) followed only by the red brand dot, then
+   the soft light line Klang · Kontext · Kultur above search, over
+   a tri-colour headband (ink, red, gold), a copper diamond and a
+   fading rule, and a soft paper glow. Every lexicon tab shares
+   this block, so the identity carries across the app — there is
+   no typeset K3 anywhere in a tab masthead. */
 .masthead {
   position: relative;
   z-index: 20;
@@ -150,14 +150,14 @@
   font-weight: 300;
   line-height: 1.5;
   letter-spacing: 0.15em;
-  color: rgba(29, 24, 18, 0.58);
+  color: rgba(29, 24, 18, 0.68);
   white-space: nowrap;
   direction: ltr;
   unicode-bidi: isolate;
 }
 
 .brand p .brand-words i {
-  margin: 0 0.52em;
+  margin: 0 0.18em;
   font-style: normal;
   letter-spacing: 0;
   color: var(--gold);
@@ -912,14 +912,6 @@
   align-items: center;
   gap: 2px;
   padding-bottom: 6px;
-  color: var(--ink);
-  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  direction: ltr;
-  unicode-bidi: isolate;
 }
 
 .saved-brand .brand-mark {
@@ -997,16 +989,13 @@
   text-align: center;
 }
 
+/* Empty shelf: the seal tile itself, faded, instead of a typeset K3. */
 .empty-watermark {
-  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: rgba(29, 24, 18, 0.13);
-  letter-spacing: -0.02em;
-  margin-bottom: 2px;
+  width: 46px;
+  height: 46px;
+  opacity: 0.32;
+  filter: grayscale(0.35);
+  margin-bottom: 4px;
 }
 
 .saved-empty h2 {

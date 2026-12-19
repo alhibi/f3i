@@ -139,6 +139,8 @@ export type SignatureSceneOptions = {
   onComplete: () => void
   onSettled?: () => void
   onWaitingChange?: (waiting: boolean) => void
+  /** Keeps the handoff class in React's className so re-renders cannot drop it. */
+  onTransitionChange?: (transitioning: boolean) => void
   onStats?: (stats: SignatureStats) => void
   onFatal?: (reason: string) => void
 }
@@ -207,7 +209,6 @@ export class SignatureScene {
     camera: SVGGElement
     sun: SVGElement
     sunRings: SVGElement
-    sunRingsLight: SVGElement
     sunTicks: SVGElement
     sunWave: SVGCircleElement
     seed: SVGElement
@@ -274,7 +275,6 @@ export class SignatureScene {
       camera: this.q<SVGGElement>('camera'),
       sun: this.q('sun'),
       sunRings: this.q('sun-rings'),
-      sunRingsLight: this.q('sun-rings-light'),
       sunTicks: this.q('sun-ticks'),
       sunWave: this.q('sun-wave'),
       seed: this.q('seed'),
@@ -655,17 +655,18 @@ export class SignatureScene {
     tl.to(e.crossV, { attr: { 'stroke-dashoffset': 0 }, duration: 0.3, ease: 'power2.out' }, 2.04)
 
     tl.set(e.typeTop, { opacity: 1 }, 1.9)
-    tl.to(e.typeItems, { yPercent: 0, duration: 0.54, stagger: 0.058, ease: 'expo.out' }, 1.92)
+    tl.to(e.typeItems, { yPercent: 0, duration: 0.44, stagger: 0.05, ease: 'expo.out' }, 1.9)
     tl.fromTo(
       e.typeNo,
       { rotation: -9, scale: 0.84 },
-      { rotation: 0, scale: 1, duration: 0.6, ease: 'back.out(1.5)' },
-      2.0,
+      { rotation: 0, scale: 1, duration: 0.52, ease: 'back.out(1.5)' },
+      1.98,
     )
     tl.to(e.taglineLine, { scaleX: 1, duration: 0.46, ease: 'power3.inOut' }, 2.0)
     tl.to(e.tagline, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 2.08)
 
-    // Exact timeline length: the last wave lands on 2560 ms.
+    // Exact timeline length: the last masked line lands on 2540 ms and the
+    // spacer closes the timeline at exactly 2560 ms (progress 1 at settle).
     tl.to({}, { duration: 0.02 }, 2.54)
     return tl
   }
@@ -809,10 +810,6 @@ export class SignatureScene {
     if (value) this.setWaiting(false)
     if (value && this.settledReached && !this.leaving && !this.o.debug) this.beginExit()
     this.emitStats()
-  }
-
-  setInitialTime(ms: number) {
-    this.seek(ms)
   }
 
   requestSkip() {
@@ -964,6 +961,7 @@ export class SignatureScene {
     this.waiting = false
     this.o.host.classList.remove('is-waiting')
     this.o.host.classList.add('is-transitioning')
+    this.o.onTransitionChange?.(true)
     this.o.onWaitingChange?.(false)
     this.stopWait()
     gsap.to(e.wait, { opacity: 0, duration: 0.12, overwrite: true })
@@ -1309,7 +1307,7 @@ export class SignatureScene {
       this.glow(ctx, 'saffron', x, y, spec.core * 3.4 * sizeScale, alpha * 0.85)
     }
 
-    for (const spec of this.flameSpecs) drawEmber(spec, t - spec.birth)
+    for (const spec of this.flameSpecs) drawEmber(spec, tau - spec.birth)
 
     if (tau > SETTLE_MS) {
       const latest = Math.floor((tau - SETTLE_MS) / 250)

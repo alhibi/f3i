@@ -32,7 +32,7 @@ export function BrandWords() {
   return (
     <p>
       <span className="brand-words" dir="ltr" lang="de">
-        Klang<i aria-hidden="true">·</i>Kontext<i aria-hidden="true">·</i>Kultur
+        Klang <i aria-hidden="true">·</i> Kontext <i aria-hidden="true">·</i> Kultur
       </span>
     </p>
   )

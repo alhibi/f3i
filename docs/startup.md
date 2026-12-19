@@ -146,7 +146,7 @@ handoff = **700 ms**, nominal total = **3260 ms** (inside the 2.5–3.5 s budget
 | 960–1840 | head | The Glutläufer head emerges from behind the K stem through a horizontal feathered mask, steps forward, and its eye pops with overshoot; whiskers and later a blink follow. |
 | 1260 | `beast` | The body is inked along its spine: `intro-beast-mask` runs `stroke-dashoffset` 1000 → 0 (1260–1840 ms) with a glowing runner ember on the canvas; body surge, paw grips and a 2080–2240 ms eye blink follow. |
 | 1080–1840 | flames | Three flame tails and two curls grow with stagger and overshoot; five SVG embers pop in and hover. |
-| 1840–2520 | print marks + type | Rules draw, diamonds pop, the crosshair draws and rotates home, the masked running-head lines rise (1920–2300 ms), the issue number lands and the tagline appears. |
+| 1840–2560 | print marks + type | Rules draw, diamonds pop, the crosshair draws and rotates home, the masked running-head lines rise (1900–2540 ms), the issue number lands (1980–2500 ms) and the tagline appears; every tween ends by 2560 ms. |
 | 2560 | `settled` | Scene done. Ready → handoff. Not ready → waiting hold. |
 | +700 | transition | Sun becomes the seal, the circle opens with an ember rim and spark burst, home enters below, seal lands in the masthead; overlay unmounts. |
 
@@ -445,7 +445,10 @@ gaps rather than mixed into the averages:
 - `e2e/entrance.spec.ts` covers live reveal, keyboard skip + focus, reduced
   motion, the all-tab `BrandLockup` + `Klang · Kontext · Kultur` masthead guard
   and millisecond seek determinism (same time → same pixels and camera matrix).
-  The full Playwright suite passed in this round: 51 tests, no retries.
+  The full Playwright suite passed in this round: 52 tests, no retries, including
+  a delayed-home waiting-hold handoff (skip from the wait keeps
+  `is-transitioning` and a live `mask-image` after React re-renders) and an
+  exact-identity assertion for the masked head lines at 2560 ms.
 
 **Not verified here:** physical devices, 90/120 Hz displays, thermal throttling,
 real iOS Safari, GPU raster cost, screen readers on a real device. The Playwright

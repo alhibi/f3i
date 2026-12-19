@@ -1,14 +1,17 @@
 /* ── K3 · Der Glutlaut — signature entrance ────────────────────────────────
-   A pure SVG + GSAP entrance, layered over the live application:
+   An SVG + Canvas FX + GSAP entrance, layered over the live application:
+   .intro__canvas holds the vector art; .intro__fx is the 2D canvas for
+   bloom, embers, dust and handoff light.
 
      .intro__curtain  opaque paper + grain that covers the app
      .intro__stage    full-viewport vector scene, labels, caption, skip
      .intro-seal      the sun condensed into the compact emblem; it flies
                       into the masthead during the handoff
 
-   On exit the curtain gets a circular mask hole at the sun and the SVG hides
-   its art inside the same circle, so the live home screen is revealed from
-   the sun outwards while the seal lands on the real masthead emblem. */
+   On exit the curtain gets a circular mask hole at the sun, the SVG hides
+   its art inside the same circle, and the canvas paints the ember rim, so
+   the live home screen is revealed from the sun outwards while the seal
+   lands on the real masthead emblem. */
 
 .intro {
   position: fixed;

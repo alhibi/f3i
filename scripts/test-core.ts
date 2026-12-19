@@ -461,7 +461,7 @@ const packageJson = JSON.parse(readFileSync('package.json', 'utf8')) as {
 }
 check(
   !packageJson.dependencies?.three && !packageJson.devDependencies?.['@types/three'],
-  'three.js is gone: the entrance is SVG + GSAP, with no unused WebGL dependency',
+  'three.js is gone: the entrance is SVG + Canvas FX + GSAP, with no unused WebGL dependency',
 )
 check(
   Boolean(packageJson.dependencies?.gsap),
@@ -617,8 +617,10 @@ check(
       !source.includes('<BrandMark className="brand-mark"'),
   ) &&
     savedSource.includes('<BrandLockup as="span" className="saved-brand" />') &&
-    !savedSource.includes('K3<span className="brand-dot">'),
-  'no tab draws a typeset black K3 beside the seal tile (Saved included)',
+    savedSource.includes('<BrandMark className="empty-watermark" />') &&
+    !savedSource.includes('K3<span className="brand-dot">') &&
+    !/empty-watermark[^>]*>\s*K3/.test(savedSource),
+  'no tab draws a typeset black K3 beside the seal tile, and the empty Saved shelf shows the faded seal instead of typed K3',
 )
 check(
   brandLockupSource.includes('<BrandMark className="brand-mark" title="K3" />') &&
@@ -636,6 +638,13 @@ check(
     startupCss.includes('mask-image: radial-gradient(') &&
     experienceSource.includes('data-fx="type-item"'),
   'the overlay styles the FX canvas and the masked running-head lines',
+)
+check(
+  experienceSource.includes('transitioning') &&
+    experienceSource.includes('onTransitionChange') &&
+    experienceSource.includes("' is-transitioning'") &&
+    sceneSource.includes('onTransitionChange?.(true)'),
+  'the handoff class has a React owner, so a waiting-hold render cannot drop the circular reveal mask',
 )
 
 if (problems > 0) {

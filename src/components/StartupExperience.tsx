@@ -167,6 +167,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
   const [stats, setStats] = useState<SignatureStats | null>(null)
   const [skipReady, setSkipReady] = useState(false)
   const [waiting, setWaiting] = useState(false)
+  const [transitioning, setTransitioning] = useState(false)
   const [ready, setReady] = useState(false)
   const [reducedHoldPassed, setReducedHoldPassed] = useState(false)
 
@@ -206,6 +207,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     sceneRef.current = null
     scene?.dispose()
     setWaiting(false)
+    setTransitioning(false)
     setVisible(false)
     setLeaving(false)
 
@@ -314,6 +316,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
         onComplete: () => finishRef.current(),
         onSettled: () => {},
         onWaitingChange: (next) => setWaiting(next),
+        onTransitionChange: (next) => setTransitioning(next),
         onStats: debug ? (next) => setStats(next) : undefined,
         onFatal: (reason) => fatalRef.current(reason),
       })
@@ -422,7 +425,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
 
   const overlay = (
     <div
-      className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}${showWaiting ? ' is-waiting' : ''}`}
+      className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}${showWaiting ? ' is-waiting' : ''}${transitioning ? ' is-transitioning' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="مقدمة K3"

@@ -1,4 +1,5 @@
 import { BrandLockup } from '../components/BrandLockup'
+import { BrandMark } from '../components/BrandMark'
 import { useMemo } from 'react'
 import { getAdjective } from '../data/adjectives'
 import { getAdverb } from '../data/adverbs'
@@ -289,9 +290,7 @@ export function Saved() {
           </div>
         ) : (
           <div className="saved-empty">
-            <div className="empty-watermark" aria-hidden="true">
-              K3
-            </div>
+            <BrandMark className="empty-watermark" />
             <h2>جعبتك فارغة</h2>
             <p>
               احفظ فعلًا أو اسمًا أو صفة أو تعبيرًا من الموسوعة. العلامة نفسها
