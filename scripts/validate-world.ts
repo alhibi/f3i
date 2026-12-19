@@ -4,6 +4,7 @@
  * hygiene, and search behaviour before every build.
  */
 import { WORLD_COUNTRIES } from '../src/data/worldCountries'
+import { WORLD_TOPICS } from '../src/data/worldTopics'
 import {
   COUNTRIES_WITH_ARTICLE,
   WORLD_CONTINENT_LABELS,
@@ -39,9 +40,9 @@ function foldGerman(value: string): string {
     .trim()
 }
 
-// ── Chapters ────────────────────────────────────────────────────────────────
-if (WORLD_SECTIONS.length !== 3) {
-  fail(`world sections: ${WORLD_SECTIONS.length}, expected 3`)
+// ── Sections ────────────────────────────────────────────────────────────────
+if (WORLD_SECTIONS.length !== 20) {
+  fail(`world sections: ${WORLD_SECTIONS.length}, expected 20`)
 }
 if (WORLD_SECTIONS[0]?.id !== 'countries' || WORLD_SECTIONS[0]?.status !== 'open') {
   fail('the countries chapter must be the first open chapter')
@@ -51,6 +52,16 @@ if (WORLD_SECTIONS[1]?.id !== 'plants' || WORLD_SECTIONS[1]?.status !== 'open') 
 }
 if (WORLD_SECTIONS[2]?.id !== 'animals' || WORLD_SECTIONS[2]?.status !== 'open') {
   fail('the animals chapter must be the third open chapter')
+}
+const topicSections = WORLD_SECTIONS.slice(3)
+if (
+  topicSections.length !== WORLD_TOPICS.length ||
+  topicSections.some(
+    (section, index) =>
+      section.id !== WORLD_TOPICS[index]?.id || section.status !== 'open',
+  )
+) {
+  fail('the seventeen topic sections must follow the three original chapters in order')
 }
 for (const section of WORLD_SECTIONS) {
   if (!section.name.trim()) fail(`${section.id}: empty chapter name`)

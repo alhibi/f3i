@@ -90,7 +90,26 @@ export type WorldAnimal = {
   group: AnimalGroupId
 }
 
-export type WorldSectionId = 'countries' | 'plants' | 'animals'
+export type TopicSectionId =
+  | 'geography'
+  | 'weather'
+  | 'minerals'
+  | 'fungiMicrobes'
+  | 'space'
+  | 'body'
+  | 'food'
+  | 'home'
+  | 'clothing'
+  | 'professions'
+  | 'transport'
+  | 'musicArts'
+  | 'scienceTech'
+  | 'sports'
+  | 'architecture'
+  | 'emotions'
+  | 'timeMeasure'
+
+export type WorldSectionId = 'countries' | 'plants' | 'animals' | TopicSectionId
 
 export type WorldSection = {
   id: WorldSectionId
@@ -99,4 +118,94 @@ export type WorldSection = {
   /** One-line hint of what the chapter holds. */
   preview: string
   status: 'open' | 'upcoming'
+}
+
+/** One noun in the exploratory encyclopedia: section → category → type → entry. */
+export type WorldTopicEntry = {
+  /** The German common word without its article, e.g. Berg, Sonne. */
+  de: string
+  /** The precise Arabic meaning, e.g. جبل. */
+  ar: string
+  /** The German pronunciation in vocalised Arabic letters, e.g. بِيرْغ. */
+  say: string
+  /** Every topic entry is a German noun and takes der, die or das. */
+  article: CountryArticle
+  /** The inflected form after the article when it differs, e.g. Schwarze Loch. */
+  articleForm?: string
+  /** The bare German plural when it differs from the singular. */
+  plural?: string
+  /** The kind, role or domain in Arabic, e.g. مرتفع صخري. */
+  kind: string
+  /** The scientific or Latin term where it differs from the common word. */
+  scientific?: string
+  /** A short Arabic note for usage, gender or meaning distinctions. */
+  note?: string
+}
+
+export type WorldTopicType = {
+  id: string
+  /** Arabic name of the type, e.g. المرتفعات والمنخفضات. */
+  name: string
+  /** German name of the type, e.g. Höhenformen. */
+  german: string
+  /** One-line Arabic introduction to the type. */
+  intro: string
+  entries: WorldTopicEntry[]
+}
+
+export type WorldTopicCategory = {
+  id: string
+  /** Arabic name of the category, e.g. أشكال اليابسة. */
+  name: string
+  /** German name of the category, e.g. Landformen. */
+  german: string
+  /** One-line Arabic introduction to the category. */
+  blurb: string
+  types: WorldTopicType[]
+}
+
+export type WorldTopicData = {
+  id: TopicSectionId
+  /** Arabic section title, e.g. الجغرافيا والتضاريس. */
+  name: string
+  /** German section title, e.g. Geografie & Landschaft. */
+  german: string
+  /** Short Arabic hint shown on the section rack. */
+  preview: string
+  /** One-line Arabic introduction shown on the section cover. */
+  lede: string
+  categories: WorldTopicCategory[]
+}
+
+export type TopicPatternId = TopicSectionId
+
+export type TopicTheme = {
+  /** Decorative accent and highlight colour. */
+  accent: string
+  /** Dark cover gradient start. */
+  deep: string
+  /** Darker cover gradient end and strong paper text. */
+  ink: string
+  /** Light text on the dark cover. */
+  cream: string
+  /** Tinted paper wash for cards and chips. */
+  soft: string
+  pattern: TopicPatternId
+}
+
+/** A resolved topic section with its visual theme and counts. */
+export type WorldTopic = WorldTopicData & {
+  order: number
+  theme: TopicTheme
+  entryCount: number
+  categoryCount: number
+  typeCount: number
+}
+
+/** One entry with the path that leads to it. */
+export type TopicTermRef = {
+  entry: WorldTopicEntry
+  section: WorldTopic
+  category: WorldTopicCategory
+  type: WorldTopicType
 }

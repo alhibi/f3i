@@ -16,9 +16,16 @@ import { WORLD_COUNTRIES } from '../src/data/worldCountries'
 import { WORLD_PLANTS } from '../src/data/worldPlants'
 import { WORLD_ANIMALS } from '../src/data/worldAnimals'
 import {
+  TOPIC_CATEGORY_COUNT,
+  TOPIC_ENTRY_COUNT,
+  TOPIC_TYPE_COUNT,
+  WORLD_TOPICS,
+} from '../src/data/worldTopics'
+import {
   ANIMAL_GROUP_COUNT,
   PLANT_FAMILY_COUNT,
   PRONUNCIATION_KEY_ITEMS,
+  WORLD_SECTIONS,
 } from '../src/lib/world'
 import {
   ENCYCLOPEDIA_ENTRIES,
@@ -55,6 +62,8 @@ const descriptionTokens = (n: (value: number) => string) => [
   `${n(WORLD_COUNTRIES.length)} دولة`,
   `${n(WORLD_PLANTS.length)} نبتة`,
   `${n(WORLD_ANIMALS.length)} حيوانًا`,
+  `${n(WORLD_SECTIONS.length)} قسمًا`,
+  `${n(TOPIC_ENTRY_COUNT)} مفردة`,
 ]
 
 const index = readFileSync('index.html', 'utf8')
@@ -91,6 +100,11 @@ const readmeTokens = [
   `${western(PLANT_FAMILY_COUNT)} فصيلة نباتية`,
   `${western(WORLD_ANIMALS.length)} حيوانًا`,
   `${western(ANIMAL_GROUP_COUNT)} مجموعة حيوانية`,
+  `${western(WORLD_SECTIONS.length)} قسمًا`,
+  `${western(WORLD_TOPICS.length)} قسمًا استكشافيًا`,
+  `${western(TOPIC_ENTRY_COUNT)} مفردة`,
+  `${western(TOPIC_CATEGORY_COUNT)} فئة`,
+  `${western(TOPIC_TYPE_COUNT)} نوعًا`,
   `${western(PRONUNCIATION_KEY_ITEMS.length)} رمزًا`,
 ]
 for (const token of readmeTokens) {
