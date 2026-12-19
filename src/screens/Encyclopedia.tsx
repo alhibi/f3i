@@ -1,4 +1,4 @@
-import { BrandMark } from '../components/BrandMark'
+import { BrandLockup, BrandWords } from '../components/BrandLockup'
 import {
   useEffect,
   useLayoutEffect,
@@ -298,12 +298,9 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
-                <BrandMark className="brand-mark" />
-                <h1>
-                  K3<span className="brand-dot">.</span>
-                </h1>
+                <BrandLockup />
               </div>
-              <p>موسوعة الألمانية الحية</p>
+              <BrandWords />
             </div>
             {!installed && (
               <button

@@ -89,6 +89,168 @@ test('the home masthead shows the seal tile and brand dot, without a typed K3', 
   expect(visibleText).toBe('.')
 })
 
+test('every tab wears the seal-tile lockup and Klang · Kontext · Kultur above search', async ({
+  page,
+}) => {
+  const tabs = [
+    '/',
+    '/adjectives',
+    '/nouns',
+    '/pronouns',
+    '/articles',
+    '/prepositions',
+    '/adverbs',
+    '/conjunctions',
+    '/encyclopedia',
+    '/world',
+  ]
+  for (const hash of tabs) {
+    const slug = hash.replace(/\W+/g, '') || 'home'
+    await page.goto(`/?intro=0&e2e=masthead-${slug}#${hash}`, { waitUntil: 'domcontentloaded' })
+    const main = page.locator('main.screen').first()
+    const brandLine = main.locator('.brand-line')
+    await expect(brandLine.locator('.brand-mark')).toBeVisible()
+    await expect(brandLine.locator('.brand-dot')).toHaveText('.')
+    await expect(main.getByRole('heading', { level: 1, name: 'K3' })).toBeVisible()
+    // Only the dot is visible text beside the tile: no typeset black K3 remains.
+    const visibleText = await brandLine.evaluate((element) =>
+      (element as HTMLElement).innerText.replace(/\s+/g, ''),
+    )
+    expect(visibleText, hash).toBe('.')
+    const words = main.locator('.masthead .brand .brand-words')
+    await expect(words).toHaveText('Klang · Kontext · Kultur')
+    expect(await words.getAttribute('dir')).toBe('ltr')
+    // Assistive tech must hear three separate words, not one mashed token:
+    // strip the decorative middots exactly as an accessible-name computation does.
+    const spoken = await words.evaluate((element) => {
+      const clone = element.cloneNode(true) as HTMLElement
+      clone.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+      return (clone.textContent ?? '').trim().replace(/\s+/g, ' ')
+    })
+    expect(spoken, hash).toBe('Klang Kontext Kultur')
+    // The brand line lives in the masthead directly above the controls/search.
+    const order = await main.evaluate((element) => {
+      const brand = element.querySelector('.masthead .brand-words')
+      const search = element.querySelector('.controls .search-field')
+      if (!brand || !search) return false
+      const before = brand.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
+      return Boolean(before)
+    })
+    expect(order, hash).toBe(true)
+  }
+
+  await page.goto('/?intro=0&e2e=masthead-saved#/saved', { waitUntil: 'domcontentloaded' })
+  const savedBrand = page.locator('.saved-brand')
+  await expect(savedBrand.locator('.brand-mark')).toBeVisible()
+  await expect(savedBrand.locator('.brand-dot')).toHaveText('.')
+  const savedText = await savedBrand.evaluate((element) =>
+    (element as HTMLElement).innerText.replace(/\s+/g, ''),
+  )
+  expect(savedText).toBe('.')
+})
+
+test('the scene is millisecond-seekable: the same time paints the same frame', async ({
+  page,
+}) => {
+  await page.goto('/?intro=1&introDebug=1&hud=0&t=0&e2e=intro-determinism', {
+    waitUntil: 'domcontentloaded',
+  })
+  await page.waitForFunction(() =>
+    Boolean((window as unknown as { __f3iIntro?: IntroApi }).__f3iIntro),
+  )
+  const frames = await page.evaluate(() => {
+    const intro = (window as unknown as {
+      __f3iIntro: IntroApi & { seek: (ms: number) => void }
+    }).__f3iIntro
+    const canvas = document.querySelector('.intro__fx') as HTMLCanvasElement
+    const camera = document.querySelector('.intro [data-fx="camera"]') as SVGGElement
+    const snapshot = (ms: number) => {
+      intro.seek(ms)
+      return {
+        canvas: canvas.toDataURL(),
+        camera: camera.getAttribute('transform'),
+        phase: document.querySelector('.intro')?.getAttribute('data-phase'),
+      }
+    }
+    const first = snapshot(1380)
+    snapshot(260)
+    snapshot(1900)
+    const second = snapshot(1380)
+    return {
+      sameCanvas: first.canvas === second.canvas,
+      sameCamera: first.camera === second.camera,
+      phase: second.phase,
+      width: canvas.width,
+      height: canvas.height,
+    }
+  })
+  expect(frames.width).toBeGreaterThan(300)
+  expect(frames.height).toBeGreaterThan(600)
+  expect(frames.sameCanvas).toBe(true)
+  expect(frames.sameCamera).toBe(true)
+  expect(frames.phase).toBe('glutlaeufer')
+
+  // The timeline itself must finish at 2560 ms: the masked running-head lines
+  // and the issue number are at exact identity when the scene settles.
+  const settled = await page.evaluate(() => {
+    const intro = (window as unknown as { __f3iIntro: IntroApi }).__f3iIntro
+    intro.seek(2560)
+    const els = Array.from(
+      document.querySelectorAll('.intro [data-fx="type-item"], .intro [data-fx="type-no"]'),
+    )
+    const isIdentity = (el: Element) => {
+      const t = getComputedStyle(el).transform
+      if (t === 'none') return true
+      const m = new DOMMatrixReadOnly(t)
+      return (
+        Math.abs(m.a - 1) < 1e-6 &&
+        Math.abs(m.b) < 1e-6 &&
+        Math.abs(m.c) < 1e-6 &&
+        Math.abs(m.d - 1) < 1e-6 &&
+        Math.abs(m.e) < 1e-6 &&
+        Math.abs(m.f) < 1e-6
+      )
+    }
+    return { count: els.length, identity: els.every(isIdentity) }
+  })
+  expect(settled.count).toBeGreaterThanOrEqual(6)
+  expect(settled.identity).toBe(true)
+})
+
+test('the waiting hold hands over under the opening circle', async ({ page }) => {
+  // Delay the lazy home route past the 2560 ms scene so the waiting hold
+  // appears, then skip from it and check the reveal mask stays live after
+  // React re-renders the overlay (the bug that dropped is-transitioning).
+  await page.route('**/src/routes/HomeRoute*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 4600))
+    await route.continue()
+  })
+  await page.goto('/?intro=1&e2e=intro-waiting', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.intro.is-waiting')).toBeVisible({ timeout: 6500 })
+  await expect(page.locator('.intro__wait-note')).toBeVisible()
+  const skip = page.locator('.intro-skip')
+  await expect(skip).toHaveClass(/is-ready/)
+  await skip.click()
+  await expect(page.locator('.intro')).toHaveClass(/is-transitioning/, { timeout: 1500 })
+  await expect(page.locator('html')).toHaveClass(/intro-revealing/)
+  await page.waitForTimeout(150)
+  const mid = await page.evaluate(() => {
+    const curtain = document.querySelector('.intro__curtain') as HTMLElement | null
+    const css = curtain ? getComputedStyle(curtain) : null
+    return {
+      classes: document.querySelector('.intro')?.className ?? '',
+      mask: css ? css.maskImage || css.webkitMaskImage || 'none' : 'none',
+      reveal: curtain?.style.getPropertyValue('--reveal-r') ?? '',
+    }
+  })
+  expect(mid.classes).toContain('is-transitioning')
+  expect(mid.mask).toContain('radial-gradient')
+  expect(parseFloat(mid.reveal)).toBeGreaterThan(0)
+  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 3000 })
+  await expect(page.locator('.screen--home')).toBeVisible({ timeout: 5000 })
+  await expect(page.locator('html')).toHaveClass(/intro-seen/)
+})
+
 test('skip is a quiet keyboard control that hands focus to the app', async ({ page }) => {
   await page.goto('/?intro=1&e2e=intro-skip', { waitUntil: 'domcontentloaded' })
   const skip = page.locator('.intro-skip')

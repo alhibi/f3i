@@ -167,11 +167,13 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
   const [stats, setStats] = useState<SignatureStats | null>(null)
   const [skipReady, setSkipReady] = useState(false)
   const [waiting, setWaiting] = useState(false)
+  const [transitioning, setTransitioning] = useState(false)
   const [ready, setReady] = useState(false)
   const [reducedHoldPassed, setReducedHoldPassed] = useState(false)
 
   const hostRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+  const fxRef = useRef<HTMLCanvasElement>(null)
   const curtainRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<SignatureScene | null>(null)
   const readyRef = useRef(false)
@@ -205,6 +207,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     sceneRef.current = null
     scene?.dispose()
     setWaiting(false)
+    setTransitioning(false)
     setVisible(false)
     setLeaving(false)
 
@@ -295,6 +298,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
 
     const host = hostRef.current
     const svg = svgRef.current
+    const canvas = fxRef.current
     const curtain = curtainRef.current
     if (!host || !svg || !curtain) return
 
@@ -303,6 +307,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       scene = new SignatureScene({
         host,
         svg,
+        canvas,
         curtain,
         appFrame: appFrameRef.current,
         debug,
@@ -311,6 +316,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
         onComplete: () => finishRef.current(),
         onSettled: () => {},
         onWaitingChange: (next) => setWaiting(next),
+        onTransitionChange: (next) => setTransitioning(next),
         onStats: debug ? (next) => setStats(next) : undefined,
         onFatal: (reason) => fatalRef.current(reason),
       })
@@ -419,7 +425,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
 
   const overlay = (
     <div
-      className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}${showWaiting ? ' is-waiting' : ''}`}
+      className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}${showWaiting ? ' is-waiting' : ''}${transitioning ? ' is-transitioning' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="مقدمة K3"
@@ -428,21 +434,51 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       <div className="intro__curtain" ref={curtainRef} aria-hidden="true" />
 
       <div className="intro__stage">
-        <header className="intro__top" data-fx="type-top" dir="ltr" aria-hidden="true">
+        <header
+          className="intro__top"
+          data-fx="type-top"
+          dir="ltr"
+          aria-hidden="true"
+          style={{ opacity: 0 }}
+        >
           <div className="intro__brandline">
-            <span className="intro__kicker">K3 / DER GLUTLAUT</span>
-            <span className="intro__sub">KLANG · KONTEXT · KULTUR</span>
+            <span className="intro__mask">
+              <span className="intro__kicker" data-fx="type-item">
+                K3 / DER GLUTLAUT
+              </span>
+            </span>
+            <span className="intro__mask">
+              <span className="intro__sub" data-fx="type-item">
+                KLANG · KONTEXT · KULTUR
+              </span>
+            </span>
           </div>
           <div className="intro__issue">
-            <span className="intro__issue-label">SIGNATUR</span>
-            <b className="intro__issue-no">03</b>
-            <span className="intro__issue-year">MMXXVI</span>
+            <span className="intro__mask">
+              <span className="intro__issue-label" data-fx="type-item">
+                SIGNATUR
+              </span>
+            </span>
+            <span className="intro__mask intro__mask--number">
+              <b className="intro__issue-no" data-fx="type-no">
+                <span className="intro__no-inner" data-fx="type-item">
+                  03
+                </span>
+              </b>
+            </span>
+            <span className="intro__mask">
+              <span className="intro__issue-year" data-fx="type-item">
+                MMXXVI
+              </span>
+            </span>
           </div>
         </header>
 
         <div className="intro__canvas">
           <SignatureArt svgRef={svgRef} />
         </div>
+
+        <canvas className="intro__fx" ref={fxRef} aria-hidden="true" />
 
         <div className="intro__caption">
           <span className="intro__rule" data-fx="tagline-line" aria-hidden="true" />

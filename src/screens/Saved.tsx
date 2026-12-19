@@ -1,3 +1,4 @@
+import { BrandLockup } from '../components/BrandLockup'
 import { BrandMark } from '../components/BrandMark'
 import { useMemo } from 'react'
 import { getAdjective } from '../data/adjectives'
@@ -220,10 +221,7 @@ export function Saved() {
       <div className="top-scrim" aria-hidden="true" />
       <div className="saved-scroll">
         <header className="saved-head">
-          <span className="saved-brand" dir="ltr">
-            <BrandMark className="brand-mark" />
-            K3<span className="brand-dot">.</span>
-          </span>
+          <BrandLockup as="span" className="saved-brand" />
           <h1>محفوظاتي</h1>
           <p>
             {saved.length > 0
@@ -292,9 +290,7 @@ export function Saved() {
           </div>
         ) : (
           <div className="saved-empty">
-            <div className="empty-watermark" aria-hidden="true">
-              K3
-            </div>
+            <BrandMark className="empty-watermark" />
             <h2>جعبتك فارغة</h2>
             <p>
               احفظ فعلًا أو اسمًا أو صفة أو تعبيرًا من الموسوعة. العلامة نفسها

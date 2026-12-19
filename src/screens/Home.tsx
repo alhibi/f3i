@@ -1,4 +1,4 @@
-import { BrandMark } from '../components/BrandMark'
+import { BrandLockup, BrandWords } from '../components/BrandLockup'
 import {
   useEffect,
   useLayoutEffect,
@@ -216,14 +216,9 @@ export function Home({ onOpen }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
-                <h1 className="brand-lockup">
-                  <BrandMark className="brand-mark" title="K3" />
-                  <span className="brand-dot" aria-hidden="true">
-                    .
-                  </span>
-                </h1>
+                <BrandLockup />
               </div>
-              <p>مرجع الألمانية للحياة اليومية</p>
+              <BrandWords />
             </div>
             {!installed && (
               <button
