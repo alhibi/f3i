@@ -25,6 +25,7 @@ const SECTION_TITLES: Partial<Record<Route['name'], string>> = {
   conjunctionsGuide: 'دليل الربط — f3i',
   encyclopedia: 'الموسوعة — f3i',
   encyclopediaGuide: 'دليل الأنواع — f3i',
+  world: 'العالم — f3i',
 }
 
 export function sectionTitle(route: Route): string | null {

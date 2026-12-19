@@ -1,5 +1,5 @@
 /* ── Arc Dial ──────────────────────────────────────────────────────────────
-   A shallow 800px arc carrying the app's ten sections. The plate is much
+   A shallow 800px arc carrying the app's eleven sections. The plate is much
    wider than the phone: it is the top of a circle, clipped by the app frame,
    so the sides fall away like a dial rather than a bar.
    Geometry is fixed in CSS; only transforms and opacity are animated. */

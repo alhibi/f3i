@@ -37,6 +37,7 @@ import {
   PronounsTabIcon,
   SavedTabIcon,
   VerbsTabIcon,
+  WorldTabIcon,
 } from './TabIcons'
 import { HAPTICS_KEY } from '../lib/speech'
 
@@ -50,6 +51,7 @@ export type TabId =
   | 'conjunctions'
   | 'adverbs'
   | 'encyclopedia'
+  | 'world'
   | 'saved'
 
 type ArcDialProps = {
@@ -89,6 +91,7 @@ const ITEMS: ArcItem[] = [
     path: '/encyclopedia',
     Icon: EncyclopediaTabIcon,
   },
+  { id: 'world', label: 'العالم', path: '/world', Icon: WorldTabIcon },
   { id: 'saved', label: 'محفوظات', path: '/saved', Icon: SavedTabIcon },
 ]
 

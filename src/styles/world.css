@@ -1,0 +1,827 @@
+/* ─────────────────────────────────────────────────────────────
+   العالم — World
+   The app's first almanac tab. Its rack shows three chapters, each
+   with its own colour: the passport-green atlas of countries, the
+   sage herbarium of plants, and the sienna bestiary of animals.
+   Today only the atlas is open. It borrows the paper, ink and serif
+   of f3i, then adds a passport cover, brass compass, plate numbers
+   and a pronunciation key written for Arabic readers.
+   ───────────────────────────────────────────────────────────── */
+
+.screen--world {
+  --atlas-green: #2c4d42;
+  --atlas-green-deep: #203a31;
+  --atlas-green-soft: rgba(44, 77, 66, 0.08);
+  --atlas-brass: #c9a464;
+  --atlas-brass-soft: rgba(201, 164, 100, 0.16);
+  --atlas-cream: #f8f1e2;
+  --atlas-blue: #3f5f79;
+  --atlas-sage: #62754a;
+  --atlas-sienna: #995a30;
+  background: var(--paper);
+}
+
+/* ── Chapter rack: three sections of the tab ─────────────────── */
+.world-chapters-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 7px;
+}
+
+.world-chapters-count {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.world-chapter-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.world-chapter {
+  --chapter-accent: var(--gold);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 9px 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(165deg, var(--surface), var(--surface-2));
+}
+
+.world-chapter::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--chapter-accent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.world-chapter--countries {
+  --chapter-accent: var(--atlas-green);
+}
+
+.world-chapter--plants {
+  --chapter-accent: var(--atlas-sage);
+}
+
+.world-chapter--animals {
+  --chapter-accent: var(--atlas-sienna);
+}
+
+.world-chapter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+.world-chapter-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 9px;
+  background: rgba(164, 127, 69, 0.1);
+  color: var(--gold-ink);
+}
+
+.world-chapter--plants .world-chapter-icon {
+  background: rgba(98, 117, 74, 0.1);
+  color: var(--atlas-sage);
+}
+
+.world-chapter--animals .world-chapter-icon {
+  background: rgba(153, 90, 48, 0.09);
+  color: var(--atlas-sienna);
+}
+
+.world-chapter-badge {
+  flex: none;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(29, 24, 18, 0.05);
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.world-chapter-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.world-chapter-meta {
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* The open chapter wears the atlas cover in miniature. */
+.world-chapter.is-current {
+  border-color: rgba(44, 77, 66, 0.7);
+  background:
+    radial-gradient(130% 130% at 100% 0%, #3d6457 0%, #2c4d42 52%, #213b32 100%);
+  box-shadow:
+    0 14px 24px -18px rgba(31, 55, 47, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+.world-chapter.is-current::after {
+  background: var(--atlas-brass);
+  opacity: 1;
+}
+
+.world-chapter.is-current .world-chapter-icon {
+  background: rgba(201, 164, 100, 0.18);
+  color: #ecd3a0;
+}
+
+.world-chapter.is-current .world-chapter-badge {
+  background: rgba(201, 164, 100, 0.18);
+  color: #ecd3a0;
+}
+
+.world-chapter.is-current .world-chapter-name {
+  color: var(--atlas-cream);
+}
+
+.world-chapter.is-current .world-chapter-meta {
+  color: rgba(248, 241, 226, 0.72);
+}
+
+.world-chapter.is-upcoming {
+  border-style: dashed;
+  border-color: rgba(29, 24, 18, 0.17);
+  background: linear-gradient(
+    165deg,
+    rgba(251, 247, 239, 0.66),
+    rgba(247, 241, 230, 0.4)
+  );
+}
+
+.world-chapter.is-upcoming::after {
+  opacity: 0.45;
+}
+
+/* ── The atlas cover: passport green, brass frame, compass ───── */
+.atlas-cover {
+  position: relative;
+  margin-top: 13px;
+  padding: 17px 16px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 164, 100, 0.46);
+  border-radius: 22px;
+  background:
+    radial-gradient(130% 150% at 100% 0%, #3d6557 0%, #2c4d42 46%, #213b32 100%);
+  color: var(--atlas-cream);
+  box-shadow:
+    0 20px 36px -26px rgba(31, 55, 47, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Inner engraved frame, like a passport cover. */
+.atlas-cover::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(201, 164, 100, 0.32);
+  border-radius: 17px;
+  pointer-events: none;
+}
+
+/* Meridian grid fading out behind the compass. */
+.atlas-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(201, 164, 100, 0.11) 0 1px,
+      transparent 1px 26px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(201, 164, 100, 0.09) 0 1px,
+      transparent 1px 26px
+    );
+  -webkit-mask-image: radial-gradient(circle at 0% 10%, #000, transparent 68%);
+  mask-image: radial-gradient(circle at 0% 10%, #000, transparent 68%);
+  pointer-events: none;
+}
+
+.atlas-compass {
+  position: absolute;
+  left: -26px;
+  top: -20px;
+  width: 150px;
+  height: 150px;
+  color: var(--atlas-brass);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.atlas-cover > *:not(.atlas-compass) {
+  position: relative;
+  z-index: 1;
+}
+
+.atlas-eyebrow {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #e7cc95;
+}
+
+.atlas-cover .atlas-title {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--atlas-cream);
+  text-shadow: 0 1px 0 rgba(18, 34, 28, 0.35);
+}
+
+.atlas-lede {
+  max-width: 252px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(248, 241, 226, 0.8);
+}
+
+.atlas-facts {
+  display: flex;
+  align-items: stretch;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(201, 164, 100, 0.26);
+}
+
+.atlas-facts li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-inline-start: 11px;
+}
+
+.atlas-facts li:first-child {
+  padding-inline-start: 0;
+}
+
+.atlas-facts li + li {
+  border-inline-start: 1px solid rgba(201, 164, 100, 0.22);
+}
+
+.atlas-facts b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f1d7a3;
+}
+
+.atlas-facts span {
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(248, 241, 226, 0.7);
+}
+
+/* ── Pronunciation key: a paper slip pinned under the cover ──── */
+.world-key {
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px dashed rgba(164, 127, 69, 0.46);
+  border-radius: 16px;
+  background: linear-gradient(170deg, #fbf6ec, #f5eee0);
+}
+
+.world-key-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 11px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.world-key-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid rgba(164, 127, 69, 0.35);
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.world-key-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.world-key-copy b {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.world-key-copy span {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.world-key-chevron {
+  flex: none;
+  color: var(--gold-ink);
+  transition: transform 0.2s var(--ease);
+}
+
+.world-key.is-open .world-key-chevron {
+  transform: rotate(180deg);
+}
+
+.world-key-panel {
+  padding: 9px 11px 13px;
+  border-top: 1px dashed rgba(164, 127, 69, 0.34);
+  animation: world-key-in 0.28s var(--ease) both;
+}
+
+@keyframes world-key-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.world-key-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 8px 10px;
+}
+
+.world-key-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px;
+  align-items: start;
+  min-width: 0;
+}
+
+.world-key-item dt {
+  margin: 0;
+}
+
+.world-key-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--atlas-green-soft);
+  color: var(--atlas-green);
+  font-family: var(--font-ar);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.world-key-item dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.world-key-rule {
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.world-key-ex {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--gold-ink);
+}
+
+.world-key-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.world-key-notes li {
+  position: relative;
+  padding-inline-start: 11px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.world-key-notes li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 1px;
+  top: 7px;
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.world-key-notes bdi {
+  font-family: var(--font-de);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* ── Continent plates ────────────────────────────────────────── */
+.atlas-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.atlas-group-head {
+  position: relative;
+  margin-bottom: 0;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.atlas-group-head::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  bottom: -1px;
+  width: 34px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to left, var(--atlas-green), var(--atlas-brass));
+}
+
+.atlas-group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.atlas-group-plate {
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--atlas-green);
+}
+
+.atlas-group-count {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.atlas-group-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.atlas-group-head h3::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--atlas-green);
+  transform: rotate(45deg);
+}
+
+/* ── Country rows: the atlas ledger ──────────────────────────── */
+.country-list {
+  border-top: 1px solid var(--line);
+}
+
+.atlas-group .country-list {
+  border-top: 0;
+}
+
+.country-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.2s ease;
+}
+
+.country-row.is-speaking {
+  background: linear-gradient(
+    to left,
+    rgba(44, 77, 66, 0.09),
+    rgba(44, 77, 66, 0)
+  );
+}
+
+.country-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.country-de {
+  font-family: var(--font-de);
+  font-size: 19.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  direction: ltr;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.country-art {
+  font-weight: 500;
+}
+
+.country-art--der {
+  color: var(--atlas-blue);
+}
+
+.country-art--die {
+  color: var(--red);
+}
+
+.country-art--das {
+  color: var(--green);
+}
+
+.country-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 1px;
+}
+
+.country-ar {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.country-sep {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.country-say {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--gold-ink);
+}
+
+.country-plural {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  align-self: center;
+  border: 1px solid rgba(153, 43, 36, 0.22);
+  border-radius: 999px;
+  background: rgba(153, 43, 36, 0.05);
+  color: var(--red);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.country-note {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--muted);
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.country-speak {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  align-self: center;
+  padding: 0;
+  border: 1px solid rgba(164, 127, 69, 0.32);
+  border-radius: 50%;
+  background: rgba(251, 247, 239, 0.7);
+  color: var(--gold-ink);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s ease;
+}
+
+/* 38px is the visible seal; the hit area reaches 46px. */
+.country-speak::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+
+.country-speak:active {
+  transform: scale(0.93);
+  background: var(--surface-2);
+}
+
+.country-speak.is-speaking {
+  border-color: rgba(153, 43, 36, 0.4);
+  background: rgba(153, 43, 36, 0.06);
+  color: var(--red);
+  animation: pulse-speak 1.1s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .country-row:hover {
+    background: rgba(251, 247, 239, 0.55);
+  }
+
+  .country-speak:hover {
+    border-color: rgba(164, 127, 69, 0.65);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .world-key-toggle:hover .world-key-copy b {
+    color: var(--gold-ink);
+  }
+}
+
+.atlas-colophon {
+  margin-top: 18px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.85;
+  color: var(--muted);
+  text-align: center;
+}
+
+.world-body .suggestions button {
+  direction: rtl;
+}
+
+/* ── Small phones ────────────────────────────────────────────── */
+@media (max-width: 360px) {
+  .world-chapter {
+    padding: 8px 7px 9px;
+    border-radius: 13px;
+  }
+
+  .world-chapter-top {
+    gap: 3px;
+  }
+
+  .world-chapter-icon {
+    width: 23px;
+    height: 23px;
+    border-radius: 8px;
+  }
+
+  .world-chapter-badge {
+    padding: 3px 5px;
+    font-size: 8px;
+  }
+
+  .world-chapter-name {
+    font-size: 13.5px;
+  }
+
+  .world-chapter-meta {
+    font-size: 8.5px;
+  }
+
+  .atlas-cover {
+    padding: 15px 13px 12px;
+    border-radius: 19px;
+  }
+
+  .atlas-cover::after {
+    inset: 4px;
+    border-radius: 15px;
+  }
+
+  .atlas-compass {
+    left: -24px;
+    top: -18px;
+    width: 126px;
+    height: 126px;
+  }
+
+  .atlas-cover .atlas-title {
+    font-size: 23px;
+  }
+
+  .atlas-lede {
+    font-size: 10px;
+  }
+
+  .atlas-facts li {
+    padding-inline-start: 8px;
+  }
+
+  .atlas-facts b {
+    font-size: 17px;
+  }
+
+  .atlas-facts span {
+    font-size: 8.5px;
+  }
+
+  .world-key-toggle {
+    padding-inline: 9px;
+  }
+
+  .world-key-panel {
+    padding-inline: 9px;
+  }
+
+  .country-de {
+    font-size: 18px;
+  }
+
+  .country-say {
+    font-size: 11.5px;
+  }
+}

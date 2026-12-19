@@ -127,6 +127,17 @@ export function EncyclopediaTabIcon(props: IconProps) {
   )
 }
 
+/** World: a globe for the atlas of countries, plants and animals. */
+export function WorldTabIcon(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M3.4 12h17.2" />
+      <path d="M12 3.4c2.5 2.5 3.6 5.4 3.6 8.6s-1.1 6.1-3.6 8.6c-2.5-2.5-3.6-5.4-3.6-8.6s1.1-6.1 3.6-8.6Z" />
+    </TabIcon>
+  )
+}
+
 /** Saved: a bookmark. */
 export function SavedTabIcon(props: IconProps) {
   return (
