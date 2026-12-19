@@ -1,4 +1,4 @@
-/** The World tab: the atlas of countries, the herbarium of plants, then animals. */
+/** The World tab: the atlas of countries, the herbarium of plants, and the bestiary of animals. */
 
 export type WorldContinentId =
   | 'europe'
@@ -58,6 +58,36 @@ export type WorldPlant = {
   /** A short Arabic note for doubles, warnings or alternative names. */
   note?: string
   group: PlantGroupId
+}
+
+export type AnimalGroupId =
+  | 'petsFarm'
+  | 'wildMammals'
+  | 'birds'
+  | 'reptilesAmphibians'
+  | 'fishWater'
+  | 'insects'
+
+export type WorldAnimal = {
+  /** The German name without its article, e.g. Hund, Pferd. */
+  de: string
+  /** The Arabic animal name, e.g. كلب. */
+  ar: string
+  /** How the German name sounds, written in vocalised Arabic letters. */
+  say: string
+  /** Every German animal name takes der, die or das. */
+  article: CountryArticle
+  /** The bare plural, e.g. Hunde; omitted where singular and plural match. */
+  plural?: string
+  /** The animal group in Arabic, e.g. المجموعة الكلبية. */
+  family: string
+  /** The animal group as Germans name it, e.g. Hunde. */
+  familyDe: string
+  /** The kind or role in Arabic, e.g. ثديي أليف، طائر جارح. */
+  kind: string
+  /** A short Arabic note for gender forms, young, warnings or alternatives. */
+  note?: string
+  group: AnimalGroupId
 }
 
 export type WorldSectionId = 'countries' | 'plants' | 'animals'

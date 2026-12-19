@@ -1,13 +1,14 @@
 /* ─────────────────────────────────────────────────────────────
    العالم — World
-   The app's first almanac tab. Its rack shows three chapters, each
-   with its own colour: the passport-green atlas of countries, the
-   sage herbarium of plants, and the sienna bestiary of animals.
-   Today the atlas and the herbarium are open. Both borrow the paper,
-   ink and serif of K3: the atlas adds a passport cover, brass
-   compass and plate numbers; the herbarium adds a pressed-paper
-   cover, a sage sprig and ruled specimen sheets. One pronunciation
-   key, written for Arabic readers, serves both chapters.
+   The app's first almanac tab. Its rack shows three open chapters,
+   each with its own colour: the passport-green atlas of countries,
+   the sage herbarium of plants, and the sienna bestiary of animals.
+   All three borrow the paper, ink and serif of K3: the atlas adds a
+   passport cover, brass compass and plate numbers; the herbarium
+   adds a pressed-paper cover, a sage sprig and ruled specimen
+   sheets; the bestiary adds a leather-brown cover, an engraved stag
+   and ruled animal plates. One pronunciation key, written for Arabic
+   readers, serves the three chapters.
    ───────────────────────────────────────────────────────────── */
 
 .screen--world {
@@ -20,6 +21,9 @@
   --atlas-blue: #3f5f79;
   --atlas-sage: #4f6239;
   --atlas-sienna: #995a30;
+  --fauna-ink: #7c4524;
+  --fauna-deep: #5e3219;
+  --fauna-cream: #f8f0e2;
   background: var(--paper);
 }
 
@@ -139,7 +143,7 @@ button.world-chapter:focus-visible {
 
 .world-chapter--animals .world-chapter-icon {
   background: rgba(153, 90, 48, 0.09);
-  color: var(--atlas-sienna);
+  color: var(--fauna-ink);
 }
 
 .world-chapter-badge {
@@ -233,6 +237,39 @@ button.world-chapter:focus-visible {
 
 .world-chapter--plants.is-current .world-chapter-meta {
   color: #46543c;
+}
+
+/* The bestiary chapter wears its sienna leather cover. */
+.world-chapter--animals.is-current {
+  border-color: rgba(153, 90, 48, 0.72);
+  background:
+    radial-gradient(130% 130% at 100% 0%, #96562f 0%, #804423 52%, #5f3118 100%);
+  box-shadow:
+    0 14px 24px -18px rgba(84, 45, 22, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.world-chapter--animals.is-current::after {
+  background: #e6bd87;
+  opacity: 1;
+}
+
+.world-chapter--animals.is-current .world-chapter-icon {
+  background: rgba(45, 20, 8, 0.32);
+  color: #f9e6c8;
+}
+
+.world-chapter--animals.is-current .world-chapter-badge {
+  background: rgba(45, 20, 8, 0.32);
+  color: #fbead2;
+}
+
+.world-chapter--animals.is-current .world-chapter-name {
+  color: var(--fauna-cream);
+}
+
+.world-chapter--animals.is-current .world-chapter-meta {
+  color: rgba(250, 242, 228, 0.92);
 }
 
 .world-chapter.is-upcoming {
@@ -807,6 +844,16 @@ button.world-chapter:focus-visible {
     background: var(--surface);
     color: #3c5230;
   }
+
+  .animal-row:hover {
+    background: rgba(153, 90, 48, 0.055);
+  }
+
+  .animal-speak:hover {
+    border-color: rgba(153, 90, 48, 0.65);
+    background: var(--surface);
+    color: var(--fauna-deep);
+  }
 }
 
 .atlas-colophon {
@@ -1205,6 +1252,394 @@ button.world-chapter:focus-visible {
   animation: pulse-speak 1.1s ease-in-out infinite;
 }
 
+/* ── The bestiary cover: sienna leather, gold frame, a stag ──── */
+.fauna-cover {
+  position: relative;
+  margin-top: 13px;
+  padding: 17px 16px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 184, 127, 0.46);
+  border-radius: 22px;
+  background: radial-gradient(
+    130% 150% at 100% 0%,
+    #8f4f2a 0%,
+    #743d1f 48%,
+    #572b15 100%
+  );
+  color: var(--fauna-cream);
+  box-shadow:
+    0 20px 36px -26px rgba(84, 45, 22, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Inner embossed frame, like a leather field guide. */
+.fauna-cover::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(226, 184, 127, 0.32);
+  border-radius: 17px;
+  pointer-events: none;
+}
+
+/* Faint tooled lines fading out behind the stag. */
+.fauna-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(226, 184, 127, 0.08) 0 1px,
+      transparent 1px 18px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(226, 184, 127, 0.06) 0 1px,
+      transparent 1px 26px
+    );
+  -webkit-mask-image: radial-gradient(circle at 0% 10%, #000, transparent 68%);
+  mask-image: radial-gradient(circle at 0% 10%, #000, transparent 68%);
+  pointer-events: none;
+}
+
+.fauna-stag {
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 146px;
+  height: 156px;
+  color: #e7c08a;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.fauna-cover > *:not(.fauna-stag) {
+  position: relative;
+  z-index: 1;
+}
+
+.fauna-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #f6e0b8;
+}
+
+.fauna-cover .fauna-title {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #fff6e7;
+  text-shadow: 0 1px 0 rgba(60, 30, 14, 0.35);
+}
+
+.fauna-lede {
+  max-width: 252px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.8;
+  color: rgba(255, 246, 232, 0.92);
+}
+
+.fauna-facts {
+  display: flex;
+  align-items: stretch;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(226, 184, 127, 0.26);
+}
+
+.fauna-facts li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-inline-start: 11px;
+}
+
+.fauna-facts li:first-child {
+  padding-inline-start: 0;
+}
+
+.fauna-facts li + li {
+  border-inline-start: 1px solid rgba(226, 184, 127, 0.22);
+}
+
+.fauna-facts b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f7dfb2;
+}
+
+.fauna-facts span {
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(255, 246, 232, 0.88);
+}
+
+/* ── Bestiary plates: six animal groups ──────────────────────── */
+.fauna-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.fauna-group-head {
+  position: relative;
+  margin-bottom: 0;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fauna-group-head::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  bottom: -1px;
+  width: 34px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to left, var(--atlas-sienna), #e0b782);
+}
+
+.fauna-group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.fauna-group-plate {
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--fauna-ink);
+}
+
+.fauna-group-count {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.fauna-group-head h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.fauna-group-head h3::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  background: var(--atlas-sienna);
+  transform: rotate(45deg);
+}
+
+.fauna-group-de {
+  font-family: var(--font-de);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* ── Animal rows: ruled specimen labels ──────────────────────── */
+.animal-list {
+  border-top: 1px solid var(--line);
+}
+
+.fauna-group .animal-list {
+  border-top: 0;
+}
+
+.animal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.2s ease;
+}
+
+.animal-row.is-speaking {
+  background: linear-gradient(
+    to left,
+    rgba(153, 90, 48, 0.13),
+    rgba(153, 90, 48, 0)
+  );
+}
+
+.animal-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.animal-de {
+  font-family: var(--font-de);
+  font-size: 19.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  direction: ltr;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.animal-art {
+  font-weight: 500;
+}
+
+.animal-art--der {
+  color: var(--atlas-blue);
+}
+
+.animal-art--die {
+  color: var(--red);
+}
+
+.animal-art--das {
+  color: var(--green);
+}
+
+.animal-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 1px;
+}
+
+.animal-ar {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.animal-sep {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.animal-say {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--gold-ink);
+}
+
+.animal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 5px;
+  row-gap: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.animal-family {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fauna-ink);
+  font-weight: 500;
+}
+
+.animal-paw {
+  flex: none;
+}
+
+.animal-dot {
+  color: var(--faint);
+}
+
+.animal-plural bdi {
+  font-family: var(--font-de);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.animal-note {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--muted);
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.animal-speak {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  align-self: center;
+  padding: 0;
+  border: 1px solid rgba(153, 90, 48, 0.34);
+  border-radius: 50%;
+  background: rgba(251, 247, 239, 0.7);
+  color: var(--fauna-ink);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s ease;
+}
+
+/* 38px is the visible seal; the hit area reaches 46px. */
+.animal-speak::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+
+.animal-speak:active {
+  transform: scale(0.93);
+  background: var(--surface-2);
+}
+
+.animal-speak.is-speaking {
+  border-color: rgba(153, 90, 48, 0.55);
+  background: rgba(153, 90, 48, 0.1);
+  color: var(--fauna-deep);
+  animation: pulse-speak 1.1s ease-in-out infinite;
+}
+
 /* ── Small phones ────────────────────────────────────────────── */
 @media (max-width: 360px) {
   .world-chapter {
@@ -1330,6 +1765,51 @@ button.world-chapter:focus-visible {
   }
 
   .plant-say {
+    font-size: 11.5px;
+  }
+
+  .fauna-cover {
+    padding: 15px 13px 12px;
+    border-radius: 19px;
+  }
+
+  .fauna-cover::after {
+    inset: 4px;
+    border-radius: 15px;
+  }
+
+  .fauna-stag {
+    left: -18px;
+    top: -18px;
+    width: 124px;
+    height: 132px;
+  }
+
+  .fauna-cover .fauna-title {
+    font-size: 23px;
+  }
+
+  .fauna-lede {
+    font-size: 10px;
+  }
+
+  .fauna-facts li {
+    padding-inline-start: 8px;
+  }
+
+  .fauna-facts b {
+    font-size: 17px;
+  }
+
+  .fauna-facts span {
+    font-size: 8.5px;
+  }
+
+  .animal-de {
+    font-size: 18px;
+  }
+
+  .animal-say {
     font-size: 11.5px;
   }
 }

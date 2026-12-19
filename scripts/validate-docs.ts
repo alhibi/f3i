@@ -14,7 +14,9 @@ import { ADVERBS } from '../src/data/adverbs'
 import { CONJUNCTIONS } from '../src/data/conjunctions'
 import { WORLD_COUNTRIES } from '../src/data/worldCountries'
 import { WORLD_PLANTS } from '../src/data/worldPlants'
+import { WORLD_ANIMALS } from '../src/data/worldAnimals'
 import {
+  ANIMAL_GROUP_COUNT,
   PLANT_FAMILY_COUNT,
   PRONUNCIATION_KEY_ITEMS,
 } from '../src/lib/world'
@@ -52,6 +54,7 @@ const descriptionTokens = (n: (value: number) => string) => [
   `${n(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا`,
   `${n(WORLD_COUNTRIES.length)} دولة`,
   `${n(WORLD_PLANTS.length)} نبتة`,
+  `${n(WORLD_ANIMALS.length)} حيوانًا`,
 ]
 
 const index = readFileSync('index.html', 'utf8')
@@ -86,6 +89,8 @@ const readmeTokens = [
   `${western(WORLD_COUNTRIES.length)} دولة`,
   `${western(WORLD_PLANTS.length)} نبتة`,
   `${western(PLANT_FAMILY_COUNT)} فصيلة نباتية`,
+  `${western(WORLD_ANIMALS.length)} حيوانًا`,
+  `${western(ANIMAL_GROUP_COUNT)} مجموعة حيوانية`,
   `${western(PRONUNCIATION_KEY_ITEMS.length)} رمزًا`,
 ]
 for (const token of readmeTokens) {

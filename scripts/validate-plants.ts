@@ -2,10 +2,11 @@
  * Herbarium gate: the 124 plants, their articles, plurals, botanical
  * families, growth types, Arabic respellings, sheet order and search
  * behaviour are checked before every build. The shared pronunciation key
- * is checked here too, against real entries from both open chapters.
+ * is checked here too, against real entries from all three open chapters.
  */
 import { WORLD_COUNTRIES } from '../src/data/worldCountries'
 import { WORLD_PLANTS } from '../src/data/worldPlants'
+import { WORLD_ANIMALS } from '../src/data/worldAnimals'
 import {
   PLANT_FAMILY_COUNT,
   PRONUNCIATION_KEY_ITEMS,
@@ -275,6 +276,7 @@ const marks = new Set<string>()
 const allSpoken = new Set<string>([
   ...WORLD_COUNTRIES.map((country) => country.say),
   ...WORLD_PLANTS.map((plant) => plant.say),
+  ...WORLD_ANIMALS.map((animal) => animal.say),
 ])
 for (const item of PRONUNCIATION_KEY_ITEMS) {
   if (!item.mark.trim()) fail('pronunciation key: empty mark')
@@ -287,7 +289,7 @@ for (const item of PRONUNCIATION_KEY_ITEMS) {
   for (const example of examples) {
     if (!allSpoken.has(example)) {
       fail(
-        `pronunciation key ${item.mark}: example «${example}» is not a country or plant pronunciation`,
+        `pronunciation key ${item.mark}: example «${example}» is not a country, plant or animal pronunciation`,
       )
     }
     if (!example.includes(core)) {

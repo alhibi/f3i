@@ -49,8 +49,8 @@ if (WORLD_SECTIONS[0]?.id !== 'countries' || WORLD_SECTIONS[0]?.status !== 'open
 if (WORLD_SECTIONS[1]?.id !== 'plants' || WORLD_SECTIONS[1]?.status !== 'open') {
   fail('the plants chapter must be the second open chapter')
 }
-if (WORLD_SECTIONS[2]?.id !== 'animals' || WORLD_SECTIONS[2]?.status !== 'upcoming') {
-  fail('the animals chapter must stay upcoming')
+if (WORLD_SECTIONS[2]?.id !== 'animals' || WORLD_SECTIONS[2]?.status !== 'open') {
+  fail('the animals chapter must be the third open chapter')
 }
 for (const section of WORLD_SECTIONS) {
   if (!section.name.trim()) fail(`${section.id}: empty chapter name`)
