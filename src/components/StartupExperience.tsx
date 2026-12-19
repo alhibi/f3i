@@ -404,11 +404,11 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
   }
 
   const failurePanel = failure ? (
-    <div className="intro-failure" dir="ltr" role="alert">
-      <strong>Entrance unavailable</strong>
-      <p>{failure}</p>
+    <div className="intro-failure" dir="rtl" role="alert">
+      <strong>المقدمة غير متاحة</strong>
+      <p dir="ltr">{failure}</p>
       <button type="button" onClick={() => finishRef.current()}>
-        reveal application
+        افتح التطبيق
       </button>
     </div>
   ) : null

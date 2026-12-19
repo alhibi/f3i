@@ -66,7 +66,7 @@ export const professionsTopic: WorldTopicData = {
             entry('Lehrer', 'معلّم', 'لِيرَر', 'der', null, 'من يعلّم في المدرسة'),
             entry('Ingenieur', 'مهندس', 'إِنْجِينْيُور', 'der', 'Ingenieure', 'من يصمّم المنشآت والتقنيات'),
             entry('Anwalt', 'محامي', 'أَنْفَالْت', 'der', 'Anwälte', 'من يدافع عن حقوق موكّله'),
-            entry('Verkäufer', 'بائع', 'فِيرْكُوفَر', 'der', null, 'من يبيع في المتجر'),
+            entry('Verkäufer', 'بائع', 'فِيرْكُويْفَر', 'der', null, 'من يبيع في المتجر'),
           ],
         },
       ],

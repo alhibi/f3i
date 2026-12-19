@@ -82,7 +82,7 @@ export const SATZ_ADVERBIEN: Adverb[] = [
       'نطاقها الجملة أو المعلومة، لا الفعل وحده. سلم الاحتمال: vielleicht < vermutlich < wahrscheinlich.',
     cohesion:
       'wahrscheinlich تحدد درجة ثقة المتكلم، لا حقيقة الحدث. في النصوص التحليلية قد تحتاج مصدرًا أو دليلًا.',
-    note: 'höchstwahrscheinlich ترفع الاحتمال إلى «على الأرجح جدًا».',
+    note: 'höchstwahrscheinlich ترفع الاحتمال إلى «على الأرجح للغاية».',
     senses: [
       s(
         'على الأرجح',
@@ -100,7 +100,7 @@ export const SATZ_ADVERBIEN: Adverb[] = [
     structures: [
       t('wahrscheinlich + Verb', 'على الأرجح، مع الفعل المصرّف.'),
       t('wahrscheinlich nicht', 'على الأرجح لا ...'),
-      t('höchstwahrscheinlich', 'على الأرجح جدًا.'),
+      t('höchstwahrscheinlich', 'على الأرجح للغاية.'),
       t('wahrscheinlich schon', 'على الأرجح نعم.'),
     ],
     contrasts: [
@@ -213,7 +213,7 @@ export const SATZ_ADVERBIEN: Adverb[] = [
       t('angeblich + Verb', 'زعمًا، مع الفعل المصرّف.'),
       t('angeblich nicht', 'زعمًا لا ...'),
       t('angeblich ja', 'زعمًا نعم.'),
-      t('angeblich sollen', 'يُقال إنه ينبغي ...، مع الفعل المساعد.'),
+      t('angeblich sollen', 'يُقال إن ...، مع الفعل المساعد sollen في نقل الكلام.'),
     ],
     contrasts: [
       c(

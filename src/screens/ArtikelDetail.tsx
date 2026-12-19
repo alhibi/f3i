@@ -157,8 +157,9 @@ export function ArtikelDetail({ category, onBack }: Props) {
               {category.pronoun.title}
             </span>
             <span className="pron-article-bridge-copy">
-              الكلمة نفسها قد تعمل ضميراً إذا لم يتبعها اسم. الجداول المنفصلة
-              وحدود الاستخدام هناك.
+              {category.id === 'zero'
+                ? 'عندما يختفي الاسم بعد kein/mein/… يعمل الضمير وحده. الجداول المنفصلة وحدود الاستخدام هناك.'
+                : 'الكلمة نفسها قد تعمل ضميراً إذا لم يتبعها اسم. الجداول المنفصلة وحدود الاستخدام هناك.'}
             </span>
           </span>
           <span className="pron-article-bridge-icon" aria-hidden="true">

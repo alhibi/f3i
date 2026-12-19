@@ -6,7 +6,7 @@ export const bodyTopic: WorldTopicData = {
   name: 'جسم الإنسان والحواس',
   german: 'Menschlicher Körper & Sinne',
   preview: 'أعضاء وحواس ووظائف',
-  lede: 'أجهزة الجسم وأعضاؤه الظاهرة والداخلية ووظائفه الخمس الحواس، مع المصطلح الطبي حيث يختلف عن الاسم الشائع.',
+  lede: 'أجهزة الجسم وأعضاؤه الظاهرة والداخلية وحواسّه الخمس، مع المصطلح الطبي حيث يختلف عن الاسم الشائع.',
   categories: [
     {
       id: 'body-systems',
@@ -52,7 +52,7 @@ export const bodyTopic: WorldTopicData = {
           intro: 'أعضاء الرأس التي نأكل بها ونسمع ونرى.',
           entries: [
             entry('Kopf', 'رأس', 'كُوبْف', 'der', 'Köpfe', 'أعلى الجسم'),
-            entry('Auge', 'عين', 'أُوغِه', 'das', 'Augen', 'عضو البصر'),
+            entry('Auge', 'عين', 'أَوْغِه', 'das', 'Augen', 'عضو البصر'),
             entry('Ohr', 'أذن', 'أُور', 'das', 'Ohren', 'عضو السمع'),
             entry('Nase', 'أنف', 'نَازِه', 'die', 'Nasen', 'عضو الشم'),
             entry('Zahn', 'سن', 'تْسَان', 'der', 'Zähne', 'عضو المضغ'),

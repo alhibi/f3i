@@ -183,7 +183,7 @@ export const POSSESSIVE_ARTICLE: ArticleCategory = {
       example: {
         de: 'ihr Vater / Ihr Vater',
         ar: 'والدها أو والدهم / والدكم (رسمي)',
-        focus: 'الشكل المنطوق واحد تقريباً، والكتابة تحدد المخاطب.',
+        focus: 'الشكل المنطوق واحد، والكتابة تحدد المخاطب.',
       },
     },
     {
@@ -238,12 +238,12 @@ export const DEMONSTRATIVE_ARTICLE: ArticleCategory = {
   short: 'إشارة',
   level: 'A2',
   gloss: 'dieser/jener/derselbe/derjenige/solcher: تحدد المشار إليه، وتقرّبه أو تبعده أو تؤكد هويته.',
-  job: 'تسبق الاسم لتوجيه النظر إليه: هذا، ذاك، نفسه، ذاك الذي، أو من هذا النوع. كلها تأخذ نهايات der-words، فتحمل الجنس والعدد والحالة كاملة.',
-  core: 'النهاية هي نهاية der نفسها: -er/-e/-es/-e. الفرق بين dieser وjener وderselbe في المعنى والمسافة، لا في الحركة الإعرابية.',
+  job: 'تسبق الاسم لتوجيه النظر إليه: هذا، ذاك، نفسه، ذاك الذي، أو من هذا النوع. تأخذ dieser/jener/welcher/solcher نهايات der-words كاملة؛ أما derselbe وderjenige فيدمجان der مع selbe/jenige، فيتصرف الجزء الأول كأداة تعريف ويتصرف الثاني تصريف الصفة الضعيف (-e/-en).',
+  core: 'النهاية في dieser/jener/welcher/solcher هي نهاية der نفسها: -er/-e/-es/-e. أما derselbe/derjenige فقاعدتهما: der + selbe/jenige، نحو derselbe ← denselben ← demselben ← desselben.',
   intro:
     'أدوات الإشارة هي أقرب أدوات التحديد إلى أداة التعريف. dieser يصرّح بالإشارة إلى القريب، jener يبعدها (وأسلوبه أدبي)، derselbe يؤكد أن المرجع هو الشيء نفسه بعينه، derjenige يمهد لجملة موصولة، solcher يعني «من هذا النوع».',
   caseLogic:
-    'نهايات der: -er/-e/-es/-e في Nominativ، -en/-e/-es/-e في Akkusativ، -em/-er/-em/-en في Dativ، -es/-er/-es/-er في Genitiv. derselbe وderjenige يدمجان der مع selbe/jenige في كلمة واحدة، لكن النهاية تبقى في آخر الكلمة.',
+    'نهايات der: -er/-e/-es/-e في Nominativ، -en/-e/-es/-e في Akkusativ، -em/-er/-em/-en في Dativ، -es/-er/-es/-er في Genitiv. derselbe وderjenige يدمجان der مع selbe/jenige؛ يتغير الجزء الأول كأداة تعريف (der/den/dem/des) ويأخذ الجزء الثاني -e أو -en: denselben، demselben، desselben.',
   agreement:
     'تتبع جنس الاسم وعدده: dieser Mann، diese Frau، dieses Kind، diese Kinder. derselbe يتصرف مثل der + selbe: denselben، demselben، desselben. الجمع derselben/denselben يعود على جمع، لا على مفرد.',
   position:
@@ -373,7 +373,7 @@ export const DEMONSTRATIVE_ARTICLE: ArticleCategory = {
       de: 'Demonstrativartikel: solcher, solche, solches',
       columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
       note:
-        'solcher يأخذ نهايات dieser، ويعني «مثل هذا/من هذا النوع». قبل ein يبقى solch بلا نهاية: solch ein Mann، solch eine Frau. وفي الكلام اليومي يُستبدل غالباً بـso ein.',
+        'solcher يسير غالباً على نهايات der/dieser، لكن Genitiv المفرد المذكر والمحايد منه يغلب فيه solchen (وأحياناً solches)، ويعني «مثل هذا/من هذا النوع». قبل ein يبقى solch بلا نهاية: solch ein Mann، solch eine Frau. وفي الكلام اليومي يُستبدل غالباً بـso ein.',
       rows: [
         {
           label: 'Nominativ',

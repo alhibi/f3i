@@ -1,6 +1,10 @@
 import { BrandMark } from '../components/BrandMark'
 import { useRef, useState } from 'react'
-import { DOMAIN_META } from '../lib/encyclopedia'
+import {
+  DOMAIN_META,
+  dialogueLinesLabel,
+  lineCountLabel,
+} from '../lib/encyclopedia'
 import type { EncyclopediaScenario } from '../lib/encyclopediaTypes'
 import { haptic, useSpeaker } from '../lib/speech'
 import { num } from '../lib/text'
@@ -92,7 +96,7 @@ export function EncyclopediaScenarioDetail({ scenario, onBack }: Props) {
           <p className="enc-scene-situation">{scenario.situation}</p>
           <div className="enc-scene-meta">
             <span>{domain.title}</span>
-            <span>{num(scenario.lines.length)} أسطر حوار</span>
+            <span>{dialogueLinesLabel(scenario.lines.length)}</span>
             <span>{num(scenario.keyPhrases.length)} عبارات مفتاحية</span>
           </div>
           <div className="hero-rule" aria-hidden="true" />
@@ -112,7 +116,7 @@ export function EncyclopediaScenarioDetail({ scenario, onBack }: Props) {
               الحوار كاملًا
             </h2>
             <p className="section-sub">
-              اقرأ الدورين. الترجمة تحفظ القصد والنبرة، لا ترتيب الكلمات.
+              اقرأ الأدوار. الترجمة تحفظ القصد والنبرة، لا ترتيب الكلمات.
             </p>
           </div>
 
@@ -209,7 +213,7 @@ export function EncyclopediaScenarioDetail({ scenario, onBack }: Props) {
 
         <footer className="detail-foot">
           <span>
-            {domain.title} · {scenario.level} · {num(scenario.lines.length)} سطر
+            {domain.title} · {scenario.level} · {lineCountLabel(scenario.lines.length)}
           </span>
           <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>

@@ -3,12 +3,13 @@ import { EXTRA_ADJECTIVES } from './adjectivesExtra'
 import { CORE_ADJECTIVES_EXTRA } from './adjectivesCore'
 
 /**
- * Seventy-six adjectives, ordered from the most present in everyday German to the
+ * Sixty core adjectives, ordered from the most present in everyday German to the
  * more specific. The order drives the typographic cloud on the index screen.
+ * Two more files add forty and sixteen adjectives.
  *
  * Every entry supplies nine bank nouns (three per German gender) and two
- * comparison pairs. The engine turns that into twelve examples: three per
- * degree and three per gender.
+ * comparison pairs. The engine turns that into a hero sentence and example
+ * blocks for the degrees and for gender/number.
  */
 const CORE_ADJECTIVES: Adjective[] = [
   {
@@ -508,12 +509,14 @@ const CORE_ADJECTIVES: Adjective[] = [
   },
   {
     id: 'laut',
-    ar: 'صاخب',
+    ar: 'عالٍ / صاخب',
     level: 'A2',
     theme: 'sound',
     comp: 'lauter',
     sup: 'lautesten',
     arAgree: { m: 'صاخب', f: 'صاخبة', p: 'صاخبون' },
+    arNoun: { ton: 'عالٍ', stimme: 'عالٍ' },
+    arNounPlural: { stimme: 'عالية' },
     compAr: 'أعلى صوتًا',
     nouns: {
       m: ['zug', 'ton', 'film'],
@@ -552,6 +555,7 @@ const CORE_ADJECTIVES: Adjective[] = [
     comp: 'heller',
     sup: 'hellsten',
     arAgree: { m: 'مضيء', f: 'مضيئة', p: 'مضيئون' },
+    arNoun: { licht: 'ساطع' },
     compAr: 'أكثر إشراقًا',
     nouns: {
       m: ['raum', 'tag', 'garten'],
@@ -820,6 +824,7 @@ const CORE_ADJECTIVES: Adjective[] = [
       feld: 'واسع',
       land: 'واسع',
     },
+    arNounPlural: { meer: 'واسعة' },
     nouns: {
       m: ['weg', 'garten', 'raum'],
       f: ['reise', 'landschaft', 'strasse'],
@@ -1204,6 +1209,13 @@ export const ADJECTIVES: Adjective[] = [
   ...CORE_ADJECTIVES_EXTRA,
 ]
 
+/** Old ASCII ids kept so saved items from before the umlaut fix still open. */
+const LEGACY_ADJECTIVE_IDS: Record<string, string> = {
+  ueberzeugend: 'überzeugend',
+  enttaeuschend: 'enttäuschend',
+}
+
 export function getAdjective(id: string): Adjective | undefined {
-  return ADJECTIVES.find((adjective) => adjective.id === id)
+  const resolved = LEGACY_ADJECTIVE_IDS[id] ?? id
+  return ADJECTIVES.find((adjective) => adjective.id === resolved)
 }

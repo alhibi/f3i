@@ -158,7 +158,7 @@ export const A1_SECOND_EXAMPLES: Record<string, { de: string; ar: string }> = {
   },
   'fixed-viel-spass': {
     de: 'Viel Spaß beim Konzert!',
-    ar: 'استمتع بالحفلة!',
+    ar: 'استمتع بالحفل الموسيقي!',
   },
   'fixed-gute-besserung': {
     de: 'Gute Besserung, bleib im Bett.',
@@ -178,7 +178,7 @@ export const A1_SECOND_EXAMPLES: Record<string, { de: string; ar: string }> = {
   },
   'fixed-prost': {
     de: 'Prost, auf deinen Geburtstag!',
-    ar: 'في صحتك، بعيد ميلادك!',
+    ar: 'في صحتك، على عيد ميلادك!',
   },
   'fixed-guten-appetit': {
     de: 'Guten Appetit, die Suppe ist heiß.',
@@ -777,7 +777,7 @@ export const A1_SECOND_EXAMPLES: Record<string, { de: string; ar: string }> = {
     ar: 'نسكن في شارع الحديقة رقم ٥.',
   },
   'abbr-tel': {
-    de: 'Meine Tel. ist neu.',
+    de: 'Meine Telefonnummer ist neu.',
     ar: 'رقم هاتفي جديد.',
   },
   'abbr-wlan': {
@@ -794,7 +794,7 @@ export const A1_SECOND_EXAMPLES: Record<string, { de: string; ar: string }> = {
   },
   'abbr-u-bahn': {
     de: 'Die U-Bahn fährt alle fünf Minuten.',
-    ar: 'المترو يتحرك كل خمس دقائق.',
+    ar: 'المترو يمر كل خمس دقائق.',
   },
   'abbr-ice': {
     de: 'Der ICE hat Verspätung.',

@@ -409,7 +409,7 @@ export const GENITIV_PREPOSITIONS: Preposition[] = [
       s(
         'local',
         'المعنى الحرفي: على مرأى من شيء أو في مواجهته',
-        'wörtlich: in Sichtweite von etwas',
+        'wörtlich: beim Anblick von etwas',
         'Angesichts der Küste verlangsamte das Schiff.',
         'على مرأى من الساحل، أبطأت السفينة.',
         {

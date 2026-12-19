@@ -1027,7 +1027,7 @@ export const CULTURE_NOUNS: Noun[] = [
     derivations: [
       { de: 'thematisch', ar: 'موضوعي', kind: 'صفة' },
       { de: 'die Themenwahl', ar: 'اختيار الموضوع', kind: 'اسم مركب' },
-      { de: 'thematisieren', ar: 'يجعل شيئًا موضوعًا', kind: 'فعل' },
+      { de: 'thematisieren', ar: 'يجعله موضوعًا للنقاش', kind: 'فعل' },
     ],
     confusions: [
       {
@@ -1338,7 +1338,7 @@ export const CULTURE_NOUNS: Noun[] = [
       {
         kasus: 'akk',
         de: 'Ich stelle mein Wissen zur Verfügung.',
-        ar: 'أضع معرفتي في المتناول.',
+        ar: 'أُتيح معرفتي لمن يحتاجها.',
         sense: 1,
       },
       {

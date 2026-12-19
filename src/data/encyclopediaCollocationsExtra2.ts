@@ -57,7 +57,7 @@ export const COLLOCATION3_ENTRIES: EncyclopediaEntry[] = [
     a: 'Blutet die Wunde noch?',
     aa: 'هل لا يزال الجرح ينزف؟',
     b: 'Kaum. Ich habe sie schon versorgt.',
-    ba: 'بالكاد. لقد اعتنت بها بالفعل.',
+    ba: 'يكاد لا ينزف. لقد اعتنيتُ به بالفعل.',
     tags: ['صحة', 'جرح', 'إسعاف'],
   }),
   k({

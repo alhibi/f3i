@@ -1,7 +1,7 @@
 import type { Adjective } from '../lib/adjectiveTypes'
 
 /**
- * Eight adjectives the first shelf lacked: five for character and three for
+ * Sixteen adjectives the first shelf lacked: five for character and others for
  * how a day or a task feels. The bank nouns are chosen so the generated
  * sentences stay plausible, not merely grammatical.
  */
@@ -94,6 +94,7 @@ export const EXTRA_ADJECTIVES: Adjective[] = [
     comp: 'neugieriger',
     sup: 'neugierigsten',
     arAgree: { m: 'فضولي', f: 'فضولية', p: 'فضوليون' },
+    arNoun: { frage: 'بدافع الفضول', stimme: 'فيه فضول' },
     compAr: 'أكثر فضولًا',
     nouns: {
       m: ['hund', 'kollege', 'vogel'],
@@ -188,12 +189,12 @@ export const EXTRA_ADJECTIVES: Adjective[] = [
   },
   {
     id: 'anstrengend',
-    ar: 'متعب',
+    ar: 'مُرهِق',
     level: 'B2',
     theme: 'health',
     comp: 'anstrengender',
     sup: 'anstrengendsten',
-    arAgree: { m: 'متعب', f: 'متعبة', p: 'متعبون' },
+    arAgree: { m: 'مُرهِق', f: 'مُرهِقة', p: 'مُرهِقون' },
     compAr: 'أكثر إجهادًا',
     nouns: {
       m: ['tag', 'job', 'weg'],
@@ -227,7 +228,7 @@ export const EXTRA_ADJECTIVES: Adjective[] = [
     note: 'هدوء تحت الضغط، لا برود عاطفي.',
   },
   {
-    id: 'ueberzeugend',
+    id: 'überzeugend',
     ar: 'مقنع',
     level: 'B2',
     theme: 'evaluation',
@@ -247,7 +248,7 @@ export const EXTRA_ADJECTIVES: Adjective[] = [
     note: 'إقناع بالحجة أو النتيجة، لا بالشخصية وحدها.',
   },
   {
-    id: 'enttaeuschend',
+    id: 'enttäuschend',
     ar: 'مخيّب للآمال',
     level: 'B2',
     theme: 'evaluation',

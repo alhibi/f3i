@@ -129,7 +129,7 @@ export const PERSONAL_PRONOUN: PronounCategory = {
     {
       de: 'Sie kommt heute später.',
       ar: 'ستأتي متأخرة اليوم.',
-      focus: 'في بداية الجملة تُكتب Sie كبيرة سواء كانت للغائبة أو للمخاطبة الرسمية؛ والفعل المفرد kommt يصلح للاثنتين، فالسياق وحده يحدد المقصود.',
+      focus: 'في بداية الجملة تُكتب Sie كبيرة للغائبة المفردة وللمخاطبة الرسمية؛ لكن الفعل المفرد kommt يكشف أنها هنا الغائبة المفردة، لأن المخاطبة الرسمية تأخذ kommen.',
     },
     {
       de: 'Sie kommen heute später.',
@@ -314,7 +314,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
       de: 'Possessivstämme',
       columns: ['المالك', 'الضمير', 'الجذر', 'منفصل (مذكر Nom.)', 'المعنى'],
       note:
-        'euer تفقد e قبل النهاية: eure, euren, eurem. ويجوز unser/unsre. الصيغة المنفصلة القياسية لـeuer هي euerer، والشائع اليوم eurer. Sie الرسمية تحافظ على كبر I في Ihr/Ihnen.',
+        'euer تفقد e قبل النهاية: eure, euren, eurem, eurer, eures. ويجوز unser/unsre. الصيغة المنفصلة القياسية لـeuer هي euerer، والشائع اليوم eurer. Sie الرسمية تحافظ على كبر I في Ihr/Ihnen.',
       rows: [
         { label: 'أنا', cells: ['ich', 'mein', 'meiner', 'ملكي'] },
         { label: 'أنت', cells: ['du', 'dein', 'deiner', 'ملكك'] },
@@ -325,7 +325,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
           cells: ['es', 'sein', 'seiner', 'ملكه (لشيء)'],
         },
         { label: 'نحن', cells: ['wir', 'unser', 'unserer', 'ملكنا'] },
-        { label: 'أنتم', cells: ['ihr', 'euer', 'eurer', 'ملككم'] },
+        { label: 'أنتم', cells: ['ihr', 'euer', 'euerer (eurer)', 'ملككم'] },
         { label: 'هم/هن', cells: ['sie', 'ihr', 'ihrer', 'ملكهم'] },
         {
           label: 'أنتم الرسمي',
@@ -413,7 +413,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
       other: 'mein / meiner / meins',
       diff: 'mein قبل اسم مذكر أو محايد في Nominativ؛ meiner ضمير منفصل مذكر؛ meins ضمير منفصل محايد شائع. الشكل يتبع الشيء المملوك، والمعنى يتبع المالك.',
       example: {
-        de: 'Dein Hund ist alt; meiner ist noch älter. Dein Buch ist neu; meins ist das neueste.',
+        de: 'Dein Hund ist alt; meiner ist noch älter. Dein Buch ist neu; meins ist das Neueste.',
         ar: 'كلبك عجوز، وكلبي أكبر منه سنًّا. كتابك جديد، وكتابي هو الأحدث.',
         focus:
           'الجذر mein- يعود على المتكلم في الجملتين، والاسم المملوك (Hund مذكر / Buch محايد) يغيّر النهاية والضمير.',
@@ -433,7 +433,7 @@ export const POSSESSIVE_PRONOUN: PronounCategory = {
       diff: 'الأول لا يقف وحده، والثاني لا يتبعه اسم. إذا تبعه اسم فأنت في باب أدوات التحديد، لا في باب الضمائر المنفصلة.',
       example: {
         de: 'Mein Bruder kommt. Meiner kommt auch.',
-        ar: 'أخي يأتي. أخي/الخاص بي يأتي أيضاً.',
+        ar: 'أخي يأتي. وأخي أيضاً يأتي.',
         focus: 'الأول أداة + اسم؛ الثاني ضمير منفصل.',
       },
     },
@@ -609,6 +609,6 @@ export const REFLEXIVE_PRONOUN: PronounCategory = {
   related: [
     { kind: 'personal', reason: 'الضمير الانعكاسي مشتق من صيغ الشخص نفسها.' },
     { kind: 'reciprocal', reason: 'sich الجمع قد يكون متبادلاً، وeinander يوضحه.' },
-    { kind: 'possessive', reason: 'مع أعضاء الجسم نستخدم mir + أداة التعريف، لا ضمير الملكية.' },
+    { kind: 'possessive', reason: 'مع أعضاء الجسم نستخدم غالباً mir + أداة التعريف بدل ضمير الملكية.' },
   ],
 }

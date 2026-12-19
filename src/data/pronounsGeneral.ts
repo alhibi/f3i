@@ -126,7 +126,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
       de: 'alle, beide, viele, einige',
       columns: ['الحالة', 'alle', 'beide', 'viele', 'einige'],
       note:
-        'هذه الصيغ تعمل ضمائر أو صفات نكرة بحسب وجود الاسم بعدها. alle تعني الجميع، beide الاثنين، viele الكثيرين، einige بعضهم. wenige تتبع viele في النهاية.',
+        'هذه الصيغ تعمل ضمائر أو أدوات تحديد نكرة بحسب وجود الاسم بعدها. alle تعني الجميع، beide الاثنين، viele الكثيرين، einige بعضهم. wenige تتبع viele في النهاية.',
       rows: [
         {
           label: 'Nominativ',
@@ -203,7 +203,7 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     },
     {
       other: 'jemand / irgendwer',
-      diff: 'jemand هو المعيار غير الرسمي/العام لـ«شخص ما». irgendwer أكثر عفوية، وirgendjemand أكثر تحديداً في بعض السياقات. كلها تترك الهوية مفتوحة.',
+      diff: 'jemand هو الصيغة المحايدة الشائعة لـ«شخص ما». irgendwer أكثر عفوية، وirgendjemand يزيد الإبهام والتوكيد على عدم التعيين. كلها تترك الهوية مفتوحة.',
       example: {
         de: 'Jemand hat geklopft. / Irgendwer hat geklopft.',
         ar: 'شخص ما طرق. / شخص ما طرق.',
@@ -258,8 +258,8 @@ export const INDEFINITE_PRONOUN: PronounCategory = {
     },
     {
       wrong: 'Mit man kann das machen.',
-      right: 'Mit jemandem kann man das machen.',
-      why: 'man نفسها لا تقع بعد حرف جر. للمعنى العام استخدم einem، ولشخص غير محدد jemandem في Dativ.',
+      right: 'Mit einem kann man das machen.',
+      why: 'man نفسها لا تقع بعد حرف جر. للمعنى العام بعد حرف الجر نستخدم einem؛ ولشخص غير محدد jemandem (Mit jemandem kann man das machen).',
     },
   ],
   related: [
@@ -281,7 +281,7 @@ export const RECIPROCAL_PRONOUN: PronounCategory = {
   job: 'يدل على أن الفاعل الجمعي يمارس الفعل على أفراده بالتبادل: كل طرف فاعل وموضوع في الوقت نفسه. einander ثابت الشكل، وغالباً يتحد مع حرف الجر في كلمة واحدة: miteinander، füreinander؛ ohne يبقى منفصلاً.',
   core: 'einander لا يتصرف؛ حرف الجر يتحد معه، والفاعل يجب أن يكون جمعاً أو طرفين.',
   intro:
-    'التبادل ليس مجرد انعكاس. في «هم يغسلون أنفسهم» قد يغسل كل واحد نفسه، وفي «هم يغسلون بعضهم» كل واحد يغسل الآخر. sich قد تحمل المعنيين، أما einander فتصّرح بالتبادل وتزيل الالتباس.',
+    'التبادل ليس مجرد انعكاس. في «هم يغسلون أنفسهم» قد يغسل كل واحد نفسه، وفي «هم يغسلون بعضهم» كل واحد يغسل الآخر. sich قد تحمل المعنيين، أما einander فتصرّح بالتبادل وتزيل الالتباس.',
   caseLogic:
     'einander لا يأخذ نهايات حالة. الحالة كلها في حرف الجر الذي يتحد معه: mit + einander = miteinander، für + einander = füreinander، von + einander = voneinander. إذا لم يوجد حرف جر، يبقى einander كما هو.',
   agreement:

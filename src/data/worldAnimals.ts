@@ -32,7 +32,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   {
     de: 'Hahn', ar: 'ديك', say: 'هَان', article: 'der', plural: 'Hähne',
     family: 'المجموعة التدرجية', familyDe: 'Hühnervögel', kind: 'طائر مزرعة',
-    note: 'ذكر الدجاج؛ يؤذّن في الصباح: krähen.', group: 'petsFarm',
+    note: 'ذكر الدجاج؛ يصيح في الصباح: krähen.', group: 'petsFarm',
   },
   {
     de: 'Henne', ar: 'دجاجة بيّاضة', say: 'هِنِه', article: 'die', plural: 'Hennen',
@@ -102,7 +102,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   {
     de: 'Stier', ar: 'ثور', say: 'شْتِير', article: 'der', plural: 'Stiere',
     family: 'المجموعة البقرية', familyDe: 'Hornträger', kind: 'ثديي مزرعة',
-    note: 'ذكر البقرة؛ الأنثى Kuh والصغير Kalb.', group: 'petsFarm',
+    note: 'ذكر البقر؛ الأنثى Kuh والصغير Kalb.', group: 'petsFarm',
   },
   {
     de: 'Truthahn', ar: 'ديك رومي', say: 'تْرُوتْهَان', article: 'der', plural: 'Truthähne',
@@ -158,8 +158,8 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   },
   {
     de: 'Fledermaus', ar: 'خفاش', say: 'فْلِيدَرْمَاوْس', article: 'die', plural: 'Fledermäuse',
-    family: 'المجموعة الخفاشية', familyDe: 'Fledermäuse', kind: 'ثديي بري طائر',
-    note: 'يطير ليلًا ويتجه بالصدى.', group: 'wildMammals',
+    family: 'المجموعة الخفاشية', familyDe: 'Fledermäuse', kind: 'ثديي بري يطير',
+    note: 'يطير ليلًا ويهتدي بالصدى.', group: 'wildMammals',
   },
   {
     de: 'Fuchs', ar: 'ثعلب', say: 'فُوكْس', article: 'der', plural: 'Füchse',
@@ -202,7 +202,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   {
     de: 'Maus', ar: 'فأر', say: 'مَاوْس', article: 'die', plural: 'Mäuse',
     family: 'المجموعة الفأرية', familyDe: 'Langschwanzmäuse', kind: 'ثديي بري صغير',
-    note: 'الذكر Mäuserich، والصغير Mäuschen.', group: 'wildMammals',
+    note: 'الذكر Mäuserich، وصغيره Jungmaus (وMäuschen تصغير تحبّب).', group: 'wildMammals',
   },
   {
     de: 'Nashorn', ar: 'وحيد القرن', say: 'نَاسْهُورْن', article: 'das', plural: 'Nashörner',
@@ -401,7 +401,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   },
   {
     de: 'Kröte', ar: 'علجوم', say: 'كْرُوتِه', article: 'die', plural: 'Kröten',
-    family: 'المجموعة العلجومية', familyDe: 'Kröten', kind: 'برمائي زاحف',
+    family: 'المجموعة العلجومية', familyDe: 'Kröten', kind: 'برمائي يزحف',
     note: 'جلده خشن ويزحف أكثر مما يقفز؛ ومنه Erdkröte.', group: 'reptilesAmphibians',
   },
   {
@@ -411,7 +411,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   },
   {
     de: 'Molch', ar: 'سمندل مائي', say: 'مُولْخ', article: 'der', plural: 'Molche',
-    family: 'المجموعة السمندرية', familyDe: 'Salamander', kind: 'برمائي ذي ذيل',
+    family: 'المجموعة السمندرية', familyDe: 'Salamander', kind: 'برمائي ذو ذيل',
     note: 'يقضي حياته في الماء والبر؛ ومنه Bergmolch.', group: 'reptilesAmphibians',
   },
   {
@@ -427,7 +427,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   {
     de: 'Schlange', ar: 'ثعبان', say: 'شْلَانْغِه', article: 'die', plural: 'Schlangen',
     family: 'المجموعة الثعبانية', familyDe: 'Schlangen', kind: 'زاحف بلا أطراف',
-    note: 'اسم عام لكل الثعابين؛ ومنه Viper.', group: 'reptilesAmphibians',
+    note: 'اسم عام لكل الثعابين؛ ومنها Viper.', group: 'reptilesAmphibians',
   },
   {
     de: 'Viper', ar: 'أفعى', say: 'فِيبَر', article: 'die', plural: 'Vipern',
@@ -477,7 +477,7 @@ export const WORLD_ANIMALS: WorldAnimal[] = [
   },
   {
     de: 'Krabbe', ar: 'سلطعون', say: 'كْرَابِه', article: 'die', plural: 'Krabben',
-    family: 'المجموعة السلطعونية', familyDe: 'Krabben', kind: 'قشري بحري', group: 'fishWater',
+    family: 'المجموعة السلطعونية', familyDe: 'Krabben', kind: 'حيوان قشري بحري', group: 'fishWater',
   },
   {
     de: 'Lachs', ar: 'سلمون', say: 'لَاكْس', article: 'der', plural: 'Lachse',

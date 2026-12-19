@@ -16,8 +16,9 @@ export const EXTRA_CONJUNCTIONS: Conjunction[] = [
     gloss: 'وكذلك، أو بالإضافة إلى',
     job: 'تضيف عنصرًا أو بندًا إلى ما قبله في قائمة أو تعليمات، بلا أن تغيّر ترتيب الكلمات.',
     logic: 'علاقة إضافة: الطرف الثاني يُضاف إلى الأول، وغالبًا في السياق الرسمي أو المكتوب.',
-    order: 'أداة تنسيق لا تفتح جملة تابعة: الفعل يبقى في الموضع الثاني بعدها، مثل und.',
+    order: 'في معنى الإضافة: أداة تنسيق لا تفتح جملة تابعة؛ الفعل يبقى في الموضع الثاني بعدها، مثل und.',
     punctuation: 'فاصلة اختيارية قبلها في القوائم الطويلة، ولا فاصلة إلزامية بعدها.',
+    note: 'sowie تأتي أيضًا أداة ربط تابعة بمعنى sobald: Sowie er ankommt, rufen wir an. وهناك يذهب الفعل المصرّف إلى نهاية الجملة التابعة.',
     examples: [
       {
         de: 'Bitte bringen Sie den Ausweis sowie zwei Fotos mit.',
@@ -27,7 +28,7 @@ export const EXTRA_CONJUNCTIONS: Conjunction[] = [
       {
         de: 'Wir besuchen Museen sowie kleine Galerien.',
         ar: 'نزور المتاحف وكذلك المعارض الصغيرة.',
-        order: 'sowie: الفعل ثانٍ بعد الفاعل',
+        order: 'sowie تربط مفعولين في الجملة نفسها',
       },
     ],
     contrasts: [
@@ -134,7 +135,7 @@ export const EXTRA_CONJUNCTIONS: Conjunction[] = [
     id: 'wo',
     lemma: 'wo',
     kind: 'subordinating',
-    relation: 'modal',
+    relation: 'local',
     level: 'A2',
     gloss: 'حيث، أو في المكان الذي',
     job: 'تفتح جملة تابعة تحدد المكان، أو تضيف تعليقًا على الجملة كلها في الكلام اليومي.',
@@ -222,7 +223,8 @@ export const EXTRA_CONJUNCTIONS: Conjunction[] = [
     job: 'تفتح جملة تابعة تقابل بين حالتين أو موقفين مقارنةً صريحة.',
     logic: 'علاقة تضاد ومقابلة: الجملة الثانية تعارض الأولى أو توازنها في الوصف.',
     order: 'الفعل المصرّف في نهاية الجملة التابعة: ..., wohingegen die Kosten steigen. وفي الرئيسية يبقى الفعل ثانيًا.',
-    punctuation: 'فاصلة قبل الجملة التابعة. وتكثر في النصوص التحليلية والتقارير.',
+    punctuation: 'فاصلة قبل الجملة التابعة.',
+    note: 'تكثر في النصوص التحليلية والتقارير.',
     examples: [
       {
         de: 'Die Mieten steigen, wohingegen die Löhne kaum wachsen.',
@@ -242,7 +244,7 @@ export const EXTRA_CONJUNCTIONS: Conjunction[] = [
       },
       {
         other: 'während',
-        diff: 'während قد تكون زمنية أو مقابلة؛ wohingegen مقابلة صریحة ولا تفيد الزمن.',
+        diff: 'während قد تكون زمنية أو مقابلة؛ wohingegen مقابلة صريحة ولا تفيد الزمن.',
       },
     ],
     mistakes: [
@@ -300,7 +302,7 @@ export const EXTRA_CONJUNCTIONS: Conjunction[] = [
     kind: 'subordinating',
     relation: 'consecutive',
     level: 'B2',
-    gloss: 'بحيث أن، في تركيب «أكثر من أن»',
+    gloss: 'لدرجة أن لا…، في تركيب «أكثر من أن»',
     job: 'تفتح جملة تابعة تنفي نتيجة ممكنة بعد صفة أو ظرف يفيد المبالغة، غالبًا مع zu.',
     logic: 'علاقة نتيجة ممتنعة: الدرجة عالية إلى حد لا يسمح بالنتيجة المذكورة.',
     order: 'الفعل المصرّف في نهاية الجملة التابعة: ..., als dass wir noch beginnen könnten. والتركيب يبدأ غالبًا بـzu + صفة.',

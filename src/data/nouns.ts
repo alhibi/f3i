@@ -8,7 +8,7 @@ import { CORE_NOUNS } from './nounsCore'
 import { ADVANCED_NOUNS } from './nounsAdvanced'
 
 /**
- * Eighty-four nouns across four domains. The order inside each domain follows
+ * 140 nouns across four domains. The order inside each domain follows
  * how present the word is in daily German; the index map uses its own order
  * below so the first tier is the vocabulary every learner needs first.
  */

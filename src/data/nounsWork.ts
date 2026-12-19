@@ -26,7 +26,7 @@ export const WORK_NOUNS: Noun[] = [
         de: 'Tätigkeit, die Anstrengung erfordert',
       },
       {
-        ar: 'وظيفة ووظيفة مدفوعة',
+        ar: 'عمل بأجر، وظيفة',
         de: 'bezahlte Beschäftigung, Stelle',
       },
       {
@@ -756,7 +756,7 @@ export const WORK_NOUNS: Noun[] = [
         kasus: 'dat',
         de: 'Mit dem Gehalt ist sie zufrieden.',
         ar: 'هي راضية عن الراتب.',
-        sense: 2,
+        sense: 1,
       },
       {
         kasus: 'gen',
@@ -848,7 +848,7 @@ export const WORK_NOUNS: Noun[] = [
     collocations: [
       { de: 'Erfahrung sammeln', ar: 'يجمع خبرة' },
       { de: 'aus Erfahrung sprechen', ar: 'يتحدث من خبرة' },
-      { de: 'die Erfahrung zeigen', ar: 'تثبت التجربة' },
+      { de: 'die Erfahrung zeigt, dass …', ar: 'تثبت التجربة أنّ …' },
     ],
     derivations: [
       { de: 'erfahren', ar: 'ذو خبرة، أو يعلم', kind: 'صفة/فعل' },
@@ -1317,7 +1317,7 @@ export const WORK_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Das Ergebnis der Sitzung bleibt offen.',
         ar: 'نتيجة الجلسة ما زالت غير محسومة.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [
@@ -1394,7 +1394,7 @@ export const WORK_NOUNS: Noun[] = [
         kasus: 'gen',
         de: 'Die Inhalte der Ausbildung sind praxisnah.',
         ar: 'محتوى التدريب قريب من الممارسة.',
-        sense: 2,
+        sense: 1,
       },
     ],
     collocations: [

@@ -34,8 +34,8 @@ export const sportsTopic: WorldTopicData = {
         },
         {
           id: 'sports-athletics-water',
-          name: 'ألعاب القوى والماء',
-          german: 'Leichtathletik & Wasser',
+          name: 'ألعاب القوى والماء والدراجات',
+          german: 'Leichtathletik, Wasser & Radsport',
           intro: 'الجري والقفز والسباحة وركوب الدراجة.',
           entries: [
             entry('Schwimmen', 'سباحة', 'شْفِيمِن', 'das', null, 'رياضة الماء'),

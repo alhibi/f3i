@@ -63,7 +63,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
       m(
         'Ich bin von Deutschland.',
         'Ich bin aus Deutschland.',
-        'الأصل الجغرافي يأخذ aus + Dativ. von möglich في سياق آخر مثل «من جهة ألمانيا»، لكنها ليست صيغة الأصل المعتادة.',
+        'الأصل الجغرافي يأخذ aus + Dativ. قد تأتي von في سياق آخر مثل «من جهة ألمانيا»، لكنها ليست صيغة الأصل المعتادة.',
       ),
     ],
   },
@@ -207,7 +207,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
       s(
         'local',
         'اتجاه إلى مدينة أو بلد أو البيت',
-        'Ziel bei geografischen Namen und bei Hause',
+        'Ziel bei geografischen Namen und in der Wendung „nach Hause“',
         'Ich fahre nach Berlin.',
         'أسافر إلى برلين.',
         {
@@ -272,7 +272,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
     lemma: 'seit',
     group: 'dat',
     level: 'A2',
-    gloss: 'منذ نقطة بدأت وما زالت',
+    gloss: 'منذ نقطة بداية ما زالت مستمرة',
     caseNote:
       'seit يحكم Dativ دائمًا. يحدد بداية في الماضي ممتدة إلى الحاضر، ويأتي مع مدة أو نقطة زمنية أو حدث.',
     note: 'seit = منذ وما زال؛ vor = قبل مدة منتهية. لا تخلط بينهما عند وصف مدة السكن أو العمل.',
@@ -309,7 +309,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
       ),
       c(
         'ab',
-        'seit بدأت في الماضي، وab تبدأ من نقطة قادمة أو في الجدول.',
+        'seit تبدأ في الماضي وتمتد حتى الحاضر، وab تحدد نقطة بداية قد تكون ماضية أو مستقبلية.',
       ),
       c(
         'während',
@@ -534,7 +534,7 @@ export const DATIV_PREPOSITIONS: Preposition[] = [
         'Ab Montag gilt der neue Fahrplan.',
         'من الاثنين يسري الجدول الجديد.',
         {
-          label: 'منذ بدأ',
+          label: 'منذ بداية ما زالت مستمرة',
           de: 'Seit Montag gilt der neue Fahrplan.',
           ar: 'الجدول الجديد سارٍ منذ الاثنين.',
         },

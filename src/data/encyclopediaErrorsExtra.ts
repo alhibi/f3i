@@ -157,7 +157,7 @@ export const ERROR_EXTRA_ENTRIES: EncyclopediaEntry[] = [
       { speaker: 'A', de: 'Kommt Ahmed heute?', ar: 'هل يأتي أحمد اليوم؟' },
       { speaker: 'B', de: 'Ich weiß nicht, ob er kommt.', ar: 'لا أعرف إن كان سيأتي.' },
       { speaker: 'A', de: 'Hat er nicht zugesagt?', ar: 'ألم يوافق؟' },
-      { speaker: 'B', de: 'Er hat nur vielleicht gesagt.', ar: 'قال «ربما» فقط.' },
+      { speaker: 'B', de: 'Er hat nur „vielleicht“ gesagt.', ar: 'قال «ربما» فقط.' },
     ],
     mistake: {
       wrong: 'Ich weiß nicht, ob kommt er.',
@@ -170,7 +170,7 @@ export const ERROR_EXTRA_ENTRIES: EncyclopediaEntry[] = [
     id: 'error-man-sagt',
     type: 'error',
     de: 'Man sagt, dass es morgen regnet.',
-    ar: 'يقولون إنه ستمطر غدًا.',
+    ar: 'يقولون إنها ستمطر غدًا.',
     function: 'نقل رأي عام أو معلومة شائعة',
     situations: ['حديث عن الطقس', 'شائعة', 'نصيحة'],
     register: 'neutral',
@@ -186,7 +186,7 @@ export const ERROR_EXTRA_ENTRIES: EncyclopediaEntry[] = [
     ],
     dialogue: [
       { speaker: 'A', de: 'Was ist mit dem Wetter morgen?', ar: 'ماذا عن طقس غد؟' },
-      { speaker: 'B', de: 'Man sagt, dass es morgen regnet.', ar: 'يقولون إنه ستمطر غدًا.' },
+      { speaker: 'B', de: 'Man sagt, dass es morgen regnet.', ar: 'يقولون إنها ستمطر غدًا.' },
       { speaker: 'A', de: 'Wer sagt das?', ar: 'من يقول ذلك؟' },
       { speaker: 'B', de: 'Die Wetter-App und zwei Kollegen.', ar: 'تطبيق الطقس وزميلان.' },
     ],
@@ -201,7 +201,7 @@ export const ERROR_EXTRA_ENTRIES: EncyclopediaEntry[] = [
     id: 'error-wieder-sehen',
     type: 'error',
     de: 'Wir sehen uns wieder.',
-    ar: 'سنرى بعضنا مرة أخرى.',
+    ar: 'سنلتقي مرة أخرى.',
     function: 'وداع وتأكيد لقاء قادم',
     situations: ['نهاية لقاء', 'مكالمة', 'وداع'],
     register: 'neutral',
@@ -212,12 +212,12 @@ export const ERROR_EXTRA_ENTRIES: EncyclopediaEntry[] = [
     fixed: 'التركيب sehen uns wieder لا يقبل wider.',
     variants: [],
     examples: [
-      { de: 'Bis morgen, wir sehen uns wieder.', ar: 'إلى الغد، سنرى بعضنا مرة أخرى.' },
+      { de: 'Bis morgen, wir sehen uns wieder.', ar: 'إلى الغد، سنلتقي مرة أخرى.' },
       { de: 'Er konnte dem Druck nicht widerstehen.', ar: 'لم يستطع مقاومة الضغط.' },
     ],
     dialogue: [
       { speaker: 'A', de: 'Ich muss jetzt los.', ar: 'عليّ الذهاب الآن.' },
-      { speaker: 'B', de: 'Wir sehen uns wieder.', ar: 'سنرى بعضنا مرة أخرى.' },
+      { speaker: 'B', de: 'Wir sehen uns wieder.', ar: 'سنلتقي مرة أخرى.' },
       { speaker: 'A', de: 'Ja, nächste Woche.', ar: 'نعم، الأسبوع القادم.' },
       { speaker: 'B', de: 'Bis dann!', ar: 'إلى حينها!' },
     ],
@@ -430,7 +430,7 @@ export const ERROR_EXTRA_ENTRIES: EncyclopediaEntry[] = [
     variants: [],
     examples: [
       { de: 'Sie fährt mit dem Rad zur Arbeit.', ar: 'تذهب إلى العمل بالدراجة.' },
-      { de: 'Ich gehe ins Büro.', ar: 'أدخل إلى المكتب.' },
+      { de: 'Ich gehe ins Büro.', ar: 'أذهب إلى المكتب.' },
     ],
     dialogue: [
       { speaker: 'A', de: 'Wo bist du?', ar: 'أين أنت؟' },

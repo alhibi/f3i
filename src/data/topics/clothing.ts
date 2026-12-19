@@ -73,9 +73,9 @@ export const clothingTopic: WorldTopicData = {
     },
     {
       id: 'clothing-fabrics-care',
-      name: 'الأقمشة والعناية',
-      german: 'Stoffe & Pflege',
-      blurb: 'مواد الخياطة وقطع تثبيت الملابس والعناية بها.',
+      name: 'الأقمشة ومستلزمات الخياطة',
+      german: 'Stoffe & Nähzubehör',
+      blurb: 'أقمشة الخياطة وقطع تثبيت الملابس ومستلزماتها.',
       types: [
         {
           id: 'clothing-fabrics',
@@ -112,7 +112,7 @@ export const clothingTopic: WorldTopicData = {
         {
           id: 'clothing-sewing',
           name: 'أدوات الخيّاط',
-          german: 'Werkzeug der Schneiderin',
+          german: 'Nähwerkzeug',
           intro: 'أدوات قص وخياطة الملابس.',
           entries: [
             entry('Nähmaschine', 'ماكينة خياطة', 'نِيهْمَاشِينِه', 'die', 'Nähmaschinen', 'آلة خياطة'),

@@ -46,7 +46,7 @@ export const musicArtsTopic: WorldTopicData = {
       id: 'music-visual',
       name: 'الفنون البصرية',
       german: 'Bildende Kunst',
-      blurb: 'الرسم والنحت والمتاحف وصالات العرض والمسرح.',
+      blurb: 'الرسم والنحت والمتاحف وصالات العرض.',
       types: [
         {
           id: 'music-painting',
@@ -68,7 +68,7 @@ export const musicArtsTopic: WorldTopicData = {
           entries: [
             entry('Museum', 'متحف', 'مُوزِيُوم', 'das', 'Museen', 'مكان عرض الآثار والفنون'),
             entry('Galerie', 'صالة عرض', 'غَالَرِي', 'die', 'Galerien', 'مكان بيع اللوحات وعرضها'),
-            entry('Ausstellung', 'معرض', 'أُوسْشْتِيلُونْغ', 'die', 'Ausstellungen', 'عرض منظم لأعمال فنية'),
+            entry('Ausstellung', 'معرض', 'أَوْسْشْتِيلُونْغ', 'die', 'Ausstellungen', 'عرض منظم لأعمال فنية'),
             entry('Bühne', 'خشبة مسرح', 'بُونِه', 'die', 'Bühnen', 'مكان الوقوف أمام الجمهور'),
           ],
         },
@@ -130,7 +130,7 @@ export const musicArtsTopic: WorldTopicData = {
           german: 'Schreiben & Lesen',
           intro: 'مؤلف النص وقارئه وشكل الحكاية.',
           entries: [
-            entry('Autor', 'مؤلف', 'أُوتُور', 'der', 'Autoren', 'من يكتب نصًا'),
+            entry('Autor', 'مؤلف', 'أَوْتُور', 'der', 'Autoren', 'من يكتب نصًا'),
             entry('Leser', 'قارئ', 'لِيزَر', 'der', null, 'من يقرأ نصًا'),
             entry('Erzählung', 'حكاية', 'إِيرْتْسِيلُونْغ', 'die', 'Erzählungen', 'نص قصصي قصير'),
           ],

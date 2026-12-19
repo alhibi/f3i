@@ -73,7 +73,7 @@ export const CORE_ADVERBS: Adverb[] = [
     group: 'time',
     level: 'A1',
     wordClass: 'adverb',
-    gloss: 'في اليوم الماضي',
+    gloss: 'أمس، في اليوم السابق.',
     semantic:
       'تحدد اليوم الذي سبق يوم الكلام مباشرة. لا تحتاج تحديدًا إضافيًا إذا كان السياق واضحًا.',
     syntax:
@@ -94,7 +94,7 @@ export const CORE_ADVERBS: Adverb[] = [
         'أمس القريب في السرد',
         'in der jüngsten Vergangenheit',
         'Gestern hat sie mir noch zugesagt.',
-        'أمس فقط كانت قد وعدتني بالموافقة.',
+        'أمس فقط وعدتني بالموافقة.',
       ),
     ],
     structures: [
@@ -202,7 +202,7 @@ export const CORE_ADVERBS: Adverb[] = [
         'إذن في جواب الشرط',
         'in diesem Fall',
         'Wenn du Zeit hast, dann komm vorbei.',
-        'إن كان لديك وقت، إذن مرّ عليّ.',
+        'إن كان لديك وقت، فمرّ عليّ.',
       ),
     ],
     structures: [
@@ -671,7 +671,7 @@ export const CORE_ADVERBS: Adverb[] = [
     semantic:
       'تخفف التقدير العددي، أو تفتح سؤالًا متوقعًا للإجابة بنعم أو لا. المعنيان منفصلان.',
     syntax:
-      'ظرف أصلي لا يُقارن. مع الأرقام يعني «حوالي»، وفي السؤال يعني «هل بالصدفة».',
+      'ظرف أصلي لا يُقارن. مع الأرقام يعني «حوالي»، وفي السؤال يعني «هل ... حقًا؟» أو «أتُراك ...؟» بدهشة.',
     position:
       'قبل الرقم: etwa zehn Leute. وفي السؤال بعد الفعل أو قبله: Kommen Sie etwa morgen?',
     scope:
@@ -690,10 +690,10 @@ export const CORE_ADVERBS: Adverb[] = [
         },
       ),
       s(
-        'هل بالصدفة؟',
+        'هل ... حقًا؟ (في سؤال مندهش)',
         'in einer überraschten Frage',
         'Kommst du etwa zu spät?',
-        'هل ستتأخر بالصدفة؟',
+        'هل ستتأخر حقًا؟',
       ),
     ],
     structures: [
@@ -842,7 +842,7 @@ export const CORE_ADVERBS: Adverb[] = [
     position:
       'بعد الفعل: Ich wohne allein. وقبل العبارة: Allein der Preis entscheidet.',
     scope:
-      'مع الأشخاص تعني «بلا company»، ومع الأشياء تعني «فقط هذا». السياق يحدد.',
+      'مع الأشخاص تعني «بلا رفيق أو صحبة»، ومع الأشياء تعني «فقط هذا». السياق يحدد.',
     note: 'allein للمكان أو الحال، وselbst للتأكيد «بنفسه». لا تخلط بينهما.',
     senses: [
       s(

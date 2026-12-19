@@ -298,10 +298,16 @@ assert.equal(
   exampleOf('relative', 'Die Kinder, deren Eltern arbeiten, sind bei der Oma.').ar,
   'الأطفال الذين يعمل والداهم موجودون عند الجدة.',
 )
+const sieKommtFocus = exampleOf('personal', 'Sie kommt heute später.').focus
 assert.match(
-  exampleOf('personal', 'Sie kommt heute später.').focus,
-  /السياق/,
-  'sentence-initial Sie can be feminine or formal; the singular verb alone cannot disambiguate it',
+  sieKommtFocus,
+  /الغائبة المفردة/,
+  'sentence-initial Sie with singular kommt is feminine or neuter, never formal address',
+)
+assert.match(
+  sieKommtFocus,
+  /المخاطبة الرسمية تأخذ kommen/,
+  'formal address Sie always takes the plural verb kommen',
 )
 assert.equal(exampleOf('interrogative', 'Wem hast du geholfen?').ar, 'من ساعدت؟')
 assert.equal(exampleOf('indefinite', 'Ich habe niemanden gesehen.').ar, 'لم أر أحداً.')
@@ -316,7 +322,7 @@ const possessiveContrast = category('possessive').contrasts.find(
 assert.ok(possessiveContrast?.example, 'possessive contrast')
 assert.equal(
   possessiveContrast.example.de,
-  'Dein Hund ist alt; meiner ist noch älter. Dein Buch ist neu; meins ist das neueste.',
+  'Dein Hund ist alt; meiner ist noch älter. Dein Buch ist neu; meins ist das Neueste.',
 )
 assert.equal(
   possessiveContrast.example.ar,

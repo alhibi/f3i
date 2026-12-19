@@ -249,7 +249,7 @@ export const ANTONYM_ENTRIES: EncyclopediaEntry[] = [
     a2: 'Ist die Aufgabe schwer?',
     a2a: 'هل المهمة صعبة؟',
     b2: 'Nicht schwer, nur viel Arbeit.',
-    b2a: 'ليست صعبة، فقط كثيرة العمل.',
+    b2a: 'ليست صعبة، فقط تحتاج عملًا كثيرًا.',
     contrasts: [
       { other: 'schwierig', diff: 'صعب بمعنى معقد ويحتاج مهارة؛ لا تُستعمل للوزن.' },
     ],

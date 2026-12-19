@@ -1,5 +1,31 @@
 import type { EncyclopediaEntry } from '../lib/encyclopediaTypes'
-import { idiomEntry as i } from './encyclopediaBuilder'
+import type { CompactRow } from './encyclopediaBuilder'
+import { idiomEntry as buildIdiom } from './encyclopediaBuilder'
+
+/**
+ * Keep German variant forms clean: a parenthetical Arabic usage note belongs
+ * in the notes, not inside the German form. When the cleaned form is just the
+ * headword, drop the variant instead of repeating the headword.
+ */
+const i = (row: CompactRow): EncyclopediaEntry => {
+  const entry = buildIdiom(row)
+  const variants: EncyclopediaEntry['variants'] = []
+  let fixed = entry.fixed
+  for (const variant of entry.variants) {
+    const form = variant.form
+      .replace(/\s*\([^)]*[\u0600-\u06FF][^)]*\)\s*/g, '')
+      .trim()
+    if (form.length > 0 && form !== entry.de.trim()) {
+      variants.push({ ...variant, form })
+    } else if (
+      !/^(بلا|البديل|بديل|صيغة)/.test(variant.note.trim()) &&
+      !fixed.includes(variant.note.trim())
+    ) {
+      fixed = `${fixed}؛ ${variant.note.trim()}`
+    }
+  }
+  return { ...entry, variants, fixed }
+}
 
 /**
  * A second idiom shelf chosen for everyday frequency, not for show. Every

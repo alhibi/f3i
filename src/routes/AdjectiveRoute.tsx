@@ -13,7 +13,7 @@ export default function AdjectiveRoute({ id }: { id: string }) {
     return (
       <MissingScreen
         title="لم نجد هذه الصفة"
-        text="ربما تغيّر الرابط، أو أن الصفة خارج K3 بعد."
+        text="ربما تغيّر الرابط، أو أن الصفة خارج المرجع بعد."
         cta="العودة إلى الصفات"
         fallback="/adjectives"
       />

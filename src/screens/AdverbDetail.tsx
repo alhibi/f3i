@@ -176,13 +176,13 @@ export function AdverbDetail({ adverb, onBack }: Props) {
             </div>
             <div className="adv-grad-grid">
               <div className="adv-grad-item">
-                <span>Positive</span>
+                <span>Positiv</span>
                 <bdi dir="ltr" lang="de">
                   {adverb.gradation.positive}
                 </bdi>
               </div>
               <div className="adv-grad-item is-comparative">
-                <span>Comparative</span>
+                <span>Komparativ</span>
                 <bdi dir="ltr" lang="de">
                   {adverb.gradation.comparative}
                 </bdi>

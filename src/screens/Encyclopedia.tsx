@@ -20,6 +20,14 @@ import {
   ENCYCLOPEDIA_TYPE_ORDER,
   REGISTER_META,
   TYPE_META,
+  dialogueLinesLabel,
+  entryCountLabel,
+  entryMatchLabel,
+  exampleCountLabel,
+  lineCountLabel,
+  moreEntriesLabel,
+  scenarioCountLabel,
+  scenarioMatchLabel,
 } from '../lib/encyclopedia'
 import { searchEntries, searchScenarios } from '../lib/encyclopediaSearch'
 import type {
@@ -83,21 +91,6 @@ function typeLabel(type: EncyclopediaType): string {
   return TYPE_META[type].title
 }
 
-function countLabel(count: number, singular: string, plural: string): string {
-  return count === 1 ? singular : `${num(count)} ${plural}`
-}
-
-function resultCount(count: number, query: string): string {
-  if (count === 1) return `مدخل واحد يطابق «${query}»`
-  if (count === 2) return `مدخلان يطابقان «${query}»`
-  if (count <= 10) return `${num(count)} مداخل تطابق «${query}»`
-  return `${num(count)} مدخلًا يطابق «${query}»`
-}
-
-function sceneCount(count: number): string {
-  return count === 1 ? 'موقف واحد' : `${num(count)} موقفًا`
-}
-
 type Props = {
   onOpenEntry: (id: string) => void
   onOpenScenario: (id: string) => void
@@ -153,10 +146,6 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   // as a search would match every entry through includes('').
   const isSearching = normalize(trimmedQuery).length > 0
 
-  function sceneResultCount(count: number, search: string): string {
-    if (!search) return sceneCount(count)
-    return `${num(count)} ${count === 1 ? 'موقف' : 'مواقف'} تطابق «${search}»`
-  }
   const entryResults = useMemo(() => {
     if (
       !isSearching &&
@@ -202,18 +191,18 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
         ? {
             eyebrow: 'بحث في المواقف',
             title: 'مواقف تطابق بحثك',
-            sub: sceneResultCount(sceneResults.length, trimmedQuery),
+            sub: scenarioMatchLabel(sceneResults.length, trimmedQuery),
           }
         : {
             eyebrow: 'الحياة الحقيقية',
             title: 'مواقف كاملة، لا عبارات معلّقة',
-            sub: `${sceneCount(ENCYCLOPEDIA_SCENARIOS.length)} · ${num(TOTAL_SCENARIO_LINES)} سطر حوار · ترجمة عربية`,
+            sub: `${scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)} · ${dialogueLinesLabel(TOTAL_SCENARIO_LINES)} · ترجمة عربية`,
           }
       : isSearching
         ? {
             eyebrow: activeType ? typeLabel(activeType) : 'بحث',
             title: 'نتائج البحث',
-            sub: resultCount(entryResults.length, trimmedQuery),
+            sub: entryMatchLabel(entryResults.length, trimmedQuery),
           }
         : browseAll
           ? {
@@ -230,7 +219,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
             : {
                 eyebrow: typeLabel(filter),
                 title: TYPE_META[filter].title,
-                sub: `${countLabel(entryResults.length, 'مدخل واحد', 'مدخلًا')} · ${TYPE_META[filter].definition}`,
+                sub: `${entryCountLabel(entryResults.length)} · ${TYPE_META[filter].definition}`,
               }
 
   function revealResults() {
@@ -583,7 +572,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                   className="enc-wide-link"
                   onClick={() => changeView('scenes')}
                 >
-                  افتح {sceneCount(ENCYCLOPEDIA_SCENARIOS.length)}
+                  افتح {scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)}
                   <ChevronLeftIcon size={15} />
                 </button>
               </section>
@@ -595,11 +584,12 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                   <i />
                 </div>
                 <p className="footer-stat">
-                  {num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا ·{' '}
-                  {num(TOTAL_EXAMPLES)} مثالًا · {num(TOTAL_DIALOGUE_LINES)} سطر حوار
+                  {entryCountLabel(ENCYCLOPEDIA_ENTRIES.length)} ·{' '}
+                  {exampleCountLabel(TOTAL_EXAMPLES)} ·{' '}
+                  {dialogueLinesLabel(TOTAL_DIALOGUE_LINES)}
                 </p>
                 <p className="footer-note">
-                  {num(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا ·{' '}
+                  {scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)} ·{' '}
                   {num(TOTAL_SCENARIO_LINES)} سطرًا في الحوارات
                 </p>
                 <p className="footer-credit">
@@ -667,7 +657,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                     {view === 'scenes' ? 'لا موقف بهذا البحث' : 'لا مدخل بهذا البحث'}
                   </h2>
                   <p>
-                    جرّب كلمة ألمانية، أو معنى عربيًا، أو وظيفة مثل «اعتذار»،
+                    جرّب كلمة ألمانية، أو معنى بالعربية، أو وظيفة مثل «اعتذار»،
                     «استفسار»، «تسوق»، أو «رفض».
                   </p>
                   <div className="suggestions">
@@ -694,7 +684,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 >
                   {view === 'scenes'
                     ? 'اعرض المزيد من المواقف'
-                    : `اعرض ${num(Math.min(24, list.length - shown.length))} مداخل أخرى`}
+                    : `اعرض ${moreEntriesLabel(Math.min(24, list.length - shown.length))}`}
                   <ChevronLeftIcon size={15} />
                 </button>
               )}
@@ -707,8 +697,8 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 </div>
                 <p className="footer-stat">
                   {view === 'scenes'
-                    ? `${sceneCount(ENCYCLOPEDIA_SCENARIOS.length)} · ${num(TOTAL_SCENARIO_LINES)} سطر حوار`
-                    : `${num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا · ${num(TOTAL_EXAMPLES)} مثالًا`}
+                    ? `${scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)} · ${dialogueLinesLabel(TOTAL_SCENARIO_LINES)}`
+                    : `${entryCountLabel(ENCYCLOPEDIA_ENTRIES.length)} · ${exampleCountLabel(TOTAL_EXAMPLES)}`}
                 </p>
                 <p className="footer-note">
                   كل ترجمة هنا تنقل المقصود والنبرة، لا الكلمات وحدها.
@@ -794,7 +784,7 @@ function ScenarioCard({
           {scenario.level}
         </span>
         <span className="enc-scene-lines">
-          {num(scenario.lines.length)} أسطر
+          {lineCountLabel(scenario.lines.length)}
         </span>
       </span>
       <span className="enc-scene-title">{scenario.title}</span>

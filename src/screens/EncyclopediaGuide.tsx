@@ -89,7 +89,7 @@ const QUESTIONS = [
     no: 'واصل إلى السؤال الأخير.',
   },
   {
-    q: 'هل العبارة تبني موقفًا حوارًا: رأيًا، اعتراضًا، طلبًا، اعتذارًا؟',
+    q: 'هل تبني العبارة موقفًا حواريًا: رأيًا، اعتراضًا، طلبًا، اعتذارًا؟',
     yes: 'صيغة تواصل (Redemittel).',
     no: 'مفردة أو مصطلح أو اختصار بحسب وحدته ومجاله.',
   },
@@ -241,9 +241,9 @@ export function EncyclopediaGuide() {
           <section className="enc-guide-section">
             <div className="section-head">
               <span className="eyebrow">الفرق الحاسم</span>
-              <h2 className="section-title">ثلاثة أمثلة متجاورة</h2>
+              <h2 className="section-title">أربعة أمثلة متجاورة</h2>
               <p className="section-sub">
-                هذه ليست ثلاث ترجمات، بل ثلاث طرق مختلفة في الحمل.
+                هذه ليست أربع ترجمات، بل أربع طرق مختلفة في الاستعمال.
               </p>
             </div>
 

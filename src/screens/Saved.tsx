@@ -187,6 +187,19 @@ function countLabel(count: number) {
   return `${num(count)} عنصرًا`
 }
 
+function savedTotalLabel(count: number) {
+  if (count === 1) return 'عنصر واحد محفوظ'
+  if (count === 2) return 'عنصران محفوظان'
+  if (count <= 10) return `${num(count)} عناصر محفوظة`
+  return `${num(count)} عنصرًا محفوظًا`
+}
+
+function sectionCountLabel(count: number) {
+  if (count === 1) return 'قسم واحد'
+  if (count === 2) return 'قسمين'
+  return `${num(count)} أقسام`
+}
+
 export function Saved() {
   const { saved, toggleSaved } = useSaved()
 
@@ -214,7 +227,7 @@ export function Saved() {
           <h1>محفوظاتي</h1>
           <p>
             {saved.length > 0
-              ? `${countLabel(saved.length)} من ${num(kinds)} أقسام. كل ما تحفظه يبقى هنا، حتى من دون إنترنت.`
+              ? `${countLabel(saved.length)} من ${sectionCountLabel(kinds)}. كل ما تحفظه يبقى هنا، حتى من دون إنترنت.`
               : 'كل ما تحفظه من التبويبات العشرة، في مكان واحد.'}
           </p>
         </header>
@@ -272,7 +285,7 @@ export function Saved() {
             ))}
 
             <p className="saved-hint saved-hint--foot">
-              {num(saved.length)} عنصرًا محفوظًا من عشرة أنواع: الأفعال،
+              {savedTotalLabel(saved.length)} من عشرة أنواع: الأفعال،
               الأسماء، الصفات، الأدوات، الضمائر، حروف الجر، الظروف، أدوات
               الربط، الموسوعة، والمواقف.
             </p>

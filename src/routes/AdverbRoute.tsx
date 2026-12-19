@@ -11,7 +11,7 @@ export default function AdverbRoute({ id }: { id: string }) {
     return (
       <MissingScreen
         title="لم نجد هذا الظرف"
-        text="ربما تغيّر الرابط، أو أن الظرف خارج K3 بعد."
+        text="ربما تغيّر الرابط، أو أن الظرف خارج المرجع بعد."
         cta="العودة إلى الظروف"
         fallback="/adverbs"
       />

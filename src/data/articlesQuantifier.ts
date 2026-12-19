@@ -230,13 +230,13 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
   level: 'A2',
   gloss: 'jeder، alle، beide، einige، mehrere: تحدد كمية أو توزيعاً قبل الاسم.',
   job: 'تحدد كمياً غير دقيق: كل فرد على حدة، أو الجميع، أو الاثنين، أو بعضاً، أو عدة. وهي تحمل الحالة مثل أي أداة، وتصبح شبه صفة إذا سبقها تعريف: die vielen Leute.',
-  core: 'jeder للمفرد فقط، وbeide/einige/mehrere للجمع. alle للجمع في الأصل، لكنها تلزم المفرد مع اسم غير معدود أو مجرد في تراكيب فصيحة: aller Wein، alle Geduld. كلها تأخذ نهايات der-words عندما تسبق الاسم، وتأخذ النهاية الضعيفة إذا سبقها تعريف.',
+  core: 'jeder للمفرد فقط، وbeide/mehrere للجمع؛ einige تأتي للجمع وللمفرد غير المعدود (einige Zeit، einiges Geld)، وmanche للجمع والمفرد (mancher Mann، manches Kind). alle للجمع في الأصل، لكنها تلزم المفرد مع اسم غير معدود أو مجرد في تراكيب فصيحة: aller Wein، alle Geduld. كلها تأخذ نهايات der-words عندما تسبق الاسم، وتأخذ النهاية الضعيفة إذا سبقها تعريف.',
   intro:
     'أدوات الكمية ليست كلها من النوع نفسه. jeder توزّع على الأفراد وتلزم المفرد: jeder Tag. alle تجمع الجمع: alle Tage. beide تختص بالاثنين، وeinige/mehrere لا تحدد عدداً دقيقاً. اختيار المفرد أو الجمع هو أول قرار، ويأتي قبل الإعراب.',
   caseLogic:
     'jeder: jeden/jedem/jedes. alle: alle/allen/aller. beide: beide/beiden/beider. einige/mehrere/viele/wenige: einige/einigen/einiger. الحالة من وظيفة العبارة الاسمية في الجملة، لا من الكلمة نفسها.',
   agreement:
-    'jeder مفرد دائماً، ويأخذ جنس الاسم: jeder Mann/jede Frau/jedes Kind. alle وbeide وeinige وmehrere جمع في الاستعمال العادي، ويأتي قبلها تعريف فيصيران شبه صفة: die beiden Kinder، all die Leute. وتلزم alle المفرد مع غير المعدود: aller Wein. أما einige/mehrere فلا تأتي بعد تعريف بالمعنى نفسه.',
+    'jeder مفرد دائماً، ويأخذ جنس الاسم: jeder Mann/jede Frau/jedes Kind. alle وbeide جمعان في الاستعمال العادي، ويجوز أن يسبقهما تعريف فيصبحا شبه صفة: die beiden Kinder، all die Leute (all بلا نهاية قبل التعريف). einige وmanche تأتيان أيضاً للمفرد: einige Zeit، manches Mal، mancher Mann. وتلزم alle المفرد مع غير المعدود: aller Wein. أما einige/mehrere فلا تأتي بعد تعريف بالمعنى نفسه.',
   position:
     'قبل الاسم: jeder Student. ومع الصفة: jeder gute Student (نهاية ضعيفة). بعد تعريف: die beiden kleinen Kinder، وفي هذه الحالة تعمل beide شبه صفة لا أداة.',
   use:
@@ -256,6 +256,8 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
     'einige',
     'einigen',
     'einiger',
+    'einigem',
+    'einiges',
     'mehrere',
     'mehreren',
     'mehrerer',
@@ -268,6 +270,8 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
     'manche',
     'manchen',
     'mancher',
+    'manchem',
+    'manches',
   ],
   tables: [
     {
@@ -321,7 +325,7 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
       de: 'einige, mehrere, viele, wenige, manche',
       columns: ['الأداة', 'Nominativ', 'Akkusativ', 'Dativ', 'Genitiv'],
       note:
-        'كلها جمع، وتأخذ نهايات der-words. الفرق دلالي: einige «بعض» غير محدد، mehrere «عدة» يفهم منه أكثر من اثنين، viele «كثير»، wenige «قليل». manche تفيد «بعض لا كل» وغالباً توحي بتقابل.',
+        'هذا الجدول يعرض الجمع. بعض هذه الأدوات يأتي أيضاً للمفرد: einige مع غير المعدود (einige Zeit، einiges Geld)، وmanche مع المفرد المعدود (mancher Mann، manches Kind) — وصيغ مفرد manch- في الصفوف الثلاثة الأخيرة. والفرق دلالي: einige «بعض» غير محدد، mehrere «عدة» يفهم منه أكثر من اثنين، viele «كثير»، wenige «قليل». manche تفيد «بعض لا كل» وغالباً توحي بتقابل.',
       rows: [
         {
           label: 'بعض',
@@ -348,6 +352,21 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
           label: 'بعض (متقابلة)',
           labelDe: 'manche',
           cells: ['manche', 'manche', 'manchen', 'mancher'],
+        },
+        {
+          label: 'manch (مفرد مذكر)',
+          labelDe: 'mancher',
+          cells: ['mancher', 'manchen', 'manchem', 'manches'],
+        },
+        {
+          label: 'manch (مفرد مؤنث)',
+          labelDe: 'manche',
+          cells: ['manche', 'manche', 'mancher', 'mancher'],
+        },
+        {
+          label: 'manch (مفرد محايد)',
+          labelDe: 'manches',
+          cells: ['manches', 'manches', 'manchem', 'manches'],
         },
       ],
     },
@@ -478,7 +497,7 @@ export const QUANTIFIER_ARTICLE: ArticleCategory = {
       diff: 'einige محايدة تعني «بعض». manche تضيف غالباً تقابلاً: بعض لا كل، وقد توحي بانتقاد أو استثناء.',
       example: {
         de: 'Manche Leute glauben das. / Einige Leute glauben das.',
-        ar: 'بعض الناس يصدقون ذلك. / بعض الناس يصدقون ذلك.',
+        ar: 'بعض الناس (لا كلهم) يصدقون ذلك. / بعض الناس يصدقون ذلك.',
         focus: 'المعنى قريب، والنبرة مختلفة.',
       },
     },

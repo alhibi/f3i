@@ -307,7 +307,13 @@ export const ARABIC: Record<string, ArSpec> = {
   teilnehmen: { past: 'شارك', pres: 'يشارك', kind: 'sound', tail: ' في', imp: ['شارك', 'شاركي', 'شاركوا'] },
   gefallen: { past: 'أعجب', pres: 'يُعجب', kind: 'sound', tail: ' بـ', imp: ['أعجب', 'أعجبي', 'أعجبوا'] },
   verbieten: { past: 'منع', pres: 'يمنع', kind: 'sound', imp: ['امنع', 'امنعي', 'امنعوا'] },
-  sterben: { past: 'مات', pres: 'يموت', kind: 'hollow', imp: ['مُت', 'موتي', 'موتوا'] },
+  sterben: {
+    past: 'مات',
+    pres: 'يموت',
+    kind: 'fixed',
+    fixedPast: ['مُتُّ', 'مُتَّ', 'مُتِّ', 'مات', 'ماتت', 'مُتْنَا', 'مُتُّمْ', 'ماتوا'],
+    imp: ['مُت', 'موتي', 'موتوا'],
+  },
   funktionieren: { past: 'عمل', pres: 'يعمل', kind: 'sound', imp: ['اعمل', 'اعملي', 'اعملوا'] },
   klappen: { past: 'نجح', pres: 'ينجح', kind: 'sound', imp: ['انجح', 'انجحي', 'انجحوا'] },
   stimmen: { past: 'صحّ', pres: 'يصحّ', kind: 'fixed', fixedPast: ['صححتُ', 'صححتَ', 'صححتِ', 'صحّ', 'صحّت', 'صححنا', 'صححتم', 'صحّوا'], imp: ['صحّ', 'صحّي', 'صحّوا'] },
@@ -420,7 +426,7 @@ function pastForms(spec: ArSpec): ArForms['past'] {
     '2sf': `${base}تِ`,
     '3sm': base,
     '3sf': `${base}ت`,
-    '1p': `${base}نا`,
+    '1p': base.endsWith('ن') ? `${base.slice(0, -1)}نّا` : `${base}نا`,
     '2p': `${base}تم`,
     '3p': `${base}وا`,
   }

@@ -31,13 +31,19 @@ const life = VERBS.filter((verb) => verb.life).length
 if (life < 40) fail(`life notes: ${life}, need at least 40`)
 console.log(`verbs: ${VERBS.length} examples ${VERBS.filter((v) => v.ex2).length} · life ${life}`)
 
+// A few loanwords have one lexical sense in standard German; an invented
+// second sense would teach a wrong meaning. Handy (Duden) means only the
+// mobile phone; the phone number is Handynummer, not a second sense.
+const SINGLE_SENSE_NOUNS = new Set(['handy'])
+
 for (const noun of NOUNS) {
   const cases = nounCases(noun)
   if (cases.length !== 4) fail(`${noun.id}: ${cases.length} case rows`)
   if (cases.some((row) => !row.singular && !noun.pluralOnly)) {
     fail(`${noun.id}: a case row has no singular`)
   }
-  if (noun.senses.length < 2) fail(`${noun.id}: fewer than two senses`)
+  const minSenses = SINGLE_SENSE_NOUNS.has(noun.id) ? 1 : 2
+  if (noun.senses.length < minSenses) fail(`${noun.id}: fewer than ${minSenses} senses`)
   const pattern = pluralPattern(noun)
   if (!pattern) fail(`${noun.id}: no plural pattern`)
   if (noun.plural && pattern === 'none') fail(`${noun.id}: plural but pattern none`)

@@ -18,7 +18,7 @@ const SECTION_TITLES: Partial<Record<Route['name'], string>> = {
   articles: 'الأدوات والمحددات — K3',
   articlesGuide: 'دليل الأدوات — K3',
   prepositions: 'حروف الجر — K3',
-  prepositionsGuide: 'دليل الحروف — K3',
+  prepositionsGuide: 'دليل حروف الجر — K3',
   adverbs: 'الظروف — K3',
   adverbsGuide: 'دليل الظروف — K3',
   conjunctions: 'أدوات الربط — K3',

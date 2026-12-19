@@ -6,7 +6,7 @@ export const PERSONS = [
   { de: 'du', ar: 'أنت', role: 'المخاطب المفرد غير الرسمي', tts: 'du' },
   { de: 'er/sie/es', ar: 'هو/هي', role: 'الغائب المفرد', tts: 'er' },
   { de: 'wir', ar: 'نحن', role: 'المتكلّمون', tts: 'wir' },
-  { de: 'ihr', ar: 'أنتم', role: 'المخاطبون غير الرسمي', tts: 'ihr' },
+  { de: 'ihr', ar: 'أنتم', role: 'المخاطبون غير الرسميين', tts: 'ihr' },
   { de: 'sie/Sie', ar: 'هم/حضرتك', role: 'الغائبون أو المخاطب الرسمي', tts: 'sie' },
 ] as const
 

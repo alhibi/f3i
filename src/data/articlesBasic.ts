@@ -7,12 +7,12 @@ export const DEFINITE_ARTICLE: ArticleCategory = {
   short: 'تعريف',
   level: 'A1',
   gloss: 'der/die/das: تحدد شيئاً معروفاً أو فريداً، وتحمل الجنس والعدد والحالة نيابة عن الاسم.',
-  job: 'تجعل الاسم معروفاً للمستمع: إما لأنه ذُكر قبلاً، أو لأنه فريد في السياق، أو لأنه محدد بصفة أو جملة. وهي التي تحمل علامة الجنس والعدد والحالة، لأن الاسم نفسه لا يتغير إلا في الجمع والمضاف إليه.',
+  job: 'تجعل الاسم معروفاً للمستمع: إما لأنه ذُكر قبلاً، أو لأنه فريد في السياق، أو لأنه محدد بصفة أو جملة. وهي التي تحمل علامة الجنس والعدد والحالة، لأن الاسم نفسه لا يحمل علامة الحالة غالباً (إلا في الجمع والمضاف إليه وفي المذكر الضعيف).',
   core: 'الحالة من وظيفة الاسم في الجملة، والجنس والعدد من الاسم نفسه؛ الأداة تجمع القرارين في كلمة واحدة.',
   intro:
     'لا تحفظ der وdie وdas كثلاث كلمات. احفظها كجدول واحد: أربع حالات في أربعة أعمدة. المفتاح أن الاسم يحدد العمود (مذكر/مؤنث/محايد/جمع)، والجملة تحدد الصف (فاعل/مفعول/مجرور/مضاف إليه). لذلك قد يحمل الاسم نفسه أكثر من شكل: der Mann، den Mann، dem Mann، des Mannes.',
   caseLogic:
-    'الفاعل der، المفعول المباشر den، المفعول غير المباشر أو ما بعد حرف جر Dativ هو dem، والمضاف إليه des. في الجمع: die/die/den/der، مع نون في الداتيف (den Kindern) و-س في المضاف إليه المفرد المذكر والمحايد (des Mannes، des Kindes).',
+    'الفاعل der، المفعول المباشر den، المفعول غير المباشر أو ما بعد حرف جر Dativ هو dem، والمضاف إليه des. في الجمع: die/die/den/der، مع نون في الداتيف غالباً (den Kindern؛ ولا تُزاد إذا انتهى الجمع بـ-n أو -s: den Frauen، den Autos) و-س أو -es في المضاف إليه المفرد المذكر والمحايد (des Mannes، des Kindes).',
   agreement:
     'der للمذكر، die للمؤنث والجمع، das للمحايد. الجنس نحوي لا دلالي: das Mädchen محايد لأن -chen تصغير، وder Löffel مذكر بلا سبب دلالي. لا تستنتج الجنس من المعنى، بل من الاسم نفسه.',
   position:
@@ -37,7 +37,7 @@ export const DEFINITE_ARTICLE: ArticleCategory = {
       de: 'Bestimmter Artikel: der, die, das',
       columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
       note:
-        'لاحظ ثبات المؤنث في Nominativ وAkkusativ (die)، وتغيّر المذكر (der ← den). جمع الداتيف den يحتاج نوناً على الاسم: den Kindern، den Männern. والمضاف إليه المفرد المذكر والمحايد يحتاج -س أو -es: des Mannes، des Kindes.',
+        'لاحظ ثبات المؤنث في Nominativ وAkkusativ (die)، وتغيّر المذكر (der ← den). جمع الداتيف den يحتاج نوناً على الاسم غالباً: den Kindern، den Männern؛ ولا تُزاد إذا كان الجمع منتهياً بـ-n أو -s: den Frauen، den Autos. والمضاف إليه المفرد المذكر والمحايد يحتاج -س أو -es: des Mannes، des Kindes.',
       rows: [
         {
           label: 'Nominativ',
@@ -395,9 +395,9 @@ export const NEGATIVE_ARTICLE: ArticleCategory = {
   job: 'تنفي ما كان سيأخذ ein أو ما كان سيقف بلا أداة. فلا تقال لاسم معرفة، ولا لفعل أو صفة؛ هناك يأتي nicht. وهي تحمل نهايات ein-words نفسها التي تحملها ein وmein.',
   core: 'اختر kein إذا كان الاسم سيأخذ ein أو لا أداة، وnicht إذا كان الاسم معرفة أو كان النفي للفعل أو الصفة. العبرة بالأداة الأصلية، لا بنوع الجملة.',
   intro:
-    'أكثر خطأ شائع في النفي ليس صيغة kein، بل اختياره في الموضع الخطأ. «Ich habe nicht Zeit» تبدو ترجمة مباشرة لـ«ليس لديّ وقت»، لكن الألمانية تريد keine Zeit. السؤال قبل النفي: هل الاسم نكرة؟ إذا نعم، فلا مكان لـnicht.',
+    'الخطأ الأكثر شيوعاً في النفي ليس صيغة kein، بل اختياره في الموضع الخطأ. «Ich habe nicht Zeit» تبدو ترجمة مباشرة لـ«ليس لديّ وقت»، لكن الألمانية تريد keine Zeit. السؤال قبل النفي: هل الاسم نكرة؟ إذا نعم، فلا مكان لـnicht.',
   caseLogic:
-    'keinen للمذكر في Akkusativ، keinem للمذكر والمحايد في Dativ، keines لهما في Genitiv. المؤنث والجمع keine/keiner/keiner. الحالة تأتي من وظيفة الاسم كأي أداة أخرى.',
+    'keinen للمذكر في Akkusativ، keinem للمذكر والمحايد في Dativ، keines لهما في Genitiv. المؤنث: keine (Nominativ/Akkusativ) وkeiner (Dativ/Genitiv)، والجمع: keine (Nominativ/Akkusativ) وkeinen (Dativ) وkeiner (Genitiv). الحالة تأتي من وظيفة العبارة الاسمية في الجملة كأي أداة أخرى.',
   agreement:
     'kein للمذكر، keine للمؤنث، kein للمحايد، keine للجمع. الجمع keine هو النفي الطبيعي للاسم بلا أداة: Ich habe keine Äpfel. لا تحذف kein في الجمع.',
   position:
@@ -541,7 +541,7 @@ export const NEGATIVE_ARTICLE: ArticleCategory = {
     },
     {
       other: 'kein / nichts',
-      diff: 'kein ينفي اسماً مذكوراً بعدها، وnichts ضمير سلبي مستقل يعني «لا شيء». لا تكتب nichts مكان kein قبل اسم.',
+      diff: 'kein ينفي اسماً مذكوراً بعدها، وnichts ضمير نفي مستقل يعني «لا شيء». لا تكتب nichts مكان kein قبل اسم.',
       example: {
         de: 'Ich habe kein Geld. / Ich habe nichts.',
         ar: 'ليست لدي نقود. / ليس لدي شيء.',

@@ -14,9 +14,13 @@ const fail = (message: string) => {
   console.error('✗', message)
 }
 
-const EXPECTED_BLOCKS = 7
-// 3 degrees + 4 genders, three examples each, plus the hero card.
-const EXPECTED_EXAMPLES = 22
+// Gradable adjectives: 3 degrees + 4 genders, three examples each, plus the
+// hero card. Non-gradable adjectives (gleich, möglich, besetzt) show only the
+// positive degree plus the four gender blocks.
+const expectedBlocks = (adjective: { nonGradable?: boolean }) =>
+  adjective.nonGradable ? 5 : 7
+const expectedExamples = (adjective: { nonGradable?: boolean }) =>
+  adjective.nonGradable ? 16 : 22
 
 const seen = new Set<string>()
 
@@ -73,18 +77,23 @@ for (const adjective of ADJECTIVES) {
   const detail = adjectiveDetail(adjective)
   generatedExamples += exampleCount(detail)
   if (!detail.hero.de || !detail.hero.ar) fail(`${adjective.id}: empty hero example`)
-  if (detail.degrees.length !== 3) {
-    fail(`${adjective.id}: ${detail.degrees.length} degree blocks, expected 3`)
+  const degreesExpected = adjective.nonGradable ? 1 : 3
+  if (detail.degrees.length !== degreesExpected) {
+    fail(
+      `${adjective.id}: ${detail.degrees.length} degree blocks, expected ${degreesExpected}`,
+    )
   }
   if (detail.genders.length !== 4) {
     fail(`${adjective.id}: ${detail.genders.length} gender blocks, expected 4`)
   }
-  if (formCount(detail) !== EXPECTED_BLOCKS) {
-    fail(`${adjective.id}: ${formCount(detail)} form blocks, expected ${EXPECTED_BLOCKS}`)
-  }
-  if (exampleCount(detail) !== EXPECTED_EXAMPLES) {
+  if (formCount(detail) !== expectedBlocks(adjective)) {
     fail(
-      `${adjective.id}: ${exampleCount(detail)} examples, expected ${EXPECTED_EXAMPLES}`,
+      `${adjective.id}: ${formCount(detail)} form blocks, expected ${expectedBlocks(adjective)}`,
+    )
+  }
+  if (exampleCount(detail) !== expectedExamples(adjective)) {
+    fail(
+      `${adjective.id}: ${exampleCount(detail)} examples, expected ${expectedExamples(adjective)}`,
     )
   }
 
@@ -94,7 +103,7 @@ for (const adjective of ADJECTIVES) {
     ...detail.degrees.flatMap((block) => block.examples),
     ...detail.genders.flatMap((block) => block.examples),
   ]
-  if (allExamples.length !== EXPECTED_EXAMPLES) {
+  if (allExamples.length !== expectedExamples(adjective)) {
     fail(`${adjective.id}: ${allExamples.length} displayed examples`)
   }
   for (const item of allExamples) {
@@ -133,10 +142,12 @@ console.log(`levels:`, Object.fromEntries(levels.map((level) => [level, ADJECTIV
 console.log(
   `generated examples: ${generatedExamples} (${generatedExamples / ADJECTIVES.length} per adjective)`,
 )
-if (generatedExamples !== ADJECTIVES.length * EXPECTED_EXAMPLES) {
-  fail(
-    `example total ${generatedExamples} != ${ADJECTIVES.length * EXPECTED_EXAMPLES}`,
-  )
+const totalExpected = ADJECTIVES.reduce(
+  (sum, adjective) => sum + expectedExamples(adjective),
+  0,
+)
+if (generatedExamples !== totalExpected) {
+  fail(`example total ${generatedExamples} != ${totalExpected}`)
 }
 console.log(`unique nouns used: ${new Set(ADJECTIVES.flatMap((item) => [...item.nouns.m, ...item.nouns.f, ...item.nouns.n])).size}`)
 

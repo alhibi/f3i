@@ -42,7 +42,7 @@ export const HAEUFIGKEIT_ADVERBIEN: Adverb[] = [
     structures: [
       t('oft + Verb', 'كثيرًا، مع الفعل المصرّف.'),
       t('wie oft?', 'كم مرة؟'),
-      t('öfter als', 'أكثر مرات من.'),
+      t('öfter als', 'أكثر تكرارًا من.'),
       t('am häufigsten', 'الأكثر تكرارًا.'),
       t('oft genug', 'بما يكفي من المرات.'),
     ],
@@ -152,7 +152,7 @@ export const HAEUFIGKEIT_ADVERBIEN: Adverb[] = [
         'تارة وتارة',
         'bald so, bald anders',
         'Manchmal ist er ruhig, manchmal laut.',
-        'أحيانًا يكون هادئًا وأحيانًا صاخبًا.',
+        'أحيانًا يكون هادئًا وأحيانًا عالي الصوت.',
       ),
     ],
     structures: [
@@ -272,7 +272,7 @@ export const HAEUFIGKEIT_ADVERBIEN: Adverb[] = [
     ],
     structures: [
       t('nie + Verb', 'أبدًا، مع الفعل المصرّف.'),
-      t('nie wieder', 'لن أكررها أبدًا.'),
+      t('nie wieder', 'لن يتكرر ذلك مرة أخرى / أبدًا.'),
       t('noch nie', 'لم يحدث قط حتى الآن.'),
       t('fast nie', 'تقريبًا أبدًا.'),
       t('nie mehr', 'لن يتكرر أبدًا.'),

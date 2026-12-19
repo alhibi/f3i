@@ -253,7 +253,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
     group: 'time',
     level: 'B1',
     wordClass: 'adverb',
-    gloss: 'في هذه الأثناء، أو بحلول الآن',
+    gloss: 'في هذه الأثناء، أو منذ ذلك الحين',
     semantic:
       'تربط فترتين: أثناء حدوث شيء آخر، أو تغيّرًا وقع بين الماضي والحاضر.',
     syntax:
@@ -274,11 +274,11 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
         'منذ ذلك الحين حتى الآن',
         'mittlerweile',
         'Inzwischen wohnt sie in Hamburg.',
-        'بحلول الآن تسكن في هامبورغ.',
+        'منذ ذلك الحين تسكن في هامبورغ.',
       ),
     ],
     structures: [
-      t('inzwischen + Verb', 'في الأثناء أو بحلول الآن.'),
+      t('inzwischen + Verb', 'في الأثناء أو حتى الآن.'),
       t('inzwischen ... geworden', 'تغيّر الحال حتى الآن.'),
       t('inzwischen nicht mehr', 'لم يعد ... الآن.'),
     ],
@@ -289,7 +289,7 @@ export const ZEIT_ADVERBIEN: Adverb[] = [
       ),
       c(
         'mittlerweile',
-        'mittlerweile أقرب إلى «بحلول الآن» وتغيّر الحال، وinzwischen أوسع.',
+        'mittlerweile أقرب إلى «حتى الآن» وتغيّر الحال، وinzwischen أوسع.',
       ),
     ],
     mistakes: [

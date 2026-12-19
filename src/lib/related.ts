@@ -77,10 +77,11 @@ function wordIn(text: string, word: string): boolean {
 /**
  * The prepositions a verb's rektion actually names. “auf + Akkusativ” reaches
  * the auf page; a note that merely mentions a preposition in passing does not
- * because only `rektion` is read.
+ * because only `rektion` is read. The infinitive marker in “zu + Infinitiv”
+ * is not a preposition and must not create a link to the zu page.
  */
 export function verbPrepositions(verb: Verb): Preposition[] {
-  const rektion = verb.rektion
+  const rektion = verb.rektion?.replace(/zu\s*\+\s*Infinitiv/gi, '')
   if (!rektion) return []
   return PREPOSITIONS.filter((prep) => wordIn(rektion, prep.lemma))
 }

@@ -117,7 +117,7 @@ export const DEMONSTRATIVE_PRONOUN: PronounCategory = {
       de: 'derjenige, diejenige, dasjenige',
       columns: ['الحالة', 'مذكر', 'مؤنث', 'محايد', 'جمع'],
       note:
-        'derjenige يمهد غالباً لجملة موصولة: derjenige, der… (ذاك الذي…). صيغه الرسمية أقل شيوعاً في الكلام اليومي. solcher يأخذ نهايات dieser، وكثيراً ما يتحول إلى so ein.',
+        'derjenige يمهد غالباً لجملة موصولة: derjenige, der… (ذاك الذي…). صيغه الرسمية أقل شيوعاً في الكلام اليومي. solcher يسير غالباً على نهايات der/dieser، لكن Genitiv المفرد المذكر والمحايد منه يغلب فيه solchen (وأحياناً solches)، وكثيراً ما يتحول إلى so ein.',
       rows: [
         {
           label: 'Nominativ',

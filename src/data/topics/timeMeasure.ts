@@ -131,8 +131,8 @@ export const timeMeasureTopic: WorldTopicData = {
         },
         {
           id: 'time-units-measure',
-          name: 'وحدات القياس',
-          german: 'Maßeinheiten',
+          name: 'المقادير ووحدات القياس',
+          german: 'Maße & Einheiten',
           intro: 'وحدات الطول والوزن والحجم والزاوية.',
           entries: [
             entry('Länge', 'طول', 'لِيْنْغِه', 'die', 'Längen', 'امتداد الشيء'),

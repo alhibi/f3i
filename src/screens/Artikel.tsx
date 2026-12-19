@@ -14,6 +14,7 @@ import {
   categoryTableTotal,
   exampleCount,
   exampleCountLabel,
+  tableCountLabel,
 } from '../lib/articles'
 import { useInstall } from '../lib/install'
 import { go } from '../lib/route'
@@ -167,7 +168,7 @@ export function Artikel({ onOpen }: Props) {
           title: 'ثماني عائلات، وسؤال واحد',
           sub: `${num(ARTICLES.length)} عائلات · ${num(
             categoryExampleTotal(ARTICLES),
-          )} أمثلة · ${num(categoryTableTotal(ARTICLES))} جداول`,
+          )} أمثلة · ${tableCountLabel(categoryTableTotal(ARTICLES))}`,
         }
 
   function revealResults() {

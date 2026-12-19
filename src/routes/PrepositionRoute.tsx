@@ -11,7 +11,7 @@ export default function PrepositionRoute({ id }: { id: string }) {
     return (
       <MissingScreen
         title="لم نجد هذا الحرف"
-        text="ربما تغيّر الرابط، أو أن الحرف خارج K3 بعد."
+        text="ربما تغيّر الرابط، أو أن الحرف خارج المرجع بعد."
         cta="العودة إلى حروف الجر"
         fallback="/prepositions"
       />

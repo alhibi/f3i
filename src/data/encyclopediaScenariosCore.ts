@@ -214,7 +214,7 @@ export const CORE_SCENARIOS: EncyclopediaScenario[] = [
     after: [
       'في ألمانيا يجب التسجيل خلال أسبوعين من الانتقال عادةً. تأخرك قد يعرّضك لغرامة صغيرة.',
       'تحتاج غالبًا تأكيد المالكة (Wohnungsgeberbestätigung) أو عقد الإيجار. تحقق من مكتب مدينتك قبل الموعد.',
-      'احتفظ بـAnmeldebestätigung: تحتاجه للبنك، وللعقد، وللعديد من الخدمات.',
+      'احتفظ بـ«Anmeldebestätigung»: تحتاجه للبنك، وللعقد، وللعديد من الخدمات.',
     ],
   },
   {
@@ -348,7 +348,7 @@ export const CORE_SCENARIOS: EncyclopediaScenario[] = [
       { de: 'Wir sind neu hier.', ar: 'نحن جدد هنا.', note: 'neu هنا تعني جديدًا في المكان.' },
       { de: 'Wie war der erste Tag?', ar: 'كيف كان اليوم الأول؟', note: 'war ماضي sein، مناسب للسؤال بعد اليوم.' },
       { de: 'Braucht er noch etwas?', ar: 'هل يحتاج شيئًا آخر؟', note: 'noch etwas = شيء آخر.' },
-      { de: 'Im Schreibwarenladen neben der Schule.', ar: 'في متجر القرطاسية بجانب المدرسة.', note: 'neben + Dativ، وSchreibwarenladen كلمة طويلة لكنها شائعة.' },
+      { de: 'Im Schreibwarenladen neben der Schule.', ar: 'في متجر القرطاسية بجانب المدرسة.', note: 'neben + Dativ، و«Schreibwarenladen» كلمة طويلة لكنها شائعة.' },
     ],
     after: [
       'في ألمانيا يبدأ الأطفال عادةً بـSchultüte في الصف الأول، ويحضر الأهل أول يوم غالبًا.',
@@ -375,7 +375,7 @@ export const CORE_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'B', de: 'Am Ende des Gangs links.', ar: 'في نهاية الممر يسارًا.' },
       { speaker: 'A', de: 'Wann ist die Mittagspause?', ar: 'متى استراحة الغداء؟' },
       { speaker: 'B', de: 'Von zwölf bis halb eins.', ar: 'من الثانية عشرة إلى الثانية عشرة والنصف.' },
-      { speaker: 'A', de: 'Wen kann ich bei Fragen fragen?', ar: 'من يمكنني سؤاله عند الأسئلة؟' },
+      { speaker: 'A', de: 'Wen kann ich bei Fragen fragen?', ar: 'مَن يمكنني سؤاله إذا كانت لديّ أسئلة؟' },
       { speaker: 'B', de: 'Fragen Sie mich oder Herrn Bauer.', ar: 'اسألني أنا أو السيد باور.' },
     ],
     keyPhrases: [
@@ -383,7 +383,7 @@ export const CORE_SCENARIOS: EncyclopediaScenario[] = [
       { de: 'Wo ist mein Arbeitsplatz?', ar: 'أين مكان عملي؟', note: 'Arbeitsplatz يشمل المكتب والطاولة.' },
       { de: 'Am Ende des Gangs links.', ar: 'في نهاية الممر يسارًا.', note: 'am Ende + Genitiv.' },
       { de: 'Wann ist die Mittagspause?', ar: 'متى استراحة الغداء؟', note: 'Pause للاستراحة القصيرة، Mittagspause للغداء.' },
-      { de: 'Wen kann ich bei Fragen fragen?', ar: 'من يمكنني سؤاله عند الأسئلة؟', note: 'wen ضمير استفهام في Akkusativ.' },
+      { de: 'Wen kann ich bei Fragen fragen?', ar: 'مَن يمكنني سؤاله إذا كانت لديّ أسئلة؟', note: 'wen ضمير استفهام في Akkusativ.' },
     ],
     after: [
       'استخدم Sie مع الزملاء الجدد حتى يعرض أحدهم du. الانتقال إلى du يكون باقتراح واضح غالبًا.',
@@ -405,9 +405,9 @@ export const CORE_SCENARIOS: EncyclopediaScenario[] = [
       { speaker: 'A', de: 'Guten Tag. Ich wohne jetzt nebenan, in der Wohnung vier.', ar: 'نهارك سعيد. أسكن الآن في الشقة المجاورة، رقم أربعة.' },
       { speaker: 'B', de: 'Ah, willkommen im Haus. Ich bin Frau Weber.', ar: 'آه، أهلًا بك في المبنى. أنا السيدة فيبر.' },
       { speaker: 'A', de: 'Freut mich. Ich heiße Yusuf.', ar: 'تشرفت. اسمي يوسف.' },
-      { speaker: 'B', de: 'Wenn Sie etwas brauchen, klingeln Sie einfach.', ar: 'إن احتجت شيئًا، فقط ارن الجرس.' },
+      { speaker: 'B', de: 'Wenn Sie etwas brauchen, klingeln Sie einfach.', ar: 'إن احتجت شيئًا، فقط اضغط الجرس.' },
       { speaker: 'A', de: 'Danke. Wissen Sie, wann die Müllabfuhr kommt?', ar: 'شكرًا. هل تعرفين متى تأتي سيارة القمامة؟' },
-      { speaker: 'B', de: 'Dienstag früh. Stellen Sie die Tonne am Montagabend raus.', ar: 'ثلاثاء مبكرًا. أخرج الحاوية مساء الاثنين.' },
+      { speaker: 'B', de: 'Dienstag früh. Stellen Sie die Tonne am Montagabend raus.', ar: 'صباح الثلاثاء. أخرج الحاوية مساء الاثنين.' },
       { speaker: 'A', de: 'Und wo ist der Fahrradkeller?', ar: 'وأين قبو الدراجات؟' },
       { speaker: 'B', de: 'Im Hof, hinter der Tür rechts.', ar: 'في الفناء، خلف الباب يمينًا.' },
       { speaker: 'A', de: 'Vielen Dank. Bis bald!', ar: 'شكرًا جزيلًا. إلى قريب!' },
@@ -416,7 +416,7 @@ export const CORE_SCENARIOS: EncyclopediaScenario[] = [
     keyPhrases: [
       { de: 'Ich wohne jetzt nebenan.', ar: 'أسكن الآن في الجوار.', note: 'nebenan ظرف مكان، لا يحتاج حرف جر.' },
       { de: 'Freut mich.', ar: 'تشرفت.', note: 'اختصار «Es freut mich» عند التعريف.' },
-      { de: 'Klingeln Sie einfach.', ar: 'فقط ارن الجرس.', note: 'einfach هنا تعني «ببساطة»، لا «سهل».' },
+      { de: 'Klingeln Sie einfach.', ar: 'فقط اضغط الجرس.', note: 'einfach هنا تعني «ببساطة»، لا «سهل».' },
       { de: 'Wann kommt die Müllabfuhr?', ar: 'متى تأتي سيارة القمامة؟', note: 'Müllabfuhr كلمة مركبة: Müll + Abfuhr.' },
       { de: 'Im Hof, hinter der Tür rechts.', ar: 'في الفناء، خلف الباب يمينًا.', note: 'hinter + Dativ هنا.' },
     ],
