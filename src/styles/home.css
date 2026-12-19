@@ -18,7 +18,9 @@
    an oxblood seal tile) beside the K3. wordmark, over a tri-colour
    headband (ink, red, gold), a copper diamond and a fading rule
    in front of the tagline, and a soft paper glow. Every lexicon
-   tab shares this block, so the identity carries across the app. */
+   tab shares this block, so the identity carries across the app.
+   On Home the tile itself is the wordmark: it is followed by the
+   brand dot only, so K3 is never shown twice. */
 .masthead {
   position: relative;
   z-index: 20;
@@ -88,6 +90,24 @@
 .brand-dot {
   color: var(--red);
   margin-inline-start: 1px;
+}
+
+/* Home masthead: the seal tile is the wordmark. The black K3 typeset
+   is gone so the lockup never repeats the tile's own K and 3; only the
+   red brand dot follows the tile. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.brand-lockup .brand-mark {
+  width: 36px;
+  height: 36px;
+}
+
+.brand-lockup .brand-dot {
+  margin-inline-start: 0;
 }
 
 .brand p {

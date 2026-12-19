@@ -216,9 +216,11 @@ export function Home({ onOpen }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
-                <BrandMark className="brand-mark" />
-                <h1>
-                  K3<span className="brand-dot">.</span>
+                <h1 className="brand-lockup">
+                  <BrandMark className="brand-mark" title="K3" />
+                  <span className="brand-dot" aria-hidden="true">
+                    .
+                  </span>
                 </h1>
               </div>
               <p>مرجع الألمانية للحياة اليومية</p>
