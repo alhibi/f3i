@@ -54,8 +54,9 @@
       body {
         margin: 0;
       }
-      /* Paper prelude: shown from the first paint until the WebGL scene takes
-         over, so the lazy intro chunk never exposes the app underneath. */
+      /* Paper prelude: the same ivory sheet as .intro__curtain, painted from
+         the very first frame until the signature scene takes over, so neither
+         the lazy intro chunk nor the app can flash underneath. */
       html.intro-pending:not(.intro-active) body::before {
         content: '';
         position: fixed;
@@ -64,21 +65,18 @@
         pointer-events: none;
         background-color: #f3ede2;
         background-image:
-          radial-gradient(circle at 50% 50%, rgba(164, 127, 69, 0.11), rgba(164, 127, 69, 0) 46%),
-          radial-gradient(circle at 50% 18%, rgba(255, 250, 240, 0.22), rgba(255, 250, 240, 0) 58%),
-          radial-gradient(circle, rgba(164, 127, 69, 0.16) 0 1.1px, rgba(164, 127, 69, 0) 2.3px);
-        background-size: auto, auto, calc(100vh / 24) calc(100vh / 24);
-        background-size: auto, auto, calc(100dvh / 24) calc(100dvh / 24);
-        background-position: center, center, calc(50% + 100vh / 48) calc(50% + 100vh / 48);
-        background-position: center, center, calc(50% + 100dvh / 48) calc(50% + 100dvh / 48);
+          radial-gradient(ellipse at 50% 44%, rgba(255, 250, 240, 0.34), transparent 62%),
+          radial-gradient(ellipse at 50% 105%, rgba(145, 35, 26, 0.055), transparent 56%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.075'/%3E%3C/svg%3E");
+        background-size: auto, auto, 180px 180px;
       }
       html.intro-pending:not(.intro-active) #root {
         visibility: hidden;
       }
     </style>
     <script>
-      // The intro lives on warm paper, so the document and the browser chrome
-      // share that colour from the first frame.
+      // The entrance lives on warm paper, so the document and the browser
+      // chrome share that colour from the first frame.
       (function () {
         var IVORY = '#F3EDE2'
         var meta = document.querySelector('meta[name="theme-color"]')
@@ -100,7 +98,7 @@
           }
           var params = new URLSearchParams(window.location.search)
           var seen =
-            sessionStorage.getItem('f3i:intro:v1') === '1'
+            sessionStorage.getItem('f3i:intro:v2') === '1'
           var home =
             !window.location.hash ||
             window.location.hash === '#' ||
@@ -151,7 +149,7 @@
           reloading = true
           var target = window.location.href
           try {
-            sessionStorage.setItem('f3i:intro:v1', '1')
+            sessionStorage.setItem('f3i:intro:v2', '1')
             var url = new URL(window.location.href)
             url.searchParams.delete('intro')
             url.searchParams.delete('introDebug')

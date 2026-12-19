@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private goHome = () => {
     try {
-      sessionStorage.setItem('f3i:intro:v1', '1')
+      sessionStorage.setItem('f3i:intro:v2', '1')
     } catch {
       /* private mode */
     }

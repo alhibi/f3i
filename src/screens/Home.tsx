@@ -301,6 +301,7 @@ export function Home({ onOpen }: Props) {
                     '--tier-size': `${type.de}px`,
                     '--tier-gloss': `${type.ar}px`,
                     '--tier-delay': `${tier.index * 60}ms`,
+                    '--tier-reveal-delay': `${150 + tier.index * 20}ms`,
                   } as CSSProperties
                   return (
                     <div className="tier" key={tier.index} style={style}>

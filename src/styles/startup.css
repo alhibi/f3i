@@ -1,8 +1,14 @@
-/* ── K3 · cinematic start-up ─────────────────────────────────────────────
-   The overlay is a portal on <body>, above the entire application. Its canvas
-   is the only opaque surface until the shader aperture starts to open; at that
-   moment `.intro-host.is-revealing` drops the CSS backdrop so the transparent
-   pixels of the final composite expose the real React document underneath. */
+/* ── K3 · Der Glutlaut — signature entrance ────────────────────────────────
+   A pure SVG + GSAP entrance, layered over the live application:
+
+     .intro__curtain  opaque paper + grain that covers the app
+     .intro__stage    full-viewport vector scene, labels, caption, skip
+     .intro-seal      the sun condensed into the compact emblem; it flies
+                      into the masthead during the handoff
+
+   On exit the curtain gets a circular mask hole at the sun and the SVG hides
+   its art inside the same circle, so the live home screen is revealed from
+   the sun outwards while the seal lands on the real masthead emblem. */
 
 .intro {
   position: fixed;
@@ -11,282 +17,365 @@
   overflow: hidden;
   isolation: isolate;
   pointer-events: auto;
-  touch-action: none;
+  touch-action: manipulation;
+  font-family: var(--font-ar);
 }
 
-.intro-host {
+.intro__curtain {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  /* The first WebGL frame is the same paper: the canvas can take over with no
-     brightness jump and no blank flash. */
+  z-index: 0;
   background-color: #f3ede2;
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(164, 127, 69, 0.11), rgba(164, 127, 69, 0) 46%),
-    radial-gradient(circle at 50% 18%, rgba(255, 250, 240, 0.22), rgba(255, 250, 240, 0) 58%),
-    radial-gradient(circle, rgba(164, 127, 69, 0.16) 0 1.1px, rgba(164, 127, 69, 0) 2.3px);
-  background-size: auto, auto, calc(100vh / 24) calc(100vh / 24);
-  background-size: auto, auto, calc(100dvh / 24) calc(100dvh / 24);
-  background-position: center, center, calc(50% + 100vh / 48) calc(50% + 100vh / 48);
-  background-position: center, center, calc(50% + 100dvh / 48) calc(50% + 100dvh / 48);
+    radial-gradient(ellipse at 50% 44%, rgba(255, 250, 240, 0.34), transparent 62%),
+    radial-gradient(ellipse at 50% 105%, rgba(145, 35, 26, 0.055), transparent 56%);
 }
 
-.intro-host.is-revealing {
-  background: transparent;
+.intro__curtain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.075'/%3E%3C/svg%3E");
 }
 
-.intro-canvas {
+.intro.is-transitioning .intro__curtain {
+  --reveal-x: 50%;
+  --reveal-y: 50%;
+  --reveal-r: 0px;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--reveal-x) var(--reveal-y),
+    transparent 0 var(--reveal-r),
+    #000 calc(var(--reveal-r) + 1.5px)
+  );
+  mask-image: radial-gradient(
+    circle at var(--reveal-x) var(--reveal-y),
+    transparent 0 var(--reveal-r),
+    #000 calc(var(--reveal-r) + 1.5px)
+  );
+}
+
+.intro.is-transitioning {
+  pointer-events: none;
+}
+
+.intro__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.intro-svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   outline: none;
-  opacity: 0;
 }
 
-.intro-canvas.is-ready {
-  opacity: 1;
-}
-
-/* ── Tagline under the baseline rule ────────────────────────────────────── */
-/* The mark is 24% of the viewport width and 17% of its height, so its
-   half-height is min(11.89vw, 8.5vh); the hairline rule sits 1.6vh below
-   the mark. Keep these values in sync with updateView(). */
-.intro-tagline {
+/* ── Running head: the edition line ─────────────────────────────────────── */
+.intro__top {
   position: absolute;
-  left: 50%;
-  top: calc(50% + min(11.89vw, 8.5vh) + 1.6vh + 9px);
-  z-index: 2;
-  margin: 0;
-  color: rgba(29, 24, 18, 0.56);
-  font-family: var(--font-ar);
-  font-size: clamp(11px, 3vw, 13px);
-  font-weight: 400;
-  line-height: 1.5;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(-50%, 6px);
-  opacity: 0;
-  transition:
-    opacity 320ms var(--ease),
-    transform 420ms var(--ease);
-}
-
-.intro--title .intro-tagline {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.intro--gather .intro-tagline {
-  opacity: 0;
-  transform: translate(-50%, -4px);
-  transition:
-    opacity 220ms ease,
-    transform 220ms ease;
-}
-
-.intro.is-leaving {
-  opacity: 0;
-  transition: opacity 320ms cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-}
-
-/* ── Skip ──────────────────────────────────────────────────────────────── */
-.intro-audio-hint {
-  position: absolute;
-  left: 50%;
-  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  top: calc(clamp(18px, 2.4vw, 32px) + env(safe-area-inset-top, 0px));
+  left: clamp(18px, 4vw, 44px);
+  right: clamp(18px, 4vw, 44px);
   z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.intro__brandline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 3px;
+}
+
+.intro__kicker {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 32px;
-  padding: 0 13px 0 11px;
-  border: 1px solid rgba(164, 127, 69, 0.32);
-  border-radius: 999px;
-  background: rgba(243, 237, 226, 0.78);
-  box-shadow: 0 6px 18px rgba(51, 37, 27, 0.06);
-  color: rgba(23, 19, 15, 0.7);
+  gap: 9px;
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(10px, 0.35vw + 6.8px, 12.5px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.intro__kicker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #91231a;
+  transform: rotate(45deg);
+}
+
+.intro__sub {
+  padding-left: 15px;
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(8px, 0.25vw + 6.2px, 9.5px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: rgba(21, 16, 12, 0.54);
+  white-space: nowrap;
+}
+
+.intro__issue {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  gap: 8px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .intro__issue-label,
+  .intro__issue-year {
+    display: none;
+  }
+
+  .intro__kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.15em;
+  }
+
+  .intro__sub {
+    letter-spacing: 0.16em;
+  }
+}
+
+.intro__issue-label,
+.intro__issue-year {
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(8px, 0.25vw + 6.2px, 9.5px);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: rgba(21, 16, 12, 0.58);
+}
+
+.intro__issue-no {
+  font-family: 'Thmanyah Serif Display', Georgia, serif;
+  font-size: clamp(24px, 1.25vw + 16px, 32px);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: var(--red);
+}
+
+/* ── Caption under the lockup ────────────────────────────────────────────── */
+.intro__caption {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(37.2vw, 50vh) + clamp(8px, 1.4vh, 16px));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.intro__rule {
+  display: block;
+  width: clamp(52px, 12vw, 84px);
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgba(164, 127, 69, 0),
+    rgba(145, 35, 26, 0.7),
+    rgba(164, 127, 69, 0)
+  );
+}
+
+.intro__tagline {
+  margin: 0;
+  font-family: var(--font-ar);
+  font-size: clamp(12px, 0.8vw + 9px, 14.5px);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: rgba(21, 16, 12, 0.8);
+  white-space: nowrap;
+}
+
+.intro__wait-note {
+  margin: 0;
   font-family: var(--font-ar);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  backdrop-filter: blur(10px) saturate(1.05);
-  -webkit-backdrop-filter: blur(10px) saturate(1.05);
-  transform: translateX(-50%);
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--red);
   opacity: 0;
-  pointer-events: none;
-  animation: intro-audio-in 460ms 1.25s ease forwards;
+  transform: translateY(4px);
+  transition:
+    opacity 320ms ease,
+    transform 380ms var(--ease);
 }
 
-.intro-audio-hint svg {
-  width: 14px;
-  height: 14px;
-  opacity: 0.82;
+.intro.is-waiting .intro__wait-note {
+  opacity: 0.9;
+  transform: translateY(0);
 }
 
-.intro.audio-ready .intro-audio-hint,
-.intro.intro--dark .intro-audio-hint {
-  animation: none;
-  opacity: 0;
-  transition: opacity 180ms ease;
-}
-
-@keyframes intro-audio-in {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(3px);
-  }
-  to {
-    opacity: 0.92;
-    transform: translateX(-50%) translateY(0);
+@media (min-aspect-ratio: 5 / 4) {
+  .intro__caption {
+    top: auto;
+    bottom: clamp(16px, 3vh, 30px);
   }
 }
 
+/* ── Skip: an editorial mark, not a button-shaped pill ──────────────────── */
 .intro-skip {
   position: absolute;
   left: 50%;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 3;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid rgba(23, 19, 15, 0.14);
-  border-radius: 999px;
-  background: rgba(243, 237, 226, 0.72);
-  color: rgba(23, 19, 15, 0.62);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: rgba(21, 16, 12, 0.78);
   font-family: var(--font-ar);
   font-size: 11px;
   font-weight: 400;
-  backdrop-filter: blur(12px) saturate(1.1);
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  letter-spacing: 0.04em;
   transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 380ms ease,
-    color 180ms ease,
-    border-color 180ms ease;
+    opacity 420ms ease,
+    color 180ms ease;
 }
 
 .intro-skip::before {
   content: '';
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   background: var(--gold);
   transform: rotate(45deg);
-  opacity: 0.85;
+  transition: background 180ms ease;
+}
+
+.intro-skip__arrow {
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--red);
+  transition: transform 220ms var(--ease);
 }
 
 .intro-skip.is-ready {
-  opacity: 0.9;
+  opacity: 1;
   pointer-events: auto;
 }
 
 .intro-skip:active {
   color: var(--ink);
-  border-color: rgba(164, 127, 69, 0.6);
+}
+
+.intro-skip:active .intro-skip__arrow {
+  transform: translateX(3px);
+}
+
+@media (hover: hover) {
+  .intro-skip.is-ready:hover {
+    color: var(--ink);
+  }
+
+  .intro-skip.is-ready:hover::before {
+    background: var(--red);
+  }
+
+  .intro-skip.is-ready:hover .intro-skip__arrow {
+    transform: translateX(4px);
+  }
 }
 
 .intro-skip:focus-visible {
   color: var(--ink);
-  border-color: rgba(164, 127, 69, 0.7);
-  outline: 2px solid rgba(164, 127, 69, 0.8);
+  outline: 2px solid var(--gold-ink);
   outline-offset: 2px;
+  border-radius: 8px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .intro-audio-hint,
-  .intro-tagline {
-    display: none;
+.intro.is-transitioning .intro-skip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.intro.is-transitioning .intro__top,
+.intro.is-transitioning .intro__caption {
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 5 / 4) {
+  .intro-skip {
+    left: clamp(16px, 4vw, 40px);
+    transform: none;
   }
 }
 
-/* ── Reduced-motion alternative ────────────────────────────────────────── */
-.intro--reduced {
-  background:
-    radial-gradient(circle at 50% 42%, rgba(164, 127, 69, 0.16), transparent 52%),
-    #f3ede2;
-}
-
-.intro--reduced .intro-host {
-  background: transparent;
-  display: grid;
-  place-items: center;
-}
-
-.intro--reduced.is-leaving {
-  transition-duration: 480ms !important;
-}
-
-.intro-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 13px;
-  padding: 24px;
-  color: var(--ink);
-  text-align: center;
-}
-
-.intro-mark__emblem {
-  display: block;
-  width: clamp(58px, 18vw, 72px);
-  height: auto;
-}
-
-.intro-mark__word {
-  display: inline-block;
-  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(28px, 8vw, 44px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-
-.intro-mark__word .brand-dot {
-  color: var(--red);
-}
-
-.intro-mark__rule {
-  display: block;
-  width: 34px;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    rgba(164, 127, 69, 0),
-    rgba(164, 127, 69, 0.85),
-    rgba(164, 127, 69, 0)
-  );
-}
-
-.intro-mark__tag {
-  font-family: var(--font-ar);
-  font-size: 11px;
-  font-weight: 300;
-  letter-spacing: 0.01em;
-  color: rgba(23, 19, 15, 0.55);
-}
-
-html.intro-active,
-html.intro-active body {
+/* ── Flying seal (the sun becomes the masthead emblem) ──────────────────── */
+.intro-seal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  display: none;
+  width: 120px;
+  height: 120px;
   overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.intro-seal .k3-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Simulated failure fallback ─────────────────────────────────────────── */
+.intro.is-leaving {
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
 }
 
 .intro-failure {
   position: absolute;
   left: 50%;
   top: 50%;
-  z-index: 5;
+  z-index: 9;
   width: min(360px, calc(100vw - 40px));
   padding: 18px 20px;
-  border: 1px solid rgba(153, 43, 36, 0.45);
+  border: 1px solid rgba(145, 35, 26, 0.45);
   border-radius: 14px;
-  background: rgba(23, 19, 15, 0.94);
+  background: rgba(21, 16, 12, 0.95);
   color: rgba(243, 237, 226, 0.85);
   font-family: var(--font-ar);
   text-align: center;
@@ -322,22 +411,154 @@ html.intro-active body {
   font-size: 11px;
 }
 
-/* ── Development inspector (?introDebug=1) ─────────────────────────────── */
+/* ── Reduced-motion: the same composed card, held still ─────────────────── */
+.intro--reduced .intro__curtain::after {
+  opacity: 0.35;
+}
+
+.intro--reduced .intro__wait-note {
+  transition: none;
+  transform: none;
+}
+
+/* ── Home screen choreography under the opening sun ─────────────────────── */
+html.intro-active,
+html.intro-active body {
+  overflow: hidden;
+}
+
+/* Hidden app layers must not spend frames on their own motion (speaking
+   pulses, dial springs) while the entrance owns the screen. The intro is
+   portalled to <body>, outside #root, so it keeps playing. During the
+   handoff only the reveal targets below are allowed to run, so the live home
+   really animates under the opening circle. Note the :not(.intro-revealing)
+   on the #root pause rule — an ID selector would otherwise outrank the
+   reveal targets even when this rule is later in the sheet. */
+html.intro-active:not(.intro-revealing) #root * {
+  animation-play-state: paused !important;
+}
+
+html.intro-revealing .app-frame * {
+  animation-play-state: paused !important;
+}
+
+/* The home screen root has its own .screen entrance (opacity + 8px slide).
+   Under the entrance it must be live immediately rather than held at frame 0;
+   after the handoff it must not replay that entrance when the overlay leaves. */
+html.intro-revealing .screen--home,
+html.intro-seen .screen--home {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html.intro-revealing .screen--home .masthead,
+html.intro-revealing .screen--home .search-field,
+html.intro-revealing .screen--home .chips,
+html.intro-revealing .screen--home .section-head,
+html.intro-revealing .screen--home .pyramid.is-entering .tier,
+html.intro-revealing .screen--home .install-card {
+  animation-play-state: running !important;
+}
+
+/* While the entrance owns the screen the home content holds its breath. */
+html.intro-active:not(.intro-revealing) .screen--home .masthead,
+html.intro-active:not(.intro-revealing) .screen--home .search-field,
+html.intro-active:not(.intro-revealing) .screen--home .chips,
+html.intro-active:not(.intro-revealing) .screen--home .section-head,
+html.intro-active:not(.intro-revealing) .screen--home .install-card {
+  opacity: 0;
+}
+
+html.intro-active:not(.intro-revealing) .screen--home .pyramid.is-entering .tier {
+  opacity: 0;
+  animation: none;
+}
+
+/* Content enters in a calm cadence as the circle of paper opens. The lead
+   elements arrive early so the uncovered circle never shows an empty page. */
+html.intro-revealing .screen--home .masthead {
+  animation: intro-mast-in 400ms var(--ease) 0ms both;
+}
+
+html.intro-revealing .screen--home .search-field {
+  animation: intro-rise-in 420ms var(--ease) 60ms both;
+}
+
+html.intro-revealing .screen--home .chips {
+  animation: intro-rise-in 380ms var(--ease) 110ms both;
+}
+
+html.intro-revealing .screen--home .section-head {
+  animation: intro-rise-in 380ms var(--ease) 140ms both;
+}
+
+html.intro-revealing .screen--home .pyramid.is-entering .tier {
+  animation: intro-tier-in 280ms var(--ease) var(--tier-reveal-delay, 250ms) both;
+}
+
+html.intro-revealing .screen--home .install-card {
+  animation: intro-rise-in 280ms var(--ease) 260ms both;
+}
+
+@keyframes intro-mast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-tier-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Once the handoff is complete the home keeps its settled state; returning
+   from another tab must never restart the pyramid animation behind its back. */
+html.intro-seen .screen--home .pyramid.is-entering .tier {
+  opacity: 1;
+  animation: none;
+  transform: none;
+  filter: none;
+}
+
+/* ── Development inspector (?introDebug=1) ──────────────────────────────── */
 .intro-debug {
   position: absolute;
   top: 10px;
   left: 10px;
-  z-index: 4;
-  width: min(300px, calc(100vw - 20px));
+  z-index: 12;
+  width: min(318px, calc(100vw - 20px));
   max-height: calc(100dvh - 20px);
   overflow: auto;
   padding: 12px;
   border: 1px solid rgba(164, 127, 69, 0.34);
   border-radius: 14px;
-  background: rgba(11, 9, 7, 0.88);
+  background: rgba(11, 9, 7, 0.9);
   box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
   color: #e7ddcb;
-  font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+  font-family: 'Thmanyah Sans', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
   font-size: 10.5px;
   line-height: 1.45;
   backdrop-filter: blur(14px);
@@ -384,8 +605,8 @@ html.intro-active body {
 .intro-debug__time em {
   margin-left: auto;
   color: #c79a55;
-  font-style: normal;
   font-size: 9.5px;
+  font-style: normal;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -460,10 +681,6 @@ html.intro-active body {
   padding: 1px 0;
 }
 
-.intro-debug__stats > div:last-child {
-  grid-column: 1 / -1;
-}
-
 .intro-debug__stats dt {
   color: rgba(243, 237, 226, 0.42);
   text-transform: uppercase;
@@ -512,7 +729,7 @@ html.intro-active body {
   padding: 6px 8px;
   border: 1px solid rgba(214, 82, 43, 0.4);
   border-radius: 6px;
-  background: rgba(153, 43, 36, 0.16);
+  background: rgba(145, 35, 26, 0.16);
   color: #f0b5a4;
 }
 
@@ -532,11 +749,21 @@ html.intro-active body {
     font-size: 10px;
   }
 
-  .intro-debug__points {
-    grid-template-columns: repeat(7, 1fr);
-  }
-
   .intro-debug__stats {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Reduced motion: no reveal choreography, no decorative transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .intro-revealing .screen--home .masthead,
+  .intro-revealing .screen--home .search-field,
+  .intro-revealing .screen--home .chips,
+  .intro-revealing .screen--home .section-head,
+  .intro-revealing .screen--home .pyramid.is-entering .tier,
+  .intro-revealing .screen--home .install-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

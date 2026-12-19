@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BrandMark } from './BrandMark'
 import { createPortal } from 'react-dom'
+import { BrandMark } from './BrandMark'
+import { SignatureArt } from '../features/startup/SignatureArt'
 import {
-  StartupScene,
-  isWebGL2Available,
-  type StartupStats,
-} from '../features/startup/StartupScene'
+  SignatureScene,
+  type SignatureSnapshot,
+  type SignatureStats,
+} from '../features/startup/SignatureScene'
 import {
   INTRO_BEATS,
-  INTRO_DURATION_MS,
   INSPECTION_POINTS,
+  INTRO_DURATION_MS,
+  INTRO_SESSION_KEY,
+  READY_TIMEOUT_MS,
+  REDUCED_HOLD_MS,
+  SETTLE_MS,
+  SKIP_DELAY_MS,
+  TRANSITION_MS,
 } from '../features/startup/StartupTimeline'
 
-const SESSION_KEY = 'f3i:intro:v1'
-const IVORY = '#F3EDE2'
+const SESSION_KEY = INTRO_SESSION_KEY
+const PAPER = '#F3EDE2'
 const SKIP_LABEL = 'تخطي المقدمة'
-const SKIP_DELAY_MS = 800
 
 type StartupExperienceProps = {
   appFrameRef: React.RefObject<HTMLElement | null>
@@ -23,15 +29,15 @@ type StartupExperienceProps = {
 
 type DebugApi = {
   duration: number
+  totalDuration: number
   seek: (ms: number) => void
   scrub: (ms: number) => void
   play: () => void
   pause: () => void
-  stats: () => StartupStats | null
-  snapshot: () => ReturnType<StartupScene['debugSnapshot']> | null
-  bloom: (scale: number) => void
-  trail: (scale: number) => void
-  debugMode: (mode: number) => void
+  reveal: () => void
+  setReady: (ready: boolean) => void
+  stats: () => SignatureStats | null
+  snapshot: () => SignatureSnapshot | null
 }
 
 declare global {
@@ -40,29 +46,7 @@ declare global {
   }
 }
 
-// A single live scene is kept outside React so StrictMode's mount → cleanup →
-// mount cycle adopts the already-running cinematic instead of restarting it.
-let liveScene: StartupScene | null = null
-let liveHost: HTMLElement | null = null
-let pendingDispose = 0
 let completedThisPage = false
-
-function scheduleDispose(scene: StartupScene) {
-  window.clearTimeout(pendingDispose)
-  pendingDispose = window.setTimeout(() => {
-    if (liveScene === scene) {
-      liveScene = null
-      liveHost = null
-    }
-    scene.dispose()
-  }, 140)
-}
-
-function adoptScene(host: HTMLElement) {
-  if (!liveScene || liveHost !== host) return null
-  window.clearTimeout(pendingDispose)
-  return liveScene
-}
 
 function setThemeColor(value: string) {
   document
@@ -72,14 +56,12 @@ function setThemeColor(value: string) {
 
 function shouldPlay() {
   if (typeof window === 'undefined') return false
-  // The inline bootstrap in index.html owns the decision (theme, classes and
-  // this flag); React only re-derives it when the flag is absent.
+  // The inline bootstrap in index.html owns the decision (classes and this
+  // flag); React only re-derives it when the flag is absent.
   const bootDecision = document.documentElement.dataset.intro
   if (bootDecision === 'play') return true
   if (bootDecision === 'skip') return false
   const params = new URLSearchParams(window.location.search)
-  // Keep this order in sync with the inline bootstrap in index.html: the
-  // inspector wins, then the explicit opt-out, then the replay flag.
   if (params.get('introDebug') === '1') return true
   if (params.get('intro') === '0') return false
   if (params.get('intro') === '1') return true
@@ -100,8 +82,72 @@ function prefersReducedMotion() {
   }
 }
 
+function readInitialTimeMs(debug: boolean) {
+  if (!debug) return 0
+  const params = new URLSearchParams(window.location.search)
+  const requested = Number(params.get('t') ?? 0)
+  if (!Number.isFinite(requested)) return 0
+  return Math.min(Math.max(requested, 0), SETTLE_MS)
+}
+
 function formatTime(ms: number) {
-  return (ms / 1000).toFixed(3)
+  return (ms / 1000).toFixed(2)
+}
+
+/**
+ * Resolve when the real home screen is mounted and its display fonts are
+ * loaded. The entrance never waits on a fixed timer to open the app: it waits
+ * for the page itself. The timeout is only a safety net so a broken lazy chunk
+ * can never trap the user behind the intro.
+ */
+function waitForHomeReady(timeoutMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false
+    let observer: MutationObserver | null = null
+    let timer = 0
+    const finish = () => {
+      if (settled) return
+      settled = true
+      observer?.disconnect()
+      window.clearTimeout(timer)
+      resolve()
+    }
+    const check = () => {
+      const home = document.querySelector('.screen--home .masthead')
+      const pyramid = document.querySelector('.screen--home .pyramid')
+      if (home && pyramid) finish()
+    }
+    const root = document.getElementById('root')
+    if (root) {
+      observer = new MutationObserver(check)
+      observer.observe(root, { childList: true, subtree: true })
+    }
+    timer = window.setTimeout(finish, timeoutMs)
+    check()
+  })
+}
+
+function loadDisplayFonts(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document)) {
+    return Promise.resolve()
+  }
+  // Only the faces the scene and home masthead actually draw with. Their
+  // failure is tolerated: the entrance is gated on the real page, not fonts.
+  const jobs = [
+    document.fonts.load('400 34px "Thmanyah Sans"'),
+    document.fonts.load('700 44px "Thmanyah Serif Display"', 'K3'),
+    document.fonts.load('400 13px "Thmanyah Sans"', 'K3'),
+  ].map((job) => job.catch(() => []))
+  return Promise.all(jobs)
+    .then(() => document.fonts.ready)
+    .then(() => undefined)
+    .catch(() => undefined)
+}
+
+function twoFrames(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  })
 }
 
 export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
@@ -118,13 +164,18 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     if (typeof window === 'undefined') return false
     return new URLSearchParams(window.location.search).get('hud') !== '0'
   })
-  const [stats, setStats] = useState<StartupStats | null>(null)
+  const [stats, setStats] = useState<SignatureStats | null>(null)
   const [skipReady, setSkipReady] = useState(false)
+  const [waiting, setWaiting] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [reducedHoldPassed, setReducedHoldPassed] = useState(false)
 
   const hostRef = useRef<HTMLDivElement>(null)
-  const latestStats = useRef<StartupStats | null>(null)
-  const sceneRef = useRef<StartupScene | null>(null)
-  const statsRef = useRef<(next: StartupStats) => void>(() => {})
+  const svgRef = useRef<SVGSVGElement>(null)
+  const curtainRef = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<SignatureScene | null>(null)
+  const readyRef = useRef(false)
+  const mountedAtRef = useRef(0)
   const finishRef = useRef<() => void>(() => {})
   const fatalRef = useRef<(reason: string) => void>(() => {})
 
@@ -139,54 +190,52 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     } catch {
       /* private mode */
     }
-    document.documentElement.classList.remove('intro-pending')
-    document.documentElement.classList.remove('intro-active')
-    document.documentElement.classList.add('intro-seen')
+    const focusWasInIntro =
+      document.activeElement instanceof Element &&
+      Boolean(document.activeElement.closest('.intro'))
+    const root = document.documentElement
+    root.classList.remove('intro-pending', 'intro-active', 'intro-revealing')
+    root.classList.add('intro-seen')
+    root.dataset.intro = 'skip'
+    root.style.removeProperty('--intro-reveal-x')
     document.getElementById('root')?.removeAttribute('inert')
-    setThemeColor(IVORY)
+    setThemeColor(PAPER)
 
     const scene = sceneRef.current
     sceneRef.current = null
-    if (liveScene === scene) {
-      liveScene = null
-      liveHost = null
-    }
     scene?.dispose()
-
+    setWaiting(false)
     setVisible(false)
     setLeaving(false)
+
+    // If the user activated skip (or anything in the overlay), hand keyboard
+    // focus to the real screen instead of dropping it on <body>.
+    if (focusWasInIntro) {
+      requestAnimationFrame(() => {
+        const screen = document.querySelector<HTMLElement>('.app-frame main')
+        if (!screen) return
+        const target =
+          screen.querySelector<HTMLElement>('.section-title, h1') ?? screen
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+        target.focus({ preventScroll: true })
+      })
+    }
   }, [])
 
   const handleFatal = useCallback(
     (reason: string) => {
-      console.error('[K3] cinematic failed:', reason)
+      console.error('[K3] entrance failed:', reason)
       ;(window as Window & { __f3iIntroFailure?: string }).__f3iIntroFailure = reason
       setFailure(reason)
       if (debug) {
-        // The inspector keeps the stage dark and reports the failure instead
-        // of silently removing the canvas while it is being diagnosed. The
-        // scene reference stays so the reveal button can dispose it.
         setLeaving(false)
         return
       }
       setLeaving(true)
-      window.setTimeout(() => finishRef.current(), 240)
+      window.setTimeout(() => finishRef.current(), 220)
     },
     [debug],
   )
-
-  useEffect(() => {
-    statsRef.current = (next) => {
-      latestStats.current = next
-      setStats(next)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!active || reduced) return
-    const timer = window.setTimeout(() => setSkipReady(true), SKIP_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [active, reduced])
 
   useEffect(() => {
     finishRef.current = finish
@@ -197,114 +246,166 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
   }, [handleFatal])
 
   useEffect(() => {
+    if (!active || debug) return
+    const timer = window.setTimeout(() => setSkipReady(true), SKIP_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [active, debug])
+
+  // ── Real application readiness ────────────────────────────────────────────
+  useEffect(() => {
     if (!active) return
+    let cancelled = false
+    const safety = window.setTimeout(() => {
+      if (cancelled) return
+      readyRef.current = true
+      setReady(true)
+    }, READY_TIMEOUT_MS + 1400)
 
-    document.documentElement.classList.add('intro-pending')
-    document.documentElement.classList.add('intro-active')
-    document.getElementById('root')?.setAttribute('inert', '')
-    setThemeColor(IVORY)
+    void Promise.all([loadDisplayFonts(), waitForHomeReady(READY_TIMEOUT_MS)])
+      .then(() => twoFrames())
+      .then(() => {
+        if (cancelled) return
+        window.clearTimeout(safety)
+        readyRef.current = true
+        setReady(true)
+      })
+      .catch(() => {
+        if (cancelled) return
+        window.clearTimeout(safety)
+        readyRef.current = true
+        setReady(true)
+      })
 
-    if (reduced) {
-      const revealTimer = window.setTimeout(() => setLeaving(true), 950)
-      const finishTimer = window.setTimeout(() => finishRef.current(), 1450)
-      return () => {
-        window.clearTimeout(revealTimer)
-        window.clearTimeout(finishTimer)
-        document.documentElement.classList.remove('intro-active')
-      }
+    return () => {
+      cancelled = true
+      window.clearTimeout(safety)
     }
+  }, [active])
+
+  // ── Scene lifecycle ───────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!active) return
+    mountedAtRef.current = performance.now()
+
+    const root = document.documentElement
+    root.classList.add('intro-pending', 'intro-active')
+    root.classList.remove('intro-seen')
+    document.getElementById('root')?.setAttribute('inert', '')
+    setThemeColor(PAPER)
 
     const host = hostRef.current
-    if (!host) return
+    const svg = svgRef.current
+    const curtain = curtainRef.current
+    if (!host || !svg || !curtain) return
 
-    const adopted = adoptScene(host)
-    if (adopted) {
-      sceneRef.current = adopted
-      return () => scheduleDispose(adopted)
-    }
-
-    let scene: StartupScene
+    let scene: SignatureScene
     try {
-      if (!isWebGL2Available()) throw new Error('WebGL2 is not available')
-      scene = new StartupScene({
+      scene = new SignatureScene({
         host,
+        svg,
+        curtain,
         appFrame: appFrameRef.current,
         debug,
+        reduced,
+        initialTimeMs: readInitialTimeMs(debug),
         onComplete: () => finishRef.current(),
+        onSettled: () => {},
+        onWaitingChange: (next) => setWaiting(next),
+        onStats: debug ? (next) => setStats(next) : undefined,
         onFatal: (reason) => fatalRef.current(reason),
-        onStats: debug ? (next) => statsRef.current(next) : undefined,
       })
     } catch (error) {
-      // The constructor may fail after creating its renderer but before the
-      // scene exists to dispose it, so release the context and clear the stage.
-      const stray = host.querySelector('canvas')
-      stray?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
-      stray?.remove()
-      host.classList.remove('is-revealing')
       fatalRef.current(
         error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error),
       )
       return
     }
 
-    liveScene = scene
-    liveHost = host
     sceneRef.current = scene
-    scene.start()
 
-    if (debug) {
-      const params = new URLSearchParams(window.location.search)
-      const requested = Number(params.get('t') ?? 0)
-      const startAt = Number.isFinite(requested)
-        ? Math.min(Math.max(requested, 0), INTRO_DURATION_MS)
-        : 0
-      scene.seek(startAt)
+    if (reduced) {
+      // Static, fully composed signature: no motion, no idle flame, no RAF.
+      // React finishes this path once the page is ready and the hold has passed.
+      scene.seek(SETTLE_MS)
+    } else {
+      scene.start()
+      if (debug) scene.setReady(true)
+      else if (readyRef.current) scene.setReady(true)
     }
 
-    return () => scheduleDispose(scene)
-  }, [active, reduced, debug, appFrameRef])
+    return () => {
+      if (sceneRef.current === scene) sceneRef.current = null
+      scene.dispose()
+    }
+  }, [active, debug, reduced, appFrameRef])
+
+  // Bridge the readiness probe to the running scene.
+  useEffect(() => {
+    if (ready && !reduced) sceneRef.current?.setReady(true)
+  }, [ready, reduced])
+
+  // Reduced motion: hold the composed lockup for a short, calm beat, then hand
+  // over as soon as the home screen is genuinely ready. If the page is still
+  // loading after the hold, the static wait note appears and skip becomes an
+  // immediate escape hatch.
+  useEffect(() => {
+    if (!active || !reduced) return
+    const elapsed = performance.now() - (mountedAtRef.current || performance.now())
+    const hold = Math.max(0, REDUCED_HOLD_MS - elapsed)
+    const timer = window.setTimeout(() => setReducedHoldPassed(true), hold)
+    return () => window.clearTimeout(timer)
+  }, [active, reduced])
 
   useEffect(() => {
-    if (!debug) return
+    if (active && reduced && ready && reducedHoldPassed) finishRef.current()
+  }, [active, reduced, ready, reducedHoldPassed])
+
+  // ── Debug inspector API ───────────────────────────────────────────────────
+  useEffect(() => {
+    if (!debug || !active) return
     const api: DebugApi = {
-      duration: INTRO_DURATION_MS,
-      seek: (ms) => sceneRef.current?.seek(ms, true),
-      scrub: (ms) => sceneRef.current?.seek(ms, false),
-      play: () => sceneRef.current?.resume(),
+      duration: SETTLE_MS,
+      totalDuration: INTRO_DURATION_MS,
+      seek: (ms) => sceneRef.current?.seek(ms),
+      scrub: (ms) => sceneRef.current?.seek(ms),
+      play: () => sceneRef.current?.play(),
       pause: () => sceneRef.current?.pause(),
-      stats: () => latestStats.current,
-      snapshot: () => sceneRef.current?.debugSnapshot() ?? null,
-      bloom: (scale: number) => sceneRef.current?.setBloom(scale),
-      trail: (scale: number) => sceneRef.current?.setTrail(scale),
-      debugMode: (mode: number) => sceneRef.current?.setDebugMode(mode),
+      reveal: () => sceneRef.current?.reveal(),
+      setReady: (value) => sceneRef.current?.setReady(value),
+      stats: () => sceneRef.current?.stats() ?? null,
+      snapshot: () => sceneRef.current?.snapshot() ?? null,
     }
     window.__f3iIntro = api
     return () => {
       delete window.__f3iIntro
     }
-  }, [debug])
+  }, [debug, active])
 
   const handleSkip = () => {
     if (leaving) return
-    sceneRef.current?.pause()
-    setLeaving(true)
-    window.setTimeout(() => finishRef.current(), 340)
+    if (reduced) {
+      // No handoff animation under reduced motion: dismiss the card directly.
+      finishRef.current()
+      return
+    }
+    sceneRef.current?.requestSkip()
   }
 
   const scrub = (value: number) => {
-    sceneRef.current?.seek(value, false)
+    sceneRef.current?.seek(value)
   }
 
   const togglePlay = () => {
     const scene = sceneRef.current
     if (!scene) return
-    if (scene.isPaused) scene.resume()
+    const current = scene.stats()
+    if (current.paused) scene.play()
     else scene.pause()
   }
 
   const failurePanel = failure ? (
     <div className="intro-failure" dir="ltr" role="alert">
-      <strong>Cinematic unavailable</strong>
+      <strong>Entrance unavailable</strong>
       <p>{failure}</p>
       <button type="button" onClick={() => finishRef.current()}>
         reveal application
@@ -312,96 +413,109 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     </div>
   ) : null
 
-  const beats = INTRO_BEATS
-
   if (!active || !visible) return null
+
+  const showWaiting = waiting || (reduced && reducedHoldPassed && !ready)
 
   const overlay = (
     <div
-      className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}${showWaiting ? ' is-waiting' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="مقدمة K3"
+      ref={hostRef}
     >
-      <div
-        className={`intro-host${leaving ? ' is-leaving' : ''}`}
-        ref={hostRef}
-        aria-hidden="true"
-      >
-        {reduced && (
-          <div className="intro-mark">
-            <BrandMark className="intro-mark__emblem" size={72} />
-            <span className="intro-mark__word" dir="ltr">
-              K3<span className="brand-dot">.</span>
-            </span>
-            <span className="intro-mark__rule" aria-hidden="true" />
-            <span className="intro-mark__tag">مرجع الألمانية اليومية</span>
+      <div className="intro__curtain" ref={curtainRef} aria-hidden="true" />
+
+      <div className="intro__stage">
+        <header className="intro__top" data-fx="type-top" dir="ltr" aria-hidden="true">
+          <div className="intro__brandline">
+            <span className="intro__kicker">K3 / DER GLUTLAUT</span>
+            <span className="intro__sub">KLANG · KONTEXT · KULTUR</span>
           </div>
-        )}
+          <div className="intro__issue">
+            <span className="intro__issue-label">SIGNATUR</span>
+            <b className="intro__issue-no">03</b>
+            <span className="intro__issue-year">MMXXVI</span>
+          </div>
+        </header>
+
+        <div className="intro__canvas">
+          <SignatureArt svgRef={svgRef} />
+        </div>
+
+        <div className="intro__caption">
+          <span className="intro__rule" data-fx="tagline-line" aria-hidden="true" />
+          <p className="intro__tagline" data-fx="tagline">
+            مرجع الألمانية اليومية
+          </p>
+          {showWaiting && (
+            <p className="intro__wait-note" data-fx="wait-note" role="status">
+              نُرتّب الصفحة
+            </p>
+          )}
+        </div>
       </div>
 
-      {!reduced && (
-        <p className="intro-tagline" aria-hidden="true">
-          مرجع الألمانية اليومية
-        </p>
-      )}
+      <div className="intro-seal" data-fx="seal" aria-hidden="true">
+        <BrandMark size={120} />
+      </div>
 
-      {!reduced && !debug && (
-        <>
-          <span className="intro-audio-hint" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M11 5 6 9H2v6h4l5 4z" />
-              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-              <path d="M19 5a10 10 0 0 1 0 14" />
-            </svg>
-            <span>اضغط للصوت</span>
+      {!debug && (
+        <button
+          type="button"
+          className={`intro-skip${skipReady ? ' is-ready' : ''}`}
+          tabIndex={skipReady ? 0 : -1}
+          aria-hidden={!skipReady}
+          onClick={handleSkip}
+        >
+          <span>{SKIP_LABEL}</span>
+          <span className="intro-skip__arrow" aria-hidden="true" dir="ltr">
+            →
           </span>
-          <button
-            type="button"
-            className={`intro-skip${skipReady ? ' is-ready' : ''}`}
-            tabIndex={skipReady ? 0 : -1}
-            aria-hidden={!skipReady}
-            onClick={handleSkip}
-          >
-            {SKIP_LABEL}
-          </button>
-        </>
+        </button>
       )}
 
       {failurePanel}
 
       {debug && showHud && (
-        <aside className="intro-debug" dir="ltr" aria-label="Startup timeline inspector">
+        <aside className="intro-debug" dir="ltr" aria-label="Entrance timeline inspector">
           <header className="intro-debug__head">
-            <strong>K3 · intro inspector</strong>
-            <span>{debug ? 'DEV' : ''}</span>
+            <strong>K3 · entrance inspector</strong>
+            <span>DEV</span>
           </header>
 
           <div className="intro-debug__time">
             <span>t</span>
-            <b>{stats ? formatTime(stats.timeMs) : '0.000'}</b>
-            <span>/ {formatTime(INTRO_DURATION_MS)} s</span>
-            <em>{stats?.phase ?? 'emergence'}</em>
+            <b>{stats ? formatTime(stats.timeMs) : '0.00'}</b>
+            <span>/ {formatTime(SETTLE_MS)} s</span>
+            <em>{stats?.phase ?? 'seed'}</em>
           </div>
 
           <div className="intro-debug__row">
             <button type="button" onClick={togglePlay}>
               {stats?.paused ? '▶ play' : '❚❚ pause'}
             </button>
-            <button type="button" onClick={() => scrub(Math.max(0, (stats?.timeMs ?? 0) - 100))}>
+            <button
+              type="button"
+              onClick={() => scrub(Math.max(0, (stats?.timeMs ?? 0) - 100))}
+            >
               −100
             </button>
-            <button type="button" onClick={() => scrub(Math.min(INTRO_DURATION_MS, (stats?.timeMs ?? 0) + 100))}>
+            <button
+              type="button"
+              onClick={() => scrub(Math.min(SETTLE_MS, (stats?.timeMs ?? 0) + 100))}
+            >
               +100
             </button>
             <button type="button" onClick={() => sceneRef.current?.seek(0)}>
               ↺
             </button>
-            <button
-              type="button"
-              onClick={() => sceneRef.current?.seek(INTRO_DURATION_MS)}
-            >
+            <button type="button" onClick={() => sceneRef.current?.seek(SETTLE_MS)}>
               end
+            </button>
+            <button type="button" onClick={() => sceneRef.current?.reveal()}>
+              reveal →
             </button>
           </div>
 
@@ -409,7 +523,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
             className="intro-debug__scrub"
             type="range"
             min={0}
-            max={INTRO_DURATION_MS}
+            max={SETTLE_MS}
             step={10}
             value={stats?.timeMs ?? 0}
             onPointerDown={() => sceneRef.current?.pause()}
@@ -434,50 +548,40 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
           <dl className="intro-debug__stats">
             <div>
               <dt>fps</dt>
-              <dd>{stats?.fps ?? '–'}</dd>
+              <dd>{stats?.fps || '–'}</dd>
             </div>
             <div>
               <dt>frame</dt>
               <dd>{stats ? `${stats.frameMs.toFixed(1)} ms` : '–'}</dd>
             </div>
             <div>
-              <dt>quality</dt>
-              <dd>
-                T{stats?.quality.tier ?? 0} · {stats ? stats.quality.scale.toFixed(2) : '1.00'}×
-              </dd>
+              <dt>phase</dt>
+              <dd>{stats?.phase ?? '–'}</dd>
+            </div>
+            <div>
+              <dt>ready</dt>
+              <dd>{stats?.ready ? 'yes' : 'no'}</dd>
+            </div>
+            <div>
+              <dt>waiting</dt>
+              <dd>{stats?.waiting ? 'yes' : 'no'}</dd>
+            </div>
+            <div>
+              <dt>transition</dt>
+              <dd>{stats ? `${stats.transitionMs.toFixed(0)} / ${TRANSITION_MS} ms` : '–'}</dd>
+            </div>
+            <div>
+              <dt>viewport</dt>
+              <dd>{stats?.viewport ?? '–'}</dd>
             </div>
             <div>
               <dt>dpr</dt>
-              <dd>{stats?.quality.dpr ?? '–'}</dd>
-            </div>
-            <div>
-              <dt>buffer</dt>
-              <dd>{stats?.bufferSize ?? '–'}</dd>
-            </div>
-            <div>
-              <dt>bloom</dt>
-              <dd>{stats?.bloomSize ?? '–'}</dd>
-            </div>
-            <div>
-              <dt>trail</dt>
-              <dd>{stats?.trailSize ?? '–'}</dd>
-            </div>
-            <div>
-              <dt>draws</dt>
-              <dd>{stats?.drawCalls ?? '–'}</dd>
-            </div>
-            <div>
-              <dt>tris</dt>
-              <dd>{stats ? stats.triangles.toLocaleString('en-US') : '–'}</dd>
-            </div>
-            <div>
-              <dt>{stats?.webgl ?? 'webgl'}</dt>
-              <dd>{stats?.gpu ?? '–'}</dd>
+              <dd>{stats?.dpr ?? '–'}</dd>
             </div>
           </dl>
 
           <ol className="intro-debug__beats">
-            {beats.map((beat) => (
+            {INTRO_BEATS.map((beat) => (
               <li
                 key={beat.id}
                 className={stats && stats.timeMs >= beat.time ? 'is-passed' : undefined}
@@ -492,7 +596,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
 
           {failure && <p className="intro-debug__error">{failure}</p>}
           <p className="intro-debug__hint">
-            Playwright: window.__f3iIntro.seek(ms) · pause() · play() · stats()
+            window.__f3iIntro.seek(ms) · play() · pause() · reveal() · snapshot()
           </p>
         </aside>
       )}

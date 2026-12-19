@@ -37,10 +37,11 @@
   color-scheme: light;
 }
 
-/* ── The K3 mark — „Der Dreiklang“ ─────────────────────────────────────────
-   Three voices on one circle (ink, vermilion, gold: the three bands of the
-   flag) around a copper diamond, the Tone. Contexts may re-tint the mark by
-   setting --mark-ink / --mark-red / --mark-gold / --mark-ton on a parent. */
+/* ── The K3 emblem — „Der Glutlaut“ ────────────────────────────────────────
+   The compact arm of the entrance signature: a cream letterpress K and a
+   flame-orange 3 interlock inside an oxblood seal tile, with a saffron crest.
+   Contexts may retint it with --mark-plate / --mark-k / --mark-three /
+   --mark-crest / --mark-frame. */
 .k3-mark {
   display: inline-block;
   flex: none;
@@ -48,20 +49,27 @@
   vertical-align: middle;
 }
 
-.k3-mark__voice--ink {
-  fill: var(--mark-ink, var(--ink));
+.k3-mark__plate {
+  fill: var(--mark-plate, #91231a);
 }
 
-.k3-mark__voice--red {
-  fill: var(--mark-red, var(--red));
+.k3-mark__frame {
+  fill: none;
+  stroke: var(--mark-frame, #fbf1dd);
+  stroke-width: 1.4;
+  opacity: 0.35;
 }
 
-.k3-mark__voice--gold {
-  fill: var(--mark-gold, var(--gold));
+.k3-mark__k {
+  fill: var(--mark-k, #fbf1dd);
 }
 
-.k3-mark__ton {
-  fill: var(--mark-ton, var(--gold-ink));
+.k3-mark__three {
+  fill: var(--mark-three, #ef5f26);
+}
+
+.k3-mark__crest {
+  fill: var(--mark-crest, #f0ae45);
 }
 
 *,

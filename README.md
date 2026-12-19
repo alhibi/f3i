@@ -11,7 +11,7 @@
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![Three.js](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)](https://threejs.org)
+[![GSAP](https://img.shields.io/badge/GSAP-3.15-88CE02)](https://gsap.com)
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://k3.freebuff.site)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-2E7D32)](https://k3.freebuff.site)
 
@@ -19,7 +19,7 @@
 
 </div>
 
-> **English:** K3 is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, a World tab with two open chapters — an atlas of 196 countries and a herbarium of 124 plants, each with German names, articles, Arabic names and respelled pronunciation — and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. Its identity is the **K3** mark, „Der Dreiklang“: three tapered voices (ink, vermilion and gold — the flag's three bands) chasing one another around a copper diamond on one circle, for Klang · Kontext · Kultur. It opens with a 4.8-second real-time title sequence rendered in WebGL2, in which those three voices assemble the mark, take flight and fold into light.
+> **English:** K3 is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, a World tab with two open chapters — an atlas of 196 countries and a herbarium of 124 plants, each with German names, articles, Arabic names and respelled pronunciation — and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. Its original identity is **„Der Glutlaut“**: a bespoke fat-face letterpress K and a flame-hook 3 interlocked over an engraved oxblood sun, with the **Glutläufer** — a horned ink marten with flame tails for Klang · Kontext · Kultur — passing behind the K and in front of the 3. It opens with a 3.26-second SVG + GSAP signature scene that inks each part of the lockup by mask and path, turns the sun into the compact emblem, and opens the paper curtain with a circle of live app while the emblem flies into the masthead.
 
 <table>
   <tr>
@@ -36,60 +36,61 @@
 
 | | |
 |---|---|
-| **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وهوية **K3** بعلامة «الدَّوْران الثلاثي» (Der Dreiklang)، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
+| **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وهوية **K3** بتوقيع **„Der Glutlaut“**، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
 | **المحتوى** | 240 فعلًا · 116 صفة · 140 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 60 ظرفًا · 54 أداة ربط · 2,641 مدخلًا في الموسوعة · 148 موقفًا · تبويب العالم: 196 دولة و124 نبتة |
 | **التصريف** | 20,862 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والبحث بالتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`) |
 | **التخزين** | محفوظات محلية لعشرة أنواع: الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط والموسوعة والمواقف، مع ترحيل محفوظات الأفعال القديمة |
 | **الإنترنت** | PWA مع precache كامل؛ تثبيت من Chrome واختصارات للتبويبات، وتعمل دون إنترنت، وتعيد التحميل تلقائياً عند تفعيل تحديث جديد |
-| **المقدمة** | مقدمة سينمائية 4.8 ثانية بـ WebGL2 وGSAP: أصوات علامة K3 الثلاثة تهبط وتتجمّع حول «النغمة» النحاسية، تقفز، تطير مثل الطيور، ثم تندمج وتنفتح على الواجهة نفسها |
+| **المقدمة** | مشهد توقيعي متحرك 3.26 ثانية بـ SVG وGSAP: يُرسم شعار K3 ويكشف عبر أقنعة ومسارات، ثم تتحول الشمس إلى العلامة المختصرة وتفتح الواجهة الحقيقية بدائرة من الورق وتطير إلى ترويسة الرئيسية |
 
-## الهوية: K3
+## الهوية: K3 — „Der Glutlaut“ (نبرة الجمر)
 
-الاسم **K3** من ثلاثية **Klang · Kontext · Kultur** — الصوت، السياق، الثقافة. وعلامته **«الدَّوْران الثلاثي» (Der Dreiklang)**:
+الاسم **K3** من ثلاثية **Klang · Kontext · Kultur** — الصوت، السياق، الثقافة. وعلامته الأصلية **„Der Glutlaut“** توقيع طباعي أسطوري له شخصية مستقلة:
 
-- **دائرة واحدة، ثلاثة أصوات، نغمة واحدة:** ثلاث ضربات متطابقة مستديرة الرأس تتلاشى كالذيل — كلٌّ منها علامة تنصيص وموجة صوت في آن — تطارد بعضها رأسًا إلى ذيل على دائرة واحدة.
-- **اللون:** صوت الحبر، وصوت القرمزي، وصوت الذهبي — ألوان العلم الألماني الثلاثة — حول ماسة نحاسية في المركز هي «النغمة» (der Ton). وتفصل بين الأصوات الثلاثة فراغات على 120°، فيخفي تكوين العلامة مثلثًا متساوي الأضلاع (Dreieck ← Drei).
-- **الموضع:** تقف العلامة بجانب كتابة `K3.` فوق الشريط الثلاثي الرفيع (العلم الألماني الصغير) في ترويسة كل تبويب، وتظهر في توقيع تذييل صفحات التفصيل، وورقة التثبيت، وشاشة الخطأ، وشاشة البداية عند تقليل الحركة.
-- **الأيقونة:** لوح حبري داكن يحمل العلامة و`K3.` والشريط الثلاثي، والـ favicon علامة وحدها على بلاطة داكنة مستديرة الزوايا.
-- **مصدر هندسة واحد:** `scripts/lib/k3-mark.mjs`؛ يبني `npm run glyphs` منه `src/features/brand/mark.generated.ts` (شعار الواجهة) و`src/features/startup/glyphOutlines.generated.ts` (أصوات المشهد ثلاثية الأبعاد)، ويبني `npm run icons` أيقونات `public/icons/*` من الهندسة نفسها ومن خط Thmanyah Sans.
+- **K مجلّد:** حرف K مرسوم خصيصًا بجسم ثقيل وشرائف slab مبروزة وقاعدة مشقوقة، لا خط جاهز.
+- **3 لهبي:** رقم 3 منحوت بضربتين متصلتين وذيل منحني، يتشابك طرفا K مع كتفه وخصره فيبدوان رمزًا واحدًا.
+- **الغلوتلايفر (Glutläufer):** ابن عرس جبلي أسطوري مرسوم بالحبر: قرنان، عين متوهجة، جسد شريطي يعبر من خلف ساق K إلى أمام خصر 3، مخلبان يتشبثان بالرقم، خط ظهر برتقالي، علامات زعفرانية، وثلاثة أذيال لهب — Klang · Kontext · Kultur — تتفتح على قرص شمس أرجواني داكن محفور بحلقات وأشعة.
+- **اللوحة:** ورق `#F3EDE2`، كريمة `#FBF1DD`، حبر `#15100C`، أرجواني داكن `#91231A`، أرجواني أعمق `#6E1811`، لهب `#EF5F26`، زعفران `#F0AE45`.
+- **العلامة المختصرة:** ختم أرجواني داكن (120×120، زوايا 28) يحمل K كريمية و3 برتقالية وقمة زعفرانية وإطارًا شعريًا؛ تُقرأ بوضوح عند 32–33px في الترويسة والأيقونة.
+- **منظومة أصول من مصدر واحد:** `scripts/lib/k3-mark.mjs` هو المصدر الوحيد للهندسة. يبني `npm run glyphs` منه وحدتين مولّدتين: `src/features/brand/mark.compact.generated.ts` (اللوحة و`K3_COMPACT` للترويسة، فلا يدخل التوقيع الكامل في حزمة الدخول) و`src/features/brand/mark.full.generated.ts` (`K3_FULL` للمشهد المحمّل عند الطلب)، وأصول `public/brand/`: التوقيع الكامل، ونسخته الأحادية بخانات سالبة محفورة، والعلامة المختصرة، ونسختها الأحادية، وأيقونة SVG. ويبني `npm run icons` أيقونات `public/icons/*` (192/512/maskable/apple-touch) وfavicon من العلامة المختصرة نفسها.
+- **الموضع:** العلامة المختصرة بجانب `K3.` في ترويسة كل تبويب، وفي المحفوظات، وصفحات التفصيل، وورقة التثبيت، وشاشة الخطأ؛ والأيقونات وfavicon من الهندسة نفسها.
 
-## المقدمة
+## المقدمة: K3 يدخل الشاشة
 
-تفتح الصفحة الرئيسية على مشهد عنوان حقيقي بالزمن الحقيقي، لا فيديو ولا صورة متحركة: **أصوات علامة K3 الثلاثة** — ضربات «الدَّوْران الثلاثي» الثلاث (حبر، قرمزي، ذهبي) بحواف نحاسية، وماسة «النغمة» النحاسية في المركز — تهبط على ورقة كريمية (لا تتجاوز العلامة نحو ربع عرض الشاشة وخُمس ارتفاعها) وتتجمّع علامةً واحدة، ثم تقفز كل ضربة قفزتين خفيفتين، ثم تقلع الثلاثة إلى حلقة طيران ثلاثية الأبعاد يلعبون فيها مثل طيور صغيرة — انطلاق وتباطؤ، ودوران منظم بقانون واحد وميل في المنعطفات، وظل ينزاح ويتسع ويخف مع الارتفاع — قبل أن تنحني الأصوات الثلاثة معًا إلى المركز وتتحول إلى ضوء لحظة الاصطدام، فتتفتح فتحة عضوية من حقل البحث على الواجهة الفعلية (DOM حقيقي)، بينما يطير الجمر النحاسي في قوس إلى نقطة شعار `K3.` ويستقر عليها ثم يبرد إلى أحمر الشعار، وتنسحب الطبقة ثلاثية الأبعاد.
+تفتح الصفحة الرئيسية على مشهد توقيعي متحرك مدته **3.26 ثانية** (2.56s للمشهد + 0.70s للانتقال)، مرسوم بالكامل بـ **SVG + GSAP** بلا WebGL ولا فيديو ولا صور متحركة. المشهد هو التوقيع الكامل لـ „Der Glutlaut“ نفسه: يُرسم ويكشف عبر أقنعة ومسارات، ثم يتحول إلى التطبيق الحقيقي.
 
 | الزمن | الحركة |
 |---|---|
-| 0 – 900ms | الهبوط والتجمّع: أصوات العلامة الثلاثة تهبط واحدًا بعد آخر مع ماسة «النغمة» النحاسية في المركز، فيكتمل «الدَّوْران الثلاثي» على الورق؛ كل صوت يهبط كقطعة صلبة، يلمس الورق مرة واحدة ويرتد ارتدادًا صغيرًا؛ يُرسم خط الأساس النحاسي تحت العلامة بين 500 و830ms وتظهر العبارة «مرجع الألمانية اليومية» عند 620ms؛ والكاميرا تدفع ببطء وتنخفض 2.2° نحو العلامة |
-| 900 – 1500ms | القفزات: قفزتان لكل صوت خلال 600ms (تتابع 0/40/80ms)، تنطلق كل ضربة من موضعها على الدائرة ثم تعود إليه؛ كل قفزة يسبقها استعداد للارتداد العكسي ثم ميل ودوران مع الحركة، وكل هبوط يترك ميلًا صغيرًا لأسفل ويكتب موجة ضغط على الورق؛ والأصوات الثلاثة تهبط في مواضعها الأصلية معًا بسرعة صفر عند 1500ms لتختفي العبارة قبل الإقلاع، والكاميرا تقترب وتنخفض خط العدسة |
-| 1500 – 3360ms | لعب الطيور: الأصوات الثلاثة تقلع إلى حلقة طيران ثلاثية الأبعاد مغلقة مشتركة (دورتان كاملتان في 1860ms) تتقاطع فوق بعضها وتحته وحوله مثل طيور صغيرة تلعب: انطلاق سريع وتباطؤ ناعم، ودوران منظم بقانون توافقي واحد (ميل إلى 31.5°، ورفع/خفض للأنف، ودوران أفقي) ضمن حدود ثابتة، وماسة «النغمة» تبقى في المركز تشعّ حتى الاندماج، وتمدّد خفيف مع السرعة، وظل على الورق ينزاح ويتسع ويخف مع الارتفاع؛ والكاميرا تتراجع عند الإقلاع ثم تدور يمينًا 7° وترتفع 5° مع تتبع مركز الأصوات؛ وتنتهي الحلقة في تحويم ثابت بسرعة صفر عند 3360ms |
-| 3360 – 3600ms | الاندماج: شهيق قصير ثم انحناء ثلاثي متسارع (240ms) إلى مركز الإطار مع تصغير 14%، والورق يعبر إلى المسرح الداكن في 105ms، وفي آخر نحو 80ms تتحول الأصوات والنغمة إلى تيار جمرّي دافئ وتتلاشى الأجسام كلها معًا عند 3600ms؛ والكاميرا تشهق 65ms ثم تندفع نحو مركز الاصطدام بميل بسيط |
-| 3600 – 3860ms | الاصطدام: نواة ماسية صغيرة بيضاء-ذهبية، شرارات، وموجة صدمة خفيفة؛ والكاميرا ترتد مرة واحدة (0.20 وحدة) وتتأرجح ميلًا ثم تستقر |
-| 3860 – 4800ms | الفتحة والتسليم: ينزلق مركز الفتحة من مركز الإطار إلى حقل البحث الحقيقي خلال 3880–4020ms، وتظهر الفتحة عند 3920ms وتتسع من حقل البحث خلال 780ms حتى تغطي الشاشة عند 4700ms؛ ونقطة شعار `K3.` تبقى محتجزة خلف ختم عضوي صغير طوال الفتحة، والجمر النحاسي — آخر ما يصل — يطير من مركز الاصطدام في قوس ويستقر على نقطة الشعار عند 4590ms، فينطبق الختم على النقطة وتبرد النحاسة إلى أحمر الشعار وتتلاشى قبل 4740ms؛ ولا يبقى بعدها إلا خبو إطار الفتحة حتى 4780ms، والكاميرا تعود إلى وضعها المحايد بحلول 4760ms، ثم تُزال الطبقة عند 4800ms |
+| 0 – 120ms | **البداية:** ورقة عاجية بحبيبات مطبوعة من أول إطار، وجمرة صغيرة تسقط مع حلقة مكسورة؛ لا شيء آخر على الشاشة. |
+| 120 – 360ms | **الشمس:** قرص الشمس الأرجواني يتكوّر ويزول دورانه من مركز الجمرة، وتُرسم حلقاته المحفورة وأشعته الدقيقة. |
+| 360 – 780ms | **الرقم 3:** يظهر 3 اللهبي بمسح من الأعلى عبر قناع SVG، بينما تنبت ساق K من القاعدة وتنفتح شفرتا الذراع والساق. |
+| 780 – 1180ms | **الحرف K:** يكتمل K المجلّد؛ يدخل رأس الغلوتلايفر من يسار الساق (خلف K) وتقفز عينه، ثم يخرج جسده من شقّ K. |
+| 1180 – 1760ms | **الكائن:** يُحبر جسد ابن العرس على طول العمود الفقري عبر قناع `stroke-dashoffset`، وتظهر المخالب والعلامات الذهبية، ثم تتفتح أذيال اللهب الثلاثة بتتابع. |
+| 1760 – 2140ms | **الحياة:** نبضات لهب متدرّجة، شرارات تقفز فوق الشمس، دفعة جسدية خفيفة، ورمشة عين — ثم تعود كلها إلى سكونها. |
+| 2140 – 2560ms | **التوقيع:** تُرسم الخطوط والماسات وعلامة التسجيل، ويظهر شريط الترويسة (K3 / DER GLUTLAUT · SIGNATUR 03 · MMXXVI) والعبارة «مرجع الألمانية اليومية». |
+| 2560 – 3260ms | **الانتقال:** تتفتح الورقة بفتحة دائرية من مركز الشمس بينما يختفي التوقيع داخل الفتحة نفسها، فتظهر الرئيسية الحقيقية فورًا تحت الفتحة وتدخل عناصرها بتتابع هادئ (الترويسة، البحث، الشرائح، العنوان، السلّم، بطاقة التثبيت)؛ وفي الوقت نفسه تتحول الشمس إلى العلامة المختصرة وتطير (FLIP) إلى موضعها الحقيقي في الترويسة، ثم تُزال الطبقة عند 3260ms دون أن تعيد الرئيسية حركة دخولها. |
 
-- **WebGL2 + Three.js** بـ `ShaderMaterial` مخصص: أصوات مطبوعة على ورق كريمي (حبر وقرمزي وذهبي) بحواف نحاسية للوجه الجانبي والمشطوف بإضاءة ثلاثية ثابتة في فضاء الكاميرا (رئيسية دافئة، مالئة ناعمة، خلفية دافئة، وانعكاس ورق) وانعكاسات استوديو تتحرك مع الدوران، وماسة «النغمة» نحاسية في قلب العلامة، وظل تلامس ينزاح ويتسع ويخف مع الارتفاع وموجات ضغط عند كل هبوط، ثم جسم معدني دافئ وبلوم انتقائي في عالم الاصطدام.
-- **إخراج محكم بقواعد** (`direction.ts`): ست لقطات كاميرا متصلة بلا قطع (تثبيت، قفزات، تراجع ثم دوران حول الطيور، شهيق واندفاع، ارتداد الاصطدام، عودة إلى الوضع المحايد) تنتهي سرعة كل مفاتيحها إلى الصفر عند النبضات؛ والمشغّل يتبع مركز الأصوات بوزن محدود، والأصوات تبقى داخل إطار آمن على 320px و390px وسطح المكتب؛ والدوران محكوم بحدود ثابتة (استعداد ضد القفزة، ميل ودوران مع الحركة، هبوط بميل صغير، وقانون توافقي واحد للطيران). التفاصيل في [docs/startup.md](docs/startup.md).
-- **وحدة مسرح واحدة**: كل الحركات بعد الهبوط (القفزات، حلقة الطيران، الانحناء نحو المركز، الظلال والموجات) تُقاس بوحدة `stage` مشتقة من حجم الشاشة، فيحافظ المشهد على شكله نفسه من 320px إلى سطح المكتب.
-- **بداية بلا فراغ**: ورق CSS مطابق يُرسم من أول إطار قبل تحميل مقدمة WebGL، ثم يستلم المشهد الكانفاس دون وميض؛ والواجهة لا تظهر خلفه أبدًا قبل الفتحة.
-- **تسليم إلى الصفحة** (`handoff.ts`): الفتحة لا تُولد تحت الاصطدام؛ مركزها ينزلق إلى حقل البحث الحقيقي (يُقاس من DOM مع احتياطي ثابت)، ونقطة `K3.` تُحتجز خلف ختم عضوي صغير، والجمر النحاسي يطير في قوس من مركز الاصطدام إلى نقطة الشعار ويستقر عليها ثم يبرد إلى أحمر الشعار وتتلاشى، فلا يبقى في النهاية إلا الصفحة كما هي. نصف قطر الغطاء مشتق من أبعد زاوية على أضعف قيمة للحافة العضوية، فتملأ الفتحة الشاشة عند 4700ms على أي نسبة أبعاد.
-- **صوت اختياري للاصطدام**: طرققة خشبية وورقية مُولّدة بـ Web Audio بعد أول لمسة أو ضغطة مفتاح، مع تلميح صغير «اضغط للصوت» يظهر بعد الإشعال ويختفي عند فتح الصوت أو بدء المشهد الداكن؛ لا صوت قبل تفاعل المستخدم، ولا تعطّل الحركة إن مُنع الصوت.
-- **GSAP 3** هو مصدر الحقيقة الزمني: كل الحركات على خط زمني واحد، والرسم يقرأ حالة واحدة كل إطار.
-- **أصوات مبنية وقت البناء** من هندسة العلامة نفسها في `scripts/lib/k3-mark.mjs`، وتُستخرج كتابة `K3.` من خط Thmanyah Sans المستضاف محليًا عبر Fontkit لأيقونات التطبيق، فلا يعتمد المشهد على خطوط المتصفح.
-- **أداء وتكيّف**: DPR متكيف، تراجع في الجودة عند بطء الإطارات، معالجة فقدان السياق، وتنظيف كامل لموارد GPU بعد النهاية.
-- **احترام الحركة المخففة**: عند `prefers-reduced-motion` تُعرض علامة K3 الثابتة («الدَّوْران الثلاثي») والعبارة بدل المشهد، ثم تدخل الواجهة.
-- **احتياط آمن**: إن غاب WebGL2 أو فشل التهيئة، تُكشف الواجهة مباشرة دون تعطيل التطبيق.
+- **لا يحل محل الواجهة ولا يخفيها:** أثناء المشهد تكون الرئيسية جاهزة تحت الورقة (`#root` inert)، والانتقال مربوط بجاهزية الصفحة الحقيقية: وجود `.screen--home .masthead` و`.pyramid` عبر `MutationObserver`، واكتمال خطوط العرض، ثم إطارا رسم.
+- **حالة انتظار أنيقة:** إذا انتهى المشهد قبل جاهزية الصفحة، يستقر التوقيع مع لمسة لهب خفيفة، ويظهر خيط تقدّم رفيع تتحرك عليه شرارة لهب مع عبارة «نُرتّب الصفحة» (تُعلن لقارئ الشاشة) — بدل أي Spinner.
+- **تخطٍّ سلس:** يظهر زر «تخطي المقدمة» بعد 700ms في الوضعين المتحرك والمخفف؛ قبل الاستقرار يلحق المشهد بإطار الاستقرار خلال 180ms ثم ينفّذ الانتقال نفسه، وبعد الاستقرار يفتح التطبيق فورًا حتى لو كانت الرئيسية ما زالت تُحمّل (تظهر حالة التحميل الخاصة بها). بعد إغلاق الطبقة ينتقل تركيز لوحة المفاتيح من الزر إلى شاشة التطبيق.
+- **بداية بلا وميض:** `index.html` يرسم ورقة مطابقة (CSS + حبيبات) من أول إطار ويخفي `#root` حتى يستلم المشهد، فلا تظهر خلفية بيضاء ولا خط بديل.
+- **مرة واحدة في الجلسة:** المفتاح `f3i:intro:v2`؛ الروابط العميقة تتجاوز المقدمة، والتنقل الداخلي لا يعيدها، وإعادة التحميل لا تعيدها.
+- **حركة مخففة:** عند `prefers-reduced-motion` تظهر بطاقة التوقيع الكاملة ثابتة بلا حركة ولا مؤقّت مشهد؛ تُسلَّم الواجهة مباشرة بعد ≥850ms وفور جهوزية الصفحة. إن تأخّرت الجاهزية بعد ذلك تظهر عبارة «نُرتّب الصفحة» ثابتة بلا انتقال، ويبقى زر التخطي متاحًا ليغلق البطاقة فورًا دون أي حركة.
+- **أداء:** خط زمني واحد بـ GSAP يقوده `requestAnimationFrame` واحد؛ الكتابة المباشرة على DOM محصورة في خصائص transform/opacity وسمات SVG اللازمة للأقنعة عبر GSAP، وسمة `data-phase` تُكتب عند تغيّر الطور فقط، و`will-change` محصور في العلامة الطائرة. قبل بدء الانتقال تتوقف حركات التطبيق المخفية؛ وعند فتح الدائرة تظهر الرئيسية الحقيقية فورًا وتعمل حركات الكشف الست فقط تحت الفتحة. قياس Chromium بلا واجهة على 390×844@2x بعد إصلاح الكشف (تشغيلان): المشهد 148–150 إطارًا في 2.50s بمتوسط 16.7–16.9ms وp95 16.7–16.8ms، والانتقال 33–40 إطارًا في 0.65–0.67s بمتوسط 16.7–19.7ms (تشغيل كامل بلا إطار فوق 17ms، والثاني بخمسة إطارات فوق 17ms أقصاها 49.9ms)؛ لا مهام طويلة أثناء الحركة (مهمة إقلاع 54ms في أحد التشغيلين فقط)، وذاكرة JS نحو 18–20MB. مع تبطيء المعالج 4× في عرض برمجي بلا GPU: المشهد بمتوسط 24.8ms والانتقال 33.3ms مع مهام طويلة وتقطيع واضح. سطح المكتب 1440×900 بلا GPU في هذه البيئة بطيء ومتغيّر (نحو 15–30fps) بسبب الرسم البرمجي. لم يُختبر 120Hz فعليًا (لا شاشة ولا GPU في الخادم)؛ البنية مهيأة له ولا نقدّم ضمانًا مقيسًا. التفاصيل في [docs/startup.md](docs/startup.md).
+- **احتياط آمن:** أي فشل في تهيئة المشهد يكشف التطبيق مباشرة، ويبقى التطبيق كامل الوظائف بلا المشهد.
 
 ### التحكم بالمقدمة
 
 | الرابط | الأثر |
 |---|---|
-| `/` | المقدمة مرة واحدة في الجلسة (مفتاح `f3i:intro:v1`) |
+| `/` | المقدمة مرة واحدة في الجلسة (مفتاح `f3i:intro:v2`) |
 | `/?intro=1` | إعادة المقدمة حتى لو شوهدت في الجلسة |
 | `/?intro=0` | تجاوز المقدمة |
-| `/?introDebug=1` | مختبر الزمن: شريط تمرير، زر تشغيل/إيقاف، إحصاءات الجودة، ونقاط الفحص الـ14 |
+| `/?introDebug=1` | مختبر الزمن: شريط تمرير، تشغيل/إيقاف، إحصاءات الإطار، ونقاط الفحص الـ14 (`&t=ms` للبدء عند زمن محدد) |
 | `/?introDebug=1&hud=0` | المختبر دون لوحة المعلومات (للقطات) |
 
-في وضع المختبر يتاح `window.__f3iIntro` مع `seek(ms)` و`play()` و`pause()` و`stats()` و`snapshot()`؛ ونقاط الفحص هي 0، 600، 900، 1150، 1480، 1800، 2400، 3000، 3340، 3440، 3560، 3600، 4300، 4800ms. التفاصيل الكاملة في [docs/startup.md](docs/startup.md).
+في وضع المختبر يتاح `window.__f3iIntro` مع `duration` و`totalDuration` و`seek(ms)` و`play()` و`pause()` و`reveal()` و`setReady()` و`stats()` و`snapshot()`؛ ونقاط الفحص هي 0، 120، 260، 360، 560، 780، 980، 1180، 1380، 1600، 1820، 2080، 2320، 2560ms. التفاصيل الكاملة في [docs/startup.md](docs/startup.md).
 
 ## ما داخل K3
 
@@ -130,7 +131,7 @@
 ### تجربة الاستخدام
 أحد عشر قسمًا على **Arc Dial**، قرص سفلي بقوس ورقي ضحل: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، العالم، والمحفوظات. يحمل القوس أيقونات على حلقة 766px، وتتحول أيقونة القسم النشط إلى الذهبي الداكن وتكبر قليلاً مع توهج خفيف، ويظهر اسمه داخل القوس أسفلها بدل شارة عائمة. السحب يتتبع الإصبع 1:1، ثم يتحرك القرص بقصور واحتكاك ويستقر على أقرب قسم بنابض مخمّد، مع مقاومة مطاطية عند الطرفين. يعمل الاتجاهان RTL وLTR من المصدر نفسه، ويدعم القرص الأسهم وHome وEnd وEnter، ويعلن القسم النشط لقارئ الشاشة، مع اهتزاز خفيف اختياري يمكن تعطيله بمفتاح H أو ضغط مطوّل على الأيقونة النشطة. عند `prefers-reduced-motion` تُستبدل الحركة بتلاشٍ قصير وانتقال مباشر، وتبقى الوظائف كاملة. المسار غير المعروف يعيد التطبيق إلى الرئيسية، وإذا غاب قسم عن عناصر القرص يبقى على أول قسم صالح بدل إخفاء المؤشر النشط. روابط مباشرة لكل مدخل، وبحث فوري، وتثبيت التطبيق. ولكل صفحة تفصيل زر حفظ موحد، فتجتمع الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط ومداخل الموسوعة والمواقف في صفحة محفوظات واحدة، مع ترحيل محفوظات الأفعال القديمة تلقائيًا. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
 
-وتحمل تبويبات المعجم العشرة، ومنها تبويب العالم، ترويسة واحدة بهوية `K3.`: علامة «الدَّوْران الثلاثي» (Der Dreiklang) بجانب كتابة `K3.` فوق شريط ثلاثي اللون (حبر وأحمر وذهبي)، وماسة نحاسية وخط متلاشٍ أمام وصف القسم، وزر تثبيت بشكل ختم بريدي، وحقل بحث بارز كبطاقة مطبوعة بعدسة نحاسية وعبارة إرشادية بخط العرض، وشرائح تصفية أوضح يكون الفلتر النشط فيها ختمًا حبريًا تحيط به حلقة نحاسية؛ ويبقى لكل قسم وصفه وعبارة بحثه وشرائحه. وتلبس المحفوظات العلامة نفسها وكتابة `K3.` بجانب العنوان دون حقل بحث أو شرائح.
+وتحمل تبويبات المعجم العشرة، ومنها تبويب العالم، ترويسة واحدة بهوية `K3.`: العلامة المختصرة من „Der Glutlaut“ (ختم أرجواني داكن بحرف K كريمي ورقم 3 لهبي وقمة زعفرانية) بجانب كتابة `K3.` فوق شريط ثلاثي اللون (حبر وأحمر وذهبي)، وماسة نحاسية وخط متلاشٍ أمام وصف القسم، وزر تثبيت بشكل ختم بريدي، وحقل بحث بارز كبطاقة مطبوعة بعدسة نحاسية وعبارة إرشادية بخط العرض، وشرائح تصفية أوضح يكون الفلتر النشط فيها ختمًا حبريًا تحيط به حلقة نحاسية؛ ويبقى لكل قسم وصفه وعبارة بحثه وشرائحه. وتلبس المحفوظات العلامة نفسها وكتابة `K3.` بجانب العنوان دون حقل بحث أو شرائح.
 
 ### التثبيت والتوافق
 - **Chrome على أندرويد:** زر التثبيت يستدعي نافذة Chrome الأصلية عند توفرها، ويبقى الحدث محفوظًا عند التنقل بين التبويبات؛ وإذا لم يتوفر العرض التلقائي يظهر دليل التثبيت بخطوات قائمة المتصفح.
@@ -190,7 +191,7 @@ npm run test:e2e
 توليد الأصول منفصلًا:
 
 ```bash
-npm run glyphs      # يبني هندسة العلامة: شعار الواجهة (mark.generated.ts) وأصوات المشهد ثلاثية الأبعاد
+npm run glyphs      # يبني هندسة العلامة: mark.compact.generated.ts للواجهة وmark.full.generated.ts للمشهد وأصول public/brand
 npm run icons       # يبني أيقونات 192/512/maskable/apple/favicon/svg من العلامة نفسها وخط Thmanyah Sans
 ```
 
@@ -223,12 +224,12 @@ src/
   routes/      واجهات المسارات المحمّلة عند الطلب: لكل قسم ولكل تفصيل وحدة مستقلة
   screens/     شاشات الفهرس والتفصيل
   components/  التنقل، الأيقونات، علامة K3 (BrandMark)، ومكوّن المقدمة
-  features/brand/    هندسة العلامة المولّدة (mark.generated.ts)
-  features/startup/  مشهد WebGL2، الشيدرات، التسلسل الزمني، والهندسة
+  features/brand/    هندسة العلامة المولّدة (mark.compact.generated.ts للترويسة، mark.full.generated.ts للمشهد)
+  features/startup/  المشهد التوقيعي: StartupTimeline، SignatureArt (SVG)، SignatureScene (GSAP)
   lib/         التصريف، البحث، التوجيه، التخزين، النطق
   styles/      نظام التصميم العربي RTL وأنماط المقدمة
 scripts/       مدققات البيانات ومولّدات العلامة والأيقونات
-public/        الأيقونات والخطوط
+public/        الأيقونات، أصول العلامة (public/brand)، والخطوط
 docs/          صور README ووثائق المقدمة
 ```
 
@@ -255,7 +256,7 @@ docs/          صور README ووثائق المقدمة
 - **رجوع لا يخرج بك:** التنقل يحمل عمقه داخل التطبيق، فالرابط المباشر يعود إلى قسمه بدل مغادرة الموقع، ويعيد التركيز إلى البطاقة التي فتحت التفصيل في الأقسام الأحد عشر كلها، لا في الأفعال والأسماء فقط.
 - **قارئ الشاشة:** كل انتقال يضع التركيز على عنوان الشاشة الجديدة، وعدّاد النتائج وحده هو المنطقة الحيّة بدل إعلان اللوحة كلها.
 - **رؤوس الإنتاج:** CSP وnosniff وReferrer-Policy وPermissions-Policy وHSTS، مع `immutable` لأصول Vite المجزّأة وأسبوع للخطوط والأيقونات، وإعادة تحقق للقشرة وservice worker.
-- **حزم عند الحاجة:** كل قسم وكل شاشة تفصيل وحدة كود مستقلة في `routes/`، فلا تنزّل زيارة الرئيسية موسوعة من 2,641 مدخلًا. القشرة وحدها نحو 256 كيلوبايت (81 كيلوبايت مضغوطة) بدل حزمة واحدة كانت 5.3 ميجابايت، ومشهد المقدمة (three.js وGSAP) يُحمَّل بـ`import()` فقط عندما يُقرر عرضه.
+- **حزم عند الحاجة:** كل قسم وكل شاشة تفصيل وحدة كود مستقلة في `routes/`، فلا تنزّل زيارة الرئيسية موسوعة من 2,641 مدخلًا. القشرة وحدها نحو 256 كيلوبايت (81 كيلوبايت مضغوطة) بدل حزمة واحدة كانت 5.3 ميجابايت، ومشهد المقدمة (SVG + GSAP) يُحمَّل بـ`import()` فقط عندما يُقرر عرضه.
 - **توثيق محروس:** `scripts/validate-docs.ts` يفشل إذا تباعدت أعداد الوصف في `index.html` ومانيفست PWA أو أعداد README عن البيانات الفعلية.
 - **محفوظات متزامنة:** تغيير المحفوظات في تبويب يظهر فورًا في التبويبات الأخرى، ومسح القائمة كاملة لا يعيد المحفوظات القديمة من مخزن v1. والاهتزاز المطفأ من القرص يبقى مطفأً في كل الشاشات.
 - **حدود واضحة:** ErrorBoundary يعرض ورقة وخطأ وطريقًا للعودة بدل صفحة بيضاء، وقائمة المصادر `#/sources` تسمّي المراجع والمنهج وما لا يدّعيه المرجع.
@@ -280,7 +281,7 @@ K3 is a personal, Arabic-first German reference. It covers 240 verbs with full c
 
 The eleventh tab, World, is a shelf of chapters; its first chapter is a passport-style atlas of all 196 countries (193 UN member states, Palestine, Vatican City and Kosovo) grouped into six continents. Each row gives the German name in a display serif with its colour-coded article (der, die, das), the plural marker where a name has no singular (die Niederlande, die USA), the inflected form after the article (die Vereinigten Staaten), the Arabic name, and a fully vocalised Arabic respelling of the German pronunciation. A pronunciation key explains every borrowed sound, including final -e and long vowels, search works in Arabic, German or undiacritised respelling and accepts common Arabic aliases such as بريطانيا, أمريكا and بورما, continent chips narrow the atlas to one plate, and an optional speaker button reads the German name. Plants and animals are the next chapters, shown as upcoming on the rack.
 
-The home page opens with a hand-built 4.8-second real-time title sequence built around the K3 mark, „Der Dreiklang“: its three tapered voices — ink, vermilion and gold, with copper edges — and the copper Tone diamond at the centre (at most 25% of the viewport width and 18% of its height) drop onto warm paper and assemble the mark, spring through two buoyant leaps, and take off into a shared closed 3D bird-play loop with darting speed bursts, banking turns and fading floor shadows. The three voices then bow into the centre, turn to ember light, and collide in the app's dark stage, where an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, velocity-driven flight orientation, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
+The home page opens with a hand-built 3.26-second signature scene, **„Der Glutlaut“** (the ember-sound): a custom fat-face letterpress K and flame-hook 3 interlock over an engraved oxblood sun, while the horned ink marten — the Glutläufer, with saffron markings and three flame tails — passes behind the K stem and in front of the 3. Every part is inked in by SVG masks and stroke paths on one GSAP timeline: a falling ember, the sun scaling in, a top-down wipe for the 3, a rising stem and opening blades for the K, the head peeking from behind the stem, the beast running along its spine, flame tails growing, staggered flame waves, a blink, then print rules and the editorial running head. The scene is gated on the real home screen and display fonts rather than a timer; if the page is not ready it rests in an elegant waiting hold with a thin ember thread. The handoff turns the sun into the compact emblem and opens the paper curtain through a circular mask at the sun while the emblem flies (FLIP) to its true masthead slot and home content enters underneath. It runs once per session (`f3i:intro:v2`), is skipped on deep links, can be skipped after 700 ms (even while the waiting hold is up), holds a static composed card under `prefers-reduced-motion` with a static wait note and skip escape hatch if loading is slow, and keeps the previous home untouched if it fails. See [docs/startup.md](docs/startup.md) for the timeline, asset system, debug inspector, and measurements.
 
 The bottom navigation is an Arc Dial: eleven sections sit on a shallow, paper-toned 800px arc, and the active section is marked only by a slightly larger ink-gold icon with its name inside the arc beneath it. Pointer drags track 1:1 in RTL and LTR, release into exponential-friction inertia, and settle on the nearest section with a critically damped spring; the edges use rubber-band resistance. Keyboard navigation, a visible focus ring, a tablist with `aria-selected`, and a polite live region keep the control usable without gestures. Reduced motion replaces inertia and springs with a short fade and a direct snap. The motion model is isolated in `src/lib/arcDialPhysics.ts` and covered by unit fixtures plus a Playwright suite.
 
