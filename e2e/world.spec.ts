@@ -315,39 +315,29 @@ test('an animal plate chip narrows the bestiary and the shared key shows animal 
   await expect(page.locator('.world-key-notes')).toContainText('Hündin')
 })
 
-const TOPIC_SECTIONS: [string, string][] = [
-  ['geography', 'الجغرافيا والتضاريس'],
-  ['weather', 'الطقس والظواهر الطبيعية'],
-  ['minerals', 'المعادن والصخور والأحجار الكريمة'],
-  ['fungiMicrobes', 'الفطريات والكائنات الدقيقة'],
-  ['space', 'الفضاء وعلم الفلك'],
-  ['body', 'جسم الإنسان والحواس'],
-  ['food', 'الأطعمة والمأكولات'],
-  ['home', 'المنزل والأثاث والأدوات'],
-  ['clothing', 'الملابس والأقمشة والإكسسوارات'],
-  ['professions', 'المهن والحرف والأدوات المهنية'],
-  ['transport', 'وسائل النقل والمركبات'],
-  ['musicArts', 'الموسيقى والفنون'],
-  ['scienceTech', 'العلوم والتكنولوجيا'],
-  ['sports', 'الرياضة والحركة'],
-  ['architecture', 'العمارة والمباني والأماكن'],
-  ['emotions', 'المشاعر والصفات الإنسانية'],
-  ['timeMeasure', 'الزمن والتقويم والقياسات'],
+const TOPIC_SECTIONS: [string, string, number][] = [
+  ['geography', 'الجغرافيا والتضاريس', 24],
+  ['weather', 'الطقس والظواهر الطبيعية', 26],
+  ['minerals', 'المعادن والصخور والأحجار الكريمة', 27],
+  ['fungiMicrobes', 'الفطريات والكائنات الدقيقة', 23],
+  ['space', 'الفضاء وعلم الفلك', 33],
+  ['body', 'جسم الإنسان والحواس', 33],
+  ['food', 'الأطعمة والمأكولات', 30],
+  ['home', 'المنزل والأثاث والأدوات', 30],
+  ['clothing', 'الملابس والأقمشة والإكسسوارات', 30],
+  ['professions', 'المهن والحرف والأدوات المهنية', 29],
+  ['transport', 'وسائل النقل والمركبات', 30],
+  ['musicArts', 'الموسيقى والفنون', 33],
+  ['scienceTech', 'العلوم والتكنولوجيا', 29],
+  ['sports', 'الرياضة والحركة', 30],
+  ['architecture', 'العمارة والمباني والأماكن', 32],
+  ['emotions', 'المشاعر والصفات الإنسانية', 32],
+  ['timeMeasure', 'الزمن والتقويم والقياسات', 49],
 ]
 
-function categoryCard(page: Page, name: string) {
-  return page.locator('.topic-category-card').filter({
-    has: page.locator('.topic-category-name', { hasText: new RegExp(`^${name}$`) }),
-  })
-}
-
-function typeCard(page: Page, name: string) {
-  return page.locator('.topic-type-card').filter({
-    has: page.locator('.topic-type-name', { hasText: new RegExp(`^${name}$`) }),
-  })
-}
-
-test('a topic section opens with its cover, categories, types and terms', async ({ page }) => {
+test('a topic section opens with its cover, chips and all terms on one page', async ({
+  page,
+}) => {
   await open(page)
   await page.locator('.world-chapter--geography').click()
   await expect(
@@ -357,33 +347,52 @@ test('a topic section opens with its cover, categories, types and terms', async 
   await expect(page.locator('.topic-cover-eyebrow')).toContainText('القسم ٠٤')
   await expect(page.locator('.topic-cover-de')).toHaveText('Geografie & Landschaft')
   await expect(page.locator('.topic-cover-facts li')).toHaveCount(3)
-  await expect(page.locator('.topic-category-card')).toHaveCount(4)
-  await expect(page.locator('.topic-category-name').first()).toHaveText('أشكال اليابسة')
 
-  await categoryCard(page, 'أشكال اليابسة').click()
+  // The whole chapter is open at once: four groups, eight types, 24 rows.
+  await expect(page.locator('.topic-group')).toHaveCount(4)
+  await expect(page.locator('.topic-type-block')).toHaveCount(8)
+  await expect(page.locator('.topic-group h4.topic-type-title')).toHaveCount(8)
+  await expect(page.locator('.topic-row')).toHaveCount(24)
+  await expect(page.locator('.topic-de').first()).toContainText('Berg')
+  await expect(page.locator('.topic-art').first()).toHaveText('der')
+  await expect(page.locator('.topic-ar').first()).toHaveText('جبل')
+  await expect(page.locator('.topic-say').first()).toHaveText('بِيرْغ')
+  await expect(page.locator('.topic-row').first()).toContainText('Berge')
+
+  // Category chips work like the continent and plant chips.
+  await expect(page.locator('.world-chips button')).toHaveCount(5)
+  await expect(page.locator('.world-chips button.is-active')).toHaveText('الكل')
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'أشكال اليابسة' })
+    .click()
+  await expect(page.locator('.world-chips button.is-active')).toHaveText(
+    'أشكال اليابسة',
+  )
   await expect(page.locator('.world-chapters')).toHaveCount(0)
-  await expect(page.locator('.topic-view-title')).toHaveText('أشكال اليابسة')
-  await expect(page.locator('.topic-type-card')).toHaveCount(2)
-  await expect(page.locator('.topic-type-name').first()).toHaveText('المرتفعات والمنخفضات')
+  await expect(page.locator('.section-title')).toHaveText('أشكال اليابسة')
+  await expect(page.locator('.eyebrow')).toHaveText('فئة ٠١')
+  // Under the category h2 the type headings step down to h3, not h4.
+  await expect(page.locator('.topic-type-block h3.topic-type-title')).toHaveCount(2)
+  await expect(page.locator('.topic-type-block')).toHaveCount(2)
+  await expect(page.locator('.topic-row')).toHaveCount(6)
+  await expect(page.locator('.topic-de').first()).toContainText('Berg')
 
-  await typeCard(page, 'المرتفعات والمنخفضات').click()
-  await expect(page.locator('.topic-view-title')).toHaveText('المرتفعات والمنخفضات')
-  await expect(page.locator('.topic-term')).toHaveCount(3)
-  await expect(page.locator('.topic-term-de').first()).toContainText('Berg')
-  await expect(page.locator('.topic-term-art').first()).toHaveText('der')
-  await expect(page.locator('.topic-term-ar').first()).toHaveText('جبل')
-  await expect(page.locator('.topic-term-say').first()).toHaveText('بِيرْغ')
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'المياه' })
+    .click()
+  await expect(page.locator('.section-title')).toHaveText('المياه')
+  await expect(page.locator('.topic-row')).toHaveCount(7)
+  await expect(page.locator('.topic-de').first()).toContainText('Fluss')
 
-  await page.locator('.topic-term-toggle').first().click()
-  await expect(page.locator('.topic-term-details')).toBeVisible()
-  await expect(page.locator('.topic-term-grid')).toContainText('Berge')
-  await expect(page.locator('.topic-term-path')).toContainText('أشكال اليابسة')
-
-  await page.locator('.topic-back').click()
-  await expect(page.locator('.topic-view-title')).toHaveText('أشكال اليابسة')
-  await page.locator('.topic-crumb').first().click()
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'الكل' })
+    .click()
   await expect(page.locator('.topic-cover-title')).toHaveText('الجغرافيا والتضاريس')
   await expect(page.locator('.world-chapters')).toBeVisible()
+  await expect(page.locator('.topic-row')).toHaveCount(24)
 
   const toggle = page.locator('.world-key-toggle')
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -392,36 +401,29 @@ test('a topic section opens with its cover, categories, types and terms', async 
   await expect(page.locator('.world-key-notes')).toContainText('Agaricus bisporus')
 })
 
-test('term details show plural, scientific term and the inflected article form', async ({
+test('term rows show plural, scientific term and the inflected article form inline', async ({
   page,
 }) => {
   await open(page)
   await page.locator('.world-chapter--minerals').click()
-  await categoryCard(page, 'المعادن').click()
-  await typeCard(page, 'خامات ومعادن شائعة').click()
-  await expect(page.locator('.topic-term')).toHaveCount(4)
 
-  const quartz = page.locator('.topic-term-toggle').filter({ hasText: 'Quarz' })
-  await quartz.click()
-  await expect(quartz).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('.topic-term-details')).toBeVisible()
-  await expect(page.locator('.topic-term-details')).toContainText('Siliziumdioxid (SiO₂)')
-  await expect(page.locator('.topic-term-details')).toContainText('Quarze')
-  await expect(page.locator('.topic-term-details')).toContainText('النطق')
-  await expect(page.locator('.topic-term-details')).toContainText('الجمع')
-  await quartz.click()
-  await expect(quartz).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.locator('.topic-term-details')).toHaveCount(0)
+  const quartz = page.locator('.topic-row').filter({
+    has: page.locator('.topic-de', { hasText: /^der Quarz$/ }),
+  })
+  await expect(quartz).toHaveCount(1)
+  await expect(quartz.locator('.topic-sci-badge')).toHaveText('مصطلح علمي')
+  await expect(quartz.locator('.topic-sci')).toContainText('Siliziumdioxid (SiO₂)')
+  await expect(quartz.locator('.topic-kind')).not.toBeEmpty()
+  await expect(quartz.locator('.topic-plural')).toContainText('Quarze')
 
-  await page.locator('.topic-crumb').first().click()
   await page.locator('.world-chapter--space').click()
-  await categoryCard(page, 'الفضاء العميق').click()
-  await typeCard(page, 'ظواهر كونية').click()
-  const blackHole = page.locator('.topic-term-toggle').filter({ hasText: 'Schwarze Loch' })
-  await expect(blackHole.locator('.topic-term-de')).toHaveText('das Schwarze Loch')
-  await blackHole.click()
-  await expect(page.locator('.topic-term-details')).toContainText('Schwarze Löcher')
-  await expect(page.locator('.topic-term-details')).toContainText('das Schwarze Loch')
+  const blackHole = page.locator('.topic-row').filter({
+    has: page.locator('.topic-de', { hasText: /^das Schwarze Loch$/ }),
+  })
+  await expect(blackHole).toHaveCount(1)
+  await expect(blackHole.locator('.topic-de')).toHaveText('das Schwarze Loch')
+  await expect(blackHole.locator('.topic-art')).toHaveText('das')
+  await expect(blackHole.locator('.topic-plural')).toContainText('Schwarze Löcher')
 })
 
 test('topic search covers the open section and all twenty sections', async ({ page }) => {
@@ -430,16 +432,19 @@ test('topic search covers the open section and all twenty sections', async ({ pa
   const input = page.locator('input[type="search"]').first()
 
   await input.fill('جبل')
-  await expect(page.locator('.topic-term-list .topic-term-de').first()).toContainText('Berg')
+  await expect(page.locator('.topic-list .topic-de').first()).toContainText('Berg')
   await expect(page.locator('.topic-scope-btn.is-active')).toHaveText('هذا القسم')
   await expect(page.locator('.section-head .eyebrow')).toContainText('بحث في الجغرافيا')
+  await expect(page.locator('.world-chips')).toBeVisible()
 
   await input.fill('مطر')
   await expect(page.locator('.empty h2')).toHaveText('لا مفردة بهذا الاسم')
   await page.locator('.topic-scope-btn').filter({ hasText: 'كل الأقسام' }).click()
   await expect(page.locator('.topic-scope-btn.is-active')).toHaveText('كل الأقسام')
   await expect(page.locator('.section-head .eyebrow')).toContainText('بحث في كل الأقسام')
-  await expect(page.locator('.world-search-results .topic-term-de').first()).toContainText('Regen')
+  await expect(page.locator('.world-search-results .topic-de').first()).toContainText(
+    'Regen',
+  )
 
   await input.fill('Hund')
   await expect(
@@ -447,27 +452,63 @@ test('topic search covers the open section and all twenty sections', async ({ pa
   ).toContainText('Hund')
 
   await input.fill('Agaricus bisporus')
-  await expect(page.locator('.world-search-results .topic-term-de').first()).toContainText(
+  await expect(page.locator('.world-search-results .topic-de').first()).toContainText(
     'Champignon',
   )
 
   await input.fill('قمر')
-  await expect(page.locator('.world-search-results .topic-term-de').first()).toContainText('Mond')
+  await expect(page.locator('.world-search-results .topic-de').first()).toContainText('Mond')
 
   await input.fill('Berg')
-  await page.locator('.world-search-results .topic-term-toggle').first().click()
-  await expect(page.locator('.world-search-results .topic-term-section').first()).toContainText(
-    'الجغرافيا والتضاريس',
-  )
-  await expect(page.locator('.world-search-results .topic-term-details')).toContainText('Berge')
+  const hit = page.locator('.world-search-results .topic-row').first()
+  await expect(hit.locator('.topic-de')).toContainText('Berg')
+  await expect(hit.locator('.topic-section')).toContainText('الجغرافيا والتضاريس')
+  await expect(hit.locator('.topic-plural')).toContainText('Berge')
 
   await page.locator('.topic-scope-btn').filter({ hasText: 'هذا القسم' }).click()
-  await expect(page.locator('.topic-term-list .topic-term-de').first()).toContainText('Berg')
+  await expect(page.locator('.topic-list .topic-de').first()).toContainText('Berg')
   await expect(page.locator('.world-search-results')).toHaveCount(0)
 
   await page.locator('.search-clear').click()
   await expect(input).toHaveValue('')
   await expect(page.locator('.world-chapters')).toBeVisible()
+  await expect(page.locator('.topic-row')).toHaveCount(24)
+})
+
+test('topic chips and search reset each other like the original chapters', async ({ page }) => {
+  await open(page)
+  await page.locator('.world-chapter--geography').click()
+  const input = page.locator('input[type="search"]').first()
+
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'المياه' })
+    .click()
+  await expect(page.locator('.section-title')).toHaveText('المياه')
+
+  // Typing clears the active chip and searches the whole section.
+  await input.fill('جبل')
+  await expect(page.locator('.world-chips button.is-active')).toHaveText('الكل')
+  await expect(page.locator('.section-title')).toHaveText('نتائج البحث')
+  await expect(page.locator('.topic-list .topic-de').first()).toContainText('Berg')
+
+  await page.locator('.search-clear').click()
+  await expect(page.locator('.topic-cover-title')).toHaveText('الجغرافيا والتضاريس')
+  await expect(page.locator('.world-chips button.is-active')).toHaveText('الكل')
+  await expect(page.locator('.topic-row')).toHaveCount(24)
+
+  // A chip click during a search clears the query and narrows to the category.
+  await input.fill('جبل')
+  await expect(page.locator('.topic-scope')).toHaveCount(1)
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'البيئات الطبيعية' })
+    .click()
+  await expect(input).toHaveValue('')
+  await expect(page.locator('.section-title')).toHaveText('البيئات الطبيعية')
+  await expect(page.locator('.world-chips button.is-active')).toHaveText('البيئات الطبيعية')
+  await expect(page.locator('.topic-row')).toHaveCount(6)
+  await expect(page.locator('.topic-scope')).toHaveCount(0)
 })
 
 test('all-section search is reachable from the countries landing and ranks Reis before Zeder for أرز', async ({
@@ -481,10 +522,10 @@ test('all-section search is reachable from the countries landing and ranks Reis 
   await expect(page.locator('.topic-scope-btn.is-active')).toHaveText('هذا القسم')
   await page.locator('.topic-scope-btn').filter({ hasText: 'كل الأقسام' }).click()
   await expect(page.locator('.section-head .eyebrow')).toContainText('بحث في كل الأقسام')
-  await expect(page.locator('.world-search-results .topic-term-de').first()).toContainText('Berg')
+  await expect(page.locator('.world-search-results .topic-de').first()).toContainText('Berg')
 
   await input.fill('أرز')
-  await expect(page.locator('.world-search-results .topic-term-de').first()).toContainText('Reis')
+  await expect(page.locator('.world-search-results .topic-de').first()).toContainText('Reis')
   await expect(page.locator('.world-search-results .plant-de').first()).toContainText('Zeder')
 
   await page.locator('.search-clear').click()
@@ -493,18 +534,22 @@ test('all-section search is reachable from the countries landing and ranks Reis 
   await expect(page.locator('.topic-scope')).toHaveCount(0)
 })
 
-test('every one of the seventeen topic sections opens its own cover and four categories', async ({
+test('every one of the seventeen topic sections opens its cover, categories, types and rows', async ({
   page,
 }) => {
   test.setTimeout(90_000)
   await open(page)
-  for (const [id, name] of TOPIC_SECTIONS) {
+  for (const [id, name, count] of TOPIC_SECTIONS) {
     await page.locator(`.world-chapter--${id}`).click()
     await expect(page.locator('.topic-cover-title')).toHaveText(name)
     await expect(
       page.locator('.world-chapter.is-current .world-chapter-name'),
     ).toHaveText(name)
-    await expect(page.locator('.topic-category-card')).toHaveCount(4)
+    await expect(page.locator('.topic-group')).toHaveCount(4)
+    await expect(page.locator('.topic-type-block')).toHaveCount(8)
+    await expect(page.locator('.topic-row')).toHaveCount(count)
+    await expect(page.locator('.world-chips button')).toHaveCount(5)
+    await expect(page.locator('.world-chips button.is-active')).toHaveText('الكل')
   }
 })
 
@@ -524,22 +569,29 @@ test('the time section reaches weekdays and stays inside a 320px screen', async 
     })
   expect(await pageOverflow()).toBeLessThanOrEqual(1)
 
-  await categoryCard(page, 'التقويم').click()
-  await expect(page.locator('.topic-view-title')).toHaveText('التقويم')
+  // Weekdays sit on the same page as the cover: no click needed to reach them.
+  await expect(page.locator('.topic-group')).toHaveCount(4)
+  await expect(page.locator('.topic-row')).toHaveCount(49)
+  const monday = page.locator('.topic-row').filter({
+    has: page.locator('.topic-de', { hasText: /^der Montag$/ }),
+  })
+  await expect(monday).toHaveCount(1)
+  await expect(monday.locator('.topic-plural')).toContainText('Montage')
   expect(await pageOverflow()).toBeLessThanOrEqual(1)
 
-  await typeCard(page, 'أيام الأسبوع').click()
-  await expect(page.locator('.topic-term')).toHaveCount(7)
-  await expect(page.locator('.topic-term-de').first()).toContainText('Montag')
-  expect(await pageOverflow()).toBeLessThanOrEqual(1)
-
-  await page.locator('.topic-term-toggle').first().click()
-  await expect(page.locator('.topic-term-details')).toBeVisible()
-  await expect(page.locator('.topic-term-details')).toContainText('Montage')
+  await page
+    .locator('.world-chips button')
+    .filter({ hasText: 'التقويم' })
+    .click()
+  await expect(page.locator('.section-title')).toHaveText('التقويم')
+  await expect(page.locator('.eyebrow')).toHaveText('فئة ٠٢')
+  await expect(page.locator('.topic-type-block')).toHaveCount(2)
+  await expect(page.locator('.topic-row')).toHaveCount(19)
   expect(await pageOverflow()).toBeLessThanOrEqual(1)
 
   const input = page.locator('input[type="search"]').first()
   await input.fill('الاثنين')
-  await expect(page.locator('.topic-term')).toHaveCount(1)
-  await expect(page.locator('.topic-term-de').first()).toContainText('Montag')
+  await expect(page.locator('.topic-row')).toHaveCount(1)
+  await expect(page.locator('.topic-de').first()).toContainText('Montag')
+  expect(await pageOverflow()).toBeLessThanOrEqual(1)
 })

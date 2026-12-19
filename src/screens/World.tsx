@@ -60,7 +60,7 @@ import { InstallHelp } from '../components/InstallHelp'
 import { PronunciationKey } from '../components/PronunciationKey'
 import { TopicExplorer } from '../components/TopicExplorer'
 import { TopicGlyph } from '../components/TopicGlyph'
-import { TopicTermCard } from '../components/TopicTermCard'
+import { TopicRow } from '../components/TopicRow'
 import { CloseIcon, InstallIcon, SearchIcon } from '../components/Icons'
 
 type OpenChapter = WorldSectionId
@@ -100,9 +100,8 @@ type ChapterState = {
   filter: Filter
   scroll: number
   keyOpen: boolean
-  /** Topic chapters only: the open category and type, and the search scope. */
+  /** Topic chapters only: the selected category chip and the search scope. */
   categoryId: string | null
-  typeId: string | null
   scope: SearchScope
 }
 
@@ -113,7 +112,6 @@ function emptyChapterState(): ChapterState {
     scroll: 0,
     keyOpen: false,
     categoryId: null,
-    typeId: null,
     scope: 'section',
   }
 }
@@ -429,7 +427,6 @@ export function World() {
   const [filter, setFilter] = useState<Filter>(savedChapter.filter)
   const [keyOpen, setKeyOpen] = useState(savedChapter.keyOpen)
   const [categoryId, setCategoryId] = useState<string | null>(savedChapter.categoryId)
-  const [typeId, setTypeId] = useState<string | null>(savedChapter.typeId)
   const [scope, setScope] = useState<SearchScope>(savedChapter.scope)
   const [helpOpen, setHelpOpen] = useState(false)
   const [speakingKey, setSpeakingKey] = useState<string | null>(null)
@@ -463,10 +460,6 @@ export function World() {
   }, [chapter, categoryId])
 
   useEffect(() => {
-    worldCache.chapters[chapter].typeId = typeId
-  }, [chapter, typeId])
-
-  useEffect(() => {
     worldCache.chapters[chapter].scope = scope
   }, [chapter, scope])
 
@@ -475,8 +468,13 @@ export function World() {
   const topic = TOPIC_SECTION_IDS.has(chapter)
     ? WORLD_TOPIC_MAP[chapter as TopicSectionId]
     : null
-  const showOverview = !isSearching && filter === 'all'
-  const showRack = !isSearching && (topic ? categoryId === null : filter === 'all')
+  const activeTopicCategory =
+    topic && categoryId
+      ? (topic.categories.find((category) => category.id === categoryId) ?? null)
+      : null
+  const showOverview =
+    !isSearching && (topic ? activeTopicCategory === null : filter === 'all')
+  const showRack = showOverview
 
   useEffect(() => {
     if (!showRack) return
@@ -601,7 +599,10 @@ export function World() {
 
   function changeQuery(value: string) {
     setQuery(value)
-    if (normalize(value) && filter !== 'all') setFilter('all')
+    if (normalize(value)) {
+      if (filter !== 'all') setFilter('all')
+      if (categoryId !== null) setCategoryId(null)
+    }
     if (!normalize(value) && scope !== 'section') setScope('section')
     requestAnimationFrame(revealResults)
   }
@@ -614,17 +615,19 @@ export function World() {
     requestAnimationFrame(revealResults)
   }
 
+  function changeTopicCategory(nextId: string | null) {
+    if (nextId === categoryId) return
+    haptic(5)
+    setCategoryId(nextId)
+    setQuery('')
+    setScope('section')
+    requestAnimationFrame(revealResults)
+  }
+
   function changeScope(next: SearchScope) {
     if (next === scope) return
     haptic(5)
     setScope(next)
-    requestAnimationFrame(revealResults)
-  }
-
-  function navigateTopic(next: { categoryId: string | null; typeId: string | null }) {
-    haptic(5)
-    setCategoryId(next.categoryId)
-    setTypeId(next.typeId)
     requestAnimationFrame(revealResults)
   }
 
@@ -637,7 +640,6 @@ export function World() {
     setFilter(saved.filter)
     setKeyOpen(saved.keyOpen)
     setCategoryId(saved.categoryId)
-    setTypeId(saved.typeId)
     setScope(saved.scope)
   }
 
@@ -716,15 +718,16 @@ export function World() {
     )
   }
 
-  function topicRow(ref: TopicTermRef) {
-    const key = `topic:${ref.section.id}:${ref.entry.de}`
+  function topicRow(ref: TopicTermRef, path?: 'section' | 'category') {
+    const key = topicKey(ref)
     return (
-      <TopicTermCard
+      <TopicRow
         key={key}
         termRef={ref}
-        speaking={speaking && speakingKey === topicKey(ref)}
+        speaking={speaking && speakingKey === key}
         canSpeak={supported}
         onSpeak={handleSpeakTopic}
+        path={path}
       />
     )
   }
@@ -734,13 +737,13 @@ export function World() {
     if (hit.kind === 'plant') return plantRow(hit.plant)
     if (hit.kind === 'animal') return animalRow(hit.animal)
     return (
-      <TopicTermCard
+      <TopicRow
         key={hit.key}
         termRef={hit.ref}
         speaking={speaking && speakingKey === topicKey(hit.ref)}
         canSpeak={supported}
         onSpeak={handleSpeakTopic}
-        showPath
+        path="section"
       />
     )
   }
@@ -751,6 +754,17 @@ export function World() {
       : chapter === 'plants'
         ? PLANT_FILTERS
         : ANIMAL_FILTERS
+
+  const chipItems: { id: string; label: string }[] = topic
+    ? [
+        { id: 'all', label: 'الكل' },
+        ...topic.categories.map((category) => ({
+          id: category.id,
+          label: category.name,
+        })),
+      ]
+    : filters
+  const activeChipId = topic ? (activeTopicCategory?.id ?? 'all') : filter
 
   const topicSuggestions = topic
     ? [
@@ -850,31 +864,34 @@ export function World() {
             )}
           </div>
 
-          {!topic && (
-            <div
-              className="chips world-chips"
-              role="group"
-              aria-label={
-                chapter === 'countries'
+          <div
+            className="chips world-chips"
+            role="group"
+            aria-label={
+              topic
+                ? 'تصفية المفردات حسب الفئة'
+                : chapter === 'countries'
                   ? 'تصفية البلدان حسب القارة'
                   : chapter === 'plants'
                     ? 'تصفية النباتات حسب الفئة'
                     : 'تصفية الحيوانات حسب الفئة'
-              }
-            >
-              {filters.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`chip${filter === item.id ? ' is-active' : ''}`}
-                  aria-pressed={filter === item.id}
-                  onClick={() => changeFilter(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          )}
+            }
+          >
+            {chipItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`chip${activeChipId === item.id ? ' is-active' : ''}`}
+                aria-pressed={activeChipId === item.id}
+                onClick={() => {
+                  if (topic) changeTopicCategory(item.id === 'all' ? null : item.id)
+                  else changeFilter(item.id as Filter)
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
 
           {isSearching && (
             <div className="topic-scope" role="group" aria-label="نطاق البحث">
@@ -994,9 +1011,9 @@ export function World() {
                       {worldResults.map((hit) => worldHitRow(hit))}
                     </ol>
                   ) : (
-                    <ol className="topic-term-list">
+                    <ol className="topic-list">
                       {(topicResults as TopicTermRef[]).map((ref) =>
-                        topicRow(ref),
+                        topicRow(ref, 'category'),
                       )}
                     </ol>
                   )
@@ -1031,9 +1048,7 @@ export function World() {
             ) : (
               <TopicExplorer
                 topic={topic}
-                categoryId={categoryId}
-                typeId={typeId}
-                onNavigate={navigateTopic}
+                categoryId={activeTopicCategory?.id ?? null}
                 keyOpen={keyOpen}
                 onToggleKey={toggleKey}
                 canSpeak={supported}

@@ -1,10 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { TopicTermRef, WorldTopic } from '../lib/worldTypes'
+import type {
+  TopicTermRef,
+  WorldTopic,
+  WorldTopicCategory,
+  WorldTopicType,
+} from '../lib/worldTypes'
 import { num } from '../lib/text'
-import { ChevronLeftIcon, ChevronRightIcon } from './Icons'
 import { PronunciationKey } from './PronunciationKey'
 import { TopicGlyph } from './TopicGlyph'
-import { TopicTermCard } from './TopicTermCard'
+import { TopicRow } from './TopicRow'
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 
@@ -52,7 +56,7 @@ const TOPIC_KEY_NOTES: ReactNode[] = [
   <>
     «الجمع: …» يعرض صيغة الجمع حين تختلف عن المفرد؛ وما لا جمع شائع له أو يتساوى
     مفرده وجمعه لا يُذكر له جمع. و«المصطلح العلمي» منفصل عن الاسم الشائع ويظهر في
-    تفاصيل المفردة حيث يلزم، مثل {bdi('Agaricus bisporus')} للفطر الزراعي.
+    سطر المفردة حيث يلزم، مثل {bdi('Agaricus bisporus')} للفطر الزراعي.
   </>,
   <>
     الجيم في {bdi('Ingenieur')} و{bdi('Regisseur')} تقارب صوت [ʒ] الفرنسي
@@ -66,16 +70,18 @@ const TOPIC_KEY_NOTES: ReactNode[] = [
   </>,
 ]
 
-type Props = {
-  topic: WorldTopic
-  categoryId: string | null
-  typeId: string | null
-  onNavigate: (next: { categoryId: string | null; typeId: string | null }) => void
-  keyOpen: boolean
-  onToggleKey: () => void
+type SpeakProps = {
   canSpeak: boolean
   speakingKey: string | null
   onSpeak: (ref: TopicTermRef) => void
+}
+
+type ExplorerProps = SpeakProps & {
+  topic: WorldTopic
+  /** The selected category chip, or null for the whole section. */
+  categoryId: string | null
+  keyOpen: boolean
+  onToggleKey: () => void
 }
 
 function themeStyle(topic: WorldTopic): CSSProperties {
@@ -89,13 +95,16 @@ function themeStyle(topic: WorldTopic): CSSProperties {
   } as CSSProperties
 }
 
+function categoryEntryCount(category: WorldTopicCategory): number {
+  return category.types.reduce((sum, type) => sum + type.entries.length, 0)
+}
+
 function TopicCover({ topic }: { topic: WorldTopic }) {
   const number = topic.order + 3
 
   return (
     <section
       className={`topic-cover topic-pattern--${topic.id}`}
-      style={themeStyle(topic)}
       aria-labelledby="topic-title"
     >
       <span className="topic-cover-glyph" aria-hidden="true">
@@ -129,215 +138,45 @@ function TopicCover({ topic }: { topic: WorldTopic }) {
   )
 }
 
-/**
- * The progressive explorer of one topic section: section overview →
- * category → type → term cards with expandable details. The original three
- * chapters keep their own screens untouched.
- */
-export function TopicExplorer({
+type TypeBlockProps = SpeakProps & {
+  topic: WorldTopic
+  category: WorldTopicCategory
+  type: WorldTopicType
+  /** h4 under an overview group h3; h3 under the filtered category h2. */
+  headingLevel: 3 | 4
+}
+
+/** One type inside a category: its heading, one-line intro and all its rows. */
+function TopicTypeBlock({
   topic,
-  categoryId,
-  typeId,
-  onNavigate,
-  keyOpen,
-  onToggleKey,
+  category,
+  type,
+  headingLevel,
   canSpeak,
   speakingKey,
   onSpeak,
-}: Props) {
-  const category = topic.categories.find((item) => item.id === categoryId) ?? null
-  const type = category?.types.find((item) => item.id === typeId) ?? null
-  const sectionNumber = topic.order + 3
-  const style = themeStyle(topic)
-
-  if (!category) {
-    return (
-      <div className="topic-overview" style={style}>
-        <TopicCover topic={topic} />
-
-        <PronunciationKey open={keyOpen} onToggle={onToggleKey} notes={TOPIC_KEY_NOTES} />
-
-        <div className="topic-cats-head">
-          <h3 className="eyebrow">فئات القسم</h3>
-          <span className="topic-cats-count">
-            {categoryCount(topic.categoryCount)} · {typeCount(topic.typeCount)} ·{' '}
-            {termCount(topic.entryCount)}
-          </span>
-        </div>
-        <ol className="topic-category-list">
-          {topic.categories.map((item, index) => {
-            const types = item.types
-            const entries = types.reduce((sum, entryType) => sum + entryType.entries.length, 0)
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className="topic-category-card"
-                  onClick={() => onNavigate({ categoryId: item.id, typeId: null })}
-                >
-                  <span className="topic-category-top">
-                    <span className="topic-category-ord">
-                      فئة {arabicTwoDigit(index + 1)}
-                    </span>
-                    <span className="topic-category-icon" aria-hidden="true">
-                      <TopicGlyph id={topic.id} size={17} />
-                    </span>
-                  </span>
-                  <span className="topic-category-name">{item.name}</span>
-                  <span className="topic-category-de" lang="de" dir="ltr">
-                    {item.german}
-                  </span>
-                  <span className="topic-category-blurb">{item.blurb}</span>
-                  <span className="topic-category-meta">
-                    {typeCount(types.length)} · {termCount(entries)}
-                    <ChevronLeftIcon size={14} className="topic-card-arrow" />
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-        <p className="atlas-colophon">
-          {termCount(topic.entryCount)} في {categoryCount(topic.categoryCount)} و
-          {typeCount(topic.typeCount)} داخل «{topic.name}». اختر فئة لتظهر أنواعها، ثم
-          افتح نوعًا لتقرأ مفرداته وتفاصيلها.
-          <br />
-          النطق تقريبي ومكتوب بالحروف العربية؛ وزر السماعة ينطق الاسم بالألمانية إن
-          توفر صوت ألماني في جهازك.
-        </p>
-      </div>
-    )
-  }
-
-  if (!type) {
-    const categoryEntries = category.types.reduce(
-      (sum, item) => sum + item.entries.length,
-      0,
-    )
-    return (
-      <div className="topic-view" style={style}>
-        <nav className="topic-crumbs" aria-label="مسار التصفح">
-          <button
-            type="button"
-            className="topic-crumb"
-            onClick={() => onNavigate({ categoryId: null, typeId: null })}
-          >
-            القسم {arabicTwoDigit(sectionNumber)}
-          </button>
-          <span className="topic-crumb-sep" aria-hidden="true">
-            ›
-          </span>
-          <span className="topic-crumb is-current" aria-current="page">
-            {category.name}
-          </span>
-        </nav>
-        <button
-          type="button"
-          className="topic-back"
-          onClick={() => onNavigate({ categoryId: null, typeId: null })}
-        >
-          <ChevronRightIcon size={14} />
-          العودة إلى {topic.name}
-        </button>
-
-        <header className="topic-view-head">
-          <span className="eyebrow">
-            القسم {arabicTwoDigit(sectionNumber)} · {topic.name}
-          </span>
-          <h2 className="section-title topic-view-title">{category.name}</h2>
-          <span className="topic-view-de" lang="de" dir="ltr">
-            {category.german}
-          </span>
-          <p className="section-sub">{category.blurb}</p>
-          <p className="topic-view-meta">
-            {typeCount(category.types.length)} · {termCount(categoryEntries)}
-          </p>
-        </header>
-
-        <ol className="topic-type-list">
-          {category.types.map((item, index) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className="topic-type-card"
-                onClick={() => onNavigate({ categoryId: category.id, typeId: item.id })}
-              >
-                <span className="topic-type-ord">نوع {arabicTwoDigit(index + 1)}</span>
-                <span className="topic-type-copy">
-                  <span className="topic-type-name">{item.name}</span>
-                  <span className="topic-type-de" lang="de" dir="ltr">
-                    {item.german}
-                  </span>
-                  <span className="topic-type-intro">{item.intro}</span>
-                </span>
-                <span className="topic-type-side">
-                  <span className="topic-type-count">{termCount(item.entries.length)}</span>
-                  <ChevronLeftIcon size={15} className="topic-card-arrow" />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-    )
-  }
+}: TypeBlockProps) {
+  const headingId = `topic-${category.id}-${type.id}`
+  const Heading = headingLevel === 3 ? 'h3' : 'h4'
 
   return (
-    <div className="topic-view" style={style}>
-      <nav className="topic-crumbs" aria-label="مسار التصفح">
-        <button
-          type="button"
-          className="topic-crumb"
-          onClick={() => onNavigate({ categoryId: null, typeId: null })}
-        >
-          القسم {arabicTwoDigit(sectionNumber)}
-        </button>
-        <span className="topic-crumb-sep" aria-hidden="true">
-          ›
-        </span>
-        <button
-          type="button"
-          className="topic-crumb"
-          onClick={() => onNavigate({ categoryId: category.id, typeId: null })}
-        >
-          {category.name}
-        </button>
-        <span className="topic-crumb-sep" aria-hidden="true">
-          ›
-        </span>
-        <span className="topic-crumb is-current" aria-current="page">
-          {type.name}
-        </span>
-      </nav>
-      <button
-        type="button"
-        className="topic-back"
-        onClick={() => onNavigate({ categoryId: category.id, typeId: null })}
-      >
-        <ChevronRightIcon size={14} />
-        العودة إلى {category.name}
-      </button>
-
-      <header className="topic-view-head">
-        <span className="eyebrow">
-          {category.name} · {topic.name}
-        </span>
-        <h2 className="section-title topic-view-title">{type.name}</h2>
-        <span className="topic-view-de" lang="de" dir="ltr">
-          {type.german}
-        </span>
-        <p className="section-sub">{type.intro}</p>
-        <p className="topic-view-meta">
-          {termCount(type.entries.length)} · اضغط المفردة لعرض تفاصيلها
-        </p>
+    <section className="topic-type-block" aria-labelledby={headingId}>
+      <header className="topic-type-head">
+        <Heading id={headingId} className="topic-type-title">
+          <span className="topic-type-name">{type.name}</span>
+          <span className="topic-type-de" lang="de" dir="ltr">
+            {type.german}
+          </span>
+        </Heading>
+        <span className="topic-type-count">{termCount(type.entries.length)}</span>
       </header>
-
-      <ol className="topic-term-list">
+      <p className="topic-type-intro">{type.intro}</p>
+      <ol className="topic-list">
         {type.entries.map((entry) => {
-          const ref: TopicTermRef = { entry, section: topic, category, type }
           const key = `topic:${topic.id}/${category.id}/${type.id}/${entry.de}`
+          const ref: TopicTermRef = { entry, section: topic, category, type }
           return (
-            <TopicTermCard
+            <TopicRow
               key={key}
               termRef={ref}
               speaking={speakingKey === key}
@@ -347,10 +186,163 @@ export function TopicExplorer({
           )
         })}
       </ol>
+    </section>
+  )
+}
+
+function TopicTypeBlocks({
+  topic,
+  category,
+  headingLevel = 4,
+  canSpeak,
+  speakingKey,
+  onSpeak,
+}: SpeakProps & {
+  topic: WorldTopic
+  category: WorldTopicCategory
+  headingLevel?: 3 | 4
+}) {
+  return (
+    <div className="topic-type-blocks">
+      {category.types.map((type) => (
+        <TopicTypeBlock
+          key={type.id}
+          topic={topic}
+          category={category}
+          type={type}
+          headingLevel={headingLevel}
+          canSpeak={canSpeak}
+          speakingKey={speakingKey}
+          onSpeak={onSpeak}
+        />
+      ))}
+    </div>
+  )
+}
+
+type GroupProps = SpeakProps & {
+  topic: WorldTopic
+  category: WorldTopicCategory
+  index: number
+}
+
+/** One category group on the section page, like a continent or plant group. */
+function TopicGroup({
+  topic,
+  category,
+  index,
+  canSpeak,
+  speakingKey,
+  onSpeak,
+}: GroupProps) {
+  const headingId = `topic-group-${category.id}`
+
+  return (
+    <section className="topic-group" aria-labelledby={headingId}>
+      <header className="topic-group-head">
+        <div className="topic-group-top">
+          <span className="topic-group-plate">
+            فئة {arabicTwoDigit(index + 1)}
+          </span>
+          <span className="topic-group-count">
+            {termCount(categoryEntryCount(category))} ·{' '}
+            {typeCount(category.types.length)}
+          </span>
+        </div>
+        <h3 id={headingId}>
+          {category.name}
+          <span className="topic-group-de" lang="de" dir="ltr">
+            {category.german}
+          </span>
+        </h3>
+        <p className="topic-group-blurb">{category.blurb}</p>
+      </header>
+      <TopicTypeBlocks
+        topic={topic}
+        category={category}
+        canSpeak={canSpeak}
+        speakingKey={speakingKey}
+        onSpeak={onSpeak}
+      />
+    </section>
+  )
+}
+
+/**
+ * The exploratory sections, arranged like the atlas, herbarium and bestiary:
+ * a section page opens with its cover, the pronunciation key and every
+ * category group with its types and term rows on one scroll. A category chip
+ * narrows the page to that group alone. The section → category → type → term
+ * hierarchy stays visible in the headings without hiding anything behind taps.
+ */
+export function TopicExplorer({
+  topic,
+  categoryId,
+  keyOpen,
+  onToggleKey,
+  canSpeak,
+  speakingKey,
+  onSpeak,
+}: ExplorerProps) {
+  const categoryIndex = categoryId
+    ? topic.categories.findIndex((category) => category.id === categoryId)
+    : -1
+  const category = categoryIndex >= 0 ? topic.categories[categoryIndex] : null
+  const style = themeStyle(topic)
+
+  if (category) {
+    const entries = categoryEntryCount(category)
+    return (
+      <div className="topic-overview" style={style}>
+        <div className="section-head results-head">
+          <span className="eyebrow">فئة {arabicTwoDigit(categoryIndex + 1)}</span>
+          <h2 className="section-title">{category.name}</h2>
+          <p className="section-sub">
+            {termCount(entries)} · {category.blurb}
+          </p>
+        </div>
+        <TopicTypeBlocks
+          topic={topic}
+          category={category}
+          headingLevel={3}
+          canSpeak={canSpeak}
+          speakingKey={speakingKey}
+          onSpeak={onSpeak}
+        />
+        <p className="atlas-colophon">
+          {termCount(entries)} في «{category.name}». النطق تقريبي بالحروف العربية،
+          وزر السماعة ينطق الاسم بالألمانية.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="topic-overview" style={style}>
+      <TopicCover topic={topic} />
+
+      <PronunciationKey open={keyOpen} onToggle={onToggleKey} notes={TOPIC_KEY_NOTES} />
+
+      <div className="topic-groups">
+        {topic.categories.map((item, index) => (
+          <TopicGroup
+            key={item.id}
+            topic={topic}
+            category={item}
+            index={index}
+            canSpeak={canSpeak}
+            speakingKey={speakingKey}
+            onSpeak={onSpeak}
+          />
+        ))}
+      </div>
 
       <p className="atlas-colophon">
-        {termCount(type.entries.length)} في «{type.name}» من {category.name}. النطق
-        تقريبي بالحروف العربية، وزر السماعة ينطق الاسم بالألمانية.
+        {termCount(topic.entryCount)} في {categoryCount(topic.categoryCount)} و
+        {typeCount(topic.typeCount)} داخل «{topic.name}»، مرتّبة تحت أنواعها.
+        <br />
+        النطق تقريبي ومكتوب بالحروف العربية؛ وزر السماعة ينطق الاسم بالألمانية إن
+        توفر صوت ألماني في جهازك.
       </p>
     </div>
   )
