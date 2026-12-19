@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useRef, useState } from 'react'
 import { DOMAIN_META } from '../lib/encyclopedia'
 import type { EncyclopediaScenario } from '../lib/encyclopediaTypes'
@@ -210,7 +211,7 @@ export function EncyclopediaScenarioDetail({ scenario, onBack }: Props) {
           <span>
             {domain.title} · {scenario.level} · {num(scenario.lines.length)} سطر
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

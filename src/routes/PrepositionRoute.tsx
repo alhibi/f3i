@@ -6,12 +6,12 @@ import { PrepositionDetail } from '../screens/PrepositionDetail'
 
 export default function PrepositionRoute({ id }: { id: string }) {
   const prep = getPreposition(id)
-  useDocumentTitle(prep ? `${prep.lemma} — f3i` : 'لم نجد هذا الحرف — f3i')
+  useDocumentTitle(prep ? `${prep.lemma} — K3` : 'لم نجد هذا الحرف — K3')
   if (!prep) {
     return (
       <MissingScreen
         title="لم نجد هذا الحرف"
-        text="ربما تغيّر الرابط، أو أن الحرف خارج f3i بعد."
+        text="ربما تغيّر الرابط، أو أن الحرف خارج K3 بعد."
         cta="العودة إلى حروف الجر"
         fallback="/prepositions"
       />

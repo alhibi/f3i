@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useRef, useState } from 'react'
 import { goBack } from '../lib/route'
 import { ChevronRightIcon, ChevronLeftIcon } from '../components/Icons'
@@ -113,7 +114,7 @@ export function Sources() {
             لها مرجع يُسأل عنه
           </h1>
           <p className="sources-lede">
-            f3i مرجع تعليمي لا مدوّنة آراء. هذا ما بُني عليه، وكيف يُفحص، وما
+            K3 مرجع تعليمي لا مدوّنة آراء. هذا ما بُني عليه، وكيف يُفحص، وما
             لا يدّعيه.
           </p>
         </section>
@@ -238,7 +239,7 @@ export function Sources() {
 
           <footer className="detail-foot">
             <span>آخر مراجعة للمحتوى · ديسمبر ٢٠٢٦</span>
-            <span className="brand-signature">f3i</span>
+            <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
           </footer>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { Route } from './route'
 
-const BASE_TITLE = 'f3i — مرجع الألمانية اليومية'
+const BASE_TITLE = 'K3 — مرجع الألمانية اليومية'
 
 /**
  * Fixed titles for section screens. Detail routes return null because each
@@ -9,23 +9,23 @@ const BASE_TITLE = 'f3i — مرجع الألمانية اليومية'
  */
 const SECTION_TITLES: Partial<Record<Route['name'], string>> = {
   home: BASE_TITLE,
-  saved: 'محفوظاتي — f3i',
-  sources: 'المصادر والمنهج — f3i',
-  adjectives: 'الصفات — f3i',
-  nouns: 'الأسماء — f3i',
-  pronouns: 'الضمائر — f3i',
-  pronounsGuide: 'دليل الضمائر — f3i',
-  articles: 'الأدوات والمحددات — f3i',
-  articlesGuide: 'دليل الأدوات — f3i',
-  prepositions: 'حروف الجر — f3i',
-  prepositionsGuide: 'دليل الحروف — f3i',
-  adverbs: 'الظروف — f3i',
-  adverbsGuide: 'دليل الظروف — f3i',
-  conjunctions: 'أدوات الربط — f3i',
-  conjunctionsGuide: 'دليل الربط — f3i',
-  encyclopedia: 'الموسوعة — f3i',
-  encyclopediaGuide: 'دليل الأنواع — f3i',
-  world: 'العالم — f3i',
+  saved: 'محفوظاتي — K3',
+  sources: 'المصادر والمنهج — K3',
+  adjectives: 'الصفات — K3',
+  nouns: 'الأسماء — K3',
+  pronouns: 'الضمائر — K3',
+  pronounsGuide: 'دليل الضمائر — K3',
+  articles: 'الأدوات والمحددات — K3',
+  articlesGuide: 'دليل الأدوات — K3',
+  prepositions: 'حروف الجر — K3',
+  prepositionsGuide: 'دليل الحروف — K3',
+  adverbs: 'الظروف — K3',
+  adverbsGuide: 'دليل الظروف — K3',
+  conjunctions: 'أدوات الربط — K3',
+  conjunctionsGuide: 'دليل الربط — K3',
+  encyclopedia: 'الموسوعة — K3',
+  encyclopediaGuide: 'دليل الأنواع — K3',
+  world: 'العالم — K3',
 }
 
 export function sectionTitle(route: Route): string | null {

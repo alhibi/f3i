@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import {
   useEffect,
   useLayoutEffect,
@@ -308,8 +309,9 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
+                <BrandMark className="brand-mark" />
                 <h1>
-                  f3i<span className="brand-dot">.</span>
+                  K3<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>موسوعة الألمانية الحية</p>
@@ -448,7 +450,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
             <div className="enc-map">
               <div className="section-head">
                 <span className="eyebrow">
-                  f3i · {num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا حيًّا
+                  K3 · {num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا حيًّا
                 </span>
                 <h2 className="section-title">موسوعة لا قاموس</h2>
                 <p className="section-sub">

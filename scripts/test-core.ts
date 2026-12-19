@@ -63,10 +63,13 @@ import {
 } from '../src/features/startup/handoff'
 import { screenSettleOffset } from '../src/features/startup/domAnchors'
 import {
-  WORDMARK_METRICS,
+  MARK_METRICS,
   buildGlyphAssets,
+  buildTonAsset,
   type GlyphKey,
 } from '../src/features/startup/glyphGeometry'
+import { TON_INK, VOICE_INK } from '../src/features/startup/materials/glyphMaterial'
+import { MARK_OUTLINE } from '../src/features/startup/glyphOutlines.generated'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -275,7 +278,7 @@ check(
 )
 
 // ── Startup title sequence: beats, end state, and motion continuity ────────
-const GLYPH_KEYS: GlyphKey[] = ['f', '3', 'i']
+const GLYPH_KEYS: GlyphKey[] = ['klang', 'kontext', 'kultur']
 check(BEAT_MS.end === 4800 && INTRO_DURATION_MS === 4800, 'intro lasts 4.8 s')
 const orderedBeats = [
   BEAT_MS.ignite,
@@ -316,59 +319,64 @@ check(
 
 const state = createIntroState()
 check(
-  state.revealF === 0 && state.dimF === 1 && state.rule === 0 && state.portal === 0,
+  state.revealKlang === 0 && state.dimKlang === 1 && state.rule === 0 && state.portal === 0 &&
+    state.tonReveal === 0 && state.tonMorph === 0 && state.tonDim === 1,
   'intro starts on a clean first-frame state',
 )
 const timeline = createIntroTimeline(state)
 timeline.time(0.85)
 check(
-  state.revealF === 1 && state.reveal3 === 1 && state.revealI === 1 && state.rule > 0.9,
-  'by 850 ms every letter is revealed and the baseline rule is drawn',
+  state.revealKlang === 1 && state.revealKontext === 1 && state.revealKultur === 1 && state.rule > 0.9,
+  'by 850 ms every voice is revealed, the rule is drawn and the Tone has woken',
 )
+check(state.tonReveal === 1, 'the Tone wakes with the hairline rule, from 380 to 820 ms')
 check(
-  state.flightF === 0 && state.stage === 0 && state.igniteF === 0,
+  state.flightKlang === 0 && state.stage === 0 && state.igniteKlang === 0,
   'paper stage stays untouched through arrival',
 )
 timeline.time(1.2)
 check(
-  state.igniteF > state.ignite3 && state.ignite3 > state.igniteI && state.igniteI > 0,
-  'leaps keep the f → 3 → i stagger',
+  state.igniteKlang > state.igniteKontext && state.igniteKontext > state.igniteKultur && state.igniteKultur > 0,
+  'leaps keep the klang → kontext → kultur stagger',
 )
-check(state.stage === 0 && state.convergeF === 0, 'leaps stay on paper')
+check(state.stage === 0 && state.convergeKlang === 0, 'leaps stay on paper')
 timeline.time(1.49)
 check(
-  state.flightF === 0 && state.flight3 === 0 && state.flightI === 0,
+  state.flightKlang === 0 && state.flightKontext === 0 && state.flightKultur === 0,
   'the flight starts exactly on its beat',
 )
 timeline.time(1.7)
 check(
-  state.flightF > 0.05 && state.flightF < 0.2 && state.stage === 0,
+  state.flightKlang > 0.05 && state.flightKlang < 0.2 && state.stage === 0,
   'the flight is under way on paper at 1.7 s',
 )
-check(state.rule < 1, 'the baseline rule leaves as the letters take off')
+check(state.rule < 1, 'the hairline rule leaves as the voices take off')
 timeline.time(3.34)
 check(
-  state.flightF > 0.98 && state.flight3 > 0.98 && state.flightI > 0.98,
+  state.flightKlang > 0.98 && state.flightKontext > 0.98 && state.flightKultur > 0.98,
   'all three flight loops finish just before the merge beat',
 )
-check(state.stage === 0 && state.convergeF === 0, 'the flight ends on warm paper')
+check(state.stage === 0 && state.convergeKlang === 0, 'the flight ends on warm paper')
 timeline.time(3.45)
 check(
   state.rule === 0 && state.stage > 0.1 && state.stage < 0.5,
   'the paper starts dimming as the merge begins',
 )
 check(
-  state.convergeF > 0.03 && state.convergeF < 0.9,
-  'the letters are already accelerating inward at 3.45 s',
+  state.convergeKlang > 0.03 && state.convergeKlang < 0.9,
+  'the voices are already accelerating inward at 3.45 s',
 )
-check(state.morphF === 0 && state.dimF === 1, 'letters stay solid until the last 80 ms')
+check(state.morphKlang === 0 && state.dimKlang === 1, 'voices stay solid until the last 80 ms')
+check(state.tonMorph === 0 && state.tonDim === 1, 'the Tone stays solid beside them until the last 80 ms')
 timeline.time(3.595)
 check(
-  state.morphF > 0.75 && state.dimF < 0.2 && state.dim3 < 0.25 && state.dimI < 0.3,
+  state.morphKlang > 0.75 && state.dimKlang < 0.2 && state.dimKontext < 0.25 && state.dimKultur < 0.3,
   'bodies dissolve into light just before impact',
 )
+check(state.tonMorph > 0.75 && state.tonDim < 0.2, 'the Tone dissolves with the voices')
 timeline.time(BEAT_MS.impact / 1000)
-check(state.dimF === 0 && state.dim3 === 0 && state.dimI === 0, 'no body survives into the impact')
+check(state.dimKlang === 0 && state.dimKontext === 0 && state.dimKultur === 0, 'no body survives into the impact')
+check(state.tonDim === 0, 'the Tone does not survive into the impact either')
 timeline.time(3.64)
 check(state.core > 0.6 && state.flash > 0.3 && state.portal === 0, 'impact starts with the core and no aperture yet')
 timeline.time(4.35)
@@ -380,7 +388,7 @@ check(
   'the last frame is a fully open, quiet aperture',
 )
 check(
-  state.morphF === 1 && state.morph3 === 1 && state.morphI === 1 && state.dimF === 0,
+  state.morphKlang === 1 && state.morphKontext === 1 && state.morphKultur === 1 && state.dimKlang === 0,
   'the end state is settled and deterministic',
 )
 
@@ -408,14 +416,15 @@ for (const key of GLYPH_KEYS) {
 
 // Stage frame and realistic homes for the motion samplers.
 const frame: ViewFrame = { halfWidth: 2.2, halfHeight: 1.4, stage: 1.2, origin: new Vector3(0, 0, 0) }
+// The three lobes of the mark resting around the Tone: top-right, left and bottom.
 const homes: Record<GlyphKey, Vector3> = {
-  f: new Vector3(-0.2 * frame.stage, 0, 0.03),
-  '3': new Vector3(0.025 * frame.stage, -0.005 * frame.stage, -0.04),
-  i: new Vector3(0.227 * frame.stage, 0.005 * frame.stage, 0.08),
+  klang: new Vector3(0.119 * frame.stage, 0.079 * frame.stage, 0.03),
+  kontext: new Vector3(-0.141 * frame.stage, 0.065 * frame.stage, -0.04),
+  kultur: new Vector3(0.006 * frame.stage, -0.165 * frame.stage, 0.08),
 }
 const trackSample = { position: new Vector3(), tangent: new Vector3(), speed: 0, accel: 0 }
 
-// Leaps: two overlapping hops per letter, fanning out and landing home together.
+// Leaps: two overlapping hops per voice, fanning out and landing home together.
 const leap: LeapSample = {
   position: new Vector3(),
   tangent: new Vector3(),
@@ -428,7 +437,7 @@ const leap: LeapSample = {
   pitch: 0,
   yaw: 0,
 }
-const leapStartOf: Record<GlyphKey, number> = { f: -1, '3': -1, i: -1 }
+const leapStartOf: Record<GlyphKey, number> = { klang: -1, kontext: -1, kultur: -1 }
 for (const key of GLYPH_KEYS) {
   const home = homes[key]
   const hops = LEAP_HOPS[key]
@@ -483,8 +492,8 @@ for (const key of GLYPH_KEYS) {
   )
 }
 check(
-  leapStartOf.f < leapStartOf['3'] && leapStartOf['3'] < leapStartOf.i,
-  'leaps start in the f → 3 → i ripple order',
+  leapStartOf.klang < leapStartOf.kontext && leapStartOf.kontext < leapStartOf.kultur,
+  'leaps start in the klang → kontext → kultur ripple order',
 )
 
 // Bird play: home → hover loop → convergence, with real 3D separation.
@@ -761,10 +770,10 @@ sampleCamera(BEAT_MS.aperture, phoneView, noFocus, cameraOut)
 check(Math.abs(cameraOut.roll) < 0.01, 'the camera has settled before the aperture opens')
 
 // Framing: with the real glyph positions, the operator track and the orbit,
-// every letter (including its bounding sphere) stays inside a safe frame.
+// every voice (including its bounding sphere) stays inside a safe frame.
 const directAssets = buildGlyphAssets()
-const wordmarkWidth = WORDMARK_METRICS.width / WORDMARK_METRICS.unitsPerEm
-const wordmarkHeight = WORDMARK_METRICS.height / WORDMARK_METRICS.unitsPerEm
+const markWidth = MARK_METRICS.width / MARK_METRICS.unitsPerEm
+const markHeight = MARK_METRICS.height / MARK_METRICS.unitsPerEm
 const framingState = createIntroState()
 const framingTimeline = createIntroTimeline(framingState)
 const glyphOut = [new Vector3(), new Vector3(), new Vector3()]
@@ -805,10 +814,10 @@ for (const [width, height, fov] of [
   const view = testView(width, height, fov)
   const aspect = width / height
   const emWorld = Math.min(
-    (0.5 * view.halfWidth) / wordmarkWidth,
-    (0.36 * view.halfHeight) / wordmarkHeight,
+    (0.48 * view.halfWidth) / markWidth,
+    (0.34 * view.halfHeight) / markHeight,
   )
-  const unit = emWorld / WORDMARK_METRICS.unitsPerEm
+  const unit = emWorld / MARK_METRICS.unitsPerEm
   const rigs = directAssets.map((asset) => {
     const home = new Vector3(
       asset.offset.x * unit,
@@ -818,7 +827,7 @@ for (const [width, height, fov] of [
     const end = new Vector3()
     flightEnd(asset.key, home, view, end)
     const convergence = buildPathTable(buildConvergenceCurve(end, view, asset.key), 72)
-    const halfD = ((118 + 26) / 2 / WORDMARK_METRICS.unitsPerEm) * emWorld
+    const halfD = ((104 + 26) / 2 / MARK_METRICS.unitsPerEm) * emWorld
     return {
       key: asset.key,
       home,
@@ -834,7 +843,7 @@ for (const [width, height, fov] of [
     framingTimeline.time(t / 1000)
     rigs.forEach((rig, index) => {
       const key = rig.key
-      const side = key === 'f' ? -1 : key === 'i' ? 1 : 0
+      const side = key === 'klang' ? 0 : key === 'kontext' ? -1 : 1
       if (t < BEAT_MS.flight) {
         sampleArrival(t, key, framingArrival)
         sampleLeap(key, t - BEAT_MS.ignite, rig.home, view, framingLeap)
@@ -845,20 +854,20 @@ for (const [width, height, fov] of [
         glyphOut[index].z -= 0.16 * fall
       } else if (t < BEAT_MS.gather) {
         const progress =
-          key === 'f'
-            ? framingState.flightF
-            : key === '3'
-              ? framingState.flight3
-              : framingState.flightI
+          key === 'klang'
+            ? framingState.flightKlang
+            : key === 'kontext'
+              ? framingState.flightKontext
+              : framingState.flightKultur
         sampleFlight(key, progress, rig.home, view, framingFlight)
         glyphOut[index].copy(framingFlight.position)
       } else {
         const converge =
-          key === 'f'
-            ? framingState.convergeF
-            : key === '3'
-              ? framingState.converge3
-              : framingState.convergeI
+          key === 'klang'
+            ? framingState.convergeKlang
+            : key === 'kontext'
+              ? framingState.convergeKontext
+              : framingState.convergeKultur
         sampleTrack(rig.convergence, converge, trackSample)
         glyphOut[index].copy(trackSample.position)
       }
@@ -887,7 +896,7 @@ for (const [width, height, fov] of [
   }
   check(
     minMargin > 0.1,
-    `framing keeps every glyph inside the safe frame (${width}×${height}: worst ${worstMoment}, margin ${minMargin.toFixed(3)} NDC)`,
+    `framing keeps every voice inside the safe frame (${width}×${height}: worst ${worstMoment}, margin ${minMargin.toFixed(3)} NDC)`,
   )
 }
 
@@ -1034,7 +1043,7 @@ for (const key of GLYPH_KEYS) {
   )
 }
 
-// Merge: each letter folds into its convergence path, level at the hand-over.
+// Merge: each voice folds into its convergence path, level at the hand-over.
 for (const key of GLYPH_KEYS) {
   const end = new Vector3()
   flightEnd(key, homes[key], frame, end)
@@ -1376,16 +1385,65 @@ for (const viewport of handoffViewports) {
   )
 }
 
+// The mark's 3D cast: three identical voices chasing clockwise around the
+// Tone, the diamond at the centre. Each voice wears its band's ink.
 const assets = buildGlyphAssets()
-const dot = assets.find((asset) => asset.key === 'i')?.accent
-const others = assets.filter((asset) => asset.key !== 'i')
+const ton = buildTonAsset()
 check(
-  Boolean(dot && dot.halfWidth > 0 && dot.halfHeight > 0 && dot.y > 136 && dot.y < 385),
-  'the i carries the detached copper dot accent above its stem',
+  assets.map((asset) => asset.key).join(' ') === 'klang kontext kultur' &&
+    assets.map((asset) => asset.tone).join(' ') === 'ink red gold',
+  'the cast keeps the klang → kontext → kultur order and the ink / red / gold tones',
+)
+const voiceAngles = assets
+  .map((asset) => (Math.atan2(asset.offset.y, asset.offset.x) * 180) / Math.PI)
+  .map((angle) => (angle + 360) % 360)
+  .sort((a, b) => a - b)
+const voiceGaps = voiceAngles.map((angle, index) =>
+  index === 0 ? angle + 360 - voiceAngles[voiceAngles.length - 1] : angle - voiceAngles[index - 1],
 )
 check(
-  others.every((asset) => asset.accent === null),
-  'f and 3 keep a single ink body with no accent mask',
+  voiceGaps.every((gap) => gap > 112 && gap < 128) &&
+    assets.every((asset) => {
+      const radius = Math.hypot(asset.offset.x, asset.offset.y)
+      return radius > 200 && radius < 340
+    }),
+  `the voices sit evenly around the Tone at 120° (gaps ${voiceGaps.map((gap) => gap.toFixed(1)).join('° / ')}°)`,
+)
+check(
+  Math.hypot(ton.offset.x, ton.offset.y) < 1e-6 &&
+    ton.halfSize.x > 40 && ton.halfSize.y > 40 &&
+    ton.geometry.getAttribute('position').count > 60,
+  'the Tone is a small extruded diamond at the mark centre',
+)
+const lobeContours = MARK_OUTLINE.lobes.map((lobe) => lobe.contours[0])
+const lobeArea = (contour: readonly number[]) => {
+  const points: Array<[number, number]> = []
+  for (let i = 0; i < contour.length; ) {
+    const code = contour[i]
+    if (code === 0 || code === 1) {
+      points.push([contour[i + 1], contour[i + 2]])
+      i += 3
+    } else {
+      i += 1
+    }
+  }
+  let area = 0
+  for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+    area += points[j][0] * points[i][1] - points[i][0] * points[j][1]
+  }
+  return Math.abs(area) / 2
+}
+const lobeAreas = lobeContours.map(lobeArea)
+const lobeVertices = assets.map((asset) => asset.geometry.getAttribute('position').count)
+check(
+  lobeContours.every((contour) => contour.length === lobeContours[0].length) &&
+    lobeAreas.every((area) => Math.abs(area - lobeAreas[0]) < 0.5) &&
+    lobeVertices.every((count) => count === lobeVertices[0] && count > 300),
+  `the three voices are identical solids (equal areas ${lobeAreas.map((area) => area.toFixed(0)).join(' / ')} units², equal vertex counts)`,
+)
+check(
+  new Set([VOICE_INK.klang, VOICE_INK.kontext, VOICE_INK.kultur, TON_INK]).size === 4,
+  'each voice wears its own ink and the Tone wears copper',
 )
 
 // GLSL ES 3.00 rejects trailing commas in argument lists. A browser's WebGL
@@ -1419,8 +1477,10 @@ check(
     glyphShader.includes('fillDir') &&
     glyphShader.includes('rimDir') &&
     glyphShader.includes('stripA') &&
-    glyphShader.includes('copperLit'),
-  'the glyph material keeps the view-space three-point studio rig and copper reflections',
+    glyphShader.includes('copperLit') &&
+    !glyphShader.includes('uAccent') &&
+    !glyphShader.includes('uDotLift'),
+  'the glyph material keeps the view-space three-point studio rig and copper reflections, with no cut-dot accent left',
 )
 
 // The handoff lives in the composite: a held-back brand seal, and the ember

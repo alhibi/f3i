@@ -144,7 +144,7 @@ void main() {
   float radius = max(uPortal.z, 0.0001) * profile;
   float signedDistance = radius - length(centered);
 
-  // The period of the masthead f3i. stays behind a small organic seal while
+  // The period of the masthead K3. stays behind a small organic seal while
   // the page opens around it. The seal keeps its own copper rim and closes
   // into the dot only when the ember lands.
   vec2 sealCentered = (vUv - uSeal.xy) * vec2(aspect, 1.0);

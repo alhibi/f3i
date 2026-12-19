@@ -6,7 +6,7 @@ import { EncyclopediaDetail } from '../screens/EncyclopediaDetail'
 
 export default function EncyclopediaEntryRoute({ id }: { id: string }) {
   const entry = getEncyclopediaEntry(id)
-  useDocumentTitle(entry ? `${entry.de} — f3i` : 'لم نجد هذا المدخل — f3i')
+  useDocumentTitle(entry ? `${entry.de} — K3` : 'لم نجد هذا المدخل — K3')
   if (!entry) {
     return (
       <MissingScreen

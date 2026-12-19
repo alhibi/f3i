@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { ArticleCategory } from '../lib/articleTypes'
 import {
@@ -310,7 +311,7 @@ export function ArtikelDetail({ category, onBack }: Props) {
             {exampleCountLabel(examples)} ·{' '}
             {tableCountLabel(category.tables.length)} · {category.level}
           </span>
-          <span>f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

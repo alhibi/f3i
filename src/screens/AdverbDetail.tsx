@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Adverb } from '../lib/adverbTypes'
 import {
@@ -374,7 +375,7 @@ export function AdverbDetail({ adverb, onBack }: Props) {
             {exampleCountLabel(examples)} ·{' '}
             {structureCountLabel(adverb.structures.length)}
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

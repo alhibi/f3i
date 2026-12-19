@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import {
   useMemo,
   useRef,
@@ -375,7 +376,7 @@ export function AdjectiveDetail({ adjective, onBack }: Props) {
           <span>
             {num(examples)} مثالًا · {num(forms)} صيغ
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

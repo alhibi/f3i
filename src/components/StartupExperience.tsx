@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { BrandMark } from './BrandMark'
 import { createPortal } from 'react-dom'
 import {
   StartupScene,
@@ -158,7 +159,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
 
   const handleFatal = useCallback(
     (reason: string) => {
-      console.error('[f3i] cinematic failed:', reason)
+      console.error('[K3] cinematic failed:', reason)
       ;(window as Window & { __f3iIntroFailure?: string }).__f3iIntroFailure = reason
       setFailure(reason)
       if (debug) {
@@ -320,7 +321,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       className={`intro${reduced ? ' intro--reduced' : ''}${leaving ? ' is-leaving' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="مقدمة f3i"
+      aria-label="مقدمة K3"
     >
       <div
         className={`intro-host${leaving ? ' is-leaving' : ''}`}
@@ -328,15 +329,13 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
         aria-hidden="true"
       >
         {reduced && (
-          <div className="intro-mark" dir="ltr">
-            <span className="intro-mark__word">
-              f3<span className="intro-mark__three">i</span>
-              <i className="intro-mark__dot" aria-hidden="true" />
+          <div className="intro-mark">
+            <BrandMark className="intro-mark__emblem" size={72} />
+            <span className="intro-mark__word" dir="ltr">
+              K3<span className="brand-dot">.</span>
             </span>
             <span className="intro-mark__rule" aria-hidden="true" />
-            <span className="intro-mark__tag" dir="rtl">
-              مرجع الألمانية اليومية
-            </span>
+            <span className="intro-mark__tag">مرجع الألمانية اليومية</span>
           </div>
         )}
       </div>
@@ -374,7 +373,7 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       {debug && showHud && (
         <aside className="intro-debug" dir="ltr" aria-label="Startup timeline inspector">
           <header className="intro-debug__head">
-            <strong>f3i · intro inspector</strong>
+            <strong>K3 · intro inspector</strong>
             <span>{debug ? 'DEV' : ''}</span>
           </header>
 

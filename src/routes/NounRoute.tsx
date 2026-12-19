@@ -6,12 +6,12 @@ import { NounDetail } from '../screens/NounDetail'
 
 export default function NounRoute({ id }: { id: string }) {
   const noun = getNoun(id)
-  useDocumentTitle(noun ? `${noun.lemma} — f3i` : 'لم نجد هذا الاسم — f3i')
+  useDocumentTitle(noun ? `${noun.lemma} — K3` : 'لم نجد هذا الاسم — K3')
   if (!noun) {
     return (
       <MissingScreen
         title="لم نجد هذا الاسم"
-        text="ربما تغيّر الرابط، أو أن الاسم خارج f3i بعد."
+        text="ربما تغيّر الرابط، أو أن الاسم خارج K3 بعد."
         cta="العودة إلى الأسماء"
         fallback="/nouns"
       />

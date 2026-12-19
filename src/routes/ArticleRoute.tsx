@@ -7,7 +7,7 @@ import { ArtikelDetail } from '../screens/ArtikelDetail'
 export default function ArticleRoute({ id }: { id: string }) {
   const category = getArticleCategory(id)
   useDocumentTitle(
-    category ? `${category.de} — f3i` : 'لم نجد هذه العائلة — f3i',
+    category ? `${category.de} — K3` : 'لم نجد هذه العائلة — K3',
   )
   if (!category) {
     return (

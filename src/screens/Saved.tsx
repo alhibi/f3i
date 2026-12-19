@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import { useMemo } from 'react'
 import { getAdjective } from '../data/adjectives'
 import { getAdverb } from '../data/adverbs'
@@ -207,7 +208,8 @@ export function Saved() {
       <div className="saved-scroll">
         <header className="saved-head">
           <span className="saved-brand" dir="ltr">
-            f3i<span className="brand-dot">.</span>
+            <BrandMark className="brand-mark" />
+            K3<span className="brand-dot">.</span>
           </span>
           <h1>محفوظاتي</h1>
           <p>
@@ -278,7 +280,7 @@ export function Saved() {
         ) : (
           <div className="saved-empty">
             <div className="empty-watermark" aria-hidden="true">
-              f3i
+              K3
             </div>
             <h2>جعبتك فارغة</h2>
             <p>

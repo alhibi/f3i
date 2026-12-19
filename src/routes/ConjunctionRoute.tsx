@@ -7,7 +7,7 @@ import { KonjunktionDetail } from '../screens/KonjunktionDetail'
 export default function ConjunctionRoute({ id }: { id: string }) {
   const conjunction = getConjunction(id)
   useDocumentTitle(
-    conjunction ? `${conjunction.lemma} — f3i` : 'لم نجد هذه الأداة — f3i',
+    conjunction ? `${conjunction.lemma} — K3` : 'لم نجد هذه الأداة — K3',
   )
   if (!conjunction) {
     return (

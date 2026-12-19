@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import {
   useEffect,
   useLayoutEffect,
@@ -215,8 +216,9 @@ export function Home({ onOpen }: Props) {
           <div className="masthead-row">
             <div className="brand">
               <div className="brand-line">
+                <BrandMark className="brand-mark" />
                 <h1>
-                  f3i<span className="brand-dot">.</span>
+                  K3<span className="brand-dot">.</span>
                 </h1>
               </div>
               <p>مرجع الألمانية للحياة اليومية</p>
@@ -282,7 +284,7 @@ export function Home({ onOpen }: Props) {
           {showPyramid ? (
             <>
               <div className="section-head">
-                <span className="eyebrow">f3i · {num(VERBS.length)} فعلًا</span>
+                <span className="eyebrow">K3 · {num(VERBS.length)} فعلًا</span>
                 <h2 className="section-title">خريطة الأفعال</h2>
                 <p className="section-sub">
                   كلّما كبر الفعل، كان أكثر حضورًا. اضغط عليه لتراه كاملًا.
@@ -378,7 +380,7 @@ export function Home({ onOpen }: Props) {
                 </span>
                 <div>
                   <span className="eyebrow">على شاشتك</span>
-                  <h3>خُذ f3i معك</h3>
+                  <h3>خُذ K3 معك</h3>
                 </div>
               </div>
               <p className="install-copy">

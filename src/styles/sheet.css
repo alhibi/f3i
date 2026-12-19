@@ -97,6 +97,17 @@
   line-height: 1.6;
 }
 
+.sheet-eyebrow--brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sheet-eyebrow--brand .k3-mark {
+  width: 14px;
+  height: 14px;
+}
+
 .sheet-title {
   margin-top: 1px;
   font-family: var(--font-display);

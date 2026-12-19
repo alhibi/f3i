@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark'
 import {
   useMemo,
   useRef,
@@ -535,7 +536,7 @@ export function NounDetail({ noun, onBack }: Props) {
             {num(noun.collocations.length)} تراكيب ·{' '}
             {num(noun.senses.length)} معانٍ
           </span>
-          <span className="brand-signature">f3i</span>
+          <span className="brand-signature"><BrandMark className="brand-signature__mark" size={13} />K3</span>
         </footer>
       </div>
     </main>

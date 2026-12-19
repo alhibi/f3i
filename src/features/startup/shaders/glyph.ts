@@ -2,14 +2,14 @@ import { SIMPLEX_3D } from './common'
 
 // The glyph material is the heart of the identity. One shader owns the whole
 // material life-cycle: crisp printed ink on warm paper (with a copper chamfer
-// and copper extrusion walls), a quiet glint that travels with each arrival, an
+// and copper extrusion walls), a quiet glint that sweeps across each body, an
 // ignition that keeps the body ink, a velocity-driven dissolve into a filament,
 // and an emissive-only variant for the selective bloom and temporal trails.
 //
 // The studio light rig is fixed in VIEW space, so the lighting never drifts
 // with the world: rotation alone sweeps the key highlight, the rim light and
-// the studio reflections over the copper edge. That is what makes the letters
-// read as solid three-dimensional objects when they bank and pitch.
+// the studio reflections over the copper edge. That is what makes the voices
+// read as solid three-dimensional bodies when they bank and pitch.
 //
 // The morph is done in view space along the glyph's instantaneous velocity, so
 // the geometry itself elongates along the actual trajectory — not along an
@@ -32,9 +32,6 @@ uniform float uWordMinX;
 uniform float uWordWidth;
 uniform vec2 uGlyphCenter;
 uniform vec2 uGlyphSize;
-uniform vec2 uAccentCenter;
-uniform vec2 uAccentSize;
-uniform float uDotLift;
 
 out vec3 vNormalObj;
 out vec3 vNormalView;
@@ -45,14 +42,6 @@ out float vMotion;
 
 void main() {
   vec3 pos = position;
-
-  // The cut dot of the i floats a beat behind its stem. The mask is a clean
-  // horizontal split in the gap between the stem and the dot, so it follows
-  // the real outline instead of a painted-on region.
-  if (uAccentSize.x > 0.0) {
-    float inDot = smoothstep(0.42, 0.5, position.y / max(uGlyphSize.y, 0.0001));
-    pos.y += inDot * uDotLift * uGlyphSize.y;
-  }
 
   // The slab thins as it becomes light, keeping enough depth that the letter
   // still reads as a solid piece turning into a stream, not as a torn sheet.
@@ -90,7 +79,7 @@ void main() {
   vNormalView = normalize(normalMatrix * normal);
   vViewDir = normalize(-viewPosition.xyz);
   vLocal = position;
-  // position is glyph-local now; add the glyph centre to recover the wordmark axis.
+  // position is body-local now; add the body centre to recover the mark axis.
   vAlongWord = clamp(((position.x + uGlyphCenter.x) - uWordMinX) / max(uWordWidth, 0.0001), 0.0, 1.0);
   vMotion = clamp(along / max(uAlongScale, 0.0001), -1.0, 1.0);
 }
@@ -107,8 +96,6 @@ uniform float uMorph;
 uniform float uDim;
 uniform vec2 uGlyphCenter;
 uniform vec2 uGlyphSize;
-uniform vec2 uAccentCenter;
-uniform vec2 uAccentSize;
 uniform vec3 uInk;
 uniform vec3 uCharcoal;
 uniform vec3 uIvory;
@@ -213,34 +200,18 @@ void main() {
   color += uAmberBright * rimLit * 0.1 * edgeMask * (0.3 + 0.7 * stage);
 
   // ---- reveal glint ---------------------------------------------------------
-  // A quiet luminance wave travels across the wordmark as the letters arrive.
+  // A quiet luminance wave travels across the mark as the voices arrive.
   // It brightens the surface and the bevel; it never fades a letter in grey.
   float wavePos = -0.12 + uReveal * 1.28;
   float wave = exp(-pow((vAlongWord - wavePos) * 10.0, 2.0));
   float waveFade = smoothstep(0.06, 0.18, uReveal) * (1.0 - smoothstep(0.78, 0.92, uReveal));
   vec3 glintColor = mix(uAmber, uIvory, 0.2 + 0.45 * stage);
   // The glint grazes the bevels and the raked top-left of the face; the flat
-  // ink face stays ink so a letter never passes through grey on its way in.
+  // ink face stays ink so a voice never passes through grey on its way in.
   color += glintColor * wave * waveFade * (0.016 * front + 0.18 * edgeMask + 0.045 * smoothstep(0.35, 0.95, rake));
 
-  // ---- the cut dot of the i -------------------------------------------------
-  float accent = 0.0;
-  if (uAccentSize.x > 0.0) {
-    vec2 ad = (vLocal.xy - uAccentCenter) / max(uAccentSize, vec2(1.0));
-    accent = 1.0 - smoothstep(0.86, 1.06, abs(ad.x) + abs(ad.y));
-  }
-  vec3 copper = copperBase * (0.3 + 0.95 * keyLit + 0.28 * fillLit + 0.85 * rimLit + 0.22 * underLit);
-  copper += uIvory * strip * 1.15;
-  copper += mix(uAmberBright, uIvory, 0.35) * specTight * 0.8;
-  copper += uIvory * 0.05 * (0.5 + 0.5 * rake);
+  // The morph envelope: the last beat turns the body into a stream of light.
   float m = smoothstep(0.15, 1.0, uMorph);
-  // The copper dot is the first part to give itself to the light: by mid-morph
-  // its copper has already turned into the same ember stream as the body.
-  color = mix(
-    color,
-    copper,
-    accent * mix(0.92, 1.0, stage) * (1.0 - smoothstep(0.02, 0.62, m))
-  );
 
   // ---- ignition -------------------------------------------------------------
   float heat = smoothstep(0.0, 1.0, uIgnite);
@@ -267,8 +238,6 @@ void main() {
   emissive += uAmberBright * vein * heat * 0.03;
   emissive *= 0.95 + 0.05 * sin(uTime * 2.1 + uSeed * 5.0);
   emissive *= heatEnergy;
-  // The copper dot warms first; on paper it is the only ember that glows.
-  emissive += (uAmber * 0.9 + uHot * 0.2) * accent * heat * mix(0.22, 0.55, heatEnergy);
 
   // ---- velocity morph --------------------------------------------------------
   float filament = 0.55 + 0.45 * sin(vAlongWord * 46.0 + vLocal.x * 0.02 + uTime * 6.0);
@@ -287,14 +256,12 @@ void main() {
     mix(color, emissive, 0.38 * heat * heatEnergy) * bodyFade +
     streamEmissive * m * 1.5 +
     uHot * m * (0.04 + 0.08 * head + 0.06 * frontFace);
-  // On paper the warm energy only grazes the rim and the dot; the body stays ink.
+  // On paper the warm energy only grazes the rim; the face stays printed ink.
   colorLit += (uAmber * 0.55 + uAmberBright * 0.45) * pow(ndvEdge, 2.2) * heat * paper * 0.12;
-  colorLit += copper * accent * heat * paper * 0.18;
 
   #ifdef GLOW_PASS
     float glowAmount =
       heat * (0.1 + 0.42 * ndvEdge + 0.18 * frontFace) * heatEnergy +
-      accent * heat * mix(0.18, 0.5, heatEnergy) +
       m * (0.35 + 0.5 * head);
     outColor = vec4(glow * glowAmount * uGlowGain * uReveal * uDim, 1.0);
   #else
