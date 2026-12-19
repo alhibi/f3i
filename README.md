@@ -17,7 +17,7 @@
 
 </div>
 
-> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. It opens with a 4.8-second real-time title sequence rendered in WebGL2.
+> **English:** f3i is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, a World tab whose first chapter is an atlas of 196 countries with their German names, articles, Arabic names and respelled pronunciation, and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. It opens with a 4.8-second real-time title sequence rendered in WebGL2.
 
 <table>
   <tr>
@@ -35,7 +35,7 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 240 فعلًا · 116 صفة · 140 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 60 ظرفًا · 54 أداة ربط · 2,641 مدخلًا في الموسوعة · 148 موقفًا |
+| **المحتوى** | 240 فعلًا · 116 صفة · 140 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 60 ظرفًا · 54 أداة ربط · 2,641 مدخلًا في الموسوعة · 148 موقفًا · تبويب العالم: 196 دولة |
 | **التصريف** | 20,862 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
 | **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والبحث بالتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`) |
 | **التخزين** | محفوظات محلية لعشرة أنواع: الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط والموسوعة والمواقف، مع ترحيل محفوظات الأفعال القديمة |
@@ -110,10 +110,13 @@
 
 إلى جانب المداخل، تضم الموسوعة **148 موقفًا كاملًا** و**1,665 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواعدة والسفر والجامعة والنقاشات، مع **4,600 مثال** و**6,917 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**، وفيها **12 موقفًا A1**. ولكل مدخل ظاهر جسر إلى تبويب آخر (اسم أو صفة أو فعل أو حرف أو ظرف أو ربط) مع فرق يشرح العلاقة، وكل مداخل A1 الـ**361** تحمل مثالًا ثانيًا بنبرة أو موقف مختلف. وتشمل الطبقات الجديدة لغة الشارع والشتائم المصنّفة تحذيريًا، وكلمات لا تُترجم ترجمة مباشرة، وأدوات نبرة صغيرة، وأصدقاء مزيفين، ومرادفات وأضدادًا، واختصارات حرفية ألمانية وإنترنتية، وعبارات رسمية للمراسلات، وتعبيرات فكاهية لا تُترجم حرفيًا. البحث العربي والألماني محلي وموحّد في الأقسام كلها: المدخل المطابق تمامًا، ثم ما يبدأ بالاستعلام، ثم ما يحتويه العنوان أو الصيغة الصرفية، ثم المعنى العربي، ثم الأمثلة. ويقبل التهجئة الألمانية والبديلة معًا (`über`/`ueber`، `Käse`/`Kaese`، `Straße`/`Strasse`)، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف والجار العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`). والاستعلام متعدد الكلمات يتطلب كل كلماته بأي ترتيب، ويحتفظ بفلتر النوع أثناء الكتابة بدل إعادته إلى «الكل». وكل حوار داخل المدخل يستعمل مدخله فعلًا، لا حوارًا عامًا يصلح لأي مدخل. وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
 
-### تجربة الاستخدام
-عشرة أقسام على **Arc Dial**، قرص سفلي بقوس ورقي ضحل: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، والمحفوظات. يحمل القوس أيقونات على حلقة 766px، وتتحول أيقونة القسم النشط إلى الذهبي الداكن وتكبر قليلاً مع توهج خفيف، ويظهر اسمه داخل القوس أسفلها بدل شارة عائمة. السحب يتتبع الإصبع 1:1، ثم يتحرك القرص بقصور واحتكاك ويستقر على أقرب قسم بنابض مخمّد، مع مقاومة مطاطية عند الطرفين. يعمل الاتجاهان RTL وLTR من المصدر نفسه، ويدعم القرص الأسهم وHome وEnd وEnter، ويعلن القسم النشط لقارئ الشاشة، مع اهتزاز خفيف اختياري يمكن تعطيله بمفتاح H أو ضغط مطوّل على الأيقونة النشطة. عند `prefers-reduced-motion` تُستبدل الحركة بتلاشٍ قصير وانتقال مباشر، وتبقى الوظائف كاملة. المسار غير المعروف يعيد التطبيق إلى الرئيسية، وإذا غاب قسم عن عناصر القرص يبقى على أول قسم صالح بدل إخفاء المؤشر النشط. روابط مباشرة لكل مدخل، وبحث فوري، وتثبيت التطبيق. ولكل صفحة تفصيل زر حفظ موحد، فتجتمع الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط ومداخل الموسوعة والمواقف في صفحة محفوظات واحدة، مع ترحيل محفوظات الأفعال القديمة تلقائيًا. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+### العالم
+تبويب جديد على القرص يحمل ثلاثة فصول لكل منها لونها وشخصيتها: **البلدان** (مفتوح الآن)، ثم **النباتات** و**الحيوانات** (قريبان). يعرض الفصل الأول أطلسًا بروح جواز السفر: غلاف أخضر وحبري ببوصلة نحاسية وإطار محفور، وست لوحات للقارات، وعدّادات مشتقة من البيانات (196 دولة، 6 قارات، 32 اسمًا بأداة تعريف). يضم الأطلس **196 دولة**: الدول الأعضاء في الأمم المتحدة (193) والفاتيكان وفلسطين وكوسوفو، مرتّبة هجائيًا بالألمانية داخل كل قارة. لكل دولة اسمها الألماني بخط العرض، وأداة تعريفها ملوّنة بعرف تعلّم الألمانية (der أزرق، die أحمر، das أخضر) مع علامة «جمع» لأسماء الجمع مثل die Niederlande وdie USA، وصيغتها بعد الأداة حيث تتغيّر (die Vereinigten Staaten)، واسمها العربي، ونطقها مكتوبًا بحروف عربية مضبوطة بالحركات. ويفتح «مفتاح النطق» شرحًا للحروف الخاصة (ش لـ ch الخفيفة، خ للغليظة، تْش، ج، تْس، ف، ب، غ، ي، ـَه في آخر الاسم، والحركات الطويلة)، وقاعدتي الأداة والجمع، وحركة المدّ والهمزة. البحث يعمل بالعربية والألمانية وبالنطق من دون تشكيل، ويصل إلى الأسماء العربية الشائعة أيضًا (بريطانيا، أمريكا، بورما)، وتصفية القارات تعرض لوحة القارة وحدها، وزر السماعة في كل سطر ينطق الاسم بالألمانية إن توفر صوت ألماني في الجهاز. القسم وحدة تحميل مستقلة، وبياناته تمر عبر `validate-world`.
 
-وتحمل تبويبات المعجم التسعة ترويسة واحدة بهوية `f3i.`: شعار أكبر فوق شريط ثلاثي اللون (حبر وأحمر وذهبي)، وماسة نحاسية وخط متلاشٍ أمام وصف القسم، وزر تثبيت بشكل ختم بريدي، وحقل بحث بارز كبطاقة مطبوعة بعدسة نحاسية وعبارة إرشادية بخط العرض، وشرائح تصفية أوضح يكون الفلتر النشط فيها ختمًا حبريًا تحيط به حلقة نحاسية؛ ويبقى لكل قسم وصفه وعبارة بحثه وشرائحه. وتلبس المحفوظات الترويسة نفسها بشعار `f3i.` وماسة بجانب العنوان دون حقل بحث أو شرائح.
+### تجربة الاستخدام
+أحد عشر قسمًا على **Arc Dial**، قرص سفلي بقوس ورقي ضحل: الأفعال، الصفات، الأسماء، الأدوات، الضمائر، الحروف، الربط، الظروف، الموسوعة، العالم، والمحفوظات. يحمل القوس أيقونات على حلقة 766px، وتتحول أيقونة القسم النشط إلى الذهبي الداكن وتكبر قليلاً مع توهج خفيف، ويظهر اسمه داخل القوس أسفلها بدل شارة عائمة. السحب يتتبع الإصبع 1:1، ثم يتحرك القرص بقصور واحتكاك ويستقر على أقرب قسم بنابض مخمّد، مع مقاومة مطاطية عند الطرفين. يعمل الاتجاهان RTL وLTR من المصدر نفسه، ويدعم القرص الأسهم وHome وEnd وEnter، ويعلن القسم النشط لقارئ الشاشة، مع اهتزاز خفيف اختياري يمكن تعطيله بمفتاح H أو ضغط مطوّل على الأيقونة النشطة. عند `prefers-reduced-motion` تُستبدل الحركة بتلاشٍ قصير وانتقال مباشر، وتبقى الوظائف كاملة. المسار غير المعروف يعيد التطبيق إلى الرئيسية، وإذا غاب قسم عن عناصر القرص يبقى على أول قسم صالح بدل إخفاء المؤشر النشط. روابط مباشرة لكل مدخل، وبحث فوري، وتثبيت التطبيق. ولكل صفحة تفصيل زر حفظ موحد، فتجتمع الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط ومداخل الموسوعة والمواقف في صفحة محفوظات واحدة، مع ترحيل محفوظات الأفعال القديمة تلقائيًا. لكل قسم دليل مستقل يحمل الشرح الكبير والحواشي، بينما يبقى الفهرس للبحث والبطاقات فقط.
+
+وتحمل تبويبات المعجم العشرة، ومنها تبويب العالم، ترويسة واحدة بهوية `f3i.`: شعار أكبر فوق شريط ثلاثي اللون (حبر وأحمر وذهبي)، وماسة نحاسية وخط متلاشٍ أمام وصف القسم، وزر تثبيت بشكل ختم بريدي، وحقل بحث بارز كبطاقة مطبوعة بعدسة نحاسية وعبارة إرشادية بخط العرض، وشرائح تصفية أوضح يكون الفلتر النشط فيها ختمًا حبريًا تحيط به حلقة نحاسية؛ ويبقى لكل قسم وصفه وعبارة بحثه وشرائحه. وتلبس المحفوظات الترويسة نفسها بشعار `f3i.` وماسة بجانب العنوان دون حقل بحث أو شرائح.
 
 ### التثبيت والتوافق
 - **Chrome على أندرويد:** زر التثبيت يستدعي نافذة Chrome الأصلية عند توفرها، ويبقى الحدث محفوظًا عند التنقل بين التبويبات؛ وإذا لم يتوفر العرض التلقائي يظهر دليل التثبيت بخطوات قائمة المتصفح.
@@ -146,7 +149,7 @@ npm run dev
 ```bash
 npm run lint        # oxlint: أخطاء الصحة وقواعد الـhooks المتعلقة بـReact
 npm run typecheck   # TypeScript
-npm run validate    # مدققات المحتوى: الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف والربط والموسوعة، ثم تغطية النواة والعمق والروابط
+npm run validate    # مدققات المحتوى: الأفعال والصفات والأسماء والأدوات والضمائر والحروف والظروف والربط والعالم والموسوعة، ثم تغطية النواة والعمق والروابط
 npm run assets      # توليد حروف المشهد وأيقونات PWA
 npm run build       # assets + tsc + Vite + PWA
 npm run test:reference # اختبارات مرجعية مختارة للتصريف والترجمات وأقسام الكلمات
@@ -188,6 +191,7 @@ npx tsx scripts/validate-pronouns.ts
 npx tsx scripts/validate-prepositions.ts
 npx tsx scripts/validate-adverbs.ts
 npx tsx scripts/validate-conjunctions.ts
+npx tsx scripts/validate-world.ts          # أطلس العالم: 196 دولة، الترتيب، أداة التعريف، النطق، البحث
 npx tsx scripts/validate-encyclopedia.ts
 npx tsx scripts/validate-verb-examples.ts
 npx tsx scripts/validate-core-coverage.ts  # ثبات قائمة النواة (177 فعلًا و120 اسمًا و99 صفة…)
@@ -200,7 +204,7 @@ npx tsx scripts/validate-docs.ts           # تطابق أعداد الوصف و
 
 ```text
 src/
-  data/        بيانات الأفعال والصفات والأسماء والضمائر والحروف والظروف وأدوات الربط، وطبقات الموسوعة
+  data/        بيانات الأفعال والصفات والأسماء والضمائر والحروف والظروف وأدوات الربط، وطبقات الموسوعة، وأطلس البلدان
   routes/      واجهات المسارات المحمّلة عند الطلب: لكل قسم ولكل تفصيل وحدة مستقلة
   screens/     شاشات الفهرس والتفصيل
   components/  التنقل، الأيقونات، ومكوّن المقدمة
@@ -225,13 +229,14 @@ docs/          صور README ووثائق المقدمة
 | الظروف | 60 | 130 معنى · 134 مثالًا · 244 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
 | أدوات الربط | 54 | 108 مثالًا · 110 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
 | الموسوعة | 2,641 مدخلًا | 4,600 مثالًا · 6,917 سطر حوار · 148 موقفًا · 1,665 سطر حوار · 33 مجالًا · 13 طبقة |
+| العالم | 196 دولة | 6 قارات · 32 اسمًا بأداة تعريف · 16 ملاحظة · أسماء عربية شائعة للبحث · نطق عربي مضبوط · مفتاح نطق · 3 فصول |
 | المحفوظات | 10 أنواع | ترحيل v1 ← v2 · مخزن مشترك · مزامنة بين التبويبات · مجموعات في صفحة واحدة |
 
 ## الجودة والأمن
 
 - **بوابة واحدة:** لا يمرّ `npm run check` إلا إذا نجح lint والمدققات والاختبارات المرجعية والبناء، ثم تُشغَّل مجموعة المتصفح كاملة في CI.
 - **بحث لا يخترع نتائج:** استعلام لا يحمل حرفًا بعد التطبيع (تشكيل وحده أو تطويل) يُعامل كبحث فارغ، ولا يفتح الفهرس كله.
-- **رجوع لا يخرج بك:** التنقل يحمل عمقه داخل التطبيق، فالرابط المباشر يعود إلى قسمه بدل مغادرة الموقع، ويعيد التركيز إلى البطاقة التي فتحت التفصيل في الأقسام العشرة كلها، لا في الأفعال والأسماء فقط.
+- **رجوع لا يخرج بك:** التنقل يحمل عمقه داخل التطبيق، فالرابط المباشر يعود إلى قسمه بدل مغادرة الموقع، ويعيد التركيز إلى البطاقة التي فتحت التفصيل في الأقسام الأحد عشر كلها، لا في الأفعال والأسماء فقط.
 - **قارئ الشاشة:** كل انتقال يضع التركيز على عنوان الشاشة الجديدة، وعدّاد النتائج وحده هو المنطقة الحيّة بدل إعلان اللوحة كلها.
 - **رؤوس الإنتاج:** CSP وnosniff وReferrer-Policy وPermissions-Policy وHSTS، مع `immutable` لأصول Vite المجزّأة وأسبوع للخطوط والأيقونات، وإعادة تحقق للقشرة وservice worker.
 - **حزم عند الحاجة:** كل قسم وكل شاشة تفصيل وحدة كود مستقلة في `routes/`، فلا تنزّل زيارة الرئيسية موسوعة من 2,641 مدخلًا. القشرة وحدها نحو 256 كيلوبايت (81 كيلوبايت مضغوطة) بدل حزمة واحدة كانت 5.3 ميجابايت، ومشهد المقدمة (three.js وGSAP) يُحمَّل بـ`import()` فقط عندما يُقرر عرضه.
@@ -257,9 +262,11 @@ docs/          صور README ووثائق المقدمة
 
 f3i is a personal, Arabic-first German reference. It covers 240 verbs with full conjugation tables and two examples each, 116 adjectives with three full declension tables, 140 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds street and youth language, synonyms, antonyms, initialisms, contrasts, common errors, a practical lexicon, 148 full scenarios, cross-tab bridges, ten saveable content types, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
+The eleventh tab, World, is a shelf of chapters; its first chapter is a passport-style atlas of all 196 countries (193 UN member states, Palestine, Vatican City and Kosovo) grouped into six continents. Each row gives the German name in a display serif with its colour-coded article (der, die, das), the plural marker where a name has no singular (die Niederlande, die USA), the inflected form after the article (die Vereinigten Staaten), the Arabic name, and a fully vocalised Arabic respelling of the German pronunciation. A pronunciation key explains every borrowed sound, including final -e and long vowels, search works in Arabic, German or undiacritised respelling and accepts common Arabic aliases such as بريطانيا, أمريكا and بورما, continent chips narrow the atlas to one plate, and an optional speaker button reads the German name. Plants and animals are the next chapters, shown as upcoming on the rack.
+
 The home page opens with a hand-built 4.8-second real-time title sequence: small ink-coloured glyphs extracted from Thmanyah Sans at build time (at most 25% of the viewport width and 18% of its height) drop onto warm paper, spring through two buoyant leaps, and take off into a shared closed 3D bird-play loop with darting speed bursts, banking turns and fading floor shadows. The three letters then bow into the centre, turn to ember light, and collide in the app's dark stage, where an organic aperture reveals the real DOM. It uses a custom WebGL2 shader, selective bloom, GSAP choreography, velocity-driven flight orientation, and an optional gesture-gated Web Audio impact. The sequence runs once per session, can be skipped, is skipped entirely on deep links and when reduced motion is requested, and falls back to the app if WebGL2 is unavailable. See [docs/startup.md](docs/startup.md) for the timeline, debug inspector, and quality notes.
 
-The bottom navigation is an Arc Dial: ten sections sit on a shallow, paper-toned 800px arc, and the active section is marked only by a slightly larger ink-gold icon with its name inside the arc beneath it. Pointer drags track 1:1 in RTL and LTR, release into exponential-friction inertia, and settle on the nearest section with a critically damped spring; the edges use rubber-band resistance. Keyboard navigation, a visible focus ring, a tablist with `aria-selected`, and a polite live region keep the control usable without gestures. Reduced motion replaces inertia and springs with a short fade and a direct snap. The motion model is isolated in `src/lib/arcDialPhysics.ts` and covered by unit fixtures plus a Playwright suite.
+The bottom navigation is an Arc Dial: eleven sections sit on a shallow, paper-toned 800px arc, and the active section is marked only by a slightly larger ink-gold icon with its name inside the arc beneath it. Pointer drags track 1:1 in RTL and LTR, release into exponential-friction inertia, and settle on the nearest section with a critically damped spring; the edges use rubber-band resistance. Keyboard navigation, a visible focus ring, a tablist with `aria-selected`, and a polite live region keep the control usable without gestures. Reduced motion replaces inertia and springs with a short fade and a direct snap. The motion model is isolated in `src/lib/arcDialPhysics.ts` and covered by unit fixtures plus a Playwright suite.
 
 ---
 

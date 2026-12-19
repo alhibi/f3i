@@ -36,6 +36,7 @@ const EncyclopediaEntryRoute = lazy(
 const EncyclopediaScenarioRoute = lazy(
   () => import('./routes/EncyclopediaScenarioRoute'),
 )
+const WorldRoute = lazy(() => import('./routes/WorldRoute'))
 
 // The intro is the only consumer of three.js and GSAP. Loading it on demand
 // keeps a returning visit from downloading a scene it will never see.
@@ -69,6 +70,7 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   encyclopediaEntry: 'encyclopedia',
   encyclopediaScenario: 'encyclopedia',
   encyclopediaGuide: 'encyclopedia',
+  world: 'world',
   verb: 'home',
   saved: 'saved',
 }
@@ -129,6 +131,8 @@ function routeScreen(route: Route) {
       return <EncyclopediaEntryRoute id={route.entry} />
     case 'encyclopediaScenario':
       return <EncyclopediaScenarioRoute id={route.scene} />
+    case 'world':
+      return <WorldRoute />
   }
 }
 

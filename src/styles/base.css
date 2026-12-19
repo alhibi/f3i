@@ -376,6 +376,7 @@ html.is-locked .detail-scroll {
 .screen--conjunctions::after,
 .screen--pronouns::after,
 .screen--encyclopedia::after,
+.screen--world::after,
 .screen--enc-detail::after,
 .screen--enc-scene::after,
 .screen--enc-guide::after,

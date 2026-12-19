@@ -10,6 +10,7 @@ const PATHS = [
   '#/conjunctions',
   '#/adverbs',
   '#/encyclopedia',
+  '#/world',
   '#/saved',
 ] as const
 

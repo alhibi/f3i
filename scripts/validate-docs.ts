@@ -12,6 +12,7 @@ import { ARTICLES } from '../src/data/articles'
 import { PREPOSITIONS } from '../src/data/prepositions'
 import { ADVERBS } from '../src/data/adverbs'
 import { CONJUNCTIONS } from '../src/data/conjunctions'
+import { WORLD_COUNTRIES } from '../src/data/worldCountries'
 import {
   ENCYCLOPEDIA_ENTRIES,
   ENCYCLOPEDIA_SCENARIOS,
@@ -44,6 +45,7 @@ const descriptionTokens = (n: (value: number) => string) => [
   `${n(CONJUNCTIONS.length)} أداة ربط`,
   `${n(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا`,
   `${n(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا`,
+  `${n(WORLD_COUNTRIES.length)} دولة`,
 ]
 
 const index = readFileSync('index.html', 'utf8')
@@ -75,6 +77,7 @@ const readmeTokens = [
   `${western(CONJUNCTIONS.length)} أداة ربط`,
   `${western(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا`,
   `${western(ENCYCLOPEDIA_SCENARIOS.length)} موقفًا`,
+  `${western(WORLD_COUNTRIES.length)} دولة`,
 ]
 for (const token of readmeTokens) {
   if (!readme.includes(token)) fail(`README.md is stale: missing «${token}»`)

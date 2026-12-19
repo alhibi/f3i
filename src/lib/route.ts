@@ -27,6 +27,7 @@ export type Route =
   | { name: 'encyclopediaEntry'; entry: string }
   | { name: 'encyclopediaScenario'; scene: string }
   | { name: 'encyclopediaGuide' }
+  | { name: 'world' }
   | { name: 'verb'; inf: string }
 
 export function parseHash(hash: string): Route {
@@ -150,6 +151,7 @@ export function parseHash(hash: string): Route {
       return { name: 'encyclopedia' }
     }
   }
+  if (clean === '/world' || clean === '/world/') return { name: 'world' }
   if (clean === '/saved') return { name: 'saved' }
   if (clean === '/sources') return { name: 'sources' }
   return { name: 'home' }
