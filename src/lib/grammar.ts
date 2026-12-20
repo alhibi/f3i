@@ -406,6 +406,112 @@ export function conjugate(v: Verb): Conjugation {
   }
 }
 
+/**
+ * The German forms of every tense without the Arabic translations. Search and
+ * other indexes use this lighter view; `conjugate` stays the single source of
+ * the tense metadata, and a test keeps the two form lists identical.
+ */
+export type ConjugationTense = {
+  id: string
+  name: string
+  ar: string
+  forms: string[]
+  alt?: string
+}
+
+export function conjugationForms(v: Verb): {
+  tenses: ConjugationTense[]
+  imperative: Imperative | null
+} {
+  const p = present(v)
+  const pr = preterite(v)
+  const k1 = konjunktiv1(v)
+  const k2 = buildK2(v)
+  const k2Alt =
+    v.kind === 'modal' || k2.periphrastic ? undefined : `würde ${v.inf}`
+
+  return {
+    tenses: [
+      { id: 'ind.praesens', name: 'Präsens', ar: 'المضارع', forms: p },
+      {
+        id: 'ind.perfekt',
+        name: 'Perfekt',
+        ar: 'الماضي التام',
+        forms: combine(auxPresent(v), v.part2),
+      },
+      {
+        id: 'ind.praeteritum',
+        name: 'Präteritum',
+        ar: 'الماضي البسيط',
+        forms: pr,
+      },
+      {
+        id: 'ind.plusquamperfekt',
+        name: 'Plusquamperfekt',
+        ar: 'الماضي الأسبق',
+        forms: combine(auxPast(v), v.part2),
+      },
+      {
+        id: 'ind.futur1',
+        name: 'Futur I',
+        ar: 'المستقبل I',
+        forms: combine(WERDEN_PRESENT, v.inf),
+      },
+      {
+        id: 'ind.futur2',
+        name: 'Futur II',
+        ar: 'المستقبل II',
+        forms: combine(WERDEN_PRESENT, `${v.part2} ${v.aux}`),
+      },
+      { id: 'k1.praesens', name: 'Präsens', ar: 'المضارع المنقول', forms: k1 },
+      {
+        id: 'k1.perfekt',
+        name: 'Perfekt',
+        ar: 'الماضي المنقول',
+        forms: combine(auxK1(v), v.part2),
+      },
+      {
+        id: 'k1.futur1',
+        name: 'Futur I',
+        ar: 'المستقبل المنقول I',
+        forms: combine(WERDEN_K1, v.inf),
+      },
+      {
+        id: 'k1.futur2',
+        name: 'Futur II',
+        ar: 'المستقبل المنقول II',
+        forms: combine(WERDEN_K1, `${v.part2} ${v.aux}`),
+      },
+      {
+        id: 'k2.praeteritum',
+        name: 'Präteritum',
+        ar: 'الماضي الافتراضي',
+        forms: k2.forms,
+        alt: k2Alt,
+      },
+      {
+        id: 'k2.plusquamperfekt',
+        name: 'Plusquamperfekt',
+        ar: 'الماضي الأسبق الافتراضي',
+        forms: combine(auxK2(v), v.part2),
+      },
+      {
+        id: 'k2.futur1',
+        name: 'Futur I',
+        ar: 'المستقبل الافتراضي I',
+        forms: combine(WERDEN_K2, v.inf),
+      },
+      {
+        id: 'k2.futur2',
+        name: 'Futur II',
+        ar: 'المستقبل الافتراضي II',
+        forms: combine(WERDEN_K2, `${v.part2} ${v.aux}`),
+      },
+    ],
+    imperative: buildImperative(v),
+  }
+}
+
 export function totalForms(v: Verb): number {
   return 14 * 6 + (buildImperative(v) ? 3 : 0)
 }

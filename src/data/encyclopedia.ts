@@ -1,3 +1,7 @@
+import {
+  canonicalEncyclopediaId,
+  SUPERSEDED_ENCYCLOPEDIA_IDS,
+} from './encyclopediaAliases'
 import type {
   EncyclopediaDomain,
   EncyclopediaEntry,
@@ -98,38 +102,10 @@ const RAW_ENTRIES: EncyclopediaEntry[] = [
 /**
  * Headwords that exist twice under two types. The richer or more accurate
  * entry stays; the other is dropped here so the map, the search index and the
- * validators all see one entry. Each id names the version that is superseded.
+ * validators all see one entry. The alias map in encyclopediaAliases.ts names
+ * the replacement for every superseded id, so saved rows and old links resolve.
  */
-const SUPERSEDED = new Set([
-  // The Redemittel carries the conversation; the fixed copy repeats it.
-  'fixed-kein-problem',
-  'fixed-schon-gut',
-  'fixed-nicht-so-schlimm',
-  'fixed-schoenen-tag-noch',
-  'fixed-das-war-nicht-so-gemeint',
-  // One regional greeting, not two.
-  'fixed-moin',
-  // The layered note is the fuller treatment.
-  'fixed-passt-schon',
-  // The apology formula keeps its fixed entry; the bare noun is elsewhere.
-  'word-entschuldigung',
-  'fixed-das-tut-mir-leid',
-  // The governed phrase is a collocation, not a bare verb.
-  'word-beschweren',
-  // Abbreviations belong to the abbreviation shelf.
-  'word-u-bahn',
-  'abbr-gmbh',
-  'abbr-hbf',
-  'abbr-kita',
-  // The contrast entry compares three verbs; the synonym compares two.
-  'syn-sehen-schauen',
-  // The contrast entry explains the tone better than the slang row.
-  'slang-mist',
-  // The contrast entry owns Rat/Ratschlag; the bare word repeats it.
-  'word-rat',
-  // Slang owns Digga; the word entry repeats it.
-  'word-digga',
-])
+const SUPERSEDED = new Set(SUPERSEDED_ENCYCLOPEDIA_IDS)
 
 /**
  * The A1 depth pass: a second example for every A1 entry that had only one.
@@ -165,7 +141,7 @@ export const SCENARIO_BY_ID = new Map(
 )
 
 export function getEncyclopediaEntry(id: string): EncyclopediaEntry | undefined {
-  return ENCYCLOPEDIA_BY_ID.get(id)
+  return ENCYCLOPEDIA_BY_ID.get(canonicalEncyclopediaId(id))
 }
 
 export function getEncyclopediaScenario(

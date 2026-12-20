@@ -47,11 +47,11 @@ const TIER_COUNTS = [
 const TIER_TYPE = [
   { de: 44, ar: 13 },
   { de: 33, ar: 12 },
-  { de: 26, ar: 11 },
-  { de: 22, ar: 10.5 },
+  { de: 26, ar: 11.5 },
+  { de: 22, ar: 11 },
   { de: 19, ar: 10.5 },
-  { de: 16, ar: 10 },
-  { de: 14, ar: 9 },
+  { de: 16, ar: 10.5 },
+  { de: 14, ar: 10.5 },
 ]
 
 const TIERS = (() => {
@@ -89,12 +89,18 @@ const ADJECTIVE_SEARCH = createSearchIndex(
         adjective.arAgree.m,
         adjective.arAgree.f,
         adjective.arAgree.p,
+        adjective.note ?? '',
         `${superlativeStem}e`,
         ...COMPARATIVE_INFLECTIONS.map(
           (ending) => `${adjective.comp}${ending}`,
         ),
         ...COMPARATIVE_INFLECTIONS.map(
           (ending) => `${superlativeStem}${ending}`,
+        ),
+        // All shown examples are searchable, including the hero sentence.
+        ...(detail.hero.de ? [detail.hero.de, detail.hero.ar] : []),
+        ...[...detail.degrees, ...detail.genders].flatMap((block) =>
+          block.examples.flatMap((item) => [item.de, item.ar]),
         ),
       ],
     }
@@ -186,12 +192,15 @@ export function Adjectives({ onOpen }: Props) {
   }, [isSearching, results, filter, theme])
 
   const showPyramid = !isSearching && filter === 'all' && theme === 'all'
+  const hasFilters = filter !== 'all' || theme !== 'all'
 
   const heading = isSearching
     ? {
         eyebrow: 'بحث',
         title: 'نتائج البحث',
-        sub: searchSummary(results.length, query.trim()),
+        sub: hasFilters
+          ? `${searchSummary(list.length, query.trim())} ضمن التصفية الحالية`
+          : searchSummary(list.length, query.trim()),
       }
     : {
         eyebrow: theme === 'all' ? 'المستوى' : 'الموضوع',
@@ -213,21 +222,25 @@ export function Adjectives({ onOpen }: Props) {
 
   function changeQuery(value: string) {
     setQuery(value)
-    if (normalize(value) && filter !== 'all') setFilter('all')
     requestAnimationFrame(revealResults)
   }
 
   function changeFilter(next: Filter) {
     haptic(5)
     setFilter(next)
-    setQuery('')
     requestAnimationFrame(revealResults)
   }
 
   function changeTheme(next: ThemeFilter) {
     haptic(5)
     setTheme(next)
-    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  function clearFilters() {
+    haptic(5)
+    setFilter('all')
+    setTheme('all')
     requestAnimationFrame(revealResults)
   }
 
@@ -365,7 +378,6 @@ export function Adjectives({ onOpen }: Props) {
                           className="verb-token"
                           data-focus-key={`adjective:${adjective.id}`}
                           onClick={() => onOpen(adjective.id)}
-                          aria-label={`${adjective.id} — ${adjective.ar}`}
                         >
                           <span className="token-de" dir="ltr" lang="de">
                             {adjective.id}
@@ -402,12 +414,30 @@ export function Adjectives({ onOpen }: Props) {
                     />
                   ))}
                 </div>
+              ) : isSearching && results.length > 0 ? (
+                <div className="empty">
+                  <span className="empty-mark" aria-hidden="true">
+                    ؟
+                  </span>
+                  <h2>لا نتائج ضمن التصفية الحالية</h2>
+                  <p>
+                    في بقية المستويات والموضوعات:{' '}
+                    {searchSummary(results.length, query.trim())}.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn--ink"
+                    onClick={clearFilters}
+                  >
+                    مسح التصفية
+                  </button>
+                </div>
               ) : (
                 <div className="empty">
                   <span className="empty-mark" aria-hidden="true">
                     ؟
                   </span>
-                  <h2>لا صفة بهذا الاسم</h2>
+                  <h2>{isSearching ? 'لا صفة بهذا الاسم' : 'لا صفات في هذا التصنيف'}</h2>
                   <p>
                     جرّب البحث بالألمانية أو بالعربية، مثل «groß» أو «كبير».
                   </p>

@@ -1,4 +1,4 @@
-import { go } from './route'
+import { go, setVerbFocus, type VerbFocus } from './route'
 import { haptic } from './speech'
 
 function open(path: string) {
@@ -6,7 +6,8 @@ function open(path: string) {
   go(path)
 }
 
-export function openVerb(inf: string) {
+export function openVerb(inf: string, focus?: VerbFocus) {
+  if (focus) setVerbFocus(inf, focus)
   open(`/verb/${encodeURIComponent(inf)}`)
 }
 

@@ -392,8 +392,16 @@ for (const entry of NOUNS) {
   const illustrated = new Set(entry.examples.map((item) => item.sense))
   senses += entry.senses.length
   for (let index = 1; index <= entry.senses.length; index += 1) {
-    if (!illustrated.has(index)) unillustrated += 1
+    const own = entry.senses[index - 1]?.examples?.length ?? 0
+    if (!illustrated.has(index) && own === 0) unillustrated += 1
   }
+  for (const sense of entry.senses) {
+    for (const example of sense.examples ?? []) {
+      assert.match(example.de, /[.!?]$/, `${entry.id}: sense example German punctuation`)
+      assert.match(example.ar, /[.!؟]$/, `${entry.id}: sense example Arabic punctuation`)
+    }
+  }
+  assert.equal(unillustrated, 0, `${entry.id}: every sense must have an example`)
   assert.ok(entry.collocations.length >= 3, `${entry.id}: at least three collocations`)
   assert.ok(entry.derivations.length >= 3, `${entry.id}: at least three derivations`)
   for (const item of entry.collocations) {

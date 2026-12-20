@@ -190,12 +190,18 @@ export const PLURAL_PATTERN: Record<
   irregular: { ar: 'شاذ', short: 'شاذ', de: 'unregelmäßig' },
 }
 
-const UMLAUTS = ['ä', 'ö', 'ü']
+const UMLAUT_OF: Record<string, string> = { a: 'ä', o: 'ö', u: 'ü' }
+const PLAIN_OF: Record<string, string> = { ä: 'a', ö: 'o', ü: 'u' }
+
+const plainUmlaut = (value: string) =>
+  value.replace(/[äöü]/g, (letter) => PLAIN_OF[letter] ?? letter)
 
 /**
- * Which plural family a noun belongs to. Learners need this more than the
- * plural alone: -e and -er and -n are three different memories, and the
- * Umlaut is a fourth decision that can sit on top of the first three.
+ * Which plural family a noun belongs to. The label must describe the actual
+ * change from singular to plural, not merely how the plural ends: Mutter →
+ * Mütter changes the vowel only, and Schule → Schulen adds -n, not -en.
+ * So we compare the two words position by position first, then look at the
+ * suffix that remains after removing the umlaut.
  */
 export function pluralPattern(noun: Noun): PluralPattern {
   const plural = noun.plural
@@ -204,19 +210,33 @@ export function pluralPattern(noun: Noun): PluralPattern {
 
   const base = noun.lemma.toLowerCase()
   const form = plural.toLowerCase()
-  const hasUmlaut =
-    UMLAUTS.some((letter) => form.includes(letter)) &&
-    !UMLAUTS.some((letter) => base.includes(letter))
-
-  if (form.endsWith('en')) return hasUmlaut ? 'irregular' : 'en'
-  if (form.endsWith('n')) return hasUmlaut ? 'irregular' : 'n'
-  if (form.endsWith('s')) return hasUmlaut ? 'irregular' : 's'
-  if (form.endsWith('er')) return hasUmlaut ? 'umlaut-er' : 'er'
-  if (form.endsWith('e')) return hasUmlaut ? 'umlaut-e' : 'e'
-  if (hasUmlaut && form === base.replace(/[aou]/g, (v) => ({ a: 'ä', o: 'ö', u: 'ü' })[v] ?? v)) {
-    return 'umlaut'
+  const shared = Math.min(base.length, form.length)
+  let umlautChanged = false
+  let otherChange = false
+  for (let index = 0; index < shared; index += 1) {
+    if (base[index] === form[index]) continue
+    if (UMLAUT_OF[base[index]] === form[index]) umlautChanged = true
+    else otherChange = true
   }
-  return hasUmlaut ? 'umlaut' : 'irregular'
+
+  // Umlaut alone (Mutter → Mütter, Vater → Väter, Apfel → Äpfel).
+  if (base.length === form.length && umlautChanged && !otherChange) return 'umlaut'
+
+  const plainBase = plainUmlaut(base)
+  const plainForm = plainUmlaut(form)
+  if (plainForm.startsWith(plainBase)) {
+    const suffix = plainForm.slice(plainBase.length)
+    if (suffix === '') return umlautChanged ? 'umlaut' : 'irregular'
+    if (suffix === 'n') return umlautChanged ? 'irregular' : 'n'
+    if (suffix === 'en') return umlautChanged ? 'irregular' : 'en'
+    if (suffix === 'e') return umlautChanged ? 'umlaut-e' : 'e'
+    if (suffix === 'er') return umlautChanged ? 'umlaut-er' : 'er'
+    if (suffix === 's') return umlautChanged ? 'irregular' : 's'
+    return 'irregular'
+  }
+
+  // A stem change before the ending (Museum → Museen) is not a clean suffix.
+  return 'irregular'
 }
 
 export function countNote(noun: Noun): string {

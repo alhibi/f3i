@@ -47,6 +47,20 @@ for (const noun of NOUNS) {
     if (/undefined|NaN|\[object/.test(sense.ar + sense.de)) {
       fail(`${noun.id}: corrupt sense ${index + 1}`)
     }
+    for (const example of sense.examples ?? []) {
+      if (!example.de.trim() || !example.ar.trim()) {
+        fail(`${noun.id}: sense ${index + 1} has an incomplete example`)
+      }
+      if (/undefined|NaN|\[object/.test(example.de + example.ar)) {
+        fail(`${noun.id}: sense ${index + 1} has a corrupt example`)
+      }
+      if (!/[.!?]$/.test(example.de)) {
+        fail(`${noun.id}: sense ${index + 1} example needs German punctuation`)
+      }
+      if (!/[.!؟]$/.test(example.ar)) {
+        fail(`${noun.id}: sense ${index + 1} example needs Arabic punctuation`)
+      }
+    }
   })
 
   if (noun.senses.length > 4) {

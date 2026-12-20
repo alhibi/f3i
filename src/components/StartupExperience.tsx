@@ -20,6 +20,8 @@ import {
 } from '../features/startup/StartupTimeline'
 
 const SESSION_KEY = INTRO_SESSION_KEY
+/** Persistent opt-out: "لا تعرض مجددًا" survives new sessions. */
+const INTRO_OFF_KEY = 'f3i:intro:v2:off'
 const PAPER = '#F3EDE2'
 const SKIP_LABEL = 'تخطي المقدمة'
 
@@ -67,8 +69,9 @@ function shouldPlay() {
   if (params.get('intro') === '1') return true
   try {
     if (sessionStorage.getItem(SESSION_KEY) === '1') return false
+    if (localStorage.getItem(INTRO_OFF_KEY) === '1') return false
   } catch {
-    /* session storage can be unavailable */
+    /* storage can be unavailable */
   }
   const hash = window.location.hash.replace(/^#/, '')
   return hash === '' || hash === '/'
@@ -397,6 +400,15 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
     sceneRef.current?.requestSkip()
   }
 
+  const handleNeverShow = () => {
+    try {
+      localStorage.setItem(INTRO_OFF_KEY, '1')
+    } catch {
+      // Private mode: the session opt-out below still applies.
+    }
+    handleSkip()
+  }
+
   const scrub = (value: number) => {
     sceneRef.current?.seek(value)
   }
@@ -498,18 +510,29 @@ export function StartupExperience({ appFrameRef }: StartupExperienceProps) {
       </div>
 
       {!debug && (
-        <button
-          type="button"
-          className={`intro-skip${skipReady ? ' is-ready' : ''}`}
-          tabIndex={skipReady ? 0 : -1}
-          aria-hidden={!skipReady}
-          onClick={handleSkip}
-        >
-          <span>{SKIP_LABEL}</span>
-          <span className="intro-skip__arrow" aria-hidden="true" dir="ltr">
-            →
-          </span>
-        </button>
+        <>
+          <button
+            type="button"
+            className={`intro-skip${skipReady ? ' is-ready' : ''}`}
+            tabIndex={skipReady ? 0 : -1}
+            aria-hidden={!skipReady}
+            onClick={handleSkip}
+          >
+            <span>{SKIP_LABEL}</span>
+            <span className="intro-skip__arrow" aria-hidden="true" dir="ltr">
+              →
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`intro-never${skipReady ? ' is-ready' : ''}`}
+            tabIndex={skipReady ? 0 : -1}
+            aria-hidden={!skipReady}
+            onClick={handleNeverShow}
+          >
+            لا تعرض مجددًا
+          </button>
+        </>
       )}
 
       {failurePanel}

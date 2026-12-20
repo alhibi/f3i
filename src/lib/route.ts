@@ -162,6 +162,35 @@ type RouterState = {
   focusKey?: string
 }
 
+export type VerbFocus = { tenseId: string; person: number; form: string }
+
+/**
+ * A search hit such as gingst → gehen (du · Präteritum) asks the verb page to
+ * open that exact row. The request lives in memory for one navigation only.
+ */
+let pendingVerbFocus: { inf: string; focus: VerbFocus } | null = null
+
+export function setVerbFocus(inf: string, focus: VerbFocus): void {
+  pendingVerbFocus = { inf, focus }
+}
+
+export function takeVerbFocus(inf: string): VerbFocus | null {
+  if (!pendingVerbFocus || pendingVerbFocus.inf !== inf) return null
+  const focus = pendingVerbFocus.focus
+  pendingVerbFocus = null
+  return focus
+}
+
+/** Reads the request without consuming it, so an effect re-run cannot lose it. */
+export function peekVerbFocus(inf: string): VerbFocus | null {
+  if (!pendingVerbFocus || pendingVerbFocus.inf !== inf) return null
+  return pendingVerbFocus.focus
+}
+
+export function clearVerbFocus(inf: string): void {
+  if (pendingVerbFocus?.inf === inf) pendingVerbFocus = null
+}
+
 const listeners = new Set<() => void>()
 
 let current: Route = parseHash(

@@ -4,7 +4,7 @@
  * K3 „Der Glutlaut“ entrance contract (clock, geometry, assets, handoff).
  */
 import { focusKeyForRoute, parseHash } from '../src/lib/route'
-import { haptic, pickGermanVoice } from '../src/lib/speech'
+import { haptic, isCancelError, pickGermanVoice } from '../src/lib/speech'
 import { nounScenarios } from '../src/lib/related'
 import { NOUNS } from '../src/data/nouns'
 import { ENCYCLOPEDIA_SCENARIOS } from '../src/data/encyclopedia'
@@ -76,6 +76,11 @@ check(
   'underscore tags and regional German voices are accepted',
 )
 check(pickGermanVoice([{ lang: 'en-US' }]) === undefined, 'no German voice')
+check(
+  isCancelError('canceled') && isCancelError('interrupted'),
+  'deliberate speech cancels must be ignored',
+)
+check(!isCancelError('not-allowed'), 'real speech errors must stay errors')
 
 // ── Noun → scenario relevance ──────────────────────────────────────────────
 function scenarioText(scenario: EncyclopediaScenario): string {

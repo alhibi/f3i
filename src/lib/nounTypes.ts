@@ -7,6 +7,11 @@ export type Declension = 'strong' | 'weak' | 'mixed'
 export type CaseName = 'nom' | 'akk' | 'dat' | 'gen'
 export type Register = 'neutral' | 'formal' | 'colloquial' | 'figurative'
 
+export type SenseExample = {
+  de: string
+  ar: string
+}
+
 export type NounSense = {
   /** Arabic meaning as it appears in this context. */
   ar: string
@@ -15,6 +20,8 @@ export type NounSense = {
   register?: Register
   /** A hint about the difference from the other senses. */
   note?: string
+  /** Sense-level example when no case example is tagged with this meaning. */
+  examples?: SenseExample[]
 }
 
 export type NounExample = {

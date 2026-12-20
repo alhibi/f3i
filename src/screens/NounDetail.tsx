@@ -321,6 +321,31 @@ export function NounDetail({ noun, onBack }: Props) {
                 </div>
                 <p className="sense-ar">{sense.ar}</p>
                 {sense.note && <p className="sense-note">{sense.note}</p>}
+                {sense.examples?.length ? (
+                  <div className="sense-examples">
+                    {sense.examples.map((example, exIndex) => {
+                      const key = `sense-${index}-${exIndex}`
+                      return (
+                        <div className="sense-ex" key={example.de}>
+                          <div className="sense-ex-body">
+                            <p className="sense-ex-de" dir="ltr" lang="de">
+                              {example.de}
+                            </p>
+                            <p className="sense-ex-ar">{example.ar}</p>
+                          </div>
+                          <Say
+                            supported={supported}
+                            active={shownKey === key}
+                            label={`اسمع: ${example.de}`}
+                            onSay={() => say(key, example.de)}
+                            size={14}
+                            small
+                          />
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : null}
               </li>
             ))}
           </ol>
