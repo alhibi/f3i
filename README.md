@@ -19,7 +19,7 @@
 
 </div>
 
-> **English:** K3 is an Arabic-first, offline-ready German reference PWA: 240 verbs with full conjugation and two examples each, 116 adjectives with full declension tables, 140 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, a World tab with three open chapters — an atlas of 196 countries, a herbarium of 124 plants and a bestiary of 120 animals, each with German names, articles, Arabic names and respelled pronunciation — and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors, plus 148 real-life scenarios — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. Its original identity is **„Der Glutlaut“**: a bespoke fat-face letterpress K and a flame-hook 3 interlocked over an engraved oxblood sun, with the **Glutläufer** — a horned ink marten with flame tails for Klang · Kontext · Kultur — passing behind the K and in front of the 3. It opens with a 3.26-second SVG + Canvas + GSAP signature scene built from gradient materials, feathered ink masks, calligraphic nib strokes, a slow dolly-back camera, procedural flame and ember life, and a bloom layer; it then turns the sun into the compact emblem and opens the paper curtain onto the live app while the emblem flies into the home masthead. Every tab wears the seal tile with the red dot and the soft line Klang · Kontext · Kultur above search — no repeated typeset K3; the flying seal lands on that same tile.
+> **English:** K3 is an Arabic-first, offline-ready German reference PWA: 252 verbs with full conjugation and two examples each, 128 adjectives with full declension tables, 164 nouns, eight determiner families with 25 tables, nine pronoun families with 23 tables, 42 prepositions, 60 adverbs, 54 conjunctions, a World tab with three open chapters — an atlas of 196 countries, a herbarium of 124 plants and a bestiary of 120 animals, each with German names, articles, Arabic names and respelled pronunciation — and a 2,641-entry living encyclopedia of idioms, collocations, fixed phrases, communication patterns, street language, synonyms, antonyms, acronyms, lexicon, contrasts and errors — every entry with two examples — plus 166 real-life scenarios, local search history, a split encyclopedia index/detail bundle — with translated examples, pronunciation, search, grammar guides, cross-tab bridges, ten saveable content types, and a warm RTL interface. Its original identity is **„Der Glutlaut“**: a bespoke fat-face letterpress K and a flame-hook 3 interlocked over an engraved oxblood sun, with the **Glutläufer** — a horned ink marten with flame tails for Klang · Kontext · Kultur — passing behind the K and in front of the 3. It opens with a 3.26-second SVG + Canvas + GSAP signature scene built from gradient materials, feathered ink masks, calligraphic nib strokes, a slow dolly-back camera, procedural flame and ember life, and a bloom layer; it then turns the sun into the compact emblem and opens the paper curtain onto the live app while the emblem flies into the home masthead. Every tab wears the seal tile with the red dot and the soft line Klang · Kontext · Kultur above search — no repeated typeset K3; the flying seal lands on that same tile.
 
 <table>
   <tr>
@@ -37,9 +37,9 @@
 | | |
 |---|---|
 | **الواجهة** | عربية RTL أولًا، خطوط ثمانية، لوحة ورقية دافئة، وهوية **K3** بتوقيع **„Der Glutlaut“**، وتنقل سفلي قوسي **Arc Dial**، وتجربة مصممة للهاتف من 320px |
-| **المحتوى** | 240 فعلًا · 116 صفة · 140 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 60 ظرفًا · 54 أداة ربط · 2,641 مدخلًا في الموسوعة · 148 موقفًا · تبويب العالم: 196 دولة و124 نبتة و120 حيوانًا · 17 قسمًا استكشافيًا و520 مفردة (68 فئة و136 نوعًا) ضمن 20 قسمًا |
-| **التصريف** | 20,862 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
-| **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`). في الرئيسية نطاق **«كل الأقسام»** يجمع الأفعال مع بقية الأقسام في مجموعات، وفهرس صرفي عكسي يطابق كل الصيغ المولّدة (22,254 صيغة معروضة) مع تفسير الصيغة (الزمن والضمير والمصدر)، ويقترح التصحيح عند الخطأ ويذكر سبب التطابق. الأقسام غير الفعلية تُحمَّل عند أول بحث شامل فقط |
+| **المحتوى** | 252 فعلًا · 128 صفة · 164 اسمًا · 8 عائلات أدوات · 9 عائلات ضمائر · 42 حرف جر · 60 ظرفًا · 54 أداة ربط · 2,641 مدخلًا في الموسوعة · 166 موقفًا · تبويب العالم: 196 دولة و124 نبتة و120 حيوانًا · 17 قسمًا استكشافيًا و520 مفردة (68 فئة و136 نوعًا) ضمن 20 قسمًا |
+| **التصريف** | 21,906 صيغة مولّدة عبر 14 زمنًا/صيغة وستة ضمائر |
+| **البحث** | محرّك واحد لكل الأقسام: عربي وألماني، ترتيب بالصلة (العنوان ثم المعنى ثم المثال)، وتوحيد ä/ae وö/oe وü/ue وß/ss، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`). في الرئيسية نطاق **«كل الأقسام»** يجمع الأفعال مع بقية الأقسام في مجموعات، وفهرس صرفي عكسي يطابق كل الصيغ المولّدة (23,370 صيغة معروضة) مع تفسير الصيغة (الزمن والضمير والمصدر)، ويقترح التصحيح عند الخطأ ويذكر سبب التطابق. الأقسام غير الفعلية تُحمَّل عند أول بحث شامل فقط. سجل البحث المحلي في الرئيسية يحفظ آخر 8 عبارات في المتصفح فقط، ويظهر تحت الحقل الفارغ عند التركيز، مع مسح السجل وإيقاف الحفظ. فهرس الموسوعة الخفيف منفصل عن نصوص البحث الكاملة وعن ملفات التفصيل التي تُحمَّل لكل طبقة عند الطلب |
 | **التخزين** | محفوظات محلية لعشرة أنواع: الأفعال والأسماء والصفات والأدوات والضمائر والحروف والظروف والربط والموسوعة والمواقف، مع ترحيل محفوظات الأفعال القديمة و18 معرّفًا قديمًا للموسوعة. عند رفض المتصفح الكتابة يُعلن التطبيق «محفوظ مؤقتًا في الجلسة» مع إعادة المحاولة، ويدعم التراجع عن الحذف، وتصدير/استيراد JSON، واسترداد العناصر غير المحلولة |
 | **الإنترنت** | PWA مع precache كامل؛ تثبيت من Chrome واختصارات للتبويبات، وتعمل دون إنترنت، وتعيد التحميل تلقائياً عند تفعيل تحديث جديد، مع مؤشر جاهزية العمل دون إنترنت في الرئيسية وحفظ حالة البحث والتصفية والتمرير عبر التحديث |
 | **المقدمة** | مشهد توقيعي متحرك 3.26 ثانية بـ SVG وCanvas وGSAP: خامات متدرجة وأقنعة حبر مروّشة وأقلام خطّية وكاميرا تتراجع ببطء ولهب وجمر إجرائيان وطبقة توهج؛ ثم تتحول الشمس إلى الختم وتفتح الواجهة الحقيقية بدائرة من الورق وتطير إلى ترويسة الرئيسية. وفي كل التبويبات يحمل الختم مع النقطة الحمراء سطر **Klang · Kontext · Kultur** الناعم فوق البحث بدل أي K3 مطبوع. زر «لا تعرض مجددًا» يوقف المقدمة دائمًا على هذا الجهاز |
@@ -96,13 +96,13 @@
 ## ما داخل K3
 
 ### الأفعال
-240 فعلًا يوميًا، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، ونطق. ولكل فعل مثالان: الثاني بضمير أو زمن أو استعمال مختلف. تبلغ الصيغ المولّدة 20,862 صيغة، وتشمل المستويات A1 إلى B2. ويمكن تصفية الأفعال بالمنفصل والانعكاسي، وكل `rektion` يحمل حروفه إلى صفحة الحرف، و45 فعلًا تحمل ملاحظة استخدام ألماني عملي.
+252 فعلًا يوميًا، بتصريف كامل لكل الأزمنة والضمائر، مع ترجمة عربية لكل صيغة، ونطق. ولكل فعل مثالان: الثاني بضمير أو زمن أو استعمال مختلف. تبلغ الصيغ المولّدة 21,906 صيغة، وتشمل المستويات A1 إلى B2، وأُضيفت 12 فعلًا بمستوى B2 (voraussetzen، gewährleisten، widersprechen، beitragen، bewältigen…). ويمكن تصفية الأفعال بالمنفصل والانعكاسي، وكل `rektion` يحمل حروفه إلى صفحة الحرف، و45 فعلًا تحمل ملاحظة استخدام ألماني عملي.
 
 ### الصفات
-116 صفة مع المقارنة والتفضيل، و2,534 مثالًا مولّدًا، و225 اسمًا مستخدمًا في السياق. وصفحة الصفة صارت تعرض الجداول الثلاثة كاملة (قوي، ضعيف، مختلط) بقيم الصفة نفسها، لا بالنهايات المجردة، ثم قاعدة الإشارة الواحدة، مع رابط إلى دليل الأدوات. تُضيف الجداول اسـmit gutem Wein وfür einen guten Plan إلى الجنس والعدد، ويُصنّف المستوى والموضوع في الفهرس.
+128 صفة مع المقارنة والتفضيل، و2,798 مثالًا مولّدًا، و265 اسمًا مستخدمًا في السياق؛ أُضيفت 12 صفة B1/B2 (notwendig، deutlich، erheblich، gründlich، selbstständig…). وصفحة الصفة صارت تعرض الجداول الثلاثة كاملة (قوي، ضعيف، مختلط) بقيم الصفة نفسها، لا بالنهايات المجردة، ثم قاعدة الإشارة الواحدة، مع رابط إلى دليل الأدوات. تُضيف الجداول اسـmit gutem Wein وfür einen guten Plan إلى الجنس والعدد، ويُصنّف المستوى والموضوع في الفهرس.
 
 ### الأسماء
-140 اسمًا في أربعة ميادين (اليومي 63، العمل 27، الاجتماعي 28، الثقافة 22)، مع الجنس والجمع وحالات الإعراب، و560 مثالًا، و317 معنى، و420 تلازمًا و420 اشتقاقًا. لكل معنى مثال مستقل (47 معنى كانت بلا مثال مرتبط صار لكل منها مثال بترجمته)، ونمط الجمع يُشتق من الفرق الفعلي بين المفرد والجمع لا من نهايته وحدها. أُضيفت نواة الأسبوع الأول (Wasser، Kaffee، Haus، Familie، Zeit، Wetter…) وأسماء A2–B2 (Buch، Krankenhaus، Versicherung، Herausforderung…)، وأصبح B2 ممثّلًا بأربعة مداخل. ولكل اسم نمط جمع مرئي (‑e، ‑er، ‑n، ‑en، Umlaut…) وتصفية بالمستوى، ورابط إلى ثلاثة مواقف من مجاله.
+164 اسمًا في أربعة ميادين (اليومي 72، العمل 37، الاجتماعي 33، الثقافة 22)، مع الجنس والجمع وحالات الإعراب، و656 مثالًا، و355 معنى، و514 تلازمًا و498 اشتقاقًا. أُضيف 24 اسمًا: 12 من حياة ألمانيا اليومية (Krankenkasse، Aufenthaltstitel، Bürgeramt، Kaution، Nebenkosten، Lebenslauf…) و12 بمستوى B2 (Voraussetzung، Auswirkung، Anspruch، Maßnahme، Nachhaltigkeit…). لكل معنى مثال مستقل (47 معنى كانت بلا مثال مرتبط صار لكل منها مثال بترجمته)، ونمط الجمع يُشتق من الفرق الفعلي بين المفرد والجمع لا من نهايته وحدها. أُضيفت نواة الأسبوع الأول (Wasser، Kaffee، Haus، Familie، Zeit، Wetter…) وأسماء A2–B2 (Buch، Krankenhaus، Versicherung، Herausforderung…)، وأصبح B2 ممثّلًا بـ16 مدخلًا. ولكل اسم نمط جمع مرئي (‑e، ‑er، ‑n، ‑en، Umlaut…) وتصفية بالمستوى، ورابط إلى ثلاثة مواقف من مجاله.
 
 ### الضمائر
 تسع عائلات في 23 جدولًا: الشخصية، الملكية، الانعكاسية، الإشارية، الموصولة، الاستفهامية، النكرة، المتبادلة، والإحالة غير الشخصية. 73 مثالًا مباشرًا و32 مثالًا داخل الفروق (105 إجمالًا)، و43 خطأً شائعًا. تشرح كل عائلة وظيفتها، واختيار الحالة، ومطابقة الجنس والعدد، والفرق بين الضمير وأداة التحديد. وتغطي الصفحات ich/mich/mir، وsich، وder/die/das/dessen/deren، وes وman وصيغة المخاطبة الرسمية Sie. قاعدة الموصولة صريحة: الجنس والعدد من الاسم الذي يعود عليه الضمير، والحالة من وظيفته داخل الجملة الموصولة.
@@ -122,7 +122,7 @@
 ### الموسوعة
 الموسوعة ليست قائمة أمثال تقليدية، بل طبقات لغوية حيّة لما يُقال فعلًا في ألمانيا. تضم **2,641 مدخلًا** في ثلاث عشرة طبقة صريحة: 412 تعبيرًا اصطلاحيًا، و402 تلازم لفظي، و308 عبارات ثابتة، و452 صيغة تواصل جاهزة، و69 عبارة من لغة الشارع والعامية، و35 مدخلًا للمرادفات، و32 زوجًا من الأضداد، و572 مفردة، و177 مصطلحًا، و23 اختصارًا حرفيًا، و37 اختصارًا كتابيًا، و57 فرقًا دقيقًا، و65 خطأً شائعًا. لكل مدخل المعنى المقصود لا الحرفي، والوظيفة التواصلية، والمواقف، ودرجة الرسمية والنبرة، والقيود النحوية، والمتغيرات وما لا يجوز تغييره، مع أمثلة وحوار قصير وترجمة عربية فصيحة.
 
-إلى جانب المداخل، تضم الموسوعة **148 موقفًا كاملًا** و**1,665 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواعدة والسفر والجامعة والنقاشات، مع **4,600 مثال** و**6,917 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**، وفيها **12 موقفًا A1**. ولكل مدخل ظاهر جسر إلى تبويب آخر (اسم أو صفة أو فعل أو حرف أو ظرف أو ربط) مع فرق يشرح العلاقة، وكل مداخل A1 الـ**361** تحمل مثالًا ثانيًا بنبرة أو موقف مختلف. وتشمل الطبقات الجديدة لغة الشارع والشتائم المصنّفة تحذيريًا، وكلمات لا تُترجم ترجمة مباشرة، وأدوات نبرة صغيرة، وأصدقاء مزيفين، ومرادفات وأضدادًا، واختصارات حرفية ألمانية وإنترنتية، وعبارات رسمية للمراسلات، وتعبيرات فكاهية لا تُترجم حرفيًا. البحث العربي والألماني محلي وموحّد في الأقسام كلها: المدخل المطابق تمامًا، ثم ما يبدأ بالاستعلام، ثم ما يحتويه العنوان أو الصيغة الصرفية، ثم المعنى العربي، ثم الأمثلة. ويقبل التهجئة الألمانية والبديلة معًا (`über`/`ueber`، `Käse`/`Kaese`، `Straße`/`Strasse`)، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف والجار العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`). والاستعلام متعدد الكلمات يتطلب كل كلماته بأي ترتيب، ويحتفظ بفلتر النوع أثناء الكتابة بدل إعادته إلى «الكل». وكل حوار داخل المدخل يستعمل مدخله فعلًا، لا حوارًا عامًا يصلح لأي مدخل. وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
+إلى جانب المداخل، تضم الموسوعة **166 موقفًا كاملًا** و**1,879 سطر حوار** في الحياة اليومية والعمل والتسوق والخدمات والمواعدة والسفر والجامعة والنقاشات، مع **5,282 مثال** و**6,917 سطر حوار داخل المداخل**، وتغطي **33 مجالًا**، وفيها **30 موقفًا A1**. ولكل مدخل ظاهر جسر إلى تبويب آخر (اسم أو صفة أو فعل أو حرف أو ظرف أو ربط) مع فرق يشرح العلاقة، وكل مداخل A1 الـ**361** تحمل مثالًا ثانيًا بنبرة أو موقف مختلف، وصار لكل مدخل في الموسوعة مثالان مستقلان (أُضيف المثال الثاني إلى 682 مدخلًا ناقصًا). وتشمل الطبقات الجديدة لغة الشارع والشتائم المصنّفة تحذيريًا، وكلمات لا تُترجم ترجمة مباشرة، وأدوات نبرة صغيرة، وأصدقاء مزيفين، ومرادفات وأضدادًا، واختصارات حرفية ألمانية وإنترنتية، وعبارات رسمية للمراسلات، وتعبيرات فكاهية لا تُترجم حرفيًا. البحث العربي والألماني محلي وموحّد في الأقسام كلها: المدخل المطابق تمامًا، ثم ما يبدأ بالاستعلام، ثم ما يحتويه العنوان أو الصيغة الصرفية، ثم المعنى العربي، ثم الأمثلة. ويقبل التهجئة الألمانية والبديلة معًا (`über`/`ueber`، `Käse`/`Kaese`، `Straße`/`Strasse`)، والشرطة والمسافة (`E-Mail`/`email`)، وأداة التعريف والجار العربية (`الموعد`/`موعد`/`بالموعد`)، وصيغ الهمزة (`مسؤول`/`مسئول`)، والتصريف (`ging`/`gegangen`/`geht` تصل إلى `gehen`). والاستعلام متعدد الكلمات يتطلب كل كلماته بأي ترتيب، ويحتفظ بفلتر النوع أثناء الكتابة بدل إعادته إلى «الكل». وكل حوار داخل المدخل يستعمل مدخله فعلًا، لا حوارًا عامًا يصلح لأي مدخل. وتفصل شاشة «دليل الأنواع» بين الاصطلاحي والتلازم والثابت وصيغة التواصل بدل تصنيف كل تركيب شائع على أنه اصطلاحي. وتذكر الفروق الإقليمية عند ثبوتها، كـMoin في الشمال وServus في الجنوب، دون تقديم العامي على أنه معياري.
 
 ### العالم
 تبويب على القرص يحمل **20 قسمًا مفتوحًا** لكل منها لونها وشخصيتها: الفصول الثلاثة الأصلية **البلدان** و**النباتات** و**الحيوانات**، ثم **17 قسمًا استكشافيًا** (الجغرافيا والتضاريس، الطقس والظواهر الطبيعية، المعادن والصخور والأحجار الكريمة، الفطريات والكائنات الدقيقة، الفضاء وعلم الفلك، جسم الإنسان والحواس، الأطعمة والمأكولات، المنزل والأثاث والأدوات، الملابس والأقمشة والإكسسوارات، المهن والحرف والأدوات المهنية، وسائل النقل والمركبات، الموسيقى والفنون، العلوم والتكنولوجيا، الرياضة والحركة، العمارة والمباني والأماكن، المشاعر والصفات الإنسانية، الزمن والتقويم والقياسات). رفّ الأقسام شريط أفقي قابل للتمرير ببطاقات تحمل رقم القسم وأيقونته وعدّاداته، والبطاقة النشطة ترتدي غلاف قسمها. الضغط على أي بطاقة يبدّل القسم، ولكل قسم بحثه ومفتاحه وموضعه في التمرير، وتحفظ الأقسام الاستكشافية أيضًا الفئة المختارة ونطاق البحث. الفصل الأول أطلس بروح جواز السفر: غلاف أخضر وحبري ببوصلة نحاسية وإطار محفور، وست لوحات للقارات، وعدّادات مشتقة من البيانات (196 دولة، 6 قارات، 32 اسمًا بأداة تعريف). يضم الأطلس **196 دولة**: الدول الأعضاء في الأمم المتحدة (193) والفاتيكان وفلسطين وكوسوفو، مرتّبة هجائيًا بالألمانية داخل كل قارة. لكل دولة اسمها الألماني بخط العرض، وأداة تعريفها ملوّنة بعرف تعلّم الألمانية (der أزرق، die أحمر، das أخضر) مع علامة «جمع» لأسماء الجمع مثل die Niederlande وdie USA، وصيغتها بعد الأداة حيث تتغيّر (die Vereinigten Staaten)، واسمها العربي، ونطقها مكتوبًا بحروف عربية مضبوطة بالحركات.
@@ -175,30 +175,37 @@ npm run build       # assets + tsc + Vite + PWA
 npm run test:reference # اختبارات مرجعية مختارة للتصريف والترجمات وأقسام الكلمات
 npm run test:encyclopedia # البحث بالصلة والتهجئة البديلة وفلتر النوع وارتباط الحوار بالمدخل
 npm run test:search    # محرّك البحث الموحّد: الطي والترتيب والتصريف والهمزة والشرطة
+npm run test:history   # سجل البحث المحلي: الترتيب والحد والإيقاف والمسح والتخزين المحجوب
 npm run test:saved     # المحفوظات: الأنواع العشرة والترحيل من v1 والتحليل والتبديل
 npm run test:core      # المسارات ومفاتيح التركيز وصلة المواقف بالأسماء واختيار الصوت والمزامنة
 npm run test:audit     # الفهارس الصرفية والأمثلة والمعاني وأنماط الجمع والبحث الشامل والمعرّفات القديمة
 npm run test:arc-dial  # فيزياء Arc Dial: snap والاحتكاك والنابض والمطاطية وRTL
-npm run test:e2e    # Playwright: كل اختبارات المتصفح
+npm run test:e2e    # Playwright: كل اختبارات المتصفح على Chromium وFirefox وWebKit، ثم PWA والجهاز المحمول
 npm run test:e2e:arc-dial # Playwright: السحب والإفلات والنقر والحواف ومزامنة المسار
 npm run test:e2e:encyclopedia # Playwright: البحث والفلتر والتهجئة والحالة الفارغة والمسح
-npm run check       # lint + validate + test:reference + test:search + test:encyclopedia + test:saved + test:core + test:audit + build
+npx playwright test --project=pwa # PWA على بناء الإنتاج: العمل دون إنترنت، التخزين، المانيفست
+npx playwright test --project=mobile # جهاز Pixel 7 باللمس وشاشة 320px
+npm run check       # lint + validate + test:reference + test:search + test:history + test:encyclopedia + test:saved + test:core + test:audit + build
 ```
 
 لاختبار E2E محليًا في المرة الأولى:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium firefox webkit
+npm run build
 npm run test:e2e
 ```
 
-يشغّل GitHub Actions الملف `.github/workflows/ci.yml` عند كل دفع إلى `main` وعند كل طلب دمج: `npm ci`، ثم `npm run check`، ثم مجموعة Playwright كاملة على Chromium.
+مشروع `pwa` يخدم بناء الإنتاج عبر `vite preview` على المنفذ 4173 مع السماح بعامل الخدمة، لذا يجب أن يوجد `dist` قبل تشغيله (يبني `npm run check` النسخة). مشروع `mobile` يحاكي Pixel 7 باللمس ويغطي أيضًا عرض 320px. اختبارات المتصفحات الثلاثة تعمل على خادم التطوير، ويشغّل مشروعا PWA والجهاز ملفيهما فقط، وخادم المعاينة لا يبدأ إلا عند تشغيل مشروع `pwa` أو المجموعة الكاملة بلا تصفية.
+
+يشغّل GitHub Actions الملف `.github/workflows/ci.yml` عند كل دفع إلى `main` وعند كل طلب دمج: `npm ci`، ثم `npm run check`، ثم مجموعة Playwright كاملة على Chromium وFirefox وWebKit وPWA والجهاز المحمول.
 
 توليد الأصول منفصلًا:
 
 ```bash
 npm run glyphs      # يبني هندسة العلامة: mark.compact.generated.ts للواجهة وmark.full.generated.ts للمشهد وأصول public/brand
 npm run icons       # يبني أيقونات 192/512/maskable/apple/favicon/svg من العلامة نفسها وخط Thmanyah Sans
+npm run build:encyclopedia-index # يعيد توليد فهرس الموسوعة الخفيف ونصوص البحث وملفات التفصيل بعد أي تغيير في بيانات الموسوعة
 ```
 
 كل مدقق مستقل أيضًا:
@@ -223,6 +230,7 @@ npx tsx scripts/validate-core-coverage.ts  # ثبات قائمة النواة (1
 npx tsx scripts/validate-depth.ts          # مثال ثانٍ، senses، جداول التصريف، عمق الموسوعة
 npx tsx scripts/validate-links.ts          # الجسور والعناوين المكررة وعمق A1
 npx tsx scripts/validate-docs.ts           # تطابق أعداد الوصف والمانيفست والـ README مع البيانات
+npx tsx scripts/validate-encyclopedia-index.ts # تطابق الفهرس والبحث والتفاصيل المولّدة ومنع استيراد البيانات الكاملة في الواجهة
 ```
 
 ## بنية المشروع
@@ -246,15 +254,15 @@ docs/          صور README ووثائق المقدمة
 
 | المجموعة | المدخلات | التفاصيل |
 |---|---:|---|
-| الأفعال | 240 | 20,862 صيغة · 14 زمنًا/صيغة · 6 ضمائر · 240 مثالًا ثانيًا · 45 ملاحظة حياة |
-| الصفات | 116 | 2,534 مثالًا · 225 اسمًا مستخدمًا · 3 جداول تصريف كاملة لكل صفة |
-| الأسماء | 140 | 560 مثالًا للحالات · 317 معنى مع مثال لكل معنى · 420 تلازمًا · 420 اشتقاقًا · 4 ميادين · 4 مستويات |
+| الأفعال | 252 | 21,906 صيغة · 14 زمنًا/صيغة · 6 ضمائر · 252 مثالًا ثانيًا · 45 ملاحظة حياة |
+| الصفات | 128 | 2,798 مثالًا · 265 اسمًا مستخدمًا · 3 جداول تصريف كاملة لكل صفة |
+| الأسماء | 164 | 656 مثالًا للحالات · 355 معنى مع مثال لكل معنى · 514 تلازمًا · 498 اشتقاقًا · 4 ميادين · 4 مستويات |
 | الأدوات والمحددات | 8 عائلات | 25 جدولًا · 71 مثالًا · 38 فرقًا · 40 خطأً شائعًا |
 | الضمائر | 9 عائلات | 23 جدولًا · 73 مثالًا مباشرًا · 32 مثال فرق · 43 خطأً شائعًا |
 | حروف الجر | 42 | 103 معانٍ · 167 مثالًا · 123 حكمًا إعرابيًا · 12 اندماجًا |
 | الظروف | 60 | 130 معنى · 134 مثالًا · 244 تركيبًا · 5 سلاسل مقارنة · 4 ضمائر ظرفية |
 | أدوات الربط | 54 | 108 مثالًا · 110 فرقًا · 4 عائلات · 7 تراكيب مزدوجة |
-| الموسوعة | 2,641 مدخلًا | 4,600 مثالًا · 6,917 سطر حوار · 148 موقفًا · 1,665 سطر حوار · 33 مجالًا · 13 طبقة |
+| الموسوعة | 2,641 مدخلًا | 5,282 مثالًا · 6,917 سطر حوار · 166 موقفًا · 1,879 سطر حوار · 33 مجالًا · 13 طبقة |
 | العالم | 196 دولة · 124 نبتة · 120 حيوانًا · 17 قسمًا استكشافيًا (68 فئة · 136 نوعًا · 520 مفردة) | 6 قارات · 32 اسمًا بأداة تعريف · 16 ملاحظة · 6 فئات نباتية · 59 فصيلة نباتية · 6 فئات حيوانية · 86 مجموعة حيوانية · 28 ملاحظة · 21 مصطلحًا علميًا · 16 رمزًا في مفتاح النطق · 20 قسمًا (كلها مفتوحة) |
 | المحفوظات | 10 أنواع | ترحيل v1 ← v2 · 18 معرّفًا قديمًا للموسوعة · حفظ مؤقت في الجلسة عند فشل التخزين · تراجع عن الحذف · تصدير/استيراد JSON · مخزن مشترك ومجموعات في صفحة واحدة |
 
@@ -274,9 +282,9 @@ docs/          صور README ووثائق المقدمة
 
 راجع [docs/audit-elite-plan.md](docs/audit-elite-plan.md) للتدقيق الهندسي الكامل، وما أُصلح في هذه الجولة، وخطة المراحل القادمة بمعايير قبول واضحة.
 
-في جولة التدقيق اللغوي (ديسمبر 2026) فُحصت تبويبات المرجع كلها — 240 فعلًا، و116 صفة، و140 اسمًا، وعائلات الأدوات والضمائر، و42 حرف جر، و60 ظرفًا، و54 أداة ربط، و2,641 مدخلًا في الموسوعة، و148 موقفًا، و440 اسمًا في العالم و520 مفردة استكشافية — من جهة صحة الألمانية ودقة الترجمة العربية. صُحّحت الأخطاء المؤكدة في البيانات والواجهات (التصريف والجمع والأدوات والحالات والترجمات المقلوبة وملاحظات النحو وصيغ العدّ العربية) مع إبقاء النبرة الطبيعية، من غير تحويل النصوص إلى أسلوب تدريسي.
+في جولة التدقيق اللغوي (ديسمبر 2026) فُحصت تبويبات المرجع كلها — 252 فعلًا، و128 صفة، و164 اسمًا، وعائلات الأدوات والضمائر، و42 حرف جر، و60 ظرفًا، و54 أداة ربط، و2,641 مدخلًا في الموسوعة، و166 موقفًا، و440 اسمًا في العالم و520 مفردة استكشافية — من جهة صحة الألمانية ودقة الترجمة العربية. صُحّحت الأخطاء المؤكدة في البيانات والواجهات (التصريف والجمع والأدوات والحالات والترجمات المقلوبة وملاحظات النحو وصيغ العدّ العربية) مع إبقاء النبرة الطبيعية، من غير تحويل النصوص إلى أسلوب تدريسي.
 
-في جولة التدقيق الشامل (ديسمبر 2026) عُولجت الفجوات البرمجية الأعلى أثرًا: فهرس صرفي عكسي لجميع الصيغ المولّدة، وبحث شامل بين الأقسام مع اقتراح التصحيح وسبب التطابق، وتصحيح `gefallen` و`setzen` الانعكاسي، وأنماط الجمع، وتناقض عدّادات التصفية، وموثوقية المحفوظات (حالة الجلسة، التراجع، التصدير/الاستيراد، ترحيل 18 معرّفًا قديمًا)، ومثال لكل معنى من معاني الأسماء، وتصدير الفهرس النصي للأقسام، وإيقاف المقدمة دائمًا، وإعدادات النطق (الصوت الألماني، السرعة، التكرار)، ومؤشر الجاهزية دون إنترنت. ما بقي عمل محتوى تدريجيًا: تعميق 682 مدخل موسوعة بمثال ثانٍ، وتوسيع مواقف A1، ومفردات الحياة اليومية، وميزات العالم (الحفظ والروابط المباشرة).
+في جولة التدقيق الشامل (ديسمبر 2026) عُولجت الفجوات البرمجية الأعلى أثرًا: فهرس صرفي عكسي لجميع الصيغ المولّدة، وبحث شامل بين الأقسام مع اقتراح التصحيح وسبب التطابق، وتصحيح `gefallen` و`setzen` الانعكاسي، وأنماط الجمع، وتناقض عدّادات التصفية، وموثوقية المحفوظات (حالة الجلسة، التراجع، التصدير/الاستيراد، ترحيل 18 معرّفًا قديمًا)، ومثال لكل معنى من معاني الأسماء، وتصدير الفهرس النصي للأقسام، وإيقاف المقدمة دائمًا، وإعدادات النطق (الصوت الألماني، السرعة، التكرار)، ومؤشر الجاهزية دون إنترنت. وفي جولة الإكمال (ديسمبر 2026) أُضيف المثال الثاني لكل المداخل الـ682 الناقصة (فصار لكل مدخل مثالان، 5,282 مثالًا)، و18 موقف A1 جديدًا (30 إجمالًا)، و24 اسمًا جديدًا (12 للحياة اليومية في ألمانيا و12 بمستوى B2)، و12 فعلًا B2 و12 صفة B1/B2، وسجل بحث محلي في الرئيسية مع إيقاف الحفظ ومسحه، وفُصلت حزمة الموسوعة إلى فهرس خفيف وبحث مستقل وتفاصيل لكل طبقة تُحمَّل عند الطلب. ما يبقى: اختبار أجهزة حقيقية (غير ممكن في بيئة الخادم) وميزات العالم (الحفظ والروابط المباشرة) إن رغب بها لاحقًا.
 
 ## المزامنة
 
@@ -290,7 +298,7 @@ docs/          صور README ووثائق المقدمة
 
 ## In English
 
-K3 is a personal, Arabic-first German reference. It covers 240 verbs with full conjugation tables and two examples each, 116 adjectives with three full declension tables, 140 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds street and youth language, synonyms, antonyms, initialisms, contrasts, common errors, a practical lexicon, 148 full scenarios, cross-tab bridges, ten saveable content types, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
+K3 is a personal, Arabic-first German reference. It covers 252 verbs with full conjugation tables and two examples each, 128 adjectives with three full declension tables, 164 nouns, eight determiner families with 25 declension tables, nine pronoun families with 23 declension tables, 42 prepositions, 60 adverbs, 54 conjunctions, and a 2,641-entry living encyclopedia. The encyclopedia separates idioms, collocations, fixed phrases and communication patterns instead of treating every common phrase as an idiom; it adds street and youth language, synonyms, antonyms, initialisms, contrasts, common errors, a practical lexicon, 166 full scenarios, two examples per entry, local search history, a lazy-loaded index/detail bundle split, cross-tab bridges, ten saveable content types, and Arabic translations that preserve meaning and tone. Every entry is paired with Arabic translations and contextual examples; dedicated guides explain relative-pronoun agreement, the uses of es and man, formal Sie, verb position and punctuation, and the boundary between conjunctions and conjunctional adverbs. A full Artikel & Determinative section owns the determiner tables and links each family to its standalone pronoun paradigm, explaining strong, weak and mixed adjective endings and the zero article without duplicating the pronoun side. The UI is RTL, installable, and works offline after the first visit. Content is validated by scripts before every build.
 
 The eleventh tab, World, is a shelf of three open chapters: a passport-style atlas of all 196 countries (193 UN member states, Palestine, Vatican City and Kosovo) grouped into six continents; a herbarium of 124 plants in six sheets; and a bestiary of 120 animals in six plates (pets and farm animals, wild mammals, birds, reptiles and amphibians, fish and water creatures, insects and invertebrates). Each row gives the German name in a display serif with its colour-coded article (der, die, das), the plural where it differs from the singular, an animal group or botanical family, a kind, the Arabic name, and a fully vocalised Arabic respelling of the German pronunciation. A shared pronunciation key explains every borrowed sound in examples from all three chapters, search works in Arabic, German or undiacritised respelling and accepts common Arabic aliases such as بريطانيا, أمريكا and بورما for countries, continent, plant and animal chips narrow the open chapter to one plate, and an optional speaker button reads the German name.
 

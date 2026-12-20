@@ -132,9 +132,9 @@ async function loadResolver(kind: SavedKind): Promise<Resolver> {
       }
     }
     case 'encyclopedia': {
-      const { getEncyclopediaEntry } = await import('../data/encyclopedia')
+      const { getEntryCard } = await import('../lib/encyclopediaIndex')
       return (id) => {
-        const entry = getEncyclopediaEntry(id)
+        const entry = getEntryCard(id)
         if (!entry) return null
         return {
           title: entry.de,
@@ -146,9 +146,9 @@ async function loadResolver(kind: SavedKind): Promise<Resolver> {
       }
     }
     case 'scenario': {
-      const { getEncyclopediaScenario } = await import('../data/encyclopedia')
+      const { getScenarioCard } = await import('../lib/encyclopediaIndex')
       return (id) => {
-        const scenario = getEncyclopediaScenario(id)
+        const scenario = getScenarioCard(id)
         if (!scenario) return null
         return {
           title: scenario.titleDe,

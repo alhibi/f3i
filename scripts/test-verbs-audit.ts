@@ -33,7 +33,7 @@ const verb = (inf: string): Verb => {
   return found
 }
 
-assert.equal(VERBS.length, 240, 'entry count changed; update the audit deliberately')
+assert.equal(VERBS.length, 252, 'entry count changed; update the audit deliberately')
 assert.equal(new Set(VERBS.map((entry) => entry.inf)).size, VERBS.length, 'duplicate infinitive')
 
 // [infinitive, pres3, past3, part2, auxiliary, kind, separable prefix?]
@@ -127,6 +127,18 @@ const principalParts: PrincipalParts[] = [
   ['ergeben', 'ergibt', 'ergab', 'ergeben', 'haben', 'strong'],
   ['entstehen', 'entsteht', 'entstand', 'entstanden', 'sein', 'strong'],
   ['erscheinen', 'erscheint', 'erschien', 'erschienen', 'sein', 'strong'],
+  ['voraussetzen', 'setzt', 'setzte', 'vorausgesetzt', 'haben', 'weak', 'voraus'],
+  ['gewährleisten', 'gewährleistet', 'gewährleistete', 'gewährleistet', 'haben', 'weak'],
+  ['sicherstellen', 'stellt', 'stellte', 'sichergestellt', 'haben', 'weak', 'sicher'],
+  ['verwirklichen', 'verwirklicht', 'verwirklichte', 'verwirklicht', 'haben', 'weak'],
+  ['widersprechen', 'widerspricht', 'widersprach', 'widersprochen', 'haben', 'strong'],
+  ['zurückgreifen', 'greift', 'griff', 'zurückgegriffen', 'haben', 'strong', 'zurück'],
+  ['auseinandersetzen', 'setzt', 'setzte', 'auseinandergesetzt', 'haben', 'weak', 'auseinander'],
+  ['hinweisen', 'weist', 'wies', 'hingewiesen', 'haben', 'strong', 'hin'],
+  ['beitragen', 'trägt', 'trug', 'beigetragen', 'haben', 'strong', 'bei'],
+  ['auswirken', 'wirkt', 'wirkte', 'ausgewirkt', 'haben', 'weak', 'aus'],
+  ['veranlassen', 'veranlasst', 'veranlasste', 'veranlasst', 'haben', 'weak'],
+  ['bewältigen', 'bewältigt', 'bewältigte', 'bewältigt', 'haben', 'weak'],
 ]
 for (const [inf, pres3, past3, part2, aux, kind, prefix] of principalParts) {
   const entry = verb(inf)

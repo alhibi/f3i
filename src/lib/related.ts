@@ -1,12 +1,17 @@
 import {
-  getEncyclopediaEntry,
-  ENCYCLOPEDIA_SCENARIOS,
-} from '../data/encyclopedia'
+  RELATED_ENTRY_CARDS,
+  RELATED_SCENARIO_CARDS,
+  RELATED_SCENARIO_TEXT,
+} from '../data/encyclopediaRelated.generated'
+import { canonicalEncyclopediaId } from '../data/encyclopediaAliases'
 import { ENTRY_BRIDGES, type BridgeTab } from '../data/encyclopediaBridges'
 import { PREPOSITIONS } from '../data/prepositions'
 import { VERBS } from '../data/verbs'
 import type { Adverb } from './adverbTypes'
-import type { EncyclopediaEntry, EncyclopediaScenario } from './encyclopediaTypes'
+import type {
+  EncyclopediaEntryCard,
+  EncyclopediaScenarioCard,
+} from './encyclopediaTypes'
 import type { Preposition } from './prepTypes'
 import type { Verb } from './types'
 
@@ -29,7 +34,7 @@ const TAB_LABEL: Record<BridgeTab, string> = {
 }
 
 export type CoreBridge = {
-  entry: EncyclopediaEntry
+  entry: EncyclopediaEntryCard
   tab: BridgeTab
   tabLabel: string
   diff: string
@@ -37,11 +42,15 @@ export type CoreBridge = {
   entryPath: string
 }
 
-/** entry id → the core tab it mirrors. */
+const RELATED_ENTRY_BY_ID = new Map(
+  RELATED_ENTRY_CARDS.map((entry) => [entry.id, entry]),
+)
+
+/** entry id → the core tab it mirrors. Legacy ids resolve through aliases. */
 export function entryBridge(entryId: string): CoreBridge | null {
   const bridge = ENTRY_BRIDGES[entryId]
   if (!bridge) return null
-  const entry = getEncyclopediaEntry(entryId)
+  const entry = RELATED_ENTRY_BY_ID.get(canonicalEncyclopediaId(entryId))
   if (!entry) return null
   return {
     entry,
@@ -106,18 +115,12 @@ const DOMAIN_SCENES: Record<string, string[]> = {
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
 
 /** German text a scenario actually says, including its dialogue lines. */
-function scenarioGermanText(scenario: EncyclopediaScenario): string {
-  return [
-    scenario.titleDe,
-    scenario.goal,
-    scenario.situation,
-    ...scenario.lines.map((line) => line.de),
-    ...scenario.keyPhrases.map((phrase) => phrase.de),
-    ...scenario.after,
-  ]
-    .join(' ')
-    .toLowerCase()
-}
+const SCENARIO_GERMAN = new Map(
+  RELATED_SCENARIO_CARDS.map((card, index) => [
+    card.id,
+    (RELATED_SCENARIO_TEXT[index] ?? '').toLowerCase(),
+  ]),
+)
 
 /**
  * Three real dialogues a noun leads to. Dialogues that actually say the noun
@@ -126,25 +129,27 @@ function scenarioGermanText(scenario: EncyclopediaScenario): string {
 export function nounScenarios(
   noun: { lemma: string; domain: string },
   limit = 3,
-): EncyclopediaScenario[] {
+): EncyclopediaScenarioCard[] {
   const wanted = DOMAIN_SCENES[noun.domain] ?? ['everyday']
   const lemma = noun.lemma
     .toLowerCase()
     .replace(/^(der|die|das)\s+/, '')
     .trim()
-  const inDomain = (scenario: EncyclopediaScenario) =>
+  const inDomain = (scenario: EncyclopediaScenarioCard) =>
     wanted.includes(scenario.domain)
   const mentioned = lemma
-    ? ENCYCLOPEDIA_SCENARIOS.filter((scenario) =>
-        scenarioGermanText(scenario).includes(lemma),
+    ? RELATED_SCENARIO_CARDS.filter((scenario) =>
+        (SCENARIO_GERMAN.get(scenario.id) ?? '').includes(lemma),
       )
     : []
-  const byLevel = (left: EncyclopediaScenario, right: EncyclopediaScenario) =>
-    LEVELS.indexOf(left.level) - LEVELS.indexOf(right.level)
+  const byLevel = (
+    left: EncyclopediaScenarioCard,
+    right: EncyclopediaScenarioCard,
+  ) => LEVELS.indexOf(left.level) - LEVELS.indexOf(right.level)
 
-  const picked: EncyclopediaScenario[] = []
+  const picked: EncyclopediaScenarioCard[] = []
   const seen = new Set<string>()
-  const take = (list: EncyclopediaScenario[]) => {
+  const take = (list: EncyclopediaScenarioCard[]) => {
     for (const scene of [...list].sort(byLevel)) {
       if (picked.length >= limit) return
       if (seen.has(scene.id)) continue
@@ -155,7 +160,7 @@ export function nounScenarios(
 
   take(mentioned.filter(inDomain))
   take(mentioned)
-  take(ENCYCLOPEDIA_SCENARIOS.filter(inDomain))
+  take(RELATED_SCENARIO_CARDS.filter(inDomain))
   return picked.slice(0, limit)
 }
 

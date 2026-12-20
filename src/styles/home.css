@@ -237,6 +237,10 @@
 }
 
 /* The search plate: an embossed paper card with a brass lens. */
+.search-area {
+  position: relative;
+}
+
 .search-field {
   position: relative;
   display: flex;
@@ -348,6 +352,113 @@
 @media (hover: hover) {
   .search-clear:hover {
     background: var(--gold-soft);
+    color: var(--ink);
+  }
+}
+
+/* Recent searches: shown under an empty, focused search field only. */
+.search-history {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(164, 127, 69, 0.28);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 10px 20px -18px rgba(29, 24, 18, 0.5);
+}
+
+.search-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.search-history-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.search-history-clear,
+.search-history-toggle {
+  flex: none;
+  min-height: 34px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-ar);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.search-history-clear {
+  color: var(--red);
+}
+
+.search-history-toggle {
+  color: var(--gold-ink);
+}
+
+.search-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.search-history-chip {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fefcf8;
+  font-family: var(--font-ar);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.search-history-empty {
+  margin: 7px 0 1px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.search-history-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+  font-size: 9.5px;
+  color: var(--faint);
+}
+
+.search-history-foot span {
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .search-history-chip:hover {
+    border-color: rgba(164, 127, 69, 0.6);
+    background: var(--gold-soft);
+  }
+
+  .search-history-clear:hover,
+  .search-history-toggle:hover {
     color: var(--ink);
   }
 }

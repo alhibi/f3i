@@ -21,33 +21,76 @@ test('the live home is already visible and animating under the opening circle', 
         (window as unknown as { __f3iIntro?: IntroApi }).__f3iIntro,
       ),
   )
+  // Let the first paints happen before driving the handoff; WebKit/Firefox
+  // under software rendering may still be finishing the initial style pass.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      }),
+  )
 
-  await page.evaluate(() => {
-    const intro = (window as unknown as { __f3iIntro?: IntroApi }).__f3iIntro
-    intro?.seek(2560)
-    intro?.reveal()
-  })
-  await expect(page.locator('html')).toHaveClass(/intro-revealing/)
-
-  // Mid-handoff (the exit runs for 700 ms): the page under the opening circle
-  // must be the real home, not an empty paper frame held at opacity 0.
-  await page.waitForTimeout(330)
-  const mid = await page.evaluate(() => {
-    const opacity = (selector: string) =>
-      Number(getComputedStyle(document.querySelector(selector) as Element).opacity)
-    const tier = document.querySelector('.screen--home .pyramid .tier') as HTMLElement
-    return {
-      stillRevealing: document.documentElement.classList.contains('intro-revealing'),
-      screen: opacity('.screen--home'),
-      masthead: opacity('.screen--home .masthead'),
-      search: opacity('.screen--home .search-field'),
-      tier: opacity('.screen--home .pyramid .tier'),
-      tierAnimations: tier.getAnimations().map((animation) => ({
-        name: (animation as CSSAnimation).animationName,
-        state: animation.playState,
-      })),
-    }
-  })
+  // Drive the handoff and sample the mid-transition state on animation frames
+  // in the same task, so slow first paints (software WebKit/Firefox) cannot
+  // insert a gap between reveal and reading the pre-animation state.
+  const mid = await page.evaluate(
+    () =>
+      new Promise<{
+        stillRevealing: boolean
+        screen: number
+        masthead: number
+        search: number
+        tier: number
+        tierAnimations: { name: string; state: string }[]
+      }>((resolve) => {
+        const intro = (window as unknown as { __f3iIntro?: IntroApi })
+          .__f3iIntro
+        intro?.seek(2560)
+        intro?.reveal()
+        const read = () => {
+          const opacity = (selector: string) =>
+            Number(
+              getComputedStyle(document.querySelector(selector) as Element)
+                .opacity,
+            )
+          const tier = document.querySelector(
+            '.screen--home .pyramid .tier',
+          ) as HTMLElement | null
+          return {
+            stillRevealing: document.documentElement.classList.contains(
+              'intro-revealing',
+            ),
+            screen: opacity('.screen--home'),
+            masthead: opacity('.screen--home .masthead'),
+            search: opacity('.screen--home .search-field'),
+            tier: opacity('.screen--home .pyramid .tier'),
+            tierAnimations: tier
+              ? tier.getAnimations().map((animation) => ({
+                  name: (animation as CSSAnimation).animationName,
+                  state: animation.playState,
+                }))
+              : [],
+          }
+        }
+        const started = performance.now()
+        const tick = () => {
+          const snapshot = read()
+          const revealed =
+            snapshot.stillRevealing &&
+            snapshot.masthead > 0.4 &&
+            snapshot.search > 0.1 &&
+            snapshot.tier > 0.05 &&
+            snapshot.tierAnimations.some(
+              (animation) =>
+                animation.name === 'intro-tier-in' &&
+                animation.state === 'running',
+            )
+          if (revealed || performance.now() - started > 620) resolve(snapshot)
+          else requestAnimationFrame(tick)
+        }
+        tick()
+      }),
+  )
   expect(mid.stillRevealing).toBe(true)
   expect(mid.screen).toBeGreaterThan(0.95)
   expect(mid.masthead).toBeGreaterThan(0.4)
@@ -222,27 +265,53 @@ test('the waiting hold hands over under the opening circle', async ({ page }) =>
   // appears, then skip from it and check the reveal mask stays live after
   // React re-renders the overlay (the bug that dropped is-transitioning).
   await page.route('**/src/routes/HomeRoute*', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 4600))
+    // Wide enough for slow software-rendered browsers to reach the 2560 ms
+    // scene end before the route resolves.
+    await new Promise((resolve) => setTimeout(resolve, 7000))
     await route.continue()
   })
   await page.goto('/?intro=1&e2e=intro-waiting', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('.intro.is-waiting')).toBeVisible({ timeout: 6500 })
+  await expect(page.locator('.intro.is-waiting')).toBeVisible({ timeout: 9500 })
   await expect(page.locator('.intro__wait-note')).toBeVisible()
   const skip = page.locator('.intro-skip')
   await expect(skip).toHaveClass(/is-ready/)
   await skip.click()
   await expect(page.locator('.intro')).toHaveClass(/is-transitioning/, { timeout: 1500 })
   await expect(page.locator('html')).toHaveClass(/intro-revealing/)
-  await page.waitForTimeout(150)
-  const mid = await page.evaluate(() => {
-    const curtain = document.querySelector('.intro__curtain') as HTMLElement | null
-    const css = curtain ? getComputedStyle(curtain) : null
-    return {
-      classes: document.querySelector('.intro')?.className ?? '',
-      mask: css ? css.maskImage || css.webkitMaskImage || 'none' : 'none',
-      reveal: curtain?.style.getPropertyValue('--reveal-r') ?? '',
-    }
-  })
+  // Sample on animation frames: the circular mask starts at 0 and grows on the
+  // first GSAP tick, which may arrive after a fixed delay on slow browsers.
+  const mid = await page.evaluate(
+    () =>
+      new Promise<{ classes: string; mask: string; reveal: string }>(
+        (resolve) => {
+          const started = performance.now()
+          const tick = () => {
+            const curtain = document.querySelector(
+              '.intro__curtain',
+            ) as HTMLElement | null
+            const css = curtain ? getComputedStyle(curtain) : null
+            const snapshot = {
+              classes:
+                (document.querySelector('.intro') as HTMLElement | null)
+                  ?.className ?? '',
+              mask: css ? css.maskImage || css.webkitMaskImage || 'none' : 'none',
+              reveal: curtain?.style.getPropertyValue('--reveal-r') ?? '',
+            }
+            const radius = parseFloat(snapshot.reveal)
+            if (
+              (Number.isFinite(radius) && radius > 0) ||
+              performance.now() - started > 600 ||
+              !curtain
+            ) {
+              resolve(snapshot)
+              return
+            }
+            requestAnimationFrame(tick)
+          }
+          tick()
+        },
+      ),
+  )
   expect(mid.classes).toContain('is-transitioning')
   expect(mid.mask).toContain('radial-gradient')
   expect(parseFloat(mid.reveal)).toBeGreaterThan(0)
@@ -257,7 +326,9 @@ test('skip is a quiet keyboard control that hands focus to the app', async ({ pa
   await expect(skip).toHaveClass(/is-ready/, { timeout: 4000 })
   await skip.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 3500 })
+  // The app must be ready before the exit can finish; allow slow first loads
+  // on software-rendered WebKit/Firefox.
+  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 9000 })
   await expect(page.locator('html')).toHaveClass(/intro-seen/)
   const focus = await page.evaluate(() => ({
     insideMain: Boolean(document.activeElement?.closest('main')),

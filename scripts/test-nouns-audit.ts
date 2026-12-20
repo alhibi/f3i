@@ -168,6 +168,32 @@ const reference: readonly Reference[] = [
   ['entwicklung', 'die', 'Entwicklungen', 'Entwicklung'],
   ['verantwortung', 'die', 'Verantwortungen', 'Verantwortung'],
   ['zusammenhang', 'der', 'Zusammenhänge', 'Zusammenhangs'],
+  // Everyday life in Germany
+  ['krankenkasse', 'die', 'Krankenkassen', 'Krankenkasse'],
+  ['aufenthaltstitel', 'der', 'Aufenthaltstitel', 'Aufenthaltstitels'],
+  ['anmeldung', 'die', 'Anmeldungen', 'Anmeldung'],
+  ['buergeramt', 'das', 'Bürgerämter', 'Bürgeramts'],
+  ['kaution', 'die', 'Kautionen', 'Kaution'],
+  ['miete', 'die', 'Mieten', 'Miete'],
+  ['vermieter', 'der', 'Vermieter', 'Vermieters'],
+  ['nebenkosten', 'die', 'Nebenkosten', ''],
+  ['lebenslauf', 'der', 'Lebensläufe', 'Lebenslaufs'],
+  ['arbeitsvertrag', 'der', 'Arbeitsverträge', 'Arbeitsvertrags'],
+  ['vorstellungsgespraech', 'das', 'Vorstellungsgespräche', 'Vorstellungsgesprächs'],
+  ['haltestelle', 'die', 'Haltestellen', 'Haltestelle'],
+  // Advanced B2
+  ['voraussetzung', 'die', 'Voraussetzungen', 'Voraussetzung'],
+  ['auswirkung', 'die', 'Auswirkungen', 'Auswirkung'],
+  ['anspruch', 'der', 'Ansprüche', 'Anspruchs'],
+  ['massnahme', 'die', 'Maßnahmen', 'Maßnahme'],
+  ['nachhaltigkeit', 'die', null, 'Nachhaltigkeit'],
+  ['mehrwert', 'der', 'Mehrwerte', 'Mehrwerts'],
+  ['wahrnehmung', 'die', 'Wahrnehmungen', 'Wahrnehmung'],
+  ['bereitschaft', 'die', null, 'Bereitschaft'],
+  ['wandel', 'der', null, 'Wandels'],
+  ['fortschritt', 'der', 'Fortschritte', 'Fortschritts'],
+  ['belastung', 'die', 'Belastungen', 'Belastung'],
+  ['verguetung', 'die', 'Vergütungen', 'Vergütung'],
 ]
 
 const noun = (id: string) => {
@@ -183,7 +209,7 @@ const example = (id: string, kasus: CaseName) => {
 }
 
 // 1. Principal parts: article, nominative plural, genitive singular.
-assert.equal(reference.length, 140, 'expected 140 reference nouns')
+assert.equal(reference.length, 164, 'expected 164 reference nouns')
 assert.deepEqual(
   new Set(reference.map(([id]) => id)),
   new Set(NOUNS.map((item) => item.id)),

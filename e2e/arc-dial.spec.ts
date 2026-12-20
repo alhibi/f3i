@@ -309,6 +309,16 @@ test('editing focus hides the dial and restores it when the field blurs', async 
 })
 
 test('H toggles haptics without leaving the keyboard flow', async ({ page }) => {
+  // Desktop Firefox and WebKit do not expose the Vibration API; provide a
+  // harmless stub so the keyboard toggle itself is tested in every browser.
+  await page.addInitScript(() => {
+    if (typeof navigator.vibrate !== 'function') {
+      Object.defineProperty(Navigator.prototype, 'vibrate', {
+        value: () => true,
+        configurable: true,
+      })
+    }
+  })
   await load(page)
   await page.locator('.arc-dial [aria-selected="true"]').focus()
   const before = await page.locator('.arc-dial').getAttribute('data-haptics')
