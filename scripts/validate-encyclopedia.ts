@@ -1,4 +1,5 @@
 import { ENCYCLOPEDIA_ENTRIES, ENCYCLOPEDIA_SCENARIOS } from '../src/data/encyclopedia'
+import { SECOND_EXAMPLES } from '../src/data/encyclopediaSecondExamples'
 import { dialogueUsesEntry } from '../src/lib/encyclopediaLanguage'
 import {
   DOMAIN_META,
@@ -67,9 +68,22 @@ for (const entry of ENCYCLOPEDIA_ENTRIES) {
   for (const variant of entry.variants) {
     need(nonEmpty(variant.form) && nonEmpty(variant.note), `${where}: incomplete variant`)
   }
-  need(Array.isArray(entry.examples) && entry.examples.length >= 1, `${where}: no example`)
+  need(Array.isArray(entry.examples) && entry.examples.length >= 2, `${where}: fewer than 2 examples`)
   for (const example of entry.examples) {
     need(nonEmpty(example.de) && nonEmpty(example.ar), `${where}: incomplete example`)
+  }
+  if (entry.examples.length >= 2) {
+    need(
+      entry.examples[0]!.de.trim() !== entry.examples[1]!.de.trim(),
+      `${where}: second German example repeats the first`,
+    )
+    // Some contextual extensions keep the same Arabic rendering while the
+    // German wording differs; an identical German+Arabic pair is a copy.
+    need(
+      entry.examples[0]!.de.trim() !== entry.examples[1]!.de.trim() ||
+        entry.examples[0]!.ar.trim() !== entry.examples[1]!.ar.trim(),
+      `${where}: second example is a verbatim copy of the first`,
+    )
   }
   need(Array.isArray(entry.dialogue) && entry.dialogue.length >= 2, `${where}: fewer than 2 dialogue lines`)
   for (const line of entry.dialogue) {
@@ -100,6 +114,14 @@ for (const entry of ENCYCLOPEDIA_ENTRIES) {
   }
 }
 
+for (const id of Object.keys(SECOND_EXAMPLES)) {
+  need(ids.has(id), `second example targets unknown entry ${id}`)
+}
+need(
+  Object.keys(SECOND_EXAMPLES).length === 682,
+  `second-example set has ${Object.keys(SECOND_EXAMPLES).length} entries, expected 682`,
+)
+
 const scenarioIds = new Set<string>()
 for (const scenario of ENCYCLOPEDIA_SCENARIOS) {
   const where = `scenario ${scenario.id || '(missing id)'}`
@@ -125,11 +147,18 @@ for (const scenario of ENCYCLOPEDIA_SCENARIOS) {
 const totalExamples = ENCYCLOPEDIA_ENTRIES.reduce((n, e) => n + e.examples.length, 0)
 const totalDialogue = ENCYCLOPEDIA_ENTRIES.reduce((n, e) => n + e.dialogue.length, 0)
 const totalScenarioLines = ENCYCLOPEDIA_SCENARIOS.reduce((n, s) => n + s.lines.length, 0)
+const a1ScenarioCount = ENCYCLOPEDIA_SCENARIOS.filter(
+  (scenario) => scenario.level === 'A1',
+).length
+need(
+  totalExamples === ENCYCLOPEDIA_ENTRIES.length * 2,
+  `every entry must have exactly two examples: ${totalExamples} for ${ENCYCLOPEDIA_ENTRIES.length} entries`,
+)
 
 console.log('encyclopedia')
 console.log(`  entries: ${ENCYCLOPEDIA_ENTRIES.length}`)
 console.log(`  examples: ${totalExamples} · entry dialogue lines: ${totalDialogue}`)
-console.log(`  scenarios: ${ENCYCLOPEDIA_SCENARIOS.length} · scenario lines: ${totalScenarioLines}`)
+console.log(`  scenarios: ${ENCYCLOPEDIA_SCENARIOS.length} (${a1ScenarioCount} A1) · scenario lines: ${totalScenarioLines}`)
 console.log(
   `  types: ${TYPES.map((type) => `${type} ${typeCounts.get(type) ?? 0}`).join(' · ')}`,
 )
@@ -192,6 +221,7 @@ need(
   'coverage: fewer than 20 acronym entries',
 )
 need(ENCYCLOPEDIA_SCENARIOS.length >= 30, 'coverage: fewer than 30 scenarios')
+need(a1ScenarioCount >= 30, `coverage: fewer than 30 A1 scenarios (${a1ScenarioCount})`)
 need(domainCounts.size >= 28, 'coverage: fewer than 28 domains used')
 need(levelCounts.get('A1')! + levelCounts.get('A2')! >= 50, 'coverage: not enough A1/A2 entries')
 

@@ -960,3 +960,13 @@
   line-height: 1.7;
   color: var(--muted);
 }
+
+/* Shown while a lazy encyclopedia detail chunk loads. */
+.detail-loading {
+  display: grid;
+  place-items: center;
+  min-height: 55vh;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}

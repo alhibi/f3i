@@ -12,6 +12,13 @@ import { totalForms } from '../lib/grammar'
 import { verbLemma } from '../lib/reflexive'
 import { haptic } from '../lib/speech'
 import { normalize, num } from '../lib/text'
+import {
+  clearSearchHistory,
+  isHistoryEnabled,
+  readHistory,
+  recordSearch,
+  setHistoryEnabled as persistHistoryEnabled,
+} from '../lib/searchHistory'
 import { VERB_SEARCH } from '../lib/verbSearch'
 import { useInstall } from '../lib/install'
 import { go, type VerbFocus } from '../lib/route'
@@ -180,6 +187,13 @@ export function Home({ onOpen }: Props) {
   const restoredQueryRef = useRef(homeCache.query)
   const userQueryRef = useRef(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [historyOn, setHistoryOn] = useState(() => isHistoryEnabled())
+  const [history, setHistory] = useState<string[]>(() =>
+    isHistoryEnabled() ? readHistory() : [],
+  )
+  const [searchFocused, setSearchFocused] = useState(false)
+  const searchAreaRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const [animateTiers] = useState(() => homeCache.scroll === 0)
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollSaveRef = useRef(0)
@@ -204,6 +218,18 @@ export function Home({ onOpen }: Props) {
     homeCache.scope = scope
     persistHomeCache()
   }, [scope])
+
+  // Record a settled query once typing pauses. One-character fragments never
+  // enter the list, and a restored session query is not recorded again until
+  // the visitor edits or submits it.
+  useEffect(() => {
+    if (!historyOn || !userQueryRef.current) return
+    if (normalize(query).trim().length < 2) return
+    const timer = window.setTimeout(() => {
+      setHistory(recordSearch(query))
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [query, historyOn])
 
   useEffect(() => {
     return () => {
@@ -328,6 +354,31 @@ export function Home({ onOpen }: Props) {
     if (next === 'all') userQueryRef.current = true
     setScope(next)
     requestAnimationFrame(revealResults)
+  }
+
+  function rememberCurrentQuery() {
+    if (!historyOn || !isSearching) return
+    setHistory(recordSearch(query))
+  }
+
+  function chooseHistoryItem(item: string) {
+    haptic(5)
+    setHistory(recordSearch(item))
+    changeQuery(item)
+    requestAnimationFrame(() => searchInputRef.current?.focus())
+  }
+
+  function toggleHistory() {
+    haptic(5)
+    const next = !historyOn
+    setHistoryOn(next)
+    setHistory(persistHistoryEnabled(next))
+  }
+
+  function clearHistoryList() {
+    haptic(5)
+    clearSearchHistory()
+    setHistory([])
   }
 
   function renderVerb(verb: Verb) {
@@ -473,30 +524,106 @@ export function Home({ onOpen }: Props) {
         </header>
 
         <div className="controls">
-          <div className="search-field">
-            <SearchIcon size={19} className="search-icon" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => changeQuery(event.target.value)}
-              placeholder="ابحث في كل الأقسام…"
-              aria-label="ابحث في التطبيق"
-              enterKeyHint="search"
-              inputMode="search"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={40}
-            />
-            {query && (
-              <button
-                type="button"
-                className="search-clear"
-                onClick={() => changeQuery('')}
-                aria-label="مسح البحث"
+          <div
+            className="search-area"
+            ref={searchAreaRef}
+            onFocusCapture={() => setSearchFocused(true)}
+            onBlurCapture={(event) => {
+              if (
+                !searchAreaRef.current?.contains(
+                  event.relatedTarget as Node | null,
+                )
+              ) {
+                setSearchFocused(false)
+              }
+            }}
+          >
+            <div className="search-field">
+              <SearchIcon size={19} className="search-icon" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={query}
+                onChange={(event) => changeQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') rememberCurrentQuery()
+                }}
+                onBlur={rememberCurrentQuery}
+                placeholder="ابحث في كل الأقسام…"
+                aria-label="ابحث في التطبيق"
+                aria-controls="home-search-history"
+                enterKeyHint="search"
+                inputMode="search"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={40}
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="search-clear"
+                  onClick={() => changeQuery('')}
+                  aria-label="مسح البحث"
+                >
+                  <CloseIcon size={15} />
+                </button>
+              )}
+            </div>
+
+            {searchFocused && !isSearching && (
+              <section
+                id="home-search-history"
+                className="search-history"
+                aria-label="سجل البحث"
               >
-                <CloseIcon size={15} />
-              </button>
+                <div className="search-history-head">
+                  <span className="search-history-title">
+                    عمليات البحث الأخيرة
+                  </span>
+                  {historyOn && history.length > 0 && (
+                    <button
+                      type="button"
+                      className="search-history-clear"
+                      onClick={clearHistoryList}
+                    >
+                      مسح السجل
+                    </button>
+                  )}
+                </div>
+                {historyOn && history.length > 0 ? (
+                  <div className="search-history-list">
+                    {history.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        className="search-history-chip"
+                        dir="auto"
+                        onClick={() => chooseHistoryItem(item)}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="search-history-empty">
+                    {historyOn
+                      ? 'ستظهر هنا آخر عمليات البحث على هذا الجهاز.'
+                      : 'سجل البحث متوقف، ولا تُحفظ أي عبارة تبحث عنها.'}
+                  </p>
+                )}
+                <div className="search-history-foot">
+                  <span>يُحفظ على هذا الجهاز فقط.</span>
+                  <button
+                    type="button"
+                    className="search-history-toggle"
+                    aria-pressed={historyOn}
+                    onClick={toggleHistory}
+                  >
+                    {historyOn ? 'إيقاف الحفظ' : 'تشغيل الحفظ'}
+                  </button>
+                </div>
+              </section>
             )}
           </div>
 

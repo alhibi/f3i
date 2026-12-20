@@ -334,6 +334,18 @@ export const ARABIC: Record<string, ArSpec> = {
   überweisen: { past: 'حوّل', pres: 'يحوّل', kind: 'sound', imp: ['حوّل', 'حوّلي', 'حوّلوا'] },
   abmelden: { past: 'ألغى', pres: 'يلغي', kind: 'defective', weak: 'ى', tail: ' التسجيل', imp: ['ألغِ', 'ألغي', 'ألغوا'] },
   zurückrufen: { past: 'أعاد', pres: 'يُعيد', kind: 'hollow', tail: ' الاتصال', imp: ['أعِد', 'أعيدي', 'أعيدوا'] },
+  voraussetzen: { past: 'افترض', pres: 'يفترض', kind: 'sound', imp: ['افترض', 'افترضي', 'افترضوا'] },
+  gewährleisten: { past: 'ضمن', pres: 'يضمن', kind: 'sound', imp: ['اضمن', 'اضمني', 'اضمنوا'] },
+  sicherstellen: { past: 'كفل', pres: 'يكفل', kind: 'sound', imp: ['اكفل', 'اكفلي', 'اكفلوا'] },
+  verwirklichen: { past: 'حقّق', pres: 'يحقّق', kind: 'sound', imp: ['حقّق', 'حقّقي', 'حقّقوا'] },
+  widersprechen: { past: 'عارض', pres: 'يعارض', kind: 'sound', imp: ['عارض', 'عارضي', 'عارضوا'] },
+  zurückgreifen: { past: 'لجأ', pres: 'يلجأ', kind: 'hamza', tail: ' إلى', imp: ['الجأ', 'الجئي', 'الجؤوا'] },
+  auseinandersetzen: { past: 'ناقش', pres: 'يناقش', kind: 'sound', imp: ['ناقش', 'ناقشي', 'ناقشوا'] },
+  hinweisen: { past: 'أشار', pres: 'يشير', kind: 'hollow', tail: ' إلى', imp: ['أشِر', 'أشيري', 'أشيروا'] },
+  beitragen: { past: 'ساهم', pres: 'يساهم', kind: 'sound', tail: ' في', imp: ['ساهم', 'ساهمي', 'ساهموا'] },
+  auswirken: { past: 'انعكس', pres: 'ينعكس', kind: 'sound', tail: ' على', imp: ['انعكس', 'انعكسي', 'انعكسوا'] },
+  veranlassen: { past: 'دفع', pres: 'يدفع', kind: 'sound', tail: ' إلى', imp: ['ادفع', 'ادفعي', 'ادفعوا'] },
+  bewältigen: { past: 'تغلب', pres: 'يتغلب', kind: 'sound', tail: ' على', imp: ['تغلب', 'تغلبي', 'تغلبوا'] },
 }
 
 /* ── Person shapes ─────────────────────────────────────────────────────── */

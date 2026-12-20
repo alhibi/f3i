@@ -319,6 +319,26 @@ const FRAMES: Record<string, Frame> = {
     subject: 'die Zeit',
     arSubject: 'الوقت',
   },
+  voraussetzen: { de: 'gute Kenntnisse', ar: 'معرفة جيدة' },
+  gewährleisten: { de: 'eine sichere Lieferung', ar: 'توصيلًا آمنًا' },
+  sicherstellen: { de: 'eine schnelle Lieferung', ar: 'توصيلًا سريعًا' },
+  verwirklichen: { de: 'einen alten Traum', ar: 'حلمًا قديمًا' },
+  widersprechen: { de: 'der Entscheidung', ar: 'القرار' },
+  zurückgreifen: { de: 'auf alte Werkzeuge', ar: 'أدوات قديمة' },
+  auseinandersetzen: { de: 'mit dem Thema', ar: 'هذا الموضوع', reflexive: 'acc' },
+  hinweisen: { de: 'auf den Termin', ar: 'الموعد' },
+  beitragen: { de: 'zum Erfolg', ar: 'نجاح المشروع' },
+  // auswirken needs a non-human subject ("Der Stress wirkt sich auf die
+  // Gesundheit aus"); a person subject would make every cell ungrammatical.
+  auswirken: {
+    de: 'auf die Gesundheit',
+    ar: 'الصحة',
+    reflexive: 'acc',
+    subject: 'der Stress',
+    arSubject: 'التوتر',
+  },
+  veranlassen: { de: 'ihn zu einer Änderung', ar: 'إجراء تغيير' },
+  bewältigen: { de: 'die schwierige Aufgabe', ar: 'المهمة الصعبة' },
 }
 
 const ACC = ['mich', 'dich', 'sich', 'uns', 'euch', 'sich']

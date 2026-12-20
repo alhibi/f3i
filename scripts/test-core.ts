@@ -95,6 +95,15 @@ function scenarioText(scenario: EncyclopediaScenario): string {
     .join(' ')
     .toLowerCase()
 }
+// nounScenarios returns lightweight cards for the split bundle; the full
+// dialogue lives in the scenario detail bundle, so the test joins the two by
+// scenario id instead of reading `lines` from the card.
+const SCENARIO_TEXT_BY_ID = new Map(
+  ENCYCLOPEDIA_SCENARIOS.map((scenario) => [scenario.id, scenarioText(scenario)]),
+)
+const SCENARIO_LINE_COUNT = new Map(
+  ENCYCLOPEDIA_SCENARIOS.map((scenario) => [scenario.id, scenario.lines.length]),
+)
 const lemmaOf = (lemma: string) =>
   lemma
     .toLowerCase()
@@ -126,8 +135,17 @@ for (const noun of mentioned.slice(0, 25)) {
     `nounScenarios(${noun.lemma}) returned duplicates`,
   )
   check(
-    !!scenes[0] && scenarioText(scenes[0]).includes(lemma),
+    !!scenes[0] && (SCENARIO_TEXT_BY_ID.get(scenes[0].id) ?? '').includes(lemma),
     `nounScenarios(${noun.lemma}) must put a dialogue that says the noun first`,
+  )
+  check(
+    scenes.every(
+      (scene) =>
+        scene.lineCount === SCENARIO_LINE_COUNT.get(scene.id) &&
+        scene.title.length > 0 &&
+        scene.goal.length > 0,
+    ),
+    `nounScenarios(${noun.lemma}) cards must carry the real line count and summary`,
   )
 }
 check(nounScenarios(mentioned[0], 1).length === 1, 'nounScenarios respects limit')

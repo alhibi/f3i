@@ -157,3 +157,22 @@ export type EncyclopediaScenario = {
   keyPhrases: EncyclopediaScenarioPhrase[]
   after: string[]
 }
+
+/**
+ * The light listing record for an entry. The index screen, the search
+ * results and the saved shelf need only these fields; the full entry with
+ * its dialogue and examples is loaded lazily from the detail bundle.
+ */
+export type EncyclopediaEntryCard = Pick<
+  EncyclopediaEntry,
+  'id' | 'type' | 'de' | 'ar' | 'level' | 'register' | 'domains' | 'function'
+>
+
+/**
+ * The light listing record for a scenario. The line count replaces the full
+ * dialogue; the full scenario lives in the scenario detail bundle.
+ */
+export type EncyclopediaScenarioCard = Pick<
+  EncyclopediaScenario,
+  'id' | 'title' | 'titleDe' | 'domain' | 'level' | 'goal' | 'situation'
+> & { lineCount: number }

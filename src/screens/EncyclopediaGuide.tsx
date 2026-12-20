@@ -1,6 +1,6 @@
 import { BrandMark } from '../components/BrandMark'
 import { useRef, useState } from 'react'
-import { TYPE_COUNTS } from '../data/encyclopedia'
+import { TYPE_COUNTS } from '../lib/encyclopediaIndex'
 import {
   ENCYCLOPEDIA_TYPE_ORDER,
   TYPE_META,

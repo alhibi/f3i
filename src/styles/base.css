@@ -457,6 +457,14 @@ html.is-locked .detail-scroll {
   margin-bottom: 6px;
 }
 
+.missing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 .empty-mark {
   display: inline-flex;
   align-items: center;

@@ -34,7 +34,21 @@ console.log(`verbs: ${VERBS.length} examples ${VERBS.filter((v) => v.ex2).length
 // A few loanwords have one lexical sense in standard German; an invented
 // second sense would teach a wrong meaning. Handy (Duden) means only the
 // mobile phone; the phone number is Handynummer, not a second sense.
-const SINGLE_SENSE_NOUNS = new Set(['handy'])
+// The same rule applies to these everyday terms: each names one thing in
+// standard German, and a split into two "senses" would be invented.
+const SINGLE_SENSE_NOUNS = new Set([
+  'handy',
+  'aufenthaltstitel',
+  'buergeramt',
+  'vermieter',
+  'nebenkosten',
+  'arbeitsvertrag',
+  'vorstellungsgespraech',
+  'haltestelle',
+  'auswirkung',
+  'massnahme',
+  'wandel',
+])
 
 for (const noun of NOUNS) {
   const cases = nounCases(noun)
@@ -88,13 +102,19 @@ for (const conjunction of CONJUNCTIONS) {
 console.log(`conjunctions: ${CONJUNCTIONS.length} with 2 examples and 2 contrasts`)
 
 const a1Entries = ENCYCLOPEDIA_ENTRIES.filter((entry) => entry.level === 'A1')
-const thinA1 = a1Entries.filter((entry) => entry.examples.length < 2)
-if (thinA1.length > 0) {
-  fail(`A1 entries with one example: ${thinA1.length} (${thinA1.slice(0, 5).map((e) => e.id).join(', ')})`)
+const thinEntries = ENCYCLOPEDIA_ENTRIES.filter(
+  (entry) => entry.examples.length < 2,
+)
+if (thinEntries.length > 0) {
+  fail(
+    `entries with fewer than two examples: ${thinEntries.length} (${thinEntries.slice(0, 5).map((e) => e.id).join(', ')})`,
+  )
 }
 const a1Scenes = ENCYCLOPEDIA_SCENARIOS.filter((scene) => scene.level === 'A1')
-if (a1Scenes.length < 12) fail(`A1 scenarios: ${a1Scenes.length}, need 12`)
-console.log(`encyclopedia: ${a1Entries.length} A1 entries, ${a1Scenes.length} A1 scenarios`)
+if (a1Scenes.length < 30) fail(`A1 scenarios: ${a1Scenes.length}, need 30`)
+console.log(
+  `encyclopedia: ${ENCYCLOPEDIA_ENTRIES.length} entries (${a1Entries.length} A1) with two examples, ${a1Scenes.length} A1 scenarios`,
+)
 
 if (problems > 0) {
   console.error(`\n${problems} depth problem(s)`)
