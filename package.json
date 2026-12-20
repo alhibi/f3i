@@ -17,10 +17,11 @@
     "test:saved": "tsx scripts/test-saved.ts",
     "test:search": "tsx scripts/test-search.ts",
     "test:core": "tsx scripts/test-core.ts",
+    "test:audit": "tsx scripts/test-audit-fixes.ts",
     "test:e2e": "playwright test",
     "test:e2e:arc-dial": "playwright test e2e/arc-dial.spec.ts",
     "test:e2e:encyclopedia": "playwright test e2e/encyclopedia.spec.ts",
-    "check": "npm run lint && npm run validate && npm run test:reference && npm run test:search && npm run test:encyclopedia && npm run test:saved && npm run test:core && npm run build",
+    "check": "npm run lint && npm run validate && npm run test:reference && npm run test:search && npm run test:encyclopedia && npm run test:saved && npm run test:core && npm run test:audit && npm run build",
     "glyphs": "node scripts/make-glyphs.mjs",
     "icons": "node scripts/make-icons.mjs",
     "assets": "npm run glyphs && npm run icons"

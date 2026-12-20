@@ -176,7 +176,7 @@ export const EXTRA_VERBS: Verb[] = [
   },
   {
     inf: 'gefallen',
-    ar: 'يُعجب',
+    ar: 'يُعجب (شخصًا)',
     pres3: 'gefällt',
     past3: 'gefiel',
     part2: 'gefallen',

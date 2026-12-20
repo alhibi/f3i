@@ -34,6 +34,8 @@ const senses: Record<string, 'acc' | 'dat'> = {
   fühlen: 'acc', interessieren: 'acc', erinnern: 'acc', entscheiden: 'acc',
   bewerben: 'acc', wünschen: 'dat', entschuldigen: 'acc', informieren: 'acc',
   freuen: 'acc', ärgern: 'acc', kümmern: 'acc', beeilen: 'acc', erholen: 'acc',
+  // The entry teaches sich setzen; the transitive use is a separate sense.
+  setzen: 'acc',
 }
 for (const [inf, expectedCase] of Object.entries(senses)) {
   const item = verb(inf)
@@ -60,9 +62,22 @@ function forms(v: typeof bewerben, tenseId: string): string[] {
   return tense.forms.map((form, person) => reflexiveForm(v, form, person))
 }
 
+const setzen = verb('setzen')
 assert.equal(verbLemma(bewerben), 'sich bewerben')
 assert.equal(verbLemma(interessieren), 'sich interessieren')
+assert.equal(verbLemma(setzen), 'sich setzen')
 assert.equal(verbLemma(treffen), 'treffen')
+assert.equal(setzen.senses?.length, 2, 'setzen keeps transitive and reflexive senses apart')
+assert.deepEqual(forms(setzen, 'ind.praesens'), [
+  'setze mich', 'setzt dich', 'setzt sich', 'setzen uns', 'setzt euch', 'setzen sich',
+])
+assert.equal(forms(setzen, 'ind.perfekt')[0], 'habe mich gesetzt')
+assert.equal(reflexiveImperative(setzen, 'setz', 'du'), 'setz dich')
+assert.equal(reflexiveImperative(setzen, 'setzen Sie', 'sie'), 'setzen Sie sich')
+assert.equal(
+  matchingExample(setzen, 'ind.praesens', 0, withoutReflexiveForm(setzen, forms(setzen, 'ind.praesens')[0], 0))?.de,
+  'Ich setze mich auf den Stuhl.',
+)
 assert.deepEqual(forms(bewerben, 'ind.praesens'), [
   'bewerbe mich', 'bewirbst dich', 'bewirbt sich', 'bewerben uns', 'bewerbt euch', 'bewerben sich',
 ])

@@ -43,11 +43,11 @@ const TIER_COUNTS = [
 const TIER_TYPE = [
   { de: 36, ar: 12 },
   { de: 29, ar: 11.5 },
-  { de: 23, ar: 10.5 },
-  { de: 19.5, ar: 10 },
-  { de: 16.5, ar: 9.5 },
-  { de: 15.5, ar: 9.5 },
-  { de: 13.5, ar: 8.5 },
+  { de: 23, ar: 11 },
+  { de: 19.5, ar: 11 },
+  { de: 16.5, ar: 10.5 },
+  { de: 15.5, ar: 10.5 },
+  { de: 13.5, ar: 10.5 },
 ]
 
 const TIERS = (() => {
@@ -75,9 +75,21 @@ const NOUN_SEARCH = createSearchIndex(
     body: [
       noun.ar,
       DOMAIN[noun.domain].ar,
-      ...noun.senses.flatMap((sense) => [sense.ar, sense.de]),
+      noun.note ?? '',
+      noun.special ?? '',
+      ...noun.senses.flatMap((sense) => [
+        sense.ar,
+        sense.de,
+        sense.note ?? '',
+        ...(sense.examples ?? []).flatMap((example) => [
+          example.de,
+          example.ar,
+        ]),
+      ]),
+      // Every case example is searchable, not only the headwords.
+      ...noun.examples.flatMap((example) => [example.de, example.ar]),
       ...noun.collocations.flatMap((item) => [item.de, item.ar]),
-      ...noun.derivations.map((item) => item.de),
+      ...noun.derivations.flatMap((item) => [item.de, item.ar]),
     ],
   })),
 )
@@ -170,12 +182,15 @@ export function Nouns({ onOpen }: Props) {
 
   const showMap = !isSearching && filter === 'all' && level === 'all'
   const activeDomain = filter === 'all' ? null : filter
+  const hasFilters = filter !== 'all' || level !== 'all'
 
   const heading = isSearching
     ? {
         eyebrow: 'بحث',
         title: 'نتائج البحث',
-        sub: searchSummary(results.length, query.trim()),
+        sub: hasFilters
+          ? `${searchSummary(list.length, query.trim())} ضمن التصفية الحالية`
+          : searchSummary(list.length, query.trim()),
       }
     : {
         eyebrow: level === 'all' ? 'المجال' : 'المستوى',
@@ -201,21 +216,25 @@ export function Nouns({ onOpen }: Props) {
 
   function changeQuery(value: string) {
     setQuery(value)
-    if (normalize(value) && filter !== 'all') setFilter('all')
     requestAnimationFrame(revealResults)
   }
 
   function changeFilter(next: Filter) {
     haptic(5)
     setFilter(next)
-    setQuery('')
     requestAnimationFrame(revealResults)
   }
 
   function changeLevel(next: LevelFilter) {
     haptic(5)
     setLevel(next)
-    setQuery('')
+    requestAnimationFrame(revealResults)
+  }
+
+  function clearFilters() {
+    haptic(5)
+    setFilter('all')
+    setLevel('all')
     requestAnimationFrame(revealResults)
   }
 
@@ -355,7 +374,6 @@ export function Nouns({ onOpen }: Props) {
                           className="verb-token noun-token"
                           data-focus-key={`noun:${noun.id}`}
                           onClick={() => onOpen(noun.id)}
-                          aria-label={`${noun.article} ${noun.lemma} — ${noun.ar}`}
                         >
                           <span className="token-de" dir="ltr" lang="de">
                             <span className="noun-token-art">
@@ -395,12 +413,32 @@ export function Nouns({ onOpen }: Props) {
                     />
                   ))}
                 </div>
+              ) : isSearching && results.length > 0 ? (
+                <div className="empty">
+                  <span className="empty-mark" aria-hidden="true">
+                    ؟
+                  </span>
+                  <h2>لا نتائج ضمن التصفية الحالية</h2>
+                  <p>
+                    في بقية المجالات والمستويات:{' '}
+                    {searchSummary(results.length, query.trim())}.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn--ink"
+                    onClick={clearFilters}
+                  >
+                    مسح التصفية
+                  </button>
+                </div>
               ) : (
                 <div className="empty">
                   <span className="empty-mark" aria-hidden="true">
                     ؟
                   </span>
-                  <h2>لا اسم بهذا البحث</h2>
+                  <h2>
+                    {isSearching ? 'لا اسم بهذا البحث' : 'لا أسماء في هذا التصنيف'}
+                  </h2>
                   <p>
                     جرّب البحث بالألمانية أو بالعربية، مع أداة التعريف أو
                     بدونها، مثل «Termin» أو «موعد».

@@ -402,12 +402,29 @@ function fixedSubjectForm(verb: Verb, tenseId: string): string | null {
   return null
 }
 
+/**
+ * gefallen + Dativ needs a different dative object for each subject: the
+ * dative is the person who is pleased. These pairs keep the roles straight
+ * (Ich gefalle dir = أنا أُعجبك, Du gefällst mir = أنت تُعجبني).
+ */
+const GEFALLEN_PRESENT: Array<{ de: string; ar: string }> = [
+  { de: 'Ich gefalle dir.', ar: 'أنا أُعجبك.' },
+  { de: 'Du gefällst mir.', ar: 'أنت تُعجبني.' },
+  { de: 'Er gefällt mir.', ar: 'هو يُعجبني.' },
+  { de: 'Wir gefallen ihm.', ar: 'نحن نُعجبه.' },
+  { de: 'Ihr gefallt uns.', ar: 'أنتم تُعجبوننا.' },
+  { de: 'Sie gefallen mir.', ar: 'هم يُعجبونني / حضرتك تُعجبني.' },
+]
+
 export function matchingExample(
   verb: Verb,
   tenseId: string,
   person: number,
   form: string,
 ): { de: string; ar: string } | null {
+  if (verb.inf === 'gefallen' && tenseId === 'ind.praesens') {
+    return GEFALLEN_PRESENT[person] ?? null
+  }
   const frame = FRAMES[verb.inf]
   if (!frame) return null
   // "werden" is its own würde; a bare predicate after it would be an

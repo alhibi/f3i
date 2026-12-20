@@ -299,7 +299,6 @@ export function Pronomen({ onOpen }: Props) {
                         className={`pron-result pron--${category.id}`}
                         data-focus-key={`pronoun:${category.id}`}
                         onClick={() => onOpen(category.id)}
-                        aria-label={`${category.ar} — ${category.de}`}
                       >
                         <span className="pron-result-main">
                           <span className="pron-result-title">
@@ -421,7 +420,6 @@ export function Pronomen({ onOpen }: Props) {
                     className={`pron-family-card pron--${category.id}`}
                     data-focus-key={`pronoun:${category.id}`}
                     onClick={() => onOpen(category.id)}
-                    aria-label={`${category.ar} — ${category.gloss}`}
                   >
                     <span className="pron-family-top">
                       <span className="pron-pill">{category.short}</span>

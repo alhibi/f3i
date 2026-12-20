@@ -41,6 +41,7 @@ type SpecialKey =
   | 'wollen'
   | 'mögen'
   | 'wissen'
+  | 'gefallen'
 
 /**
  * Every verb has an Arabic meaning spec. The keys are the German infinitives.
@@ -305,7 +306,10 @@ export const ARABIC: Record<string, ArSpec> = {
   mitbringen: { past: 'أحضر', pres: 'يُحضر', kind: 'sound', imp: ['أحضر', 'أحضري', 'أحضروا'] },
   stattfinden: { past: 'انعقد', pres: 'ينعقد', kind: 'sound', imp: ['انعقد', 'انعقدي', 'انعقدوا'] },
   teilnehmen: { past: 'شارك', pres: 'يشارك', kind: 'sound', tail: ' في', imp: ['شارك', 'شاركي', 'شاركوا'] },
-  gefallen: { past: 'أعجب', pres: 'يُعجب', kind: 'sound', tail: ' بـ', imp: ['أعجب', 'أعجبي', 'أعجبوا'] },
+  // gefallen reverses the Arabic roles: the subject is what pleases and the
+  // experiencer is a dative object (Ich gefalle dir = أنا أُعجبك). The old
+  // «أُعجب بـ» row read as «I am pleased with», the opposite direction.
+  gefallen: { past: 'أعجب', pres: 'يُعجب', kind: 'sound', special: 'gefallen', imp: ['أعجِب (شخصًا)', 'أعجِبي (شخصًا)', 'أعجِبوا (شخصًا)'] },
   verbieten: { past: 'منع', pres: 'يمنع', kind: 'sound', imp: ['امنع', 'امنعي', 'امنعوا'] },
   sterben: {
     past: 'مات',
@@ -571,7 +575,60 @@ const SOLLEN_PAST = [
   'كان ينبغي عليكم',
   'كان ينبغي عليهم / كان ينبغي عليك',
 ]
+// gefallen + Dativ: the person in the nominative is the one who pleases, so
+// every row carries a generic dative object «(شخصًا)» and the diacritics that
+// keep Form IV «أُعْجِبُ» (I please) apart from Form I «أَعْجَبُ» (I wonder).
+const GEFALLEN_PRESENT = [
+  'أُعْجِبُ (شخصًا)',
+  'تُعْجِبُ / تُعْجِبِينَ (شخصًا)',
+  'يُعْجِبُ / تُعْجِبُ (شخصًا)',
+  'نُعْجِبُ (شخصًا)',
+  'تُعْجِبُونَ (شخصًا)',
+  'يُعْجِبُونَ / تُعْجِبُ (شخصًا)',
+]
+const GEFALLEN_PAST = [
+  'أَعْجَبْتُ (شخصًا)',
+  'أَعْجَبْتَ / أَعْجَبْتِ (شخصًا)',
+  'أَعْجَبَ / أَعْجَبَتْ (شخصًا)',
+  'أَعْجَبْنَا (شخصًا)',
+  'أَعْجَبْتُمْ (شخصًا)',
+  'أَعْجَبُوا / أَعْجَبْتَ (شخصًا)',
+]
+const GEFALLEN_PLUSQUAM = [
+  'كنتُ قد أَعْجَبْتُ (شخصًا)',
+  'كنتَ قد أَعْجَبْتَ / كنتِ قد أَعْجَبْتِ (شخصًا)',
+  'كان قد أَعْجَبَ / كانت قد أَعْجَبَتْ (شخصًا)',
+  'كنا قد أَعْجَبْنَا (شخصًا)',
+  'كنتم قد أَعْجَبْتُمْ (شخصًا)',
+  'كانوا قد أَعْجَبُوا / كنتَ قد أَعْجَبْتَ (شخصًا)',
+]
+const GEFALLEN_FUTURE2 = [
+  'سأكون قد أَعْجَبْتُ (شخصًا)',
+  'ستكون قد أَعْجَبْتَ / ستكونين قد أَعْجَبْتِ (شخصًا)',
+  'سيكون قد أَعْجَبَ / ستكون قد أَعْجَبَتْ (شخصًا)',
+  'سنكون قد أَعْجَبْنَا (شخصًا)',
+  'ستكونون قد أَعْجَبْتُمْ (شخصًا)',
+  'سيكونون قد أَعْجَبُوا / ستكون قد أَعْجَبْتَ (شخصًا)',
+]
+const GEFALLEN_K2 = [
+  'لكنتُ أُعْجِبُ (شخصًا)',
+  'لكنتَ تُعْجِبُ / لكنتِ تُعْجِبِينَ (شخصًا)',
+  'لكان يُعْجِبُ / لكانت تُعْجِبُ (شخصًا)',
+  'لكنا نُعْجِبُ (شخصًا)',
+  'لكنتم تُعْجِبُونَ (شخصًا)',
+  'لكانوا يُعْجِبُونَ / لكنتَ تُعْجِبُ (شخصًا)',
+]
 const SPECIALS: Record<SpecialKey, (p: number) => SpecialForms> = {
+  gefallen: (p) => ({
+    present: GEFALLEN_PRESENT[p],
+    past: GEFALLEN_PAST[p],
+    perfect: GEFALLEN_PAST[p],
+    plusquam: GEFALLEN_PLUSQUAM[p],
+    future1: futureOf(GEFALLEN_PRESENT[p]),
+    future2: GEFALLEN_FUTURE2[p],
+    k2: GEFALLEN_K2[p],
+    k2Perfect: GEFALLEN_PLUSQUAM[p],
+  }),
   sein: (p) => ({
     present: ['أكون', 'تكون / تكونين', 'يكون / تكون', 'نكون', 'تكونون', 'يكونون / تكون'][p],
     past: KAN_PAST[p],

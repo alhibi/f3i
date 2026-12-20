@@ -199,7 +199,7 @@ const glosses: Array<[string, string]> = [
   ['halten', 'يمسك / يتوقف'],
   ['glauben', 'يعتقد / يصدّق'],
   ['schaffen', 'ينجز / ينجح في'],
-  ['setzen', 'يُجلس / يجلس'],
+  ['setzen', 'يجلس (حركة) / يُجلس (شيئًا)'],
   ['vorstellen', 'يقدّم / يعرّف بنفسه'],
   ['herunterladen', 'ينزّل / يحمّل'],
   ['darstellen', 'يمثّل / يعرض'],

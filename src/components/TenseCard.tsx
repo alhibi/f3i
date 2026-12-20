@@ -17,7 +17,7 @@ export function TenseCard({ verb, tense, onOpen }: Props) {
         type="button"
         className="tense-head"
         onClick={() => onOpen(0)}
-        aria-label={`${tense.name} — ${tense.ar}`}
+        aria-label={`${tense.name} ${tense.ar}`}
       >
         <span className="tense-names">
           <span className="tense-name" dir="ltr" lang="de">
@@ -36,7 +36,7 @@ export function TenseCard({ verb, tense, onOpen }: Props) {
             type="button"
             className="form-row"
             onClick={() => onOpen(index)}
-            aria-label={`${person.de} ${reflexiveForm(verb, tense.forms[index], index)} — ${tense.translations[index]}`}
+            aria-label={`${person.de} ${reflexiveForm(verb, tense.forms[index], index)} ${tense.translations[index]}`}
           >
             <span className="pron">{person.de}</span>
             <span className="form">

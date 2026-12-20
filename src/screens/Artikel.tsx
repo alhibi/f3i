@@ -299,7 +299,6 @@ export function Artikel({ onOpen }: Props) {
                         className={`pron-result art--${category.id}`}
                         data-focus-key={`article:${category.id}`}
                         onClick={() => onOpen(category.id)}
-                        aria-label={`${category.ar} — ${category.de}`}
                       >
                         <span className="pron-result-main">
                           <span className="pron-result-title">
@@ -432,7 +431,6 @@ export function Artikel({ onOpen }: Props) {
                     className={`pron-family-card art--${category.id}`}
                     data-focus-key={`article:${category.id}`}
                     onClick={() => onOpen(category.id)}
-                    aria-label={`${category.ar} — ${category.gloss}`}
                   >
                     <span className="pron-family-top">
                       <span className="pron-pill">{category.short}</span>

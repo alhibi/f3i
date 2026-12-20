@@ -6,6 +6,7 @@ import { CULTURE_NOUNS } from './nounsCulture'
 import { EXTRA_NOUNS } from './nounsExtra'
 import { CORE_NOUNS } from './nounsCore'
 import { ADVANCED_NOUNS } from './nounsAdvanced'
+import { NOUN_SENSE_EXAMPLES } from './nounSenseExamples'
 
 /**
  * 140 nouns across four domains. The order inside each domain follows
@@ -20,7 +21,14 @@ export const NOUNS: Noun[] = [
   ...CULTURE_NOUNS,
   ...EXTRA_NOUNS,
   ...ADVANCED_NOUNS,
-]
+].map((noun) => ({
+  ...noun,
+  senses: noun.senses.map((sense, index) => {
+    if (sense.examples?.length) return sense
+    const example = NOUN_SENSE_EXAMPLES[`${noun.id}:${index + 1}`]
+    return example ? { ...sense, examples: [example] } : sense
+  }),
+}))
 
 /**
  * Typographic map order, most present first. Kept explicit so the cloud reads

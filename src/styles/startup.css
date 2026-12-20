@@ -821,3 +821,46 @@ html.intro-seen .screen--home .pyramid.is-entering .tier {
     transform: none !important;
   }
 }
+
+/* Persistent opt-out beside the skip control. */
+.intro-never {
+  position: absolute;
+  left: 50%;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: rgba(21, 16, 12, 0.58);
+  font-family: var(--font-ar);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 420ms ease,
+    color 180ms ease;
+}
+
+.intro-never.is-ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .intro-never.is-ready:hover {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-never {
+    transition: none;
+  }
+}

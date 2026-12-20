@@ -165,6 +165,7 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
   const [selectedIndex, setSelectedIndex] = useState(initialIndex)
   const [liveMessage, setLiveMessage] = useState(ITEMS[initialIndex].label)
   const [hapticsEnabled, setHapticsEnabled] = useState(readHapticsPreference)
+  const [indexOpen, setIndexOpen] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -172,6 +173,40 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
   )
 
   const navRef = useRef<HTMLElement>(null)
+  const indexRef = useRef<HTMLDivElement>(null)
+  const indexToggleRef = useRef<HTMLButtonElement>(null)
+
+  // The section index is a real modal panel: focus moves into it on open,
+  // Escape or a press outside closes it, and Escape hands focus back.
+  useEffect(() => {
+    if (!indexOpen) return
+    indexRef.current
+      ?.querySelector<HTMLButtonElement>('.arc-dial__index-item')
+      ?.focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setIndexOpen(false)
+      indexToggleRef.current?.focus()
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null
+      if (!target) return
+      if (
+        indexRef.current?.contains(target) ||
+        indexToggleRef.current?.contains(target)
+      ) {
+        return
+      }
+      setIndexOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [indexOpen])
   const trackRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
   const separatorRefs = useRef<Array<HTMLSpanElement | null>>([])
@@ -914,6 +949,67 @@ export function ArcDial({ current, savedCount }: ArcDialProps) {
         } as CSSProperties
       }
     >
+      <button
+        ref={indexToggleRef}
+        type="button"
+        className="arc-dial__all-toggle"
+        aria-expanded={indexOpen}
+        aria-controls={indexOpen ? 'arc-dial-index' : undefined}
+        onClick={() => {
+          vibrate(5)
+          setIndexOpen((open) => !open)
+        }}
+      >
+        {indexOpen ? 'إغلاق الفهرس' : 'جميع الأقسام'}
+      </button>
+      {indexOpen && (
+        <div
+          ref={indexRef}
+          className="arc-dial__index"
+          id="arc-dial-index"
+          role="dialog"
+          aria-modal="true"
+          aria-label="فهرس جميع الأقسام"
+        >
+          <div className="arc-dial__index-head">
+            <strong>جميع الأقسام</strong>
+            <button
+              type="button"
+              className="arc-dial__index-close"
+              onClick={() => {
+                setIndexOpen(false)
+                requestAnimationFrame(() => indexToggleRef.current?.focus())
+              }}
+            >
+              إغلاق
+            </button>
+          </div>
+          <div className="arc-dial__index-list">
+            {ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`arc-dial__index-item${
+                  item.id === current ? ' is-current' : ''
+                }`}
+                aria-current={item.id === current ? 'page' : undefined}
+                onClick={() => {
+                  vibrate(6)
+                  setIndexOpen(false)
+                  go(item.path)
+                }}
+              >
+                <span>{item.label}</span>
+                {item.id === 'saved' && savedCount > 0 && (
+                  <span className="arc-dial__index-count">
+                    {num(savedCount)}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div
         className="arc-dial__tablist"
         role="tablist"

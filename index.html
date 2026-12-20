@@ -99,6 +99,10 @@
           var params = new URLSearchParams(window.location.search)
           var seen =
             sessionStorage.getItem('f3i:intro:v2') === '1'
+          var off = false
+          try {
+            off = localStorage.getItem('f3i:intro:v2:off') === '1'
+          } catch (quiet) {}
           var home =
             !window.location.hash ||
             window.location.hash === '#' ||
@@ -106,7 +110,7 @@
           var play =
             params.get('introDebug') === '1' ||
             params.get('intro') === '1' ||
-            (!seen && params.get('intro') !== '0' && home)
+            (!seen && !off && params.get('intro') !== '0' && home)
           document.documentElement.dataset.intro = play ? 'play' : 'skip'
           if (play) {
             document.documentElement.classList.add('intro-pending')
