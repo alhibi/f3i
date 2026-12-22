@@ -251,7 +251,10 @@ for (const id of ['termin', 'kollege', 'name', 'herz', 'eltern', 'brot']) {
   if (noun) printNoun(noun)
 }
 
-if (NOUNS.length < 60) fail(`expected at least 60 nouns, found ${NOUNS.length}`)
+if (NOUNS.length !== 176) fail(`expected 176 nouns, found ${NOUNS.length}`)
+if (NOUNS.filter((noun) => noun.level === 'B2').length < 28) {
+  fail(`expected at least 28 B2 nouns, found ${NOUNS.filter((noun) => noun.level === 'B2').length}`)
+}
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)
   process.exit(1)

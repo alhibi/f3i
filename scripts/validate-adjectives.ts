@@ -167,7 +167,10 @@ for (const id of ['gut', 'groß', 'hoch', 'teuer', 'dunkel', 'müde', 'pünktlic
   }
 }
 
-if (ADJECTIVES.length < 50) fail(`expected at least 50 adjectives, found ${ADJECTIVES.length}`)
+if (ADJECTIVES.length !== 140) fail(`expected 140 adjectives, found ${ADJECTIVES.length}`)
+if (ADJECTIVES.filter((item) => item.level === 'B2').length < 31) {
+  fail(`expected at least 31 B2 adjectives, found ${ADJECTIVES.filter((item) => item.level === 'B2').length}`)
+}
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)
   process.exit(1)

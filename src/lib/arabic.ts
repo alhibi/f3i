@@ -346,6 +346,18 @@ export const ARABIC: Record<string, ArSpec> = {
   auswirken: { past: 'انعكس', pres: 'ينعكس', kind: 'sound', tail: ' على', imp: ['انعكس', 'انعكسي', 'انعكسوا'] },
   veranlassen: { past: 'دفع', pres: 'يدفع', kind: 'sound', tail: ' إلى', imp: ['ادفع', 'ادفعي', 'ادفعوا'] },
   bewältigen: { past: 'تغلب', pres: 'يتغلب', kind: 'sound', tail: ' على', imp: ['تغلب', 'تغلبي', 'تغلبوا'] },
+  beinhalten: { past: 'تضمّن', pres: 'يتضمّن', kind: 'sound', imp: ['تضمَّن', 'تضمّني', 'تضمّنوا'] },
+  erzielen: { past: 'حقّق', pres: 'يحقّق', kind: 'sound', imp: ['حقّق', 'حقّقي', 'حقّقوا'] },
+  übernehmen: { past: 'تولّى', pres: 'يتولّى', kind: 'defective', weak: 'ى', imp: ['تولَّ', 'تولّي', 'تولّوا'] },
+  überzeugen: { past: 'أقنع', pres: 'يُقنع', kind: 'sound', imp: ['أقنِع', 'أقنِعي', 'أقنِعوا'] },
+  begründen: { past: 'برّر', pres: 'يبرّر', kind: 'sound', imp: ['برّر', 'برّري', 'برّروا'] },
+  hervorheben: { past: 'أبرز', pres: 'يُبرز', kind: 'sound', imp: ['أبرِز', 'أبرِزي', 'أبرِزوا'] },
+  einschätzen: { past: 'قدّر', pres: 'يقدّر', kind: 'sound', imp: ['قدّر', 'قدّري', 'قدّروا'] },
+  verweisen: { past: 'أشار', pres: 'يشير', kind: 'hollow', tail: ' إلى', imp: ['أشِر', 'أشيري', 'أشيروا'] },
+  ausüben: { past: 'مارس', pres: 'يمارس', kind: 'sound', imp: ['مارس', 'مارسي', 'مارسوا'] },
+  ermitteln: { past: 'حدّد', pres: 'يحدّد', kind: 'sound', imp: ['حدّد', 'حدّدي', 'حدّدوا'] },
+  hervorrufen: { past: 'أحدث', pres: 'يُحدث', kind: 'sound', imp: ['أحدِث', 'أحدِثي', 'أحدِثوا'] },
+  beanstanden: { past: 'اعترض', pres: 'يعترض', kind: 'sound', tail: ' على', imp: ['اعترض', 'اعترضي', 'اعترضوا'] },
 }
 
 /* ── Person shapes ─────────────────────────────────────────────────────── */

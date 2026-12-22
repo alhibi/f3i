@@ -8,10 +8,11 @@ import { CORE_NOUNS } from './nounsCore'
 import { ADVANCED_NOUNS } from './nounsAdvanced'
 import { EVERYDAY_LIFE_NOUNS } from './nounsEverydayLife'
 import { ADVANCED_B2_NOUNS } from './nounsAdvancedB2'
+import { ADVANCED_B2_NOUNS_MORE } from './nounsAdvancedB2More'
 import { NOUN_SENSE_EXAMPLES } from './nounSenseExamples'
 
 /**
- * 164 nouns across four domains. The order inside each domain follows
+ * 176 nouns across four domains. The order inside each domain follows
  * how present the word is in daily German; the index map uses its own order
  * below so the first tier is the vocabulary every learner needs first.
  */
@@ -25,6 +26,7 @@ export const NOUNS: Noun[] = [
   ...ADVANCED_NOUNS,
   ...EVERYDAY_LIFE_NOUNS,
   ...ADVANCED_B2_NOUNS,
+  ...ADVANCED_B2_NOUNS_MORE,
 ].map((noun) => ({
   ...noun,
   senses: noun.senses.map((sense, index) => {
@@ -145,6 +147,7 @@ export const NOUN_MAP_ORDER: string[] = [
   'vorstellungsgespraech',
   ...ADVANCED_NOUNS.map((noun) => noun.id),
   ...ADVANCED_B2_NOUNS.map((noun) => noun.id),
+  ...ADVANCED_B2_NOUNS_MORE.map((noun) => noun.id),
 ]
 
 const BY_ID = new Map(NOUNS.map((noun) => [noun.id, noun]))
