@@ -2,6 +2,7 @@ import type { Verb } from '../lib/types'
 import { SECOND_EXAMPLES } from './verbSecondExamples'
 import { EXTRA_VERBS } from './verbsExtra'
 import { ADVANCED_B2_VERBS } from './verbsAdvancedB2'
+import { ADVANCED_B2_VERBS_MORE } from './verbsAdvancedB2More'
 import { VERB_LIFE_NOTES } from './verbLifeNotes'
 
 /**
@@ -2871,7 +2872,12 @@ const BASE_VERBS: Verb[] = [
   },
 ]
 
-export const VERBS: Verb[] = [...BASE_VERBS, ...EXTRA_VERBS, ...ADVANCED_B2_VERBS].map((verb) => {
+export const VERBS: Verb[] = [
+  ...BASE_VERBS,
+  ...EXTRA_VERBS,
+  ...ADVANCED_B2_VERBS,
+  ...ADVANCED_B2_VERBS_MORE,
+].map((verb) => {
   const second = SECOND_EXAMPLES[verb.inf]
   const life = verb.life ?? VERB_LIFE_NOTES[verb.inf]
   if (!second && !life) return verb

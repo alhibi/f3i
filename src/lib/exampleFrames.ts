@@ -339,6 +339,20 @@ const FRAMES: Record<string, Frame> = {
   },
   veranlassen: { de: 'ihn zu einer Änderung', ar: 'إجراء تغيير' },
   bewältigen: { de: 'die schwierige Aufgabe', ar: 'المهمة الصعبة' },
+  // Contracts and rules contain something; a person as subject ("ich
+  // beinhalte viele Informationen") is not idiomatic, so use a fixed subject.
+  beinhalten: { subject: 'der Vertrag', arSubject: 'العقد', de: 'eine Probezeit', ar: 'فترة تجربة' },
+  erzielen: { de: 'gute Ergebnisse', ar: 'نتائج جيدة' },
+  übernehmen: { de: 'die Verantwortung', ar: 'المسؤولية' },
+  überzeugen: { de: 'den Kunden', ar: 'العميل' },
+  begründen: { de: 'seine Entscheidung', ar: 'قراره' },
+  hervorheben: { de: 'die Vorteile', ar: 'المزايا' },
+  einschätzen: { de: 'die Lage', ar: 'الوضع' },
+  verweisen: { de: 'auf den Termin', ar: 'الموعد' },
+  ausüben: { de: 'einen Beruf', ar: 'مهنةً' },
+  ermitteln: { de: 'die Ursache', ar: 'السبب' },
+  hervorrufen: { de: 'einen Streit', ar: 'خلافًا' },
+  beanstanden: { de: 'die Rechnung', ar: 'الفاتورة' },
 }
 
 const ACC = ['mich', 'dich', 'sich', 'uns', 'euch', 'sich']

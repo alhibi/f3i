@@ -194,6 +194,19 @@ const reference: readonly Reference[] = [
   ['fortschritt', 'der', 'Fortschritte', 'Fortschritts'],
   ['belastung', 'die', 'Belastungen', 'Belastung'],
   ['verguetung', 'die', 'Vergütungen', 'Vergütung'],
+  // Second B2 batch
+  ['vorstellung', 'die', 'Vorstellungen', 'Vorstellung'],
+  ['untersuchung', 'die', 'Untersuchungen', 'Untersuchung'],
+  ['verhandlung', 'die', 'Verhandlungen', 'Verhandlung'],
+  ['auswahl', 'die', 'Auswahlen', 'Auswahl'],
+  ['begriff', 'der', 'Begriffe', 'Begriffs'],
+  ['bereich', 'der', 'Bereiche', 'Bereichs'],
+  ['bedingung', 'die', 'Bedingungen', 'Bedingung'],
+  ['folge', 'die', 'Folgen', 'Folge'],
+  ['rahmen', 'der', 'Rahmen', 'Rahmens'],
+  ['genehmigung', 'die', 'Genehmigungen', 'Genehmigung'],
+  ['mittel', 'das', 'Mittel', 'Mittels'],
+  ['leistung', 'die', 'Leistungen', 'Leistung'],
 ]
 
 const noun = (id: string) => {
@@ -209,7 +222,7 @@ const example = (id: string, kasus: CaseName) => {
 }
 
 // 1. Principal parts: article, nominative plural, genitive singular.
-assert.equal(reference.length, 164, 'expected 164 reference nouns')
+assert.equal(reference.length, 176, 'expected 176 reference nouns')
 assert.deepEqual(
   new Set(reference.map(([id]) => id)),
   new Set(NOUNS.map((item) => item.id)),
@@ -379,6 +392,38 @@ for (const [id, expected] of Object.entries(DATIVE_PLURALS)) {
       'Kauf is a single purchase, not a sales contract',
     ),
   )
+}
+
+// 3b. Second B2 batch: stable senses and illustrative case examples.
+{
+  assert.equal(noun('mittel').senses.length, 3, 'Mittel has three senses')
+  assert.equal(example('mittel', 'gen').sense, 3, 'public funds illustrate the financial sense')
+  assert.equal(example('begriff', 'akk').sense, 2, 'the glossary use is the term sense')
+  assert.equal(noun('rahmen').plural, 'Rahmen', 'Rahmen keeps the same plural')
+  assert.equal(noun('auswahl').plural, 'Auswahlen', 'Auswahl plural')
+  assert.equal(
+    example('auswahl', 'gen').de,
+    'Die Kriterien der Auswahl werden vorher bekannt gegeben.',
+    'Auswahl genitive example must show a true genitive',
+  )
+  for (const id of [
+    'vorstellung',
+    'untersuchung',
+    'verhandlung',
+    'auswahl',
+    'begriff',
+    'bereich',
+    'bedingung',
+    'folge',
+    'rahmen',
+    'genehmigung',
+    'mittel',
+    'leistung',
+  ]) {
+    const entry = noun(id)
+    assert.equal(entry.level, 'B2', `${id}: B2 level`)
+    assert.ok(entry.senses.length >= 2, `${id}: at least two senses`)
+  }
 }
 
 // 4. Whole-tab consistency: every entry, every field, every sense reference.
