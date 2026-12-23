@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const PATHS = [
-  '#/',
+  '#/verbs',
   '#/adjectives',
   '#/nouns',
   '#/articles',
   '#/pronouns',
+  '#/',
   '#/prepositions',
   '#/conjunctions',
   '#/adverbs',
@@ -145,10 +146,10 @@ test('tap centers an item and navigates once; tapping the active item is a no-op
   page,
 }) => {
   await load(page)
-  await page.locator('.arc-dial__item[data-arc-index="5"]').click()
+  await page.locator('.arc-dial__item[data-arc-index="6"]').click()
   await expectRoute(page, '#/prepositions')
   await expectSettled(page)
-  await expectCentered(page, 5)
+  await expectCentered(page, 6)
 
   const before = await page.evaluate(() => location.hash)
   const active = await activeItemCenter(page)
@@ -160,10 +161,10 @@ test('tap centers an item and navigates once; tapping the active item is a no-op
 test('edge overscroll is rubber-banded and returns to the first section', async ({
   page,
 }) => {
-  await load(page, '#/')
-  const homeItem = page.locator('.arc-dial__item[data-arc-index="0"]')
-  const resting = await homeItem.boundingBox()
-  if (!resting) throw new Error('Home item is not visible')
+  await load(page, '#/verbs')
+  const verbsItem = page.locator('.arc-dial__item[data-arc-index="0"]')
+  const resting = await verbsItem.boundingBox()
+  if (!resting) throw new Error('Verbs item is not visible')
 
   const origin = await activeItemCenter(page)
   await page.mouse.move(origin.x, origin.y)
@@ -172,8 +173,8 @@ test('edge overscroll is rubber-banded and returns to the first section', async 
     await page.mouse.move(origin.x - step * 15, origin.y)
     await page.waitForTimeout(20)
   }
-  const pulled = await homeItem.boundingBox()
-  if (!pulled) throw new Error('Home item disappeared while overscrolling')
+  const pulled = await verbsItem.boundingBox()
+  if (!pulled) throw new Error('Verbs item disappeared while overscrolling')
   expect(Math.abs(pulled.x - resting.x)).toBeGreaterThan(8)
   expect(
     await page.evaluate(() =>
@@ -183,7 +184,7 @@ test('edge overscroll is rubber-banded and returns to the first section', async 
 
   await page.mouse.up()
   await expectSettled(page)
-  await expectRoute(page, '#/')
+  await expectRoute(page, '#/verbs')
   await expectCentered(page, 0)
 })
 
@@ -275,15 +276,22 @@ test('keyboard navigation is direction aware and supports Enter and Space', asyn
   ).toBe(true)
 
   await page.keyboard.press('Home')
-  await expectRoute(page, '#/')
+  await expectRoute(page, '#/verbs')
   await page.keyboard.press('End')
   await expectRoute(page, '#/saved')
 
+  // The new Today tab sits in the middle of the bar (index 6 of 12 in RTL order:
+  // six tabs after it, five before it) and opens the root screen.
   await page.locator('.arc-dial__item[data-arc-index="5"]').focus()
+  await page.keyboard.press('Enter')
+  await expectRoute(page, '#/')
+  await expect(page.locator('.screen--today')).toBeVisible()
+
+  await page.locator('.arc-dial__item[data-arc-index="6"]').focus()
   await page.keyboard.press('Enter')
   await expectRoute(page, '#/prepositions')
 
-  await page.locator('.arc-dial__item[data-arc-index="6"]').focus()
+  await page.locator('.arc-dial__item[data-arc-index="7"]').focus()
   await page.keyboard.press('Space')
   await expectRoute(page, '#/conjunctions')
 })
@@ -325,7 +333,7 @@ test.describe('reduced motion', () => {
 
   test('a tap still navigates directly without a spring', async ({ page }) => {
     await load(page)
-    await page.locator('.arc-dial__item[data-arc-index="5"]').click()
+    await page.locator('.arc-dial__item[data-arc-index="6"]').click()
     await expectRoute(page, '#/prepositions')
     await expectSettled(page)
   })

@@ -46,10 +46,19 @@ export default defineConfig({
         ],
         shortcuts: [
           {
+            name: 'اليوم',
+            short_name: 'اليوم',
+            description: 'الطقس والوقت في ألمانيا وبطاقتك الشخصية',
+            url: '/',
+            icons: [
+              { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            ],
+          },
+          {
             name: 'الأفعال',
             short_name: 'الأفعال',
             description: 'خريطة الأفعال والتصريف الكامل',
-            url: '/',
+            url: '/#/verbs',
             icons: [
               { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
             ],

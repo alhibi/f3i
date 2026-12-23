@@ -8,9 +8,10 @@ import { useSaved } from './lib/storage'
 import { sectionTitle } from './lib/title'
 import { ArcDial, type TabId } from './components/ArcDial'
 
-// Every section ships as its own chunk with its own data. A first visit to the
-// home screen downloads the verb shelf and the shell only; the encyclopedia,
-// the startup scene and the remaining shelves arrive on demand.
+// Every section ships as its own chunk with its own data. A first visit to
+// Today downloads only that screen and the shell; the verb shelf, the
+// encyclopedia, the startup scene and the remaining shelves arrive on demand.
+const TodayRoute = lazy(() => import('./routes/TodayRoute'))
 const HomeRoute = lazy(() => import('./routes/HomeRoute'))
 const SavedRoute = lazy(() => import('./routes/SavedRoute'))
 const SourcesRoute = lazy(() => import('./routes/SourcesRoute'))
@@ -52,7 +53,8 @@ function introRequested(): boolean {
 }
 
 const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
-  home: 'home',
+  today: 'today',
+  verbs: 'verbs',
   adjectives: 'adjectives',
   nouns: 'nouns',
   pronouns: 'pronouns',
@@ -71,13 +73,15 @@ const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   encyclopediaScenario: 'encyclopedia',
   encyclopediaGuide: 'encyclopedia',
   world: 'world',
-  verb: 'home',
+  verb: 'verbs',
   saved: 'saved',
 }
 
 function routeScreen(route: Route) {
   switch (route.name) {
-    case 'home':
+    case 'today':
+      return <TodayRoute />
+    case 'verbs':
       return <HomeRoute />
     case 'saved':
       return <SavedRoute />

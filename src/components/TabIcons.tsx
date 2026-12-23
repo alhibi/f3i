@@ -26,6 +26,18 @@ function TabIcon({
   )
 }
 
+/** Today: a rising sun over the horizon, for the opening tab. */
+export function TodayTabIcon(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <path d="M3.2 17.4h17.6" />
+      <path d="M7.4 17.4a4.6 4.6 0 0 1 9.2 0" />
+      <path d="M12 5.4v2.5M5.7 8.2l1.7 1.7M18.3 8.2l-1.7 1.7M3.3 13.2h1.9M18.8 13.2h1.9" />
+      <path d="M8.4 20.4h7.2" />
+    </TabIcon>
+  )
+}
+
 /** Verbs: a speech bubble with a form-changing arrow. */
 export function VerbsTabIcon(props: IconProps) {
   return (

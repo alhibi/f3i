@@ -11,7 +11,7 @@ async function open(page: Page, hash: string): Promise<void> {
 }
 
 test('a conjugated verb form finds its verb', async ({ page }) => {
-  await open(page, '/')
+  await open(page, '/verbs')
   await page.locator('input[type="search"]').first().fill('ging')
 
   const first = page.locator('.result-list [data-focus-key^="verb:"]').first()

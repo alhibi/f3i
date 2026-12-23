@@ -203,7 +203,7 @@ export function Home({ onOpen }: Props) {
         }
 
   return (
-    <main className="screen screen--home">
+    <main className="screen screen--verbs">
       <div className="top-scrim" aria-hidden="true" />
       <div
         className="home-scroll"

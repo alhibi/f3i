@@ -30,19 +30,19 @@ test('the live home is already visible and animating under the opening circle', 
   await expect(page.locator('html')).toHaveClass(/intro-revealing/)
 
   // Mid-handoff (the exit runs for 700 ms): the page under the opening circle
-  // must be the real home, not an empty paper frame held at opacity 0.
+  // must be the real Today screen, not an empty paper frame held at opacity 0.
   await page.waitForTimeout(330)
   const mid = await page.evaluate(() => {
     const opacity = (selector: string) =>
       Number(getComputedStyle(document.querySelector(selector) as Element).opacity)
-    const tier = document.querySelector('.screen--home .pyramid .tier') as HTMLElement
+    const sky = document.querySelector('.screen--today .today-sky') as HTMLElement
     return {
       stillRevealing: document.documentElement.classList.contains('intro-revealing'),
-      screen: opacity('.screen--home'),
-      masthead: opacity('.screen--home .masthead'),
-      search: opacity('.screen--home .search-field'),
-      tier: opacity('.screen--home .pyramid .tier'),
-      tierAnimations: tier.getAnimations().map((animation) => ({
+      screen: opacity('.screen--today'),
+      masthead: opacity('.screen--today .masthead'),
+      sky: opacity('.screen--today .today-sky'),
+      card: opacity('.screen--today .today-card-slot'),
+      skyAnimations: sky.getAnimations().map((animation) => ({
         name: (animation as CSSAnimation).animationName,
         state: animation.playState,
       })),
@@ -51,23 +51,23 @@ test('the live home is already visible and animating under the opening circle', 
   expect(mid.stillRevealing).toBe(true)
   expect(mid.screen).toBeGreaterThan(0.95)
   expect(mid.masthead).toBeGreaterThan(0.4)
-  expect(mid.search).toBeGreaterThan(0.1)
-  expect(mid.tier).toBeGreaterThan(0.05)
-  expect(mid.tierAnimations).toContainEqual({ name: 'intro-tier-in', state: 'running' })
+  expect(mid.sky).toBeGreaterThan(0.05)
+  expect(mid.card).toBeGreaterThan(0.02)
+  expect(mid.skyAnimations).toContainEqual({ name: 'intro-rise-in', state: 'running' })
 
   await expect(page.locator('.intro')).toHaveCount(0, { timeout: 2500 })
   await expect(page.locator('html')).toHaveClass(/intro-seen/)
   const after = await page.evaluate(() => {
-    const home = document.querySelector('.screen--home') as HTMLElement
+    const today = document.querySelector('.screen--today') as HTMLElement
     return {
-      screenAnims: home.getAnimations().length,
-      tierAnims: (document.querySelector('.screen--home .pyramid .tier') as HTMLElement).getAnimations().length,
-      masthead: Number(getComputedStyle(document.querySelector('.screen--home .masthead') as Element).opacity),
+      screenAnims: today.getAnimations().length,
+      skyAnims: (document.querySelector('.screen--today .today-sky') as HTMLElement).getAnimations().length,
+      masthead: Number(getComputedStyle(document.querySelector('.screen--today .masthead') as Element).opacity),
       session: sessionStorage.getItem('f3i:intro:v2'),
     }
   })
   expect(after.screenAnims).toBe(0)
-  expect(after.tierAnims).toBe(0)
+  expect(after.skyAnims).toBe(0)
   expect(after.masthead).toBe(1)
   expect(after.session).toBe('1')
 })
@@ -76,7 +76,7 @@ test('the home masthead shows the seal tile and brand dot, without a typed K3', 
   page,
 }) => {
   await page.goto('/?intro=0&e2e=home-masthead-tile', { waitUntil: 'domcontentloaded' })
-  const brandLine = page.locator('.screen--home .brand-line')
+  const brandLine = page.locator('.screen--today .brand-line')
   const mark = brandLine.locator('.brand-mark')
   await expect(mark).toBeVisible()
   await expect(brandLine.locator('.brand-dot')).toHaveText('.')
@@ -93,7 +93,7 @@ test('every tab wears the seal-tile lockup and Klang · Kontext · Kultur above 
   page,
 }) => {
   const tabs = [
-    '/',
+    '/verbs',
     '/adjectives',
     '/nouns',
     '/pronouns',
@@ -138,6 +138,26 @@ test('every tab wears the seal-tile lockup and Klang · Kontext · Kultur above 
     })
     expect(order, hash).toBe(true)
   }
+
+  // Today opens at the root, wears the same lockup and three K-words, and is
+  // the one tab that carries no search field.
+  await page.goto('/?intro=0&e2e=masthead-today#/', { waitUntil: 'domcontentloaded' })
+  const today = page.locator('main.screen--today').first()
+  const todayBrand = today.locator('.brand-line')
+  await expect(todayBrand.locator('.brand-mark')).toBeVisible()
+  await expect(todayBrand.locator('.brand-dot')).toHaveText('.')
+  await expect(today.getByRole('heading', { level: 1, name: 'K3' })).toBeVisible()
+  const todayText = await todayBrand.evaluate((element) =>
+    (element as HTMLElement).innerText.replace(/\s+/g, ''),
+  )
+  expect(todayText).toBe('.')
+  const todayWords = today.locator('.masthead .brand .brand-words')
+  await expect(todayWords).toHaveText('Klang · Kontext · Kultur')
+  await expect(todayWords).toHaveAttribute('dir', 'ltr')
+  await expect(today.locator('input[type="search"]')).toHaveCount(0)
+  await expect(today.locator('.search-field')).toHaveCount(0)
+  await expect(today.locator('.today-sky')).toBeVisible()
+  await expect(today.locator('.today-card-slot')).toBeVisible()
 
   await page.goto('/?intro=0&e2e=masthead-saved#/saved', { waitUntil: 'domcontentloaded' })
   const savedBrand = page.locator('.saved-brand')
@@ -218,10 +238,10 @@ test('the scene is millisecond-seekable: the same time paints the same frame', a
 })
 
 test('the waiting hold hands over under the opening circle', async ({ page }) => {
-  // Delay the lazy home route past the 2560 ms scene so the waiting hold
+  // Delay the lazy Today route past the 2560 ms scene so the waiting hold
   // appears, then skip from it and check the reveal mask stays live after
   // React re-renders the overlay (the bug that dropped is-transitioning).
-  await page.route('**/src/routes/HomeRoute*', async (route) => {
+  await page.route('**/src/routes/TodayRoute*', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 4600))
     await route.continue()
   })
@@ -247,7 +267,7 @@ test('the waiting hold hands over under the opening circle', async ({ page }) =>
   expect(mid.mask).toContain('radial-gradient')
   expect(parseFloat(mid.reveal)).toBeGreaterThan(0)
   await expect(page.locator('.intro')).toHaveCount(0, { timeout: 3000 })
-  await expect(page.locator('.screen--home')).toBeVisible({ timeout: 5000 })
+  await expect(page.locator('.screen--today')).toBeVisible({ timeout: 5000 })
   await expect(page.locator('html')).toHaveClass(/intro-seen/)
 })
 
@@ -284,8 +304,8 @@ test('reduced motion shows the calm card, keeps skip, and hands over without mot
   await expect(page.locator('.intro')).toHaveCount(0, { timeout: 3500 })
   await expect(page.locator('html')).toHaveClass(/intro-seen/)
   const after = await page.evaluate(() => ({
-    surface: Number(getComputedStyle(document.querySelector('.screen--home') as Element).opacity),
-    homeAnims: (document.querySelector('.screen--home') as HTMLElement).getAnimations().length,
+    surface: Number(getComputedStyle(document.querySelector('.screen--today') as Element).opacity),
+    homeAnims: (document.querySelector('.screen--today') as HTMLElement).getAnimations().length,
   }))
   expect(after.surface).toBe(1)
   expect(after.homeAnims).toBe(0)

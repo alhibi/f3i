@@ -168,6 +168,10 @@ ul {
   height: 100dvh;
   max-width: 100%;
   overflow: hidden;
+  /* `clip` (where supported) keeps the shell from acting as a scroll
+     container: scrollIntoView or focus on deep content must scroll the
+     screen's own column, never shift the whole frame and its dial. */
+  overflow: clip;
   background: var(--paper);
   isolation: isolate;
 }
@@ -213,7 +217,8 @@ ul {
 
 .home-scroll,
 .saved-scroll,
-.detail-scroll {
+.detail-scroll,
+.today-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -225,13 +230,15 @@ ul {
 
 .home-scroll::-webkit-scrollbar,
 .saved-scroll::-webkit-scrollbar,
-.detail-scroll::-webkit-scrollbar {
+.detail-scroll::-webkit-scrollbar,
+.today-scroll::-webkit-scrollbar {
   display: none;
 }
 
 html.is-locked .home-scroll,
 html.is-locked .saved-scroll,
-html.is-locked .detail-scroll {
+html.is-locked .detail-scroll,
+html.is-locked .today-scroll {
   overflow-y: hidden;
 }
 
@@ -402,7 +409,8 @@ html.is-locked .detail-scroll {
   min-height: 60vh;
 }
 
-.screen--home::after,
+.screen--today::after,
+.screen--verbs::after,
 .screen--saved::after,
 .screen--adjectives::after,
 .screen--nouns::after,

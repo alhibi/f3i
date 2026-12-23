@@ -8,7 +8,8 @@ const BASE_TITLE = 'K3 — مرجع الألمانية اليومية'
  * lazy detail module sets its own title from the resolved item.
  */
 const SECTION_TITLES: Partial<Record<Route['name'], string>> = {
-  home: BASE_TITLE,
+  today: BASE_TITLE,
+  verbs: 'الأفعال — K3',
   saved: 'محفوظاتي — K3',
   sources: 'المصادر والمنهج — K3',
   adjectives: 'الصفات — K3',

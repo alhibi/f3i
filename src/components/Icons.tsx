@@ -234,3 +234,42 @@ export function SparkIcon(props: IconProps) {
     </Icon>
   )
 }
+
+export function LocationIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 21s6.3-5.3 6.3-10.2a6.3 6.3 0 1 0-12.6 0C5.7 15.7 12 21 12 21Z" />
+      <circle cx="12" cy="10.6" r="2.1" />
+    </Icon>
+  )
+}
+
+export function RefreshIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20 12a8 8 0 0 1-13.6 5.7L4 15.5" />
+      <path d="M4 20v-4.5h4.5" />
+      <path d="M4 12a8 8 0 0 1 13.6-5.7L20 8.5" />
+      <path d="M20 4v4.5h-4.5" />
+    </Icon>
+  )
+}
+
+export function EditIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 20h4l10.6-10.6a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+      <path d="m13.8 7.2 3 3" />
+    </Icon>
+  )
+}
+
+export function FlipIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3.5" y="6.5" width="17" height="11" rx="2.4" />
+      <path d="M8 12a4 4 0 0 1 6.8-2.8M16 9v2.3h-2.3" />
+      <path d="M16 12a4 4 0 0 1-6.8 2.8M8 15v-2.3h2.3" />
+    </Icon>
+  )
+}

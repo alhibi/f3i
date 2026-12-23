@@ -28,12 +28,12 @@ test('a deep link returns to its section instead of leaving the app', async ({
 
   await page.getByRole('button', { name: 'رجوع' }).click()
 
-  await expect.poll(() => hashOf(page)).toBe('#/')
+  await expect.poll(() => hashOf(page)).toBe('#/verbs')
   await expect(page.locator('.pyramid')).toBeVisible()
 })
 
 test('opening a detail moves focus into the detail', async ({ page }) => {
-  await open(page, '/')
+  await open(page, '/verbs')
   await page.locator('.verb-token[data-focus-key]').first().click()
   await expect(page.locator('.pyramid')).toHaveCount(0)
 
@@ -54,7 +54,7 @@ test('opening a detail moves focus into the detail', async ({ page }) => {
 test('Back puts focus back on the card that opened the detail', async ({
   page,
 }) => {
-  await open(page, '/')
+  await open(page, '/verbs')
   const token = page.locator('.verb-token[data-focus-key]').first()
   const key = await token.getAttribute('data-focus-key')
   expect(key).toBeTruthy()
@@ -63,14 +63,14 @@ test('Back puts focus back on the card that opened the detail', async ({
 
   await page.getByRole('button', { name: 'رجوع' }).click()
 
-  await expect.poll(() => hashOf(page)).toBe('#/')
+  await expect.poll(() => hashOf(page)).toBe('#/verbs')
   await expect.poll(() => focusedKey(page)).toBe(key)
 })
 
 test('a diacritics-only query never lists the whole verb index', async ({
   page,
 }) => {
-  await open(page, '/')
+  await open(page, '/verbs')
   const input = page.locator('input[type="search"]').first()
 
   await input.fill('َ')
@@ -112,5 +112,7 @@ test('the sources page is reachable and keeps an in-app back', async ({
   await page.getByRole('button', { name: 'رجوع إلى الرئيسية' }).click()
 
   await expect.poll(() => hashOf(page)).toBe('#/')
-  await expect(page.locator('.pyramid')).toBeVisible()
+  await expect(page.locator('.screen--today')).toBeVisible()
+  await expect(page.locator('.today-sky')).toBeVisible()
+  await expect(page.locator('.pyramid')).toHaveCount(0)
 })

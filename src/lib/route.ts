@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 export type Route =
-  | { name: 'home' }
+  | { name: 'today' }
+  | { name: 'verbs' }
   | { name: 'saved' }
   | { name: 'sources' }
   | { name: 'adjectives' }
@@ -32,12 +33,14 @@ export type Route =
 
 export function parseHash(hash: string): Route {
   const clean = hash.replace(/^#/, '')
-  if (clean === '/verb/') return { name: 'home' }
+  if (clean === '' || clean === '/' || clean === '/today') return { name: 'today' }
+  if (clean === '/verbs' || clean === '/home') return { name: 'verbs' }
+  if (clean === '/verb/') return { name: 'verbs' }
   if (clean.startsWith('/verb/')) {
     try {
       return { name: 'verb', inf: decodeURIComponent(clean.slice('/verb/'.length)) }
     } catch {
-      return { name: 'home' }
+      return { name: 'verbs' }
     }
   }
   if (clean === '/adjective/') return { name: 'adjectives' }
@@ -154,7 +157,7 @@ export function parseHash(hash: string): Route {
   if (clean === '/world' || clean === '/world/') return { name: 'world' }
   if (clean === '/saved') return { name: 'saved' }
   if (clean === '/sources') return { name: 'sources' }
-  return { name: 'home' }
+  return { name: 'today' }
 }
 
 type RouterState = {

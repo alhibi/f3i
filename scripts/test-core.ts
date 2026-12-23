@@ -37,8 +37,15 @@ const check = (condition: boolean, message: string) => {
 
 // ── Routing ────────────────────────────────────────────────────────────────
 check(
-  parseHash('#/verb/').name === 'home',
-  'a bare /verb/ link falls back to home, not an empty verb detail',
+  parseHash('#/verb/').name === 'verbs',
+  'a bare /verb/ link falls back to the verb shelf, not an empty verb detail',
+)
+check(
+  parseHash('#/').name === 'today' &&
+    parseHash('').name === 'today' &&
+    parseHash('#/verbs').name === 'verbs' &&
+    parseHash('#/unknown-route').name === 'today',
+  'the root, empty and unknown links open Today, and /verbs opens the verb shelf',
 )
 check(
   parseHash('#/verb/gehen').name === 'verb' &&
@@ -537,15 +544,15 @@ check(
 )
 const revealRunBlock =
   startupCss.match(
-    /html\.intro-revealing \.screen--home \.masthead,[\s\S]*?animation-play-state: running !important;/,
+    /html\.intro-revealing \.screen--today \.masthead,[\s\S]*?animation-play-state: running !important;/,
   )?.[0] ?? ''
 check(
   startupCss.includes('mask-image: radial-gradient(') &&
-    startupCss.includes('intro-revealing .screen--home .pyramid.is-entering .tier') &&
-    startupCss.includes('@keyframes intro-tier-in') &&
-    startupCss.includes('html.intro-seen .screen--home .pyramid.is-entering .tier') &&
+    startupCss.includes('intro-revealing .screen--today .today-sky') &&
+    startupCss.includes('@keyframes intro-rise-in') &&
+    startupCss.includes('html.intro-seen .screen--today .today-sky') &&
     startupCss.includes('@media (prefers-reduced-motion: reduce)'),
-  'the paper curtain opens with a circular mask while home content enters in sequence',
+  'the paper curtain opens with a circular mask while Today content enters in sequence',
 )
 check(
   startupCss.includes(
@@ -556,15 +563,13 @@ check(
       'html.intro-revealing .app-frame * {\n  animation-play-state: paused !important;\n}',
     ) &&
     startupCss.includes(
-      'html.intro-revealing .screen--home,\nhtml.intro-seen .screen--home {\n  animation: none !important;',
+      'html.intro-revealing .screen--today,\nhtml.intro-seen .screen--today {\n  animation: none !important;',
     ) &&
-    revealRunBlock.includes('.search-field') &&
-    revealRunBlock.includes('.chips') &&
-    revealRunBlock.includes('.section-head') &&
-    revealRunBlock.includes('.pyramid.is-entering .tier') &&
-    revealRunBlock.includes('.install-card') &&
-    !startupCss.includes('.screen--home .arc-dial'),
-  'the hidden-app pause rule releases every home reveal target during intro-revealing so the live page animates under the opening circle',
+    revealRunBlock.includes('.today-sky') &&
+    revealRunBlock.includes('.today-card-slot') &&
+    revealRunBlock.includes('.today-foot') &&
+    !startupCss.includes('.screen--today .arc-dial'),
+  'the hidden-app pause rule releases every Today reveal target during intro-revealing so the live page animates under the opening circle',
 )
 check(
   experienceSource.includes('const showWaiting = waiting || (reduced && reducedHoldPassed && !ready)') &&
@@ -587,6 +592,7 @@ check(
 // Mastheads: every tab wears the same seal-tile lockup + red dot, never a
 // typeset black K3, and the brand line above search is Klang · Kontext · Kultur.
 const lexiconTabs = [
+  'Today',
   'Home',
   'Adjectives',
   'Adverbs',
@@ -603,6 +609,15 @@ const tabSources = lexiconTabs.map((name) => ({
   source: readFileSync(`src/screens/${name}.tsx`, 'utf8'),
 }))
 const savedSource = readFileSync('src/screens/Saved.tsx', 'utf8')
+const todaySource = readFileSync('src/screens/Today.tsx', 'utf8')
+check(
+  !todaySource.includes('type="search"') &&
+    !todaySource.includes('search-field') &&
+    !todaySource.includes('SearchIcon') &&
+    !readFileSync('src/components/TodaySky.tsx', 'utf8').includes('search-field') &&
+    !readFileSync('src/components/CardStudio.tsx', 'utf8').includes('type="search"'),
+  'Today has no search section or search field: it is the opening tab, not a lexicon shelf',
+)
 const brandLockupSource = readFileSync('src/components/BrandLockup.tsx', 'utf8')
 check(
   tabSources.every(

@@ -922,7 +922,7 @@ export class SignatureScene {
   }
 
   private measureSealTarget(): RectX {
-    const mark = document.querySelector<SVGElement>('.screen--home .brand-mark')
+    const mark = document.querySelector<SVGElement>('.screen--today .brand-mark')
     if (mark) {
       const r = mark.getBoundingClientRect()
       if (r.width > 8 && r.height > 8) {

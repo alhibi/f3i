@@ -299,7 +299,7 @@ export function Saved() {
             <button
               type="button"
               className="btn btn--ink"
-              onClick={() => go('/')}
+              onClick={() => go('/verbs')}
             >
               تصفّح الأفعال
             </button>

@@ -36,13 +36,15 @@ import {
   PrepositionsTabIcon,
   PronounsTabIcon,
   SavedTabIcon,
+  TodayTabIcon,
   VerbsTabIcon,
   WorldTabIcon,
 } from './TabIcons'
 import { HAPTICS_KEY } from '../lib/speech'
 
 export type TabId =
-  | 'home'
+  | 'today'
+  | 'verbs'
   | 'adjectives'
   | 'nouns'
   | 'articles'
@@ -67,11 +69,12 @@ type ArcItem = {
 }
 
 const ITEMS: ArcItem[] = [
-  { id: 'home', label: 'الأفعال', path: '/', Icon: VerbsTabIcon },
+  { id: 'verbs', label: 'الأفعال', path: '/verbs', Icon: VerbsTabIcon },
   { id: 'adjectives', label: 'الصفات', path: '/adjectives', Icon: AdjectivesTabIcon },
   { id: 'nouns', label: 'الأسماء', path: '/nouns', Icon: NounsTabIcon },
   { id: 'articles', label: 'الأدوات', path: '/articles', Icon: ArticlesTabIcon },
   { id: 'pronouns', label: 'الضمائر', path: '/pronouns', Icon: PronounsTabIcon },
+  { id: 'today', label: 'اليوم', path: '/', Icon: TodayTabIcon },
   {
     id: 'prepositions',
     label: 'حروف الجر',

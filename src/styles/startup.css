@@ -475,7 +475,7 @@
   transform: none;
 }
 
-/* ── Home screen choreography under the opening sun ─────────────────────── */
+/* ── Today screen choreography under the opening sun ────────────────────── */
 html.intro-active,
 html.intro-active body {
   overflow: hidden;
@@ -496,63 +496,47 @@ html.intro-revealing .app-frame * {
   animation-play-state: paused !important;
 }
 
-/* The home screen root has its own .screen entrance (opacity + 8px slide).
+/* The Today screen root has its own .screen entrance (opacity + 8px slide).
    Under the entrance it must be live immediately rather than held at frame 0;
    after the handoff it must not replay that entrance when the overlay leaves. */
-html.intro-revealing .screen--home,
-html.intro-seen .screen--home {
+html.intro-revealing .screen--today,
+html.intro-seen .screen--today {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
 }
 
-html.intro-revealing .screen--home .masthead,
-html.intro-revealing .screen--home .search-field,
-html.intro-revealing .screen--home .chips,
-html.intro-revealing .screen--home .section-head,
-html.intro-revealing .screen--home .pyramid.is-entering .tier,
-html.intro-revealing .screen--home .install-card {
+html.intro-revealing .screen--today .masthead,
+html.intro-revealing .screen--today .today-sky,
+html.intro-revealing .screen--today .today-card-slot,
+html.intro-revealing .screen--today .today-foot {
   animation-play-state: running !important;
 }
 
-/* While the entrance owns the screen the home content holds its breath. */
-html.intro-active:not(.intro-revealing) .screen--home .masthead,
-html.intro-active:not(.intro-revealing) .screen--home .search-field,
-html.intro-active:not(.intro-revealing) .screen--home .chips,
-html.intro-active:not(.intro-revealing) .screen--home .section-head,
-html.intro-active:not(.intro-revealing) .screen--home .install-card {
+/* While the entrance owns the screen the Today content holds its breath. */
+html.intro-active:not(.intro-revealing) .screen--today .masthead,
+html.intro-active:not(.intro-revealing) .screen--today .today-sky,
+html.intro-active:not(.intro-revealing) .screen--today .today-card-slot,
+html.intro-active:not(.intro-revealing) .screen--today .today-foot {
   opacity: 0;
-}
-
-html.intro-active:not(.intro-revealing) .screen--home .pyramid.is-entering .tier {
-  opacity: 0;
-  animation: none;
 }
 
 /* Content enters in a calm cadence as the circle of paper opens. The lead
    elements arrive early so the uncovered circle never shows an empty page. */
-html.intro-revealing .screen--home .masthead {
+html.intro-revealing .screen--today .masthead {
   animation: intro-mast-in 400ms var(--ease) 0ms both;
 }
 
-html.intro-revealing .screen--home .search-field {
-  animation: intro-rise-in 420ms var(--ease) 60ms both;
+html.intro-revealing .screen--today .today-sky {
+  animation: intro-rise-in 460ms var(--ease) 60ms both;
 }
 
-html.intro-revealing .screen--home .chips {
-  animation: intro-rise-in 380ms var(--ease) 110ms both;
+html.intro-revealing .screen--today .today-card-slot {
+  animation: intro-rise-in 420ms var(--ease) 140ms both;
 }
 
-html.intro-revealing .screen--home .section-head {
-  animation: intro-rise-in 380ms var(--ease) 140ms both;
-}
-
-html.intro-revealing .screen--home .pyramid.is-entering .tier {
-  animation: intro-tier-in 280ms var(--ease) var(--tier-reveal-delay, 250ms) both;
-}
-
-html.intro-revealing .screen--home .install-card {
-  animation: intro-rise-in 280ms var(--ease) 260ms both;
+html.intro-revealing .screen--today .today-foot {
+  animation: intro-rise-in 320ms var(--ease) 250ms both;
 }
 
 @keyframes intro-mast-in {
@@ -577,24 +561,15 @@ html.intro-revealing .screen--home .install-card {
   }
 }
 
-@keyframes intro-tier-in {
-  from {
-    opacity: 0;
-    transform: translateY(9px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Once the handoff is complete the home keeps its settled state; returning
-   from another tab must never restart the pyramid animation behind its back. */
-html.intro-seen .screen--home .pyramid.is-entering .tier {
+/* Once the handoff is complete the Today screen keeps its settled state;
+   returning from another tab must never restart its reveal behind its back. */
+html.intro-seen .screen--today .masthead,
+html.intro-seen .screen--today .today-sky,
+html.intro-seen .screen--today .today-card-slot,
+html.intro-seen .screen--today .today-foot {
   opacity: 1;
   animation: none;
   transform: none;
-  filter: none;
 }
 
 /* ── Development inspector (?introDebug=1) ──────────────────────────────── */
@@ -810,12 +785,10 @@ html.intro-seen .screen--home .pyramid.is-entering .tier {
 
 /* Reduced motion: no reveal choreography, no decorative transitions. */
 @media (prefers-reduced-motion: reduce) {
-  .intro-revealing .screen--home .masthead,
-  .intro-revealing .screen--home .search-field,
-  .intro-revealing .screen--home .chips,
-  .intro-revealing .screen--home .section-head,
-  .intro-revealing .screen--home .pyramid.is-entering .tier,
-  .intro-revealing .screen--home .install-card {
+  .intro-revealing .screen--today .masthead,
+  .intro-revealing .screen--today .today-sky,
+  .intro-revealing .screen--today .today-card-slot,
+  .intro-revealing .screen--today .today-foot {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

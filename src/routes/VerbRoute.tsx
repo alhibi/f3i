@@ -15,7 +15,7 @@ export default function VerbRoute({ id }: { id: string }) {
         title="لم نجد هذا الفعل"
         text="ربما تغيّر الرابط، أو أن الفعل خارج المرجع بعد."
         cta="العودة إلى الأفعال"
-        fallback="/"
+        fallback="/verbs"
       />
     )
   }
@@ -25,7 +25,7 @@ export default function VerbRoute({ id }: { id: string }) {
       verb={verb}
       saved={saved.some((item) => item.kind === 'verb' && item.id === verb.inf)}
       onToggleSaved={() => toggleSaved('verb', verb.inf)}
-      onBack={() => goBack('/')}
+      onBack={() => goBack('/verbs')}
     />
   )
 }

@@ -113,9 +113,9 @@ function waitForHomeReady(timeoutMs: number): Promise<void> {
       resolve()
     }
     const check = () => {
-      const home = document.querySelector('.screen--home .masthead')
-      const pyramid = document.querySelector('.screen--home .pyramid')
-      if (home && pyramid) finish()
+      const home = document.querySelector('.screen--today .masthead')
+      const sky = document.querySelector('.screen--today .today-sky')
+      if (home && sky) finish()
     }
     const root = document.getElementById('root')
     if (root) {

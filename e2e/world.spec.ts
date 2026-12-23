@@ -19,7 +19,7 @@ test('the world tab opens on the atlas with twenty open sections and 196 countri
   await open(page)
   await expect(
     page.locator('.arc-dial [role="tab"][aria-selected="true"]'),
-  ).toHaveAttribute('data-arc-index', '9')
+  ).toHaveAttribute('data-arc-index', '10')
 
   await expect(page.locator('.world-chapter')).toHaveCount(20)
   await expect(

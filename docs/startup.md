@@ -235,11 +235,12 @@ around the sun.
 
 1. Parks the camera on its rest matrix (`camera-move` x/y 0, `camera` scale 1,
    rotation 0) so the sun, the reveal circle and the seal share one centre, then
-   adds `html.intro-revealing`. The home root `.screen--home` is shown immediately
-   (its own `.screen` entrance is suppressed), while the masthead, search, chips,
-   section head, pyramid tiers and install card run their staggered reveal
-   animations (280–420 ms, longest ends at 698 ms) under the opening circle. Only
-   those reveal targets run; other `app-frame` animations stay paused.
+   adds `html.intro-revealing`. The Today root `.screen--today` is shown immediately
+   (its own `.screen` entrance is suppressed), while the masthead, the sky plate
+   (`.today-sky`), the card slot (`.today-card-slot`) and the footer
+   (`.today-foot`) run their staggered reveal animations (320–460 ms, longest ends
+   at 570 ms) under the opening circle. Only those reveal targets run; other
+   `app-frame` animations stay paused.
 2. `.intro__curtain` receives a circular `mask-image` hole (`--reveal-r` from 0 to a
    radius that covers the farthest viewport corner). In parallel, the SVG reveal
    mask's circle and the rim circles expand at the same screen centre, the canvas
@@ -248,14 +249,13 @@ around the sun.
    app**, not a copy.
 3. The seal starts at the sun's exact on-screen rect (measured through the SVG
    `getScreenCTM`), border-radius 50%, then FLIPs over 560 ms (`power3.inOut`) to
-   the measured rect of `.screen--home .saved-brand, .screen--home .brand-lockup
-   .brand-mark` (the 36 px seal tile in the home masthead); its radius becomes the
-   tile's 23.333%. It fades out over the last 85 ms as the real tile underneath is
-   already opaque.
-4. The overlay unmounts at 700 ms. The longest home reveal animation ends at
-   698 ms, so everything is already settled when the overlay leaves.
-   `html.intro-seen` keeps `.screen--home` and its pyramid in that state, so
-   neither unmounting nor returning to Home from another tab replays a hidden
+   the measured rect of `.screen--today .brand-mark` (the 36 px seal tile in the
+   Today masthead); its radius becomes the tile's 23.333%. It fades out over the
+   last 85 ms as the real tile underneath is already opaque.
+4. The overlay unmounts at 700 ms. The longest Today reveal animation ends at
+   570 ms, so everything is already settled when the overlay leaves.
+   `html.intro-seen` keeps `.screen--today` and its reveal targets in that state,
+   so neither unmounting nor returning to Today from another tab replays a hidden
    entrance.
 
 The reveal circle is a true mask, not a scaled overlay: no layout shift, no white
@@ -271,8 +271,8 @@ The scene starts immediately; only the transition waits for the app.
    paper + grain via `html.intro-pending:not(.intro-active) body::before`; `#root`
    stays `visibility: hidden`. A 5 s prelude safety net removes the prelude if the
    lazy intro chunk cannot load.
-2. **Readiness probe** (`waitForHomeReady`) resolves when `.screen--home .masthead`
-   and `.screen--home .pyramid` exist, observed with a `MutationObserver` on
+2. **Readiness probe** (`waitForHomeReady`) resolves when `.screen--today .masthead`
+   and `.screen--today .today-sky` exist, observed with a `MutationObserver` on
    `#root`. Display fonts (`Thmanyah Sans 400`, `Thmanyah Serif Display 700`,
    `Thmanyah Sans 400` Latin) are requested with `document.fonts.load`; failures
    are tolerated. Two `requestAnimationFrame`s then confirm layout. A 9 s
@@ -302,8 +302,8 @@ The scene starts immediately; only the transition waits for the app.
    as the home is ready. If the page is still loading after the hold, the static
    note «نُرتّب الصفحة» (`role="status"`, no transition) appears, and the skip
    control remains available as an immediate escape hatch. Global reduced-motion
-   CSS removes the home reveal animations; `html.intro-seen` keeps `.screen--home`
-   settled.
+   CSS removes the Today reveal animations; `html.intro-seen` keeps
+   `.screen--today` settled.
 6. **Failure** — constructor/DOM errors are caught; a small diagnostic panel is
    logged and (except in debug) the overlay fades out after 220 ms and the app is
    revealed. `ErrorBoundary` also marks the session key seen before showing its
@@ -390,9 +390,8 @@ Removed with the old scene: `StartupScene`, `choreography`, `direction`, `handof
 - App animations under `#root` are paused while
   `html.intro-active:not(.intro-revealing)` so hidden pulses/springs do not burn
   frames behind the curtain. During `intro-revealing`, non-reveal `app-frame`
-  animations stay paused, `.screen--home` is shown immediately, and only the
-  masthead, search, chips, section head, pyramid tiers and install card run their
-  one-shot reveal animations.
+  animations stay paused, `.screen--today` is shown immediately, and only the
+  masthead, sky plate, card slot and footer run their one-shot reveal animations.
 
 **Measured** (Playwright headless Chromium in the cloud VM, software compositing —
 no physical GPU, no display; rAF cadence 60 Hz; real Thmanyah fonts installed;

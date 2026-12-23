@@ -44,6 +44,14 @@ const DICTIONARIES: Reference[] = [
     href: 'https://www.duden.de/sprachwissen',
     host: 'duden.de',
   },
+  {
+    name: 'Open-Meteo',
+    role: 'بيانات الطقس',
+    detail:
+      'واجهة طقس مفتوحة بلا مفتاح ولا حساب. يطلبها المتصفح مباشرة من جهازك لمدن ألمانيا الثماني في تبويب اليوم، وتُحفظ آخر قراءة محليًا لتعمل دون إنترنت؛ لا يمر الطلب بخادم وسيط ولا يُسجَّل عندنا.',
+    href: 'https://open-meteo.com',
+    host: 'open-meteo.com',
+  },
 ]
 
 const STACK = [
@@ -193,6 +201,11 @@ export function Sources() {
                 المرجع لا يستبدل معجمًا أحاديًا ولا مدرّسًا، ولا يُستخدم شاهدًا
                 في امتحان رسمي.
               </li>
+              <li>
+                الطقس في تبويب اليوم تقدير من نموذج Open-Meteo لمنطقة المدينة،
+                وقد يختلف عن نافذتك أو عن محطة أقرب إليك، وتحية المدينة اختيار
+                ثقافي لا قاعدة لغوية صارمة.
+              </li>
             </ul>
           </aside>
 
@@ -232,7 +245,7 @@ export function Sources() {
             className="sources-back"
             onClick={() => goBack('/')}
           >
-            العودة إلى الأفعال
+            العودة إلى البداية
             <ChevronLeftIcon size={16} />
           </button>
 
