@@ -86,22 +86,14 @@ export function CardMotif({ id }: { id: CardMotifId }) {
   }
 }
 
-function ContactlessWave() {
+/** A foil rule and diamond — the K3 bookplate mark, not a payment emblem. */
+function CardOrnament() {
   return (
-    <svg
-      className="id-card__wave"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M8.5 7.5a6.4 6.4 0 0 1 0 9" />
-      <path d="M12 4.8a10.2 10.2 0 0 1 0 14.4" />
-      <path d="M15.5 2.4a13.6 13.6 0 0 1 0 19.2" />
-    </svg>
+    <span className="id-card__ornament" aria-hidden="true">
+      <i />
+      <b />
+      <i />
+    </span>
   )
 }
 
@@ -146,8 +138,11 @@ function CardFront({
       aria-hidden={ariaHidden || undefined}
       {...faceAttrs(data)}
     >
-      <span className="id-card__band" aria-hidden="true" />
-      <span className="id-card__pattern" aria-hidden="true" />
+      <span className="id-card__band" aria-hidden="true">
+        <span className="id-card__band-words" dir="ltr" lang="de">
+          Klang · Kontext · Kultur
+        </span>
+      </span>
       <span className="id-card__sheen" aria-hidden="true" />
       <span className="id-card__motif" aria-hidden="true">
         <CardMotif id={data.motif} />
@@ -162,10 +157,7 @@ function CardFront({
               <i>{edition.de}</i>
             </span>
           </div>
-          <div className="id-card__tech" aria-hidden="true">
-            <span className="id-card__chip" />
-            <ContactlessWave />
-          </div>
+          <CardOrnament />
         </header>
 
         <div className="id-card__identity">
@@ -220,7 +212,8 @@ function CardFront({
             )}
           </div>
           <p className="id-card__serial">
-            <span>N°</span> <bdi dir="ltr">{serialText}</bdi>
+            <span>EXEMPLAR</span>
+            <bdi dir="ltr">{serialText}</bdi>
           </p>
         </footer>
       </div>
@@ -240,7 +233,7 @@ function CardBack({
   const edition = editionOf(data)
   const name = data.name.trim()
   const sign = data.latinName.trim() || name || 'K3'
-  const serialText = serial.trim() || '····'
+  const serialText = serial.trim() || '···· ···· ··'
   const note = data.backNote.trim()
 
   return (
@@ -250,39 +243,48 @@ function CardBack({
       aria-hidden={ariaHidden || undefined}
       {...faceAttrs(data)}
     >
-      <span className="id-card__pattern" aria-hidden="true" />
+      <span className="id-card__sheen" aria-hidden="true" />
       <span className="id-card__motif" aria-hidden="true">
         <CardMotif id={data.motif} />
       </span>
-      <div className="id-card__stripe" aria-hidden="true" />
       <div className="id-card__back">
-        <div className="id-card__signrow">
-          <span className="id-card__sign" dir="auto">
-            {sign}
-          </span>
-          <span className="id-card__numbox" dir="ltr">
-            {serialText}
-          </span>
-        </div>
-        <p
-          className={`id-card__backnote${note ? '' : ' is-default'}`}
-          dir={note ? 'auto' : 'ltr'}
-          lang={note ? undefined : 'de'}
-        >
-          {note || 'Klang · Kontext · Kultur'}
-        </p>
-        <div className="id-card__backfoot">
+        <header className="id-card__backhead">
           <div className="id-card__backbrand">
             <BrandMark className="id-card__mark" title="K3" />
             <span className="id-card__backissuer" dir="ltr">
               K3 · {edition.de}
             </span>
           </div>
-          <div className="id-card__fine" dir="ltr">
-            <span>MEMBER CARD · NICHT ZUM BEZAHLEN</span>
-            <span>GÜLTIG, SOLANGE DU LERNST</span>
-          </div>
+          <CardOrnament />
+        </header>
+
+        <div className="id-card__backbody">
+          <span className="id-card__backrule" aria-hidden="true" />
+          <p
+            className={`id-card__backnote${note ? '' : ' is-default'}`}
+            dir={note ? 'auto' : 'ltr'}
+            lang={note ? undefined : 'de'}
+          >
+            {note || 'Klang · Kontext · Kultur'}
+          </p>
+          <p className="id-card__exlibris">
+            <i lang="de" dir="ltr">
+              EX LIBRIS
+            </i>
+            <bdi dir="auto">{sign}</bdi>
+          </p>
         </div>
+
+        <footer className="id-card__backfoot">
+          <p className="id-card__serial">
+            <span>EXEMPLAR</span>
+            <bdi dir="ltr">{serialText}</bdi>
+          </p>
+          <p className="id-card__fine" dir="ltr">
+            <span>PERSÖNLICHE AUSGABE</span>
+            <span>GÜLTIG, SOLANGE DU LERNST</span>
+          </p>
+        </footer>
       </div>
     </div>
   )

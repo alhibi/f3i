@@ -240,7 +240,7 @@ export function CardStudio({
                 aria-describedby="card-latin-hint"
               />
               <p className="card-field__hint" id="card-latin-hint">
-                يُطبع بحروف صغيرة متباعدة، كما على البطاقات الفاخرة.
+                يُطبع بحروف صغيرة متباعدة، كما في الطبعات الفاخرة.
               </p>
             </div>
 
