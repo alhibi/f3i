@@ -293,14 +293,14 @@ export function Today() {
             ) : (
               <>
                 <div className="section-head today-card-head">
-                  <span className="eyebrow">K3 · بطاقة العضوية</span>
+                  <span className="eyebrow">K3 · بطاقة شخصية</span>
                   <h2 id="today-card-title" className="section-title" tabIndex={-1}>
                     بطاقتك الشخصية
                   </h2>
                   <p className="section-sub">
                     {issued
                       ? 'جاهزة، ويمكنك تغيير أي تفصيلة فيها متى شئت.'
-                      : 'بطاقة تعريفية بمستوى بطاقات فاخرة — تصمّمها كما تشاء، وتبقى على جهازك.'}
+                      : 'بطاقة شخصية أنيقة — تصمّمها كما تشاء، وتبقى على جهازك.'}
                   </p>
                 </div>
 
