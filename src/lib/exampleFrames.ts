@@ -230,7 +230,7 @@ const FRAMES: Record<string, Frame> = {
   // Everyday verbs added in the core expansion. Fixed subjects keep verbs
   // such as dauern and kosten in their natural third-person frame.
   zahlen: { de: 'die Rechnung', ar: 'الفاتورة' },
-  aufhören: { de: 'mit der Arbeit', ar: 'بالعمل' },
+  aufhören: { de: 'mit der Arbeit', ar: 'عن العمل' },
   dauern: { subject: 'der Film', arSubject: 'الفيلم', de: 'zwei Stunden', ar: 'ساعتين' },
   kosten: { subject: 'das Ticket', arSubject: 'التذكرة', arSubjectFeminine: true, de: 'zwanzig Euro', ar: 'عشرين يورو' },
   weinen: { de: '', ar: '' },
@@ -255,7 +255,9 @@ const FRAMES: Record<string, Frame> = {
   wegwerfen: { de: 'die alten Sachen', ar: 'الأشياء القديمة' },
   aufräumen: { de: 'das Zimmer', ar: 'الغرفة' },
   überweisen: { de: 'das Geld', ar: 'المال' },
-  abmelden: { de: 'den Vertrag', ar: 'العقد' },
+  // The Arabic spec carries no object tail, so the frame names the object the
+  // entry's own example uses: «das Auto abmelden» = «ألغى تسجيل السيارة».
+  abmelden: { de: 'das Auto', ar: 'تسجيل السيارة' },
   zurückrufen: { de: 'den Kunden', ar: 'بالعميل' },
   klicken: { de: 'auf den Link', ar: 'على الرابط' },
   herunterladen: { de: 'die App', ar: 'التطبيق' },
