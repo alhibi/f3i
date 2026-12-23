@@ -1,12 +1,12 @@
 import { BrandMark } from '../components/BrandMark'
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Mood, Tense } from '../lib/grammar'
 import { conjugate } from '../lib/grammar'
 import type { Verb } from '../lib/types'
 import { reflexiveImperative, verbLemma } from '../lib/reflexive'
 import { haptic, useSpeaker } from '../lib/speech'
 import { coreBridge, verbPrepositions } from '../lib/related'
-import { go } from '../lib/route'
+import { clearVerbFocus, go, peekVerbFocus } from '../lib/route'
 import { num } from '../lib/text'
 import {
   BookmarkFilledIcon,
@@ -31,11 +31,21 @@ const KIND_LABEL: Record<Verb['kind'], string> = {
 type Props = {
   verb: Verb
   saved: boolean
+  /** Where the saved row lives; 'session' means the last write was refused. */
+  savedPersistence?: 'device' | 'session'
   onToggleSaved: () => void
+  onRetryPersist?: () => boolean | void
   onBack: () => void
 }
 
-export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
+export function VerbDetail({
+  verb,
+  saved,
+  savedPersistence = 'device',
+  onToggleSaved,
+  onRetryPersist,
+  onBack,
+}: Props) {
   const c = useMemo(() => conjugate(verb), [verb])
   const preps = useMemo(() => verbPrepositions(verb), [verb])
   const bridge = useMemo(() => coreBridge('verb', verb.inf), [verb.inf])
@@ -45,6 +55,20 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
   const [scrolled, setScrolled] = useState(false)
   const [lens, setLens] = useState<{ tenseId: string; person: number } | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+
+  // A morphological search result opens the exact tense row it matched.
+  // The frame keeps the state update out of the effect body and lets a
+  // StrictMode re-run peek at the same request before it is cleared.
+  useEffect(() => {
+    const focus = peekVerbFocus(verb.inf)
+    if (!focus) return
+    const frame = requestAnimationFrame(() => {
+      clearVerbFocus(verb.inf)
+      setLens({ tenseId: focus.tenseId, person: focus.person })
+      setSheetOpen(true)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [verb.inf])
 
   const total = useMemo(
     () =>
@@ -154,7 +178,18 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
                 haptic(7)
                 onToggleSaved()
               }}
-              aria-label={saved ? 'إزالة من المحفوظات' : 'حفظ الفعل'}
+              title={
+                saved && savedPersistence === 'session'
+                  ? 'محفوظ مؤقتًا لهذه الجلسة فقط'
+                  : undefined
+              }
+              aria-label={
+                saved
+                  ? savedPersistence === 'session'
+                    ? 'إزالة من المحفوظات (محفوظ مؤقتًا لهذه الجلسة)'
+                    : 'إزالة من المحفوظات'
+                  : 'حفظ الفعل'
+              }
               aria-pressed={saved}
             >
               {saved ? (
@@ -233,6 +268,32 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             </>
           )}
         </section>
+
+        {verb.senses && verb.senses.length > 0 && (
+          <section className="panel verb-senses" aria-label="المعاني والاستعمالات">
+            <span className="panel-kicker">المعاني والاستعمالات</span>
+            <div className="verb-sense-list">
+              {verb.senses.map((sense) => (
+                <article className="verb-sense" key={sense.de}>
+                  <h3 className="verb-sense-de" dir="ltr" lang="de">
+                    {sense.de}
+                  </h3>
+                  <p className="verb-sense-ar">{sense.ar}</p>
+                  {sense.rektion && (
+                    <p className="verb-sense-rektion">
+                      <bdi dir="ltr" lang="de">{sense.rektion}</bdi>
+                    </p>
+                  )}
+                  <p className="example-de verb-sense-ex" dir="ltr" lang="de">
+                    {sense.example[0]}
+                  </p>
+                  <p className="example-ar">{sense.example[1]}</p>
+                  {sense.note && <p className="verb-sense-note">{sense.note}</p>}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {preps.length > 0 && (
           <section
@@ -405,12 +466,32 @@ export function VerbDetail({ verb, saved, onToggleSaved, onBack }: Props) {
             )}
           </span>
           <div className="save-cta-copy">
-            <strong>{saved ? 'في جعبتك' : 'أضف إلى جعبتك'}</strong>
+            <strong>
+              {saved
+                ? savedPersistence === 'session'
+                  ? 'في جعبتك مؤقتًا'
+                  : 'في جعبتك'
+                : 'أضف إلى جعبتك'}
+            </strong>
             <p>
               {saved
-                ? 'ستجده في المحفوظات، حتى من دون إنترنت.'
+                ? savedPersistence === 'session'
+                  ? 'لم يتمكن المتصفح من الكتابة على الجهاز؛ الحفظ مؤقت لهذه الجلسة فقط.'
+                  : 'ستجده في المحفوظات، حتى من دون إنترنت.'
                 : 'احفظ الفعل للرجوع إليه في أي وقت.'}
             </p>
+            {saved && savedPersistence === 'session' && onRetryPersist && (
+              <button
+                type="button"
+                className="save-cta-retry"
+                onClick={() => {
+                  haptic(5)
+                  onRetryPersist()
+                }}
+              >
+                إعادة المحاولة
+              </button>
+            )}
           </div>
           <button
             type="button"

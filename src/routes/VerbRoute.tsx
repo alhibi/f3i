@@ -7,7 +7,7 @@ import { VerbDetail } from '../screens/VerbDetail'
 
 export default function VerbRoute({ id }: { id: string }) {
   const verb = getVerb(id)
-  const { saved, toggleSaved } = useSaved()
+  const { saved, toggleSaved, persistence, retryPersist } = useSaved()
   useDocumentTitle(verb ? `${verb.inf} — K3` : 'لم نجد هذا الفعل — K3')
   if (!verb) {
     return (
@@ -24,7 +24,9 @@ export default function VerbRoute({ id }: { id: string }) {
       key={verb.inf}
       verb={verb}
       saved={saved.some((item) => item.kind === 'verb' && item.id === verb.inf)}
+      savedPersistence={persistence}
       onToggleSaved={() => toggleSaved('verb', verb.inf)}
+      onRetryPersist={retryPersist}
       onBack={() => goBack('/verbs')}
     />
   )

@@ -9,7 +9,7 @@
     <title>K3 — مرجع الألمانية اليومية</title>
     <meta
       name="description"
-      content="مرجع عربي تفاعلي للألمانية: ٢٤٠ فعلًا، ١١٦ صفة، ١٤٠ اسمًا، ٨ عائلات أدوات، ٩ عائلات ضمائر، ٤٢ حرف جر، ٦٠ ظرفًا، ٥٤ أداة ربط، وموسوعة حيّة من ٢٦٤١ مدخلًا و١٤٨ موقفًا: تعابير وتلازمات وصيغ تواصل ومواقف، وتبويب العالم بـ ٢٠ قسمًا: ١٩٦ دولة و١٢٤ نبتة و١٢٠ حيوانًا و٥٢٠ مفردة استكشافية بأسمائها الألمانية ونطقها، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت."
+      content="مرجع عربي تفاعلي للألمانية: ٢٦٤ فعلًا، ١٤٠ صفة، ١٧٦ اسمًا، ٨ عائلات أدوات، ٩ عائلات ضمائر، ٤٢ حرف جر، ٦٠ ظرفًا، ٥٤ أداة ربط، وموسوعة حيّة من ٢٦٤١ مدخلًا و١٦٦ موقفًا: تعابير وتلازمات وصيغ تواصل ومواقف، وتبويب العالم بـ ٢٠ قسمًا: ١٩٦ دولة و١٢٤ نبتة و١٢٠ حيوانًا و٥٢٠ مفردة استكشافية بأسمائها الألمانية ونطقها، مع التصريفات والأمثلة والنطق. يعمل دون إنترنت."
     />
     <meta name="theme-color" content="#F3EDE2" />
     <meta name="color-scheme" content="light" />
@@ -99,6 +99,10 @@
           var params = new URLSearchParams(window.location.search)
           var seen =
             sessionStorage.getItem('f3i:intro:v2') === '1'
+          var off = false
+          try {
+            off = localStorage.getItem('f3i:intro:v2:off') === '1'
+          } catch (quiet) {}
           var home =
             !window.location.hash ||
             window.location.hash === '#' ||
@@ -106,7 +110,7 @@
           var play =
             params.get('introDebug') === '1' ||
             params.get('intro') === '1' ||
-            (!seen && params.get('intro') !== '0' && home)
+            (!seen && !off && params.get('intro') !== '0' && home)
           document.documentElement.dataset.intro = play ? 'play' : 'skip'
           if (play) {
             document.documentElement.classList.add('intro-pending')

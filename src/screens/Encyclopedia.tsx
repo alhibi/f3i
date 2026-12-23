@@ -7,15 +7,6 @@ import {
   useState,
 } from 'react'
 import {
-  ENCYCLOPEDIA_ENTRIES,
-  ENCYCLOPEDIA_SCENARIOS,
-  FEATURED_ENTRIES,
-  TOTAL_DIALOGUE_LINES,
-  TOTAL_EXAMPLES,
-  TOTAL_SCENARIO_LINES,
-  TYPE_COUNTS,
-} from '../data/encyclopedia'
-import {
   DOMAIN_META,
   ENCYCLOPEDIA_TYPE_ORDER,
   REGISTER_META,
@@ -29,12 +20,20 @@ import {
   scenarioCountLabel,
   scenarioMatchLabel,
 } from '../lib/encyclopedia'
-import { searchEntries, searchScenarios } from '../lib/encyclopediaSearch'
+import {
+  ENTRY_CARDS,
+  FEATURED_CARDS,
+  SCENARIO_CARDS,
+  TOTAL_DIALOGUE_LINES,
+  TOTAL_EXAMPLES,
+  TOTAL_SCENARIO_LINES,
+  TYPE_COUNTS,
+} from '../lib/encyclopediaIndex'
 import type {
   EncyclopediaDomain,
-  EncyclopediaEntry,
+  EncyclopediaEntryCard,
   EncyclopediaLevel,
-  EncyclopediaScenario,
+  EncyclopediaScenarioCard,
   EncyclopediaType,
 } from '../lib/encyclopediaTypes'
 import { useInstall } from '../lib/install'
@@ -58,6 +57,23 @@ type DomainFilter = 'all' | EncyclopediaDomain
 
 const LEVELS: LevelFilter[] = ['all', 'A1', 'A2', 'B1', 'B2', 'C1']
 const DOMAINS = Object.keys(DOMAIN_META) as EncyclopediaDomain[]
+
+// The full-text search bodies ship as their own chunk. The map and the
+// filtered lists work from the light index alone, so search code is fetched
+// only after the visitor actually types a query (or opens the scenes list).
+type EncyclopediaSearchApi = typeof import('../lib/encyclopediaSearch')
+let searchApiPromise: Promise<EncyclopediaSearchApi> | null = null
+function loadSearchApi(): Promise<EncyclopediaSearchApi> {
+  if (!searchApiPromise) {
+    searchApiPromise = import('../lib/encyclopediaSearch').catch(
+      (error: unknown) => {
+        searchApiPromise = null
+        throw error
+      },
+    )
+  }
+  return searchApiPromise
+}
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'الكل' },
@@ -105,6 +121,17 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   const [browseAll, setBrowseAll] = useState(indexCache.browseAll)
   const [visible, setVisible] = useState(indexCache.visible)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [searchState, setSearchState] = useState<{
+    query: string
+    filter: Filter
+    entries: EncyclopediaEntryCard[]
+    scenes: EncyclopediaScenarioCard[]
+  } | null>(null)
+  const [searchFailure, setSearchFailure] = useState<{
+    query: string
+    filter: Filter
+  } | null>(null)
+  const [searchAttempt, setSearchAttempt] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
   const { installed, ios, requestInstall } = useInstall()
 
@@ -146,6 +173,42 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
   // as a search would match every entry through includes('').
   const isSearching = normalize(trimmedQuery).length > 0
 
+  useEffect(() => {
+    if (!isSearching) return
+    let cancelled = false
+    loadSearchApi()
+      .then((api) => {
+        if (cancelled) return
+        setSearchFailure(null)
+        setSearchState({
+          query: trimmedQuery,
+          filter,
+          entries: api.searchEntries(trimmedQuery, filter),
+          scenes: api.searchScenarios(trimmedQuery),
+        })
+      })
+      .catch(() => {
+        if (cancelled) return
+        setSearchState(null)
+        setSearchFailure({ query: trimmedQuery, filter })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isSearching, trimmedQuery, filter, searchAttempt])
+
+  const searchReady =
+    !isSearching ||
+    (searchState !== null &&
+      searchState.query === trimmedQuery &&
+      searchState.filter === filter)
+  const searchFailed =
+    isSearching &&
+    searchFailure !== null &&
+    searchFailure.query === trimmedQuery &&
+    searchFailure.filter === filter
+  const searchPending = isSearching && !searchReady && !searchFailed
+
   const entryResults = useMemo(() => {
     if (
       !isSearching &&
@@ -156,22 +219,33 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     ) {
       return []
     }
-    return searchEntries(trimmedQuery, filter).filter(
+    const pool = isSearching
+      ? searchReady && searchState
+        ? searchState.entries
+        : []
+      : ENTRY_CARDS.filter(
+          (entry) => filter === 'all' || entry.type === filter,
+        )
+    return pool.filter(
       (entry) =>
         (level === 'all' || entry.level === level) &&
         (domain === 'all' || entry.domains.includes(domain)),
     )
-  }, [isSearching, trimmedQuery, filter, browseAll, level, domain])
+  }, [isSearching, searchReady, searchState, filter, browseAll, level, domain])
 
-  const sceneResults = useMemo(
-    () =>
-      searchScenarios(trimmedQuery).filter(
-        (scenario) =>
-          (level === 'all' || scenario.level === level) &&
-          (domain === 'all' || scenario.domain === domain),
-      ),
-    [trimmedQuery, level, domain],
-  )
+  const sceneResults = useMemo(() => {
+    const pool =
+      isSearching
+        ? searchReady && searchState
+          ? searchState.scenes
+          : []
+        : SCENARIO_CARDS
+    return pool.filter(
+      (scenario) =>
+        (level === 'all' || scenario.level === level) &&
+        (domain === 'all' || scenario.domain === domain),
+    )
+  }, [isSearching, searchReady, searchState, level, domain])
 
   const showMap =
     view === 'entries' &&
@@ -180,9 +254,13 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     level === 'all' &&
     domain === 'all' &&
     !browseAll
-  const list = view === 'scenes' ? sceneResults : entryResults
-  const shown = list.slice(0, visible)
-  const hasMore = list.length > shown.length
+  const listLength =
+    view === 'scenes' ? sceneResults.length : entryResults.length
+  const shownEntries = view === 'scenes' ? [] : entryResults.slice(0, visible)
+  const shownScenes = view === 'scenes' ? sceneResults.slice(0, visible) : []
+  const shownCount =
+    view === 'scenes' ? shownScenes.length : shownEntries.length
+  const hasMore = listLength > shownCount
   const activeType = filter === 'all' ? null : filter
 
   const heading =
@@ -191,24 +269,32 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
         ? {
             eyebrow: 'بحث في المواقف',
             title: 'مواقف تطابق بحثك',
-            sub: scenarioMatchLabel(sceneResults.length, trimmedQuery),
+            sub: searchFailed
+              ? 'تعذّر تحميل فهرس البحث.'
+              : searchPending
+                ? 'جارٍ البحث في المواقف…'
+                : scenarioMatchLabel(sceneResults.length, trimmedQuery),
           }
         : {
             eyebrow: 'الحياة الحقيقية',
             title: 'مواقف كاملة، لا عبارات معلّقة',
-            sub: `${scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)} · ${dialogueLinesLabel(TOTAL_SCENARIO_LINES)} · ترجمة عربية`,
+            sub: `${scenarioCountLabel(SCENARIO_CARDS.length)} · ${dialogueLinesLabel(TOTAL_SCENARIO_LINES)} · ترجمة عربية`,
           }
       : isSearching
         ? {
             eyebrow: activeType ? typeLabel(activeType) : 'بحث',
             title: 'نتائج البحث',
-            sub: entryMatchLabel(entryResults.length, trimmedQuery),
+            sub: searchFailed
+              ? 'تعذّر تحميل فهرس البحث.'
+              : searchPending
+                ? 'جارٍ البحث…'
+                : entryMatchLabel(entryResults.length, trimmedQuery),
           }
         : browseAll
           ? {
               eyebrow: 'كل الطبقات',
               title: 'كل المداخل',
-              sub: `${num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا · ${num(TYPE_COUNTS.redemittel + TYPE_COUNTS.fixed)} صيغة تواصل وثابتة · ${num(TYPE_COUNTS.idiom + TYPE_COUNTS.collocation)} تعبيرًا وتلازمًا`,
+              sub: `${num(ENTRY_CARDS.length)} مدخلًا · ${num(TYPE_COUNTS.redemittel + TYPE_COUNTS.fixed)} صيغة تواصل وثابتة · ${num(TYPE_COUNTS.idiom + TYPE_COUNTS.collocation)} تعبيرًا وتلازمًا`,
             }
           : filter === 'all'
             ? {
@@ -282,6 +368,58 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
     haptic(8)
     const result = await requestInstall()
     if (result === 'help') setHelpOpen(true)
+  }
+
+  function retrySearch() {
+    setSearchFailure(null)
+    setSearchAttempt((value) => value + 1)
+  }
+
+  function renderSearchError() {
+    return (
+      <div className="empty" role="alert">
+        <span className="empty-mark" aria-hidden="true">
+          !
+        </span>
+        <h2>تعذّر تحميل البحث</h2>
+        <p>
+          لم يكتمل تحميل فهرس البحث. تحقق من الاتصال ثم أعد المحاولة.
+        </p>
+        <button type="button" className="btn btn--ink" onClick={retrySearch}>
+          إعادة المحاولة
+        </button>
+      </div>
+    )
+  }
+
+  function renderEmpty() {
+    return (
+      <div className="empty">
+        <span className="empty-mark" aria-hidden="true">
+          ؟
+        </span>
+        <h2>
+          {view === 'scenes' ? 'لا موقف بهذا البحث' : 'لا مدخل بهذا البحث'}
+        </h2>
+        <p>
+          جرّب كلمة ألمانية، أو معنى بالعربية، أو وظيفة مثل «اعتذار»،
+          «استفسار»، «تسوق»، أو «رفض».
+        </p>
+        <div className="suggestions">
+          {['Termin', 'اعتذار', 'auf dem Schlauch', 'تسوق'].map(
+            (suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => changeQuery(suggestion)}
+              >
+                {suggestion}
+              </button>
+            ),
+          )}
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -436,7 +574,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
             <div className="enc-map">
               <div className="section-head">
                 <span className="eyebrow">
-                  K3 · {num(ENCYCLOPEDIA_ENTRIES.length)} مدخلًا حيًّا
+                  K3 · {num(ENTRY_CARDS.length)} مدخلًا حيًّا
                 </span>
                 <h2 className="section-title">موسوعة لا قاموس</h2>
                 <p className="section-sub">
@@ -518,11 +656,11 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                     </h3>
                   </div>
                   <span className="enc-section-note">
-                    {num(FEATURED_ENTRIES.length)} مدخلًا مختارًا
+                    {num(FEATURED_CARDS.length)} مدخلًا مختارًا
                   </span>
                 </div>
                 <div className="enc-entry-list">
-                  {FEATURED_ENTRIES.map((entry) => (
+                  {FEATURED_CARDS.map((entry) => (
                     <EntryCard
                       key={entry.id}
                       entry={entry}
@@ -556,7 +694,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                   عباراته المفتاحية وما ينبغي تجنّبه.
                 </p>
                 <div className="enc-scene-grid">
-                  {ENCYCLOPEDIA_SCENARIOS.slice(0, 6).map((scenario) => (
+                  {SCENARIO_CARDS.slice(0, 6).map((scenario) => (
                     <ScenarioCard
                       key={scenario.id}
                       scenario={scenario}
@@ -569,7 +707,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                   className="enc-wide-link"
                   onClick={() => changeView('scenes')}
                 >
-                  افتح {scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)}
+                  افتح {scenarioCountLabel(SCENARIO_CARDS.length)}
                   <ChevronLeftIcon size={15} />
                 </button>
               </section>
@@ -581,12 +719,12 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                   <i />
                 </div>
                 <p className="footer-stat">
-                  {entryCountLabel(ENCYCLOPEDIA_ENTRIES.length)} ·{' '}
+                  {entryCountLabel(ENTRY_CARDS.length)} ·{' '}
                   {exampleCountLabel(TOTAL_EXAMPLES)} ·{' '}
                   {dialogueLinesLabel(TOTAL_DIALOGUE_LINES)}
                 </p>
                 <p className="footer-note">
-                  {scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)} ·{' '}
+                  {scenarioCountLabel(SCENARIO_CARDS.length)} ·{' '}
                   {num(TOTAL_SCENARIO_LINES)} سطرًا في الحوارات
                 </p>
                 <p className="footer-credit">
@@ -621,59 +759,43 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 </div>
               )}
 
-              {shown.length > 0 ? (
-                view === 'scenes' ? (
+              {searchFailed ? (
+                renderSearchError()
+              ) : searchPending ? (
+                <p className="global-loading" role="status" aria-live="polite">
+                  {view === 'scenes'
+                    ? 'جارٍ تحميل فهرس المواقف…'
+                    : 'جارٍ تحميل فهرس البحث…'}
+                </p>
+              ) : view === 'scenes' ? (
+                shownScenes.length > 0 ? (
                   <div className="enc-scene-grid enc-scene-grid--full">
-                    {shown.map((scenario) => (
+                    {shownScenes.map((scenario) => (
                       <ScenarioCard
-                        key={(scenario as EncyclopediaScenario).id}
-                        scenario={scenario as EncyclopediaScenario}
-                        onOpen={() =>
-                          onOpenScenario((scenario as EncyclopediaScenario).id)
-                        }
+                        key={scenario.id}
+                        scenario={scenario}
+                        onOpen={() => onOpenScenario(scenario.id)}
                       />
                     ))}
                   </div>
                 ) : (
-                  <div className="enc-entry-list">
-                    {shown.map((entry) => (
-                      <EntryCard
-                        key={(entry as EncyclopediaEntry).id}
-                        entry={entry as EncyclopediaEntry}
-                        onOpen={() => onOpenEntry((entry as EncyclopediaEntry).id)}
-                      />
-                    ))}
-                  </div>
+                  renderEmpty()
                 )
-              ) : (
-                <div className="empty">
-                  <span className="empty-mark" aria-hidden="true">
-                    ؟
-                  </span>
-                  <h2>
-                    {view === 'scenes' ? 'لا موقف بهذا البحث' : 'لا مدخل بهذا البحث'}
-                  </h2>
-                  <p>
-                    جرّب كلمة ألمانية، أو معنى بالعربية، أو وظيفة مثل «اعتذار»،
-                    «استفسار»، «تسوق»، أو «رفض».
-                  </p>
-                  <div className="suggestions">
-                    {['Termin', 'اعتذار', 'auf dem Schlauch', 'تسوق'].map(
-                      (suggestion) => (
-                        <button
-                          key={suggestion}
-                          type="button"
-                          onClick={() => changeQuery(suggestion)}
-                        >
-                          {suggestion}
-                        </button>
-                      ),
-                    )}
-                  </div>
+              ) : shownEntries.length > 0 ? (
+                <div className="enc-entry-list">
+                  {shownEntries.map((entry) => (
+                    <EntryCard
+                      key={entry.id}
+                      entry={entry}
+                      onOpen={() => onOpenEntry(entry.id)}
+                    />
+                  ))}
                 </div>
+              ) : (
+                renderEmpty()
               )}
 
-              {hasMore && (
+              {!searchPending && !searchFailed && hasMore && (
                 <button
                   type="button"
                   className="enc-more"
@@ -681,7 +803,7 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 >
                   {view === 'scenes'
                     ? 'اعرض المزيد من المواقف'
-                    : `اعرض ${moreEntriesLabel(Math.min(24, list.length - shown.length))}`}
+                    : `اعرض ${moreEntriesLabel(Math.min(24, listLength - shownCount))}`}
                   <ChevronLeftIcon size={15} />
                 </button>
               )}
@@ -694,8 +816,8 @@ export function Encyclopedia({ onOpenEntry, onOpenScenario }: Props) {
                 </div>
                 <p className="footer-stat">
                   {view === 'scenes'
-                    ? `${scenarioCountLabel(ENCYCLOPEDIA_SCENARIOS.length)} · ${dialogueLinesLabel(TOTAL_SCENARIO_LINES)}`
-                    : `${entryCountLabel(ENCYCLOPEDIA_ENTRIES.length)} · ${exampleCountLabel(TOTAL_EXAMPLES)}`}
+                    ? `${scenarioCountLabel(SCENARIO_CARDS.length)} · ${dialogueLinesLabel(TOTAL_SCENARIO_LINES)}`
+                    : `${entryCountLabel(ENTRY_CARDS.length)} · ${exampleCountLabel(TOTAL_EXAMPLES)}`}
                 </p>
                 <p className="footer-note">
                   كل ترجمة هنا تنقل المقصود والنبرة، لا الكلمات وحدها.
@@ -719,7 +841,7 @@ function EntryCard({
   entry,
   onOpen,
 }: {
-  entry: EncyclopediaEntry
+  entry: EncyclopediaEntryCard
   onOpen: () => void
 }) {
   const meta = TYPE_META[entry.type]
@@ -760,7 +882,7 @@ function ScenarioCard({
   scenario,
   onOpen,
 }: {
-  scenario: EncyclopediaScenario
+  scenario: EncyclopediaScenarioCard
   onOpen: () => void
 }) {
   return (
@@ -781,7 +903,7 @@ function ScenarioCard({
           {scenario.level}
         </span>
         <span className="enc-scene-lines">
-          {lineCountLabel(scenario.lines.length)}
+          {lineCountLabel(scenario.lineCount)}
         </span>
       </span>
       <span className="enc-scene-title">{scenario.title}</span>

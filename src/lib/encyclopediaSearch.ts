@@ -1,11 +1,14 @@
 import {
-  ENCYCLOPEDIA_ENTRIES,
-  ENCYCLOPEDIA_SCENARIOS,
-} from '../data/encyclopedia'
-import { DOMAIN_META, REGISTER_META, TYPE_META } from './encyclopedia'
+  ENCYCLOPEDIA_ENTRY_CARDS,
+  ENCYCLOPEDIA_SCENARIO_CARDS,
+} from '../data/encyclopediaIndex.generated'
+import {
+  ENCYCLOPEDIA_ENTRY_SEARCH_BODIES,
+  ENCYCLOPEDIA_SCENARIO_SEARCH_BODIES,
+} from '../data/encyclopediaSearchIndex.generated'
 import type {
-  EncyclopediaEntry,
-  EncyclopediaScenario,
+  EncyclopediaEntryCard,
+  EncyclopediaScenarioCard,
   EncyclopediaType,
 } from './encyclopediaTypes'
 import { createSearchIndex } from './search'
@@ -19,48 +22,13 @@ function withoutArticle(headword: string): string {
   return headword.replace(GERMAN_ARTICLE, '')
 }
 
-function entryBody(entry: EncyclopediaEntry): string[] {
-  const type = TYPE_META[entry.type]
-  const register = REGISTER_META[entry.register]
-  const domains = entry.domains.flatMap((domain) => {
-    const meta = DOMAIN_META[domain]
-    return [meta.title, meta.short, meta.de]
-  })
-  const tags = [
-    ...entry.tags,
-    ...entry.situations,
-    ...domains,
-    type.title,
-    type.short,
-    type.de,
-    register.title,
-    register.short,
-    register.de,
-  ]
-
-  return [
-    entry.ar,
-    entry.literal ?? '',
-    entry.function,
-    entry.tone,
-    entry.grammar,
-    entry.fixed,
-    ...tags,
-    ...entry.variants.flatMap((variant) => [variant.form, variant.note]),
-    ...entry.examples.flatMap((example) => [example.de, example.ar]),
-    ...entry.dialogue.flatMap((line) => [line.de, line.ar]),
-    ...(entry.contrasts ?? []).flatMap((item) => [item.other, item.diff]),
-    ...(entry.mistake
-      ? [entry.mistake.wrong, entry.mistake.right, entry.mistake.why]
-      : []),
-    entry.regional ?? '',
-    entry.time ?? '',
-    entry.note ?? '',
-  ]
-}
-
+// Card fields and the prebuilt search field arrays stay aligned by index. The
+// field arrays are generated from the full entries, so the search sees every
+// example, dialogue line, variant, note and Arabic meaning without loading
+// the full detail bundles into the listing screen, while keeping the exact
+// per-field scoring the index had before the split.
 const ENTRY_INDEX = createSearchIndex(
-  ENCYCLOPEDIA_ENTRIES.map((entry) => ({
+  ENCYCLOPEDIA_ENTRY_CARDS.map((entry, index) => ({
     value: entry,
     // The Arabic gloss is a primary meaning, not a body hit: a query such as
     // الموعد must reach the entry it translates, not a short abbreviation.
@@ -70,36 +38,15 @@ const ENTRY_INDEX = createSearchIndex(
       entry.ar,
       entry.ar.split(/[؛;،,]/)[0] ?? entry.ar,
     ],
-    body: entryBody(entry),
+    body: ENCYCLOPEDIA_ENTRY_SEARCH_BODIES[index] ?? [],
   })),
 )
 
-function scenarioBody(scenario: EncyclopediaScenario): string[] {
-  const domain = DOMAIN_META[scenario.domain]
-  return [
-    scenario.title,
-    scenario.titleDe,
-    scenario.goal,
-    scenario.situation,
-    scenario.register,
-    domain.title,
-    domain.short,
-    domain.de,
-    ...scenario.lines.flatMap((line) => [line.de, line.ar, line.note ?? '']),
-    ...scenario.keyPhrases.flatMap((phrase) => [
-      phrase.de,
-      phrase.ar,
-      phrase.note ?? '',
-    ]),
-    ...scenario.after,
-  ]
-}
-
 const SCENARIO_INDEX = createSearchIndex(
-  ENCYCLOPEDIA_SCENARIOS.map((scenario) => ({
+  ENCYCLOPEDIA_SCENARIO_CARDS.map((scenario, index) => ({
     value: scenario,
     head: [scenario.title, scenario.titleDe],
-    body: scenarioBody(scenario),
+    body: ENCYCLOPEDIA_SCENARIO_SEARCH_BODIES[index] ?? [],
   })),
 )
 
@@ -111,13 +58,13 @@ const SCENARIO_INDEX = createSearchIndex(
 export function searchEntries(
   query: string,
   filter: EntryFilter = 'all',
-): EncyclopediaEntry[] {
+): EncyclopediaEntryCard[] {
   const results = ENTRY_INDEX.search(query)
   return filter === 'all'
     ? results
     : results.filter((entry) => entry.type === filter)
 }
 
-export function searchScenarios(query: string): EncyclopediaScenario[] {
+export function searchScenarios(query: string): EncyclopediaScenarioCard[] {
   return SCENARIO_INDEX.search(query)
 }

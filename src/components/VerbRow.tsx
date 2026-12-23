@@ -7,9 +7,11 @@ type Props = {
   verb: Verb
   onOpen: () => void
   trailing?: ReactNode
+  /** Why the row matched, e.g. the conjugated form and its tense. */
+  hint?: ReactNode
 }
 
-export function VerbRow({ verb, onOpen, trailing }: Props) {
+export function VerbRow({ verb, onOpen, trailing, hint }: Props) {
   return (
     <div className="verb-row">
       <button
@@ -23,6 +25,7 @@ export function VerbRow({ verb, onOpen, trailing }: Props) {
             {verbLemma(verb)}
           </span>
           <span className="verb-row-ar">{verb.ar}</span>
+          {hint && <span className="verb-row-hint">{hint}</span>}
         </span>
         <span className="verb-row-meta">
           <span className={`level level--${verb.level.toLowerCase()}`}>{verb.level}</span>

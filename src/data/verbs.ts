@@ -1,6 +1,8 @@
 import type { Verb } from '../lib/types'
 import { SECOND_EXAMPLES } from './verbSecondExamples'
 import { EXTRA_VERBS } from './verbsExtra'
+import { ADVANCED_B2_VERBS } from './verbsAdvancedB2'
+import { ADVANCED_B2_VERBS_MORE } from './verbsAdvancedB2More'
 import { VERB_LIFE_NOTES } from './verbLifeNotes'
 
 /**
@@ -1073,16 +1075,36 @@ const BASE_VERBS: Verb[] = [
   // ── Broad daily life ────────────────────────────────────────
   {
     inf: 'setzen',
-    ar: 'يُجلس / يجلس',
+    // The entry teaches sich setzen (to sit down); the transitive use
+    // (jemanden/etwas setzen) lives in its own sense below instead of being
+    // shown without the reflexive pronoun that the Arabic gloss needs.
+    reflexive: 'acc',
+    ar: 'يجلس (حركة) / يُجلس (شيئًا)',
     pres3: 'setzt',
     past3: 'setzte',
     part2: 'gesetzt',
     aux: 'haben',
     kind: 'weak',
     level: 'A1',
-    rektion: 'Akkusativ / sich setzen',
+    rektion: 'sich setzen / Akkusativ (شيئًا أو شخصًا)',
     ex: ['Setzen Sie sich bitte.', 'اجلس من فضلك.'],
-    note: 'sich setzen = يجلس (حركة)؛ sitzen = يكون جالسًا.',
+    note: 'sich setzen = يجلس (حركة)؛ sitzen = يكون جالسًا. والمتعدي: jemanden auf den Stuhl setzen = يُجلس شخصًا على الكرسي.',
+    senses: [
+      {
+        de: 'sich setzen',
+        ar: 'يجلس (حركة إلى وضع الجلوس)',
+        rektion: 'sich (Akkusativ) + auf/in + Akkusativ',
+        example: ['Er setzt sich auf den Stuhl.', 'يجلس على الكرسي.'],
+        note: 'حركة قصيرة تنتهي بجلوس؛ sitzen تصف الحالة المستمرة.',
+      },
+      {
+        de: 'jemanden / etwas setzen',
+        ar: 'يُجلس شخصًا أو يضع شيئًا',
+        rektion: 'Akkusativ + auf/in + Akkusativ',
+        example: ['Die Mutter setzt das Kind auf den Stuhl.', 'تُجلس الأمُّ الطفلَ على الكرسي.'],
+        note: 'هذا الاستعمال متعدٍ، فلا يأخذ ضميرًا انعكاسيًا.',
+      },
+    ],
   },
   {
     inf: 'bekommen',
@@ -2850,7 +2872,12 @@ const BASE_VERBS: Verb[] = [
   },
 ]
 
-export const VERBS: Verb[] = [...BASE_VERBS, ...EXTRA_VERBS].map((verb) => {
+export const VERBS: Verb[] = [
+  ...BASE_VERBS,
+  ...EXTRA_VERBS,
+  ...ADVANCED_B2_VERBS,
+  ...ADVANCED_B2_VERBS_MORE,
+].map((verb) => {
   const second = SECOND_EXAMPLES[verb.inf]
   const life = verb.life ?? VERB_LIFE_NOTES[verb.inf]
   if (!second && !life) return verb

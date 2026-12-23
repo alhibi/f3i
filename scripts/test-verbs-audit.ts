@@ -33,7 +33,7 @@ const verb = (inf: string): Verb => {
   return found
 }
 
-assert.equal(VERBS.length, 240, 'entry count changed; update the audit deliberately')
+assert.equal(VERBS.length, 264, 'entry count changed; update the audit deliberately')
 assert.equal(new Set(VERBS.map((entry) => entry.inf)).size, VERBS.length, 'duplicate infinitive')
 
 // [infinitive, pres3, past3, part2, auxiliary, kind, separable prefix?]
@@ -127,6 +127,30 @@ const principalParts: PrincipalParts[] = [
   ['ergeben', 'ergibt', 'ergab', 'ergeben', 'haben', 'strong'],
   ['entstehen', 'entsteht', 'entstand', 'entstanden', 'sein', 'strong'],
   ['erscheinen', 'erscheint', 'erschien', 'erschienen', 'sein', 'strong'],
+  ['voraussetzen', 'setzt', 'setzte', 'vorausgesetzt', 'haben', 'weak', 'voraus'],
+  ['gewährleisten', 'gewährleistet', 'gewährleistete', 'gewährleistet', 'haben', 'weak'],
+  ['sicherstellen', 'stellt', 'stellte', 'sichergestellt', 'haben', 'weak', 'sicher'],
+  ['verwirklichen', 'verwirklicht', 'verwirklichte', 'verwirklicht', 'haben', 'weak'],
+  ['widersprechen', 'widerspricht', 'widersprach', 'widersprochen', 'haben', 'strong'],
+  ['zurückgreifen', 'greift', 'griff', 'zurückgegriffen', 'haben', 'strong', 'zurück'],
+  ['auseinandersetzen', 'setzt', 'setzte', 'auseinandergesetzt', 'haben', 'weak', 'auseinander'],
+  ['hinweisen', 'weist', 'wies', 'hingewiesen', 'haben', 'strong', 'hin'],
+  ['beitragen', 'trägt', 'trug', 'beigetragen', 'haben', 'strong', 'bei'],
+  ['auswirken', 'wirkt', 'wirkte', 'ausgewirkt', 'haben', 'weak', 'aus'],
+  ['veranlassen', 'veranlasst', 'veranlasste', 'veranlasst', 'haben', 'weak'],
+  ['bewältigen', 'bewältigt', 'bewältigte', 'bewältigt', 'haben', 'weak'],
+  ['beinhalten', 'beinhaltet', 'beinhaltete', 'beinhaltet', 'haben', 'weak'],
+  ['erzielen', 'erzielt', 'erzielte', 'erzielt', 'haben', 'weak'],
+  ['übernehmen', 'übernimmt', 'übernahm', 'übernommen', 'haben', 'strong'],
+  ['überzeugen', 'überzeugt', 'überzeugte', 'überzeugt', 'haben', 'weak'],
+  ['begründen', 'begründet', 'begründete', 'begründet', 'haben', 'weak'],
+  ['hervorheben', 'hebt', 'hob', 'hervorgehoben', 'haben', 'strong', 'hervor'],
+  ['einschätzen', 'schätzt', 'schätzte', 'eingeschätzt', 'haben', 'weak', 'ein'],
+  ['verweisen', 'verweist', 'verwies', 'verwiesen', 'haben', 'strong'],
+  ['ausüben', 'übt', 'übte', 'ausgeübt', 'haben', 'weak', 'aus'],
+  ['ermitteln', 'ermittelt', 'ermittelte', 'ermittelt', 'haben', 'weak'],
+  ['hervorrufen', 'ruft', 'rief', 'hervorgerufen', 'haben', 'strong', 'hervor'],
+  ['beanstanden', 'beanstandet', 'beanstandete', 'beanstandet', 'haben', 'weak'],
 ]
 for (const [inf, pres3, past3, part2, aux, kind, prefix] of principalParts) {
   const entry = verb(inf)
@@ -162,6 +186,18 @@ const government: Array<[string, string]> = [
   ['fliegen', 'nach + أسماء مدن وبلدان بلا أداة / in + Akkusativ'], // Duden: nach Berlin fliegen
   ['umziehen', 'nach + أسماء مدن وبلدان بلا أداة / in + Akkusativ'], // Duden: nach München umziehen
   ['gehen', 'zu + Dativ / in + Akkusativ (اتجاه)'], // Duden: zum Bahnhof / ins Kino gehen
+  ['beinhalten', 'Akkusativ'], // Duden: etwas beinhaltet etwas
+  ['erzielen', 'Akkusativ'], // Duden: ein Ergebnis erzielen
+  ['übernehmen', 'Akkusativ'], // Duden: die Verantwortung übernehmen
+  ['überzeugen', 'Akkusativ (+ von + Dativ)'], // Duden: jemanden von etwas überzeugen
+  ['begründen', 'Akkusativ'], // Duden: etwas mit etwas begründen
+  ['hervorheben', 'Akkusativ'], // Duden: etwas hervorheben
+  ['einschätzen', 'Akkusativ'], // Duden: etwas als … einschätzen
+  ['verweisen', 'auf + Akkusativ'], // Duden: auf etwas verweisen
+  ['ausüben', 'Akkusativ'], // Duden: einen Beruf ausüben
+  ['ermitteln', 'Akkusativ (وفي التحقيق: gegen + Akkusativ)'], // Duden: die Ursache ermitteln / gegen jemanden ermitteln
+  ['hervorrufen', 'Akkusativ'], // Duden: etwas hervorrufen
+  ['beanstanden', 'Akkusativ'], // Duden: etwas beanstanden
 ]
 for (const [inf, expected] of government) {
   assert.equal(verb(inf).rektion, expected, `${inf}: government`)
@@ -199,7 +235,7 @@ const glosses: Array<[string, string]> = [
   ['halten', 'يمسك / يتوقف'],
   ['glauben', 'يعتقد / يصدّق'],
   ['schaffen', 'ينجز / ينجح في'],
-  ['setzen', 'يُجلس / يجلس'],
+  ['setzen', 'يجلس (حركة) / يُجلس (شيئًا)'],
   ['vorstellen', 'يقدّم / يعرّف بنفسه'],
   ['herunterladen', 'ينزّل / يحمّل'],
   ['darstellen', 'يمثّل / يعرض'],
@@ -330,6 +366,10 @@ const konjunktiv2: Array<[string, string]> = [
   ['einstellen', 'stellte ein'],
   ['bewerben', 'bewürbe'],
   ['entscheiden', 'entschiede'],
+  ['übernehmen', 'übernähme'],
+  ['verweisen', 'verwiese'],
+  ['hervorheben', 'höbe hervor'],
+  ['hervorrufen', 'riefe hervor'],
 ]
 const tense = (entry: Verb, id: string) => {
   const found = conjugate(entry).moods.flatMap((mood) => mood.tenses).find((item) => item.id === id)

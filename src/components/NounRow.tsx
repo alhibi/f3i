@@ -32,9 +32,14 @@ export function NounRow({ noun, onOpen }: Props) {
           </span>
         </span>
         <span className="verb-row-meta">
-          <span className="noun-row-pattern">
+          <bdi
+            className="noun-row-pattern"
+            dir="ltr"
+            lang="de"
+            title={PLURAL_PATTERN[pluralPattern(noun)].de}
+          >
             {PLURAL_PATTERN[pluralPattern(noun)].short}
-          </span>
+          </bdi>
           <span className={`level level--${noun.level.toLowerCase()}`}>
             {noun.level}
           </span>

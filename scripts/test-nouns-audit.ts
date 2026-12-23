@@ -168,6 +168,45 @@ const reference: readonly Reference[] = [
   ['entwicklung', 'die', 'Entwicklungen', 'Entwicklung'],
   ['verantwortung', 'die', 'Verantwortungen', 'Verantwortung'],
   ['zusammenhang', 'der', 'Zusammenhänge', 'Zusammenhangs'],
+  // Everyday life in Germany
+  ['krankenkasse', 'die', 'Krankenkassen', 'Krankenkasse'],
+  ['aufenthaltstitel', 'der', 'Aufenthaltstitel', 'Aufenthaltstitels'],
+  ['anmeldung', 'die', 'Anmeldungen', 'Anmeldung'],
+  ['buergeramt', 'das', 'Bürgerämter', 'Bürgeramts'],
+  ['kaution', 'die', 'Kautionen', 'Kaution'],
+  ['miete', 'die', 'Mieten', 'Miete'],
+  ['vermieter', 'der', 'Vermieter', 'Vermieters'],
+  ['nebenkosten', 'die', 'Nebenkosten', ''],
+  ['lebenslauf', 'der', 'Lebensläufe', 'Lebenslaufs'],
+  ['arbeitsvertrag', 'der', 'Arbeitsverträge', 'Arbeitsvertrags'],
+  ['vorstellungsgespraech', 'das', 'Vorstellungsgespräche', 'Vorstellungsgesprächs'],
+  ['haltestelle', 'die', 'Haltestellen', 'Haltestelle'],
+  // Advanced B2
+  ['voraussetzung', 'die', 'Voraussetzungen', 'Voraussetzung'],
+  ['auswirkung', 'die', 'Auswirkungen', 'Auswirkung'],
+  ['anspruch', 'der', 'Ansprüche', 'Anspruchs'],
+  ['massnahme', 'die', 'Maßnahmen', 'Maßnahme'],
+  ['nachhaltigkeit', 'die', null, 'Nachhaltigkeit'],
+  ['mehrwert', 'der', 'Mehrwerte', 'Mehrwerts'],
+  ['wahrnehmung', 'die', 'Wahrnehmungen', 'Wahrnehmung'],
+  ['bereitschaft', 'die', null, 'Bereitschaft'],
+  ['wandel', 'der', null, 'Wandels'],
+  ['fortschritt', 'der', 'Fortschritte', 'Fortschritts'],
+  ['belastung', 'die', 'Belastungen', 'Belastung'],
+  ['verguetung', 'die', 'Vergütungen', 'Vergütung'],
+  // Second B2 batch
+  ['vorstellung', 'die', 'Vorstellungen', 'Vorstellung'],
+  ['untersuchung', 'die', 'Untersuchungen', 'Untersuchung'],
+  ['verhandlung', 'die', 'Verhandlungen', 'Verhandlung'],
+  ['auswahl', 'die', 'Auswahlen', 'Auswahl'],
+  ['begriff', 'der', 'Begriffe', 'Begriffs'],
+  ['bereich', 'der', 'Bereiche', 'Bereichs'],
+  ['bedingung', 'die', 'Bedingungen', 'Bedingung'],
+  ['folge', 'die', 'Folgen', 'Folge'],
+  ['rahmen', 'der', 'Rahmen', 'Rahmens'],
+  ['genehmigung', 'die', 'Genehmigungen', 'Genehmigung'],
+  ['mittel', 'das', 'Mittel', 'Mittels'],
+  ['leistung', 'die', 'Leistungen', 'Leistung'],
 ]
 
 const noun = (id: string) => {
@@ -183,7 +222,7 @@ const example = (id: string, kasus: CaseName) => {
 }
 
 // 1. Principal parts: article, nominative plural, genitive singular.
-assert.equal(reference.length, 140, 'expected 140 reference nouns')
+assert.equal(reference.length, 176, 'expected 176 reference nouns')
 assert.deepEqual(
   new Set(reference.map(([id]) => id)),
   new Set(NOUNS.map((item) => item.id)),
@@ -355,6 +394,38 @@ for (const [id, expected] of Object.entries(DATIVE_PLURALS)) {
   )
 }
 
+// 3b. Second B2 batch: stable senses and illustrative case examples.
+{
+  assert.equal(noun('mittel').senses.length, 3, 'Mittel has three senses')
+  assert.equal(example('mittel', 'gen').sense, 3, 'public funds illustrate the financial sense')
+  assert.equal(example('begriff', 'akk').sense, 2, 'the glossary use is the term sense')
+  assert.equal(noun('rahmen').plural, 'Rahmen', 'Rahmen keeps the same plural')
+  assert.equal(noun('auswahl').plural, 'Auswahlen', 'Auswahl plural')
+  assert.equal(
+    example('auswahl', 'gen').de,
+    'Die Kriterien der Auswahl werden vorher bekannt gegeben.',
+    'Auswahl genitive example must show a true genitive',
+  )
+  for (const id of [
+    'vorstellung',
+    'untersuchung',
+    'verhandlung',
+    'auswahl',
+    'begriff',
+    'bereich',
+    'bedingung',
+    'folge',
+    'rahmen',
+    'genehmigung',
+    'mittel',
+    'leistung',
+  ]) {
+    const entry = noun(id)
+    assert.equal(entry.level, 'B2', `${id}: B2 level`)
+    assert.ok(entry.senses.length >= 2, `${id}: at least two senses`)
+  }
+}
+
 // 4. Whole-tab consistency: every entry, every field, every sense reference.
 const SENSES = new Set(['nom', 'akk', 'dat', 'gen'])
 let senses = 0
@@ -392,8 +463,16 @@ for (const entry of NOUNS) {
   const illustrated = new Set(entry.examples.map((item) => item.sense))
   senses += entry.senses.length
   for (let index = 1; index <= entry.senses.length; index += 1) {
-    if (!illustrated.has(index)) unillustrated += 1
+    const own = entry.senses[index - 1]?.examples?.length ?? 0
+    if (!illustrated.has(index) && own === 0) unillustrated += 1
   }
+  for (const sense of entry.senses) {
+    for (const example of sense.examples ?? []) {
+      assert.match(example.de, /[.!?]$/, `${entry.id}: sense example German punctuation`)
+      assert.match(example.ar, /[.!؟]$/, `${entry.id}: sense example Arabic punctuation`)
+    }
+  }
+  assert.equal(unillustrated, 0, `${entry.id}: every sense must have an example`)
   assert.ok(entry.collocations.length >= 3, `${entry.id}: at least three collocations`)
   assert.ok(entry.derivations.length >= 3, `${entry.id}: at least three derivations`)
   for (const item of entry.collocations) {

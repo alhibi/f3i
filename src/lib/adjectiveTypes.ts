@@ -81,7 +81,11 @@ export type Adjective = {
    * the bank noun, and only used for the positive agreement.
    */
   arNoun?: Record<string, string>
-  /** Per-noun Arabic override for non-human plurals (e.g. Äpfel → تفاح حامض). */
+  /**
+   * Per-noun Arabic override for non-human plurals (e.g. Äpfel → تفاح حامض).
+   * The plural block shows only the first noun of each gender, so overrides are
+   * read for `nouns.m[0]`, `nouns.f[0]` and `nouns.n[0]` only.
+   */
   arNounPlural?: Record<string, string>
   /**
    * True for adjectives standard German does not normally compare (möglich,

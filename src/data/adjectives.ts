@@ -1,6 +1,8 @@
 import type { Adjective } from '../lib/adjectiveTypes'
 import { EXTRA_ADJECTIVES } from './adjectivesExtra'
 import { CORE_ADJECTIVES_EXTRA } from './adjectivesCore'
+import { ADVANCED_B2_ADJECTIVES } from './adjectivesAdvancedB2'
+import { ADVANCED_B2_ADJECTIVES_MORE } from './adjectivesAdvancedB2More'
 
 /**
  * Sixty core adjectives, ordered from the most present in everyday German to the
@@ -1207,6 +1209,8 @@ export const ADJECTIVES: Adjective[] = [
   ...CORE_ADJECTIVES,
   ...EXTRA_ADJECTIVES,
   ...CORE_ADJECTIVES_EXTRA,
+  ...ADVANCED_B2_ADJECTIVES,
+  ...ADVANCED_B2_ADJECTIVES_MORE,
 ]
 
 /** Old ASCII ids kept so saved items from before the umlaut fix still open. */

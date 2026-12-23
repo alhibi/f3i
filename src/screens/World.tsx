@@ -34,6 +34,7 @@ import {
   spokenCountryName,
   spokenPlantName,
 } from '../lib/world'
+import { takeWorldFocus } from '../lib/worldFocus'
 import {
   ALL_WORLD_SEARCH,
   TOPIC_SEARCHES,
@@ -425,13 +426,33 @@ function StagGlyph() {
 }
 
 export function World() {
-  const savedChapter = worldCache.chapters[worldCache.chapter]
-  const [chapter, setChapter] = useState<OpenChapter>(worldCache.chapter)
-  const [query, setQuery] = useState(savedChapter.query)
-  const [filter, setFilter] = useState<Filter>(savedChapter.filter)
-  const [keyOpen, setKeyOpen] = useState(savedChapter.keyOpen)
-  const [categoryId, setCategoryId] = useState<string | null>(savedChapter.categoryId)
-  const [scope, setScope] = useState<SearchScope>(savedChapter.scope)
+  // A global search hit hands over its section and term here. Apply it to the
+  // chapter cache once (the reducer is pure and safe under StrictMode), so the
+  // first render already opens the right section with the term searched.
+  const [initial] = useState(() => {
+    const focus = takeWorldFocus()
+    if (focus) {
+      const valid = focus.section
+        ? WORLD_SECTIONS.find((section) => section.id === focus.section)
+        : undefined
+      const next = (valid?.id ?? worldCache.chapter) as OpenChapter
+      worldCache.chapter = next
+      const state = worldCache.chapters[next]
+      state.query = focus.query ?? ''
+      state.filter = 'all'
+      state.keyOpen = false
+      state.categoryId = null
+      state.scope = 'section'
+      state.scroll = 0
+    }
+    return { chapter: worldCache.chapter, ...worldCache.chapters[worldCache.chapter] }
+  })
+  const [chapter, setChapter] = useState<OpenChapter>(initial.chapter)
+  const [query, setQuery] = useState(initial.query)
+  const [filter, setFilter] = useState<Filter>(initial.filter)
+  const [keyOpen, setKeyOpen] = useState(initial.keyOpen)
+  const [categoryId, setCategoryId] = useState<string | null>(initial.categoryId)
+  const [scope, setScope] = useState<SearchScope>(initial.scope)
   const [helpOpen, setHelpOpen] = useState(false)
   const [speakingKey, setSpeakingKey] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)

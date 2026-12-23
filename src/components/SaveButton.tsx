@@ -12,18 +12,28 @@ type Props = {
 
 /** The one bookmark control every detail screen shares. */
 export function SaveButton({ kind, id, label, size = 20 }: Props) {
-  const { isSaved, toggleSaved } = useSaved()
+  const { isSaved, toggleSaved, persistence } = useSaved()
   const saved = isSaved(kind, id)
+  const sessionOnly = saved && persistence === 'session'
 
   return (
     <button
       type="button"
-      className={`icon-btn${saved ? ' is-saved' : ''}`}
+      className={`icon-btn${saved ? ' is-saved' : ''}${
+        sessionOnly ? ' is-session' : ''
+      }`}
+      title={sessionOnly ? 'محفوظ مؤقتًا لهذه الجلسة فقط' : undefined}
       onClick={() => {
         haptic(7)
         toggleSaved(kind, id)
       }}
-      aria-label={saved ? `إزالة ${label} من المحفوظات` : `حفظ ${label}`}
+      aria-label={
+        saved
+          ? sessionOnly
+            ? `إزالة ${label} من المحفوظات (محفوظ مؤقتًا لهذه الجلسة)`
+            : `إزالة ${label} من المحفوظات`
+          : `حفظ ${label}`
+      }
       aria-pressed={saved}
     >
       {saved ? (

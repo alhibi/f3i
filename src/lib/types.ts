@@ -2,6 +2,19 @@ export type Level = 'A1' | 'A2' | 'B1' | 'B2'
 export type Aux = 'haben' | 'sein'
 export type Kind = 'weak' | 'strong' | 'mixed' | 'modal' | 'irregular'
 
+export type VerbSense = {
+  /** German label of the sense, e.g. "sich setzen". */
+  de: string
+  /** Arabic meaning of this sense alone. */
+  ar: string
+  /** Government of this sense when it differs from the entry's general note. */
+  rektion?: string
+  /** A natural example for this sense and its Arabic rendering. */
+  example: [string, string]
+  /** A short contrast or usage hint. */
+  note?: string
+}
+
 export type Verb = {
   /** Infinitive, including any separable prefix. */
   inf: string
@@ -34,6 +47,8 @@ export type Verb = {
   reflexive?: 'acc' | 'dat'
   /** Case / preposition government. */
   rektion?: string
+  /** Independent senses, when one Arabic gloss cannot hold the verb's uses. */
+  senses?: VerbSense[]
   ex: [string, string]
   /** A second, different example: another person, tense or use. */
   ex2?: [string, string]

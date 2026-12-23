@@ -41,6 +41,7 @@ type SpecialKey =
   | 'wollen'
   | 'mögen'
   | 'wissen'
+  | 'gefallen'
 
 /**
  * Every verb has an Arabic meaning spec. The keys are the German infinitives.
@@ -76,7 +77,7 @@ export const ARABIC: Record<string, ArSpec> = {
   // liegen = be lying, not the motion of lying down; «أرقد» fits the entry's
   // bed example, while the location sense remains in the entry's note.
   liegen: { past: 'رقد', pres: 'يرقد', kind: 'sound', imp: ['ارقد', 'ارقدي', 'ارقدوا'] },
-  heißen: { past: 'سُمّي', pres: 'يُسمّى', kind: 'defective', weak: 'ي', imp: ['سُمَّ', 'سُمّي', 'سُمّوا'] },
+  heißen: { past: 'سُمّي', pres: 'يُسمّى', kind: 'defective', weak: 'ي', imp: ['سمِّ', 'سمّي', 'سمّوا'] },
   denken: { past: 'فكّر', pres: 'يفكّر', kind: 'sound', imp: ['فكّر', 'فكّري', 'فكّروا'] },
   nehmen: { past: 'أخذ', pres: 'يأخذ', kind: 'hamza', imp: ['خذ', 'خذي', 'خذوا'] },
   tun: { past: 'فعل', pres: 'يفعل', kind: 'sound', imp: ['افعل', 'افعلي', 'افعلوا'] },
@@ -305,7 +306,10 @@ export const ARABIC: Record<string, ArSpec> = {
   mitbringen: { past: 'أحضر', pres: 'يُحضر', kind: 'sound', imp: ['أحضر', 'أحضري', 'أحضروا'] },
   stattfinden: { past: 'انعقد', pres: 'ينعقد', kind: 'sound', imp: ['انعقد', 'انعقدي', 'انعقدوا'] },
   teilnehmen: { past: 'شارك', pres: 'يشارك', kind: 'sound', tail: ' في', imp: ['شارك', 'شاركي', 'شاركوا'] },
-  gefallen: { past: 'أعجب', pres: 'يُعجب', kind: 'sound', tail: ' بـ', imp: ['أعجب', 'أعجبي', 'أعجبوا'] },
+  // gefallen reverses the Arabic roles: the subject is what pleases and the
+  // experiencer is a dative object (Ich gefalle dir = أنا أُعجبك). The old
+  // «أُعجب بـ» row read as «I am pleased with», the opposite direction.
+  gefallen: { past: 'أعجب', pres: 'يُعجب', kind: 'sound', special: 'gefallen', imp: ['أعجِب (شخصًا)', 'أعجِبي (شخصًا)', 'أعجِبوا (شخصًا)'] },
   verbieten: { past: 'منع', pres: 'يمنع', kind: 'sound', imp: ['امنع', 'امنعي', 'امنعوا'] },
   sterben: {
     past: 'مات',
@@ -328,8 +332,32 @@ export const ARABIC: Record<string, ArSpec> = {
   wegwerfen: { past: 'رمى', pres: 'يرمي', kind: 'defective', weak: 'ى', imp: ['ارمِ', 'ارمي', 'ارموا'] },
   aufräumen: { past: 'رتّب', pres: 'يرتّب', kind: 'sound', imp: ['رتّب', 'رتّبي', 'رتّبوا'] },
   überweisen: { past: 'حوّل', pres: 'يحوّل', kind: 'sound', imp: ['حوّل', 'حوّلي', 'حوّلوا'] },
-  abmelden: { past: 'ألغى', pres: 'يلغي', kind: 'defective', weak: 'ى', tail: ' التسجيل', imp: ['ألغِ', 'ألغي', 'ألغوا'] },
+  abmelden: { past: 'ألغى', pres: 'يلغي', kind: 'defective', weak: 'ى', imp: ['ألغِ', 'ألغي', 'ألغوا'] },
   zurückrufen: { past: 'أعاد', pres: 'يُعيد', kind: 'hollow', tail: ' الاتصال', imp: ['أعِد', 'أعيدي', 'أعيدوا'] },
+  voraussetzen: { past: 'افترض', pres: 'يفترض', kind: 'sound', imp: ['افترض', 'افترضي', 'افترضوا'] },
+  gewährleisten: { past: 'ضمن', pres: 'يضمن', kind: 'sound', imp: ['اضمن', 'اضمني', 'اضمنوا'] },
+  sicherstellen: { past: 'كفل', pres: 'يكفل', kind: 'sound', imp: ['اكفل', 'اكفلي', 'اكفلوا'] },
+  verwirklichen: { past: 'حقّق', pres: 'يحقّق', kind: 'sound', imp: ['حقّق', 'حقّقي', 'حقّقوا'] },
+  widersprechen: { past: 'عارض', pres: 'يعارض', kind: 'sound', imp: ['عارض', 'عارضي', 'عارضوا'] },
+  zurückgreifen: { past: 'لجأ', pres: 'يلجأ', kind: 'hamza', tail: ' إلى', imp: ['الجأ', 'الجئي', 'الجؤوا'] },
+  auseinandersetzen: { past: 'ناقش', pres: 'يناقش', kind: 'sound', imp: ['ناقش', 'ناقشي', 'ناقشوا'] },
+  hinweisen: { past: 'أشار', pres: 'يشير', kind: 'hollow', tail: ' إلى', imp: ['أشِر', 'أشيري', 'أشيروا'] },
+  beitragen: { past: 'ساهم', pres: 'يساهم', kind: 'sound', tail: ' في', imp: ['ساهم', 'ساهمي', 'ساهموا'] },
+  auswirken: { past: 'انعكس', pres: 'ينعكس', kind: 'sound', tail: ' على', imp: ['انعكس', 'انعكسي', 'انعكسوا'] },
+  veranlassen: { past: 'دفع', pres: 'يدفع', kind: 'sound', tail: ' إلى', imp: ['ادفع', 'ادفعي', 'ادفعوا'] },
+  bewältigen: { past: 'تغلب', pres: 'يتغلب', kind: 'sound', tail: ' على', imp: ['تغلب', 'تغلبي', 'تغلبوا'] },
+  beinhalten: { past: 'تضمّن', pres: 'يتضمّن', kind: 'sound', imp: ['تضمَّن', 'تضمّني', 'تضمّنوا'] },
+  erzielen: { past: 'حقّق', pres: 'يحقّق', kind: 'sound', imp: ['حقّق', 'حقّقي', 'حقّقوا'] },
+  übernehmen: { past: 'تولّى', pres: 'يتولّى', kind: 'defective', weak: 'ى', imp: ['تولَّ', 'تولّي', 'تولّوا'] },
+  überzeugen: { past: 'أقنع', pres: 'يُقنع', kind: 'sound', imp: ['أقنِع', 'أقنِعي', 'أقنِعوا'] },
+  begründen: { past: 'برّر', pres: 'يبرّر', kind: 'sound', imp: ['برّر', 'برّري', 'برّروا'] },
+  hervorheben: { past: 'أبرز', pres: 'يُبرز', kind: 'sound', imp: ['أبرِز', 'أبرِزي', 'أبرِزوا'] },
+  einschätzen: { past: 'قدّر', pres: 'يقدّر', kind: 'sound', imp: ['قدّر', 'قدّري', 'قدّروا'] },
+  verweisen: { past: 'أشار', pres: 'يشير', kind: 'hollow', tail: ' إلى', imp: ['أشِر', 'أشيري', 'أشيروا'] },
+  ausüben: { past: 'مارس', pres: 'يمارس', kind: 'sound', imp: ['مارس', 'مارسي', 'مارسوا'] },
+  ermitteln: { past: 'حدّد', pres: 'يحدّد', kind: 'sound', imp: ['حدّد', 'حدّدي', 'حدّدوا'] },
+  hervorrufen: { past: 'أحدث', pres: 'يُحدث', kind: 'sound', imp: ['أحدِث', 'أحدِثي', 'أحدِثوا'] },
+  beanstanden: { past: 'اعترض', pres: 'يعترض', kind: 'sound', tail: ' على', imp: ['اعترض', 'اعترضي', 'اعترضوا'] },
 }
 
 /* ── Person shapes ─────────────────────────────────────────────────────── */
@@ -571,7 +599,60 @@ const SOLLEN_PAST = [
   'كان ينبغي عليكم',
   'كان ينبغي عليهم / كان ينبغي عليك',
 ]
+// gefallen + Dativ: the person in the nominative is the one who pleases, so
+// every row carries a generic dative object «(شخصًا)» and the diacritics that
+// keep Form IV «أُعْجِبُ» (I please) apart from Form I «أَعْجَبُ» (I wonder).
+const GEFALLEN_PRESENT = [
+  'أُعْجِبُ (شخصًا)',
+  'تُعْجِبُ / تُعْجِبِينَ (شخصًا)',
+  'يُعْجِبُ / تُعْجِبُ (شخصًا)',
+  'نُعْجِبُ (شخصًا)',
+  'تُعْجِبُونَ (شخصًا)',
+  'يُعْجِبُونَ / تُعْجِبُ (شخصًا)',
+]
+const GEFALLEN_PAST = [
+  'أَعْجَبْتُ (شخصًا)',
+  'أَعْجَبْتَ / أَعْجَبْتِ (شخصًا)',
+  'أَعْجَبَ / أَعْجَبَتْ (شخصًا)',
+  'أَعْجَبْنَا (شخصًا)',
+  'أَعْجَبْتُمْ (شخصًا)',
+  'أَعْجَبُوا / أَعْجَبْتَ (شخصًا)',
+]
+const GEFALLEN_PLUSQUAM = [
+  'كنتُ قد أَعْجَبْتُ (شخصًا)',
+  'كنتَ قد أَعْجَبْتَ / كنتِ قد أَعْجَبْتِ (شخصًا)',
+  'كان قد أَعْجَبَ / كانت قد أَعْجَبَتْ (شخصًا)',
+  'كنا قد أَعْجَبْنَا (شخصًا)',
+  'كنتم قد أَعْجَبْتُمْ (شخصًا)',
+  'كانوا قد أَعْجَبُوا / كنتَ قد أَعْجَبْتَ (شخصًا)',
+]
+const GEFALLEN_FUTURE2 = [
+  'سأكون قد أَعْجَبْتُ (شخصًا)',
+  'ستكون قد أَعْجَبْتَ / ستكونين قد أَعْجَبْتِ (شخصًا)',
+  'سيكون قد أَعْجَبَ / ستكون قد أَعْجَبَتْ (شخصًا)',
+  'سنكون قد أَعْجَبْنَا (شخصًا)',
+  'ستكونون قد أَعْجَبْتُمْ (شخصًا)',
+  'سيكونون قد أَعْجَبُوا / ستكون قد أَعْجَبْتَ (شخصًا)',
+]
+const GEFALLEN_K2 = [
+  'لكنتُ أُعْجِبُ (شخصًا)',
+  'لكنتَ تُعْجِبُ / لكنتِ تُعْجِبِينَ (شخصًا)',
+  'لكان يُعْجِبُ / لكانت تُعْجِبُ (شخصًا)',
+  'لكنا نُعْجِبُ (شخصًا)',
+  'لكنتم تُعْجِبُونَ (شخصًا)',
+  'لكانوا يُعْجِبُونَ / لكنتَ تُعْجِبُ (شخصًا)',
+]
 const SPECIALS: Record<SpecialKey, (p: number) => SpecialForms> = {
+  gefallen: (p) => ({
+    present: GEFALLEN_PRESENT[p],
+    past: GEFALLEN_PAST[p],
+    perfect: GEFALLEN_PAST[p],
+    plusquam: GEFALLEN_PLUSQUAM[p],
+    future1: futureOf(GEFALLEN_PRESENT[p]),
+    future2: GEFALLEN_FUTURE2[p],
+    k2: GEFALLEN_K2[p],
+    k2Perfect: GEFALLEN_PLUSQUAM[p],
+  }),
   sein: (p) => ({
     present: ['أكون', 'تكون / تكونين', 'يكون / تكون', 'نكون', 'تكونون', 'يكونون / تكون'][p],
     past: KAN_PAST[p],

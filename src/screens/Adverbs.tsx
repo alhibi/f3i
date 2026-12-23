@@ -325,7 +325,6 @@ export function Adverbs({ onOpen }: Props) {
                               key={adverb.id}
                               data-focus-key={`adverb:${adverb.id}`}
                               onClick={() => onOpen(adverb.id)}
-                              aria-label={`${adverb.lemma} — ${adverb.gloss}`}
                             >
                               <span
                                 className="adv-tile-lemma"

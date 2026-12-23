@@ -6,9 +6,13 @@ import { CULTURE_NOUNS } from './nounsCulture'
 import { EXTRA_NOUNS } from './nounsExtra'
 import { CORE_NOUNS } from './nounsCore'
 import { ADVANCED_NOUNS } from './nounsAdvanced'
+import { EVERYDAY_LIFE_NOUNS } from './nounsEverydayLife'
+import { ADVANCED_B2_NOUNS } from './nounsAdvancedB2'
+import { ADVANCED_B2_NOUNS_MORE } from './nounsAdvancedB2More'
+import { NOUN_SENSE_EXAMPLES } from './nounSenseExamples'
 
 /**
- * 140 nouns across four domains. The order inside each domain follows
+ * 176 nouns across four domains. The order inside each domain follows
  * how present the word is in daily German; the index map uses its own order
  * below so the first tier is the vocabulary every learner needs first.
  */
@@ -20,7 +24,17 @@ export const NOUNS: Noun[] = [
   ...CULTURE_NOUNS,
   ...EXTRA_NOUNS,
   ...ADVANCED_NOUNS,
-]
+  ...EVERYDAY_LIFE_NOUNS,
+  ...ADVANCED_B2_NOUNS,
+  ...ADVANCED_B2_NOUNS_MORE,
+].map((noun) => ({
+  ...noun,
+  senses: noun.senses.map((sense, index) => {
+    if (sense.examples?.length) return sense
+    const example = NOUN_SENSE_EXAMPLES[`${noun.id}:${index + 1}`]
+    return example ? { ...sense, examples: [example] } : sense
+  }),
+}))
 
 /**
  * Typographic map order, most present first. Kept explicit so the cloud reads
@@ -119,7 +133,21 @@ export const NOUN_MAP_ORDER: string[] = [
   'einfluss',
   'interesse',
   'wissen',
+  'krankenkasse',
+  'anmeldung',
+  'miete',
+  'vermieter',
+  'haltestelle',
+  'buergeramt',
+  'kaution',
+  'nebenkosten',
+  'aufenthaltstitel',
+  'lebenslauf',
+  'arbeitsvertrag',
+  'vorstellungsgespraech',
   ...ADVANCED_NOUNS.map((noun) => noun.id),
+  ...ADVANCED_B2_NOUNS.map((noun) => noun.id),
+  ...ADVANCED_B2_NOUNS_MORE.map((noun) => noun.id),
 ]
 
 const BY_ID = new Map(NOUNS.map((noun) => [noun.id, noun]))

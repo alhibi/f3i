@@ -31,7 +31,10 @@ import {
   ENCYCLOPEDIA_ENTRIES,
   ENCYCLOPEDIA_SCENARIOS,
 } from '../src/data/encyclopedia'
+import { SECOND_EXAMPLES } from '../src/data/encyclopediaSecondExamples'
 import { ENTRY_BRIDGES } from '../src/data/encyclopediaBridges'
+import { conjugationForms } from '../src/lib/grammar'
+import { adjectiveDetail, exampleCount } from '../src/lib/adjectives'
 
 let problems = 0
 const fail = (message: string) => {
@@ -47,6 +50,52 @@ const western = (value: number) => value.toLocaleString('en-US')
 const a1SecondExamples = ENCYCLOPEDIA_ENTRIES.filter(
   (entry) => entry.level === 'A1' && entry.examples.length >= 2,
 ).length
+const totalExamples = ENCYCLOPEDIA_ENTRIES.reduce(
+  (total, entry) => total + entry.examples.length,
+  0,
+)
+const totalDialogueLines = ENCYCLOPEDIA_ENTRIES.reduce(
+  (total, entry) => total + entry.dialogue.length,
+  0,
+)
+const totalScenarioLines = ENCYCLOPEDIA_SCENARIOS.reduce(
+  (total, scenario) => total + scenario.lines.length,
+  0,
+)
+const a1Scenarios = ENCYCLOPEDIA_SCENARIOS.filter(
+  (scenario) => scenario.level === 'A1',
+).length
+
+let generatedForms = 0
+let displayedForms = 0
+for (const verb of VERBS) {
+  const { tenses, imperative } = conjugationForms(verb)
+  for (const tense of tenses) {
+    generatedForms += tense.forms.length
+    // K II Präteritum shows a würde + infinitive row under each of the six
+    // persons; the reverse form index carries those displayed rows too.
+    displayedForms += tense.forms.length + (tense.alt ? 6 : 0)
+  }
+  if (imperative) {
+    generatedForms += 3
+    displayedForms += 3
+  }
+}
+
+const adjectiveExamples = ADJECTIVES.reduce(
+  (total, adjective) => total + exampleCount(adjectiveDetail(adjective)),
+  0,
+)
+const nounExamples = NOUNS.reduce((total, noun) => total + noun.examples.length, 0)
+const nounSenses = NOUNS.reduce((total, noun) => total + noun.senses.length, 0)
+const nounCollocations = NOUNS.reduce(
+  (total, noun) => total + noun.collocations.length,
+  0,
+)
+const nounDerivations = NOUNS.reduce(
+  (total, noun) => total + noun.derivations.length,
+  0,
+)
 
 const descriptionTokens = (n: (value: number) => string) => [
   `${n(VERBS.length)} فعلًا`,
@@ -115,6 +164,23 @@ if (!readme.includes(`الـ**${a1SecondExamples}**`)) {
     `README.md is stale: expected the A1 second-example count الـ**${a1SecondExamples}** (${a1SecondExamples} entries)`,
   )
 }
+const readmeFigures = [
+  `${western(generatedForms)} صيغة`,
+  `${western(displayedForms)} صيغة معروضة`,
+  `${western(adjectiveExamples)} مثالًا`,
+  `${western(nounExamples)} مثالًا`,
+  `${western(nounSenses)} معنى`,
+  `${western(nounCollocations)} تلازمًا`,
+  `${western(nounDerivations)} اشتقاقًا`,
+  `${western(totalExamples)} مثال`,
+  `${western(totalDialogueLines)} سطر حوار داخل المداخل`,
+  `${western(totalScenarioLines)} سطر حوار`,
+  `${western(a1Scenarios)} موقفًا A1`,
+  `${western(Object.keys(SECOND_EXAMPLES).length)} مدخلًا`,
+]
+for (const token of readmeFigures) {
+  if (!readme.includes(token)) fail(`README.md is stale: missing figure «${token}»`)
+}
 if (readme.includes('198 مدخلًا A1')) {
   fail('README.md still has the old 198 A1 second-example claim')
 }
@@ -127,5 +193,7 @@ if (problems > 0) {
   process.exit(1)
 }
 console.log(
-  `docs in sync: ${VERBS.length} verbs, ${ENCYCLOPEDIA_ENTRIES.length} entries, ${a1SecondExamples} A1 second examples`,
+  `docs in sync: ${VERBS.length} verbs (${generatedForms} generated / ${displayedForms} displayed forms), ` +
+    `${ENCYCLOPEDIA_ENTRIES.length} entries (${totalExamples} examples, ${a1SecondExamples} A1 second examples), ` +
+    `${ENCYCLOPEDIA_SCENARIOS.length} scenarios (${a1Scenarios} A1, ${totalScenarioLines} lines)`,
 )

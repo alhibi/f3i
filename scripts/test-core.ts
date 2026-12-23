@@ -4,7 +4,7 @@
  * K3 „Der Glutlaut“ entrance contract (clock, geometry, assets, handoff).
  */
 import { focusKeyForRoute, parseHash } from '../src/lib/route'
-import { haptic, pickGermanVoice } from '../src/lib/speech'
+import { haptic, isCancelError, pickGermanVoice } from '../src/lib/speech'
 import { nounScenarios } from '../src/lib/related'
 import { NOUNS } from '../src/data/nouns'
 import { ENCYCLOPEDIA_SCENARIOS } from '../src/data/encyclopedia'
@@ -83,6 +83,11 @@ check(
   'underscore tags and regional German voices are accepted',
 )
 check(pickGermanVoice([{ lang: 'en-US' }]) === undefined, 'no German voice')
+check(
+  isCancelError('canceled') && isCancelError('interrupted'),
+  'deliberate speech cancels must be ignored',
+)
+check(!isCancelError('not-allowed'), 'real speech errors must stay errors')
 
 // ── Noun → scenario relevance ──────────────────────────────────────────────
 function scenarioText(scenario: EncyclopediaScenario): string {
@@ -97,6 +102,15 @@ function scenarioText(scenario: EncyclopediaScenario): string {
     .join(' ')
     .toLowerCase()
 }
+// nounScenarios returns lightweight cards for the split bundle; the full
+// dialogue lives in the scenario detail bundle, so the test joins the two by
+// scenario id instead of reading `lines` from the card.
+const SCENARIO_TEXT_BY_ID = new Map(
+  ENCYCLOPEDIA_SCENARIOS.map((scenario) => [scenario.id, scenarioText(scenario)]),
+)
+const SCENARIO_LINE_COUNT = new Map(
+  ENCYCLOPEDIA_SCENARIOS.map((scenario) => [scenario.id, scenario.lines.length]),
+)
 const lemmaOf = (lemma: string) =>
   lemma
     .toLowerCase()
@@ -128,8 +142,17 @@ for (const noun of mentioned.slice(0, 25)) {
     `nounScenarios(${noun.lemma}) returned duplicates`,
   )
   check(
-    !!scenes[0] && scenarioText(scenes[0]).includes(lemma),
+    !!scenes[0] && (SCENARIO_TEXT_BY_ID.get(scenes[0].id) ?? '').includes(lemma),
     `nounScenarios(${noun.lemma}) must put a dialogue that says the noun first`,
+  )
+  check(
+    scenes.every(
+      (scene) =>
+        scene.lineCount === SCENARIO_LINE_COUNT.get(scene.id) &&
+        scene.title.length > 0 &&
+        scene.goal.length > 0,
+    ),
+    `nounScenarios(${noun.lemma}) cards must carry the real line count and summary`,
   )
 }
 check(nounScenarios(mentioned[0], 1).length === 1, 'nounScenarios respects limit')

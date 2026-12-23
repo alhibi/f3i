@@ -4565,7 +4565,7 @@ export const REDEMITTEL_ENTRIES: EncyclopediaEntry[] = [
     grammar: 'Konjunktiv II «hätten»؛ Zeit für + Akkusativ. الفعل في النهاية.',
     fixed: 'تبقى «für ein kurzes Gespräch» كتحديد المدة. يمكن استبدالها بـ«für einen kurzen Austausch»، لكنها أكثر رسمية.',
     variants: [{ form: 'Hast du diese Woche kurz Zeit für ein Gespräch?', note: 'غير رسمية، مناسبة للزملاء.' }],
-    examples: [{ de: 'Wann hätten Sie Zeit für ein kurzes Gespräch? Es dauert zehn Minuten.', ar: 'متى سيكون لديك وقت لمحادثة قصيرة؟ لن تستغرق عشر دقائق.' }],
+    examples: [{ de: 'Wann hätten Sie Zeit für ein kurzes Gespräch? Es dauert zehn Minuten.', ar: 'متى سيكون لديك وقت لمحادثة قصيرة؟ لن تستغرق أكثر من عشر دقائق.' }],
     dialogue: [
       { speaker: 'A', de: 'Wann hätten Sie Zeit für ein kurzes Gespräch?', ar: 'متى سيكون لديك وقت لمحادثة قصيرة؟' },
       { speaker: 'B', de: 'Morgen um 11 Uhr passt es mir.', ar: 'غدًا الساعة 11 يناسبني.' },
@@ -5451,7 +5451,7 @@ export const REDEMITTEL_ENTRIES: EncyclopediaEntry[] = [
     dialogue: [
       { speaker: 'A', de: 'Ich kann am Samstag kommen.', ar: 'يمكنني الحضور يوم السبت.' },
       { speaker: 'B', de: 'Ich freue mich sehr darüber.', ar: 'أنا سعيد جدًا بذلك.' },
-      { speaker: 'A', de: 'Ich mich auch.', ar: 'وأنا أيضًا.' },
+      { speaker: 'A', de: 'Ich freue mich auch.', ar: 'وأنا أيضًا.' },
     ],
     tags: ['فرح', 'خبر', 'مجاملة'],
   }),

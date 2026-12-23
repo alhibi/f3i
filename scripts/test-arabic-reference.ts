@@ -73,6 +73,16 @@ const reference: Reference[] = [
   ['dürfen', 'ind.perfekt', 1, 'لقد سُمح لك / لقد سُمح لكِ'],
   ['können', 'k2.praeteritum', 2, 'لكان يستطيع / لكانت تستطيع'],
   ['müssen', 'k2.plusquamperfekt', 2, 'لكان قد اضطرّ / لكانت قد اضطرّت'],
+  // gefallen: the subject is what pleases, never the person who is pleased.
+  ['gefallen', 'ind.praesens', 0, 'أُعْجِبُ (شخصًا)'],
+  ['gefallen', 'ind.praesens', 1, 'تُعْجِبُ / تُعْجِبِينَ (شخصًا)'],
+  ['gefallen', 'ind.praesens', 2, 'يُعْجِبُ / تُعْجِبُ (شخصًا)'],
+  ['gefallen', 'ind.praeteritum', 2, 'أَعْجَبَ / أَعْجَبَتْ (شخصًا)'],
+  ['gefallen', 'ind.perfekt', 0, 'لقد أَعْجَبْتُ (شخصًا)'],
+  ['gefallen', 'k2.praeteritum', 0, 'لكنتُ أُعْجِبُ (شخصًا)'],
+  // setzen is taught as sich setzen, so its rows use the first-person sitting.
+  ['setzen', 'ind.praesens', 0, 'أجلس'],
+  ['setzen', 'ind.perfekt', 0, 'لقد جلستُ'],
 ]
 for (const [inf, tense, person, expected] of reference) {
   assert.equal(arabicForm(verb(inf), tense, person), expected, `${inf} ${tense} person ${person}`)
@@ -94,7 +104,10 @@ const examples: ExampleReference[] = [
   ['sagen', 'k2.praeteritum', 2, 'sagte', 'Wenn es möglich wäre, sagte er die Wahrheit.', 'لو كان ذلك ممكنًا، لكان يقول الحقيقة.'],
   ['sagen', 'ind.plusquamperfekt', 1, 'hattest gesagt', 'Du hattest die Wahrheit gesagt.', 'كنتَ قد قلتَ الحقيقة.'],
   ['suchen', 'ind.plusquamperfekt', 2, 'hatte gesucht', 'Er hatte eine Wohnung gesucht.', 'كان قد بحث عن شقة.'],
+  ['setzen', 'ind.praesens', 0, 'setze', 'Ich setze mich auf den Stuhl.', 'أجلس على الكرسي.'],
   ['setzen', 'ind.praesens', 2, 'setzt sich', 'Er setzt sich auf den Stuhl.', 'يجلس على الكرسي.'],
+  ['gefallen', 'ind.praesens', 0, 'gefalle', 'Ich gefalle dir.', 'أنا أُعجبك.'],
+  ['gefallen', 'ind.praesens', 1, 'gefällst', 'Du gefällst mir.', 'أنت تُعجبني.'],
   ['ansehen', 'ind.perfekt', 1, 'hast dir angesehen', 'Du hast dir das Formular angesehen.', 'لقد نظرتَ إلى الاستمارة.'],
   ['anmelden', 'ind.perfekt', 3, 'haben uns angemeldet', 'Wir haben uns beim Bürgeramt angemeldet.', 'لقد سجّلنا أنفسنا في مكتب المواطنين.'],
   ['bewerben', 'ind.perfekt', 0, 'habe mich beworben', 'Ich habe mich um die Stelle beworben.', 'لقد تقدّمتُ للوظيفة.'],

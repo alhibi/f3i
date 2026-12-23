@@ -47,6 +47,20 @@ for (const noun of NOUNS) {
     if (/undefined|NaN|\[object/.test(sense.ar + sense.de)) {
       fail(`${noun.id}: corrupt sense ${index + 1}`)
     }
+    for (const example of sense.examples ?? []) {
+      if (!example.de.trim() || !example.ar.trim()) {
+        fail(`${noun.id}: sense ${index + 1} has an incomplete example`)
+      }
+      if (/undefined|NaN|\[object/.test(example.de + example.ar)) {
+        fail(`${noun.id}: sense ${index + 1} has a corrupt example`)
+      }
+      if (!/[.!?]$/.test(example.de)) {
+        fail(`${noun.id}: sense ${index + 1} example needs German punctuation`)
+      }
+      if (!/[.!؟]$/.test(example.ar)) {
+        fail(`${noun.id}: sense ${index + 1} example needs Arabic punctuation`)
+      }
+    }
   })
 
   if (noun.senses.length > 4) {
@@ -237,7 +251,10 @@ for (const id of ['termin', 'kollege', 'name', 'herz', 'eltern', 'brot']) {
   if (noun) printNoun(noun)
 }
 
-if (NOUNS.length < 60) fail(`expected at least 60 nouns, found ${NOUNS.length}`)
+if (NOUNS.length !== 176) fail(`expected 176 nouns, found ${NOUNS.length}`)
+if (NOUNS.filter((noun) => noun.level === 'B2').length < 28) {
+  fail(`expected at least 28 B2 nouns, found ${NOUNS.filter((noun) => noun.level === 'B2').length}`)
+}
 if (problems > 0) {
   console.error(`\n${problems} problem(s)`)
   process.exit(1)

@@ -95,3 +95,27 @@ test('clearing the search returns to the map', async ({ page }) => {
   await expect(input).toHaveValue('')
   await expect(page.locator('.enc-map')).toBeVisible()
 })
+
+test('a failed search chunk offers a retry instead of an empty state', async ({
+  page,
+}) => {
+  let failedOnce = false
+  await page.route('**/encyclopediaSearch*', async (route) => {
+    if (!failedOnce) {
+      failedOnce = true
+      await route.abort()
+      return
+    }
+    await route.continue()
+  })
+  await openEncyclopedia(page)
+  await search(page, 'Termin')
+  await expect(page.locator('.enc-results .empty h2')).toHaveText(
+    'تعذّر تحميل البحث',
+  )
+  await expect(page.locator('.enc-results .empty h2')).not.toHaveText(
+    'لا مدخل بهذا البحث',
+  )
+  await page.getByRole('button', { name: 'إعادة المحاولة' }).click()
+  await expect(page.locator('.enc-entry-de').first()).toHaveText('der Termin')
+})

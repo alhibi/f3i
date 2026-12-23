@@ -230,7 +230,7 @@ const FRAMES: Record<string, Frame> = {
   // Everyday verbs added in the core expansion. Fixed subjects keep verbs
   // such as dauern and kosten in their natural third-person frame.
   zahlen: { de: 'die Rechnung', ar: 'الفاتورة' },
-  aufhören: { de: 'mit der Arbeit', ar: 'بالعمل' },
+  aufhören: { de: 'mit der Arbeit', ar: 'عن العمل' },
   dauern: { subject: 'der Film', arSubject: 'الفيلم', de: 'zwei Stunden', ar: 'ساعتين' },
   kosten: { subject: 'das Ticket', arSubject: 'التذكرة', arSubjectFeminine: true, de: 'zwanzig Euro', ar: 'عشرين يورو' },
   weinen: { de: '', ar: '' },
@@ -255,7 +255,9 @@ const FRAMES: Record<string, Frame> = {
   wegwerfen: { de: 'die alten Sachen', ar: 'الأشياء القديمة' },
   aufräumen: { de: 'das Zimmer', ar: 'الغرفة' },
   überweisen: { de: 'das Geld', ar: 'المال' },
-  abmelden: { de: 'den Vertrag', ar: 'العقد' },
+  // The Arabic spec carries no object tail, so the frame names the object the
+  // entry's own example uses: «das Auto abmelden» = «ألغى تسجيل السيارة».
+  abmelden: { de: 'das Auto', ar: 'تسجيل السيارة' },
   zurückrufen: { de: 'den Kunden', ar: 'بالعميل' },
   klicken: { de: 'auf den Link', ar: 'على الرابط' },
   herunterladen: { de: 'die App', ar: 'التطبيق' },
@@ -319,6 +321,40 @@ const FRAMES: Record<string, Frame> = {
     subject: 'die Zeit',
     arSubject: 'الوقت',
   },
+  voraussetzen: { de: 'gute Kenntnisse', ar: 'معرفة جيدة' },
+  gewährleisten: { de: 'eine sichere Lieferung', ar: 'توصيلًا آمنًا' },
+  sicherstellen: { de: 'eine schnelle Lieferung', ar: 'توصيلًا سريعًا' },
+  verwirklichen: { de: 'einen alten Traum', ar: 'حلمًا قديمًا' },
+  widersprechen: { de: 'der Entscheidung', ar: 'القرار' },
+  zurückgreifen: { de: 'auf alte Werkzeuge', ar: 'أدوات قديمة' },
+  auseinandersetzen: { de: 'mit dem Thema', ar: 'هذا الموضوع', reflexive: 'acc' },
+  hinweisen: { de: 'auf den Termin', ar: 'الموعد' },
+  beitragen: { de: 'zum Erfolg', ar: 'نجاح المشروع' },
+  // auswirken needs a non-human subject ("Der Stress wirkt sich auf die
+  // Gesundheit aus"); a person subject would make every cell ungrammatical.
+  auswirken: {
+    de: 'auf die Gesundheit',
+    ar: 'الصحة',
+    reflexive: 'acc',
+    subject: 'der Stress',
+    arSubject: 'التوتر',
+  },
+  veranlassen: { de: 'ihn zu einer Änderung', ar: 'إجراء تغيير' },
+  bewältigen: { de: 'die schwierige Aufgabe', ar: 'المهمة الصعبة' },
+  // Contracts and rules contain something; a person as subject ("ich
+  // beinhalte viele Informationen") is not idiomatic, so use a fixed subject.
+  beinhalten: { subject: 'der Vertrag', arSubject: 'العقد', de: 'eine Probezeit', ar: 'فترة تجربة' },
+  erzielen: { de: 'gute Ergebnisse', ar: 'نتائج جيدة' },
+  übernehmen: { de: 'die Verantwortung', ar: 'المسؤولية' },
+  überzeugen: { de: 'den Kunden', ar: 'العميل' },
+  begründen: { de: 'seine Entscheidung', ar: 'قراره' },
+  hervorheben: { de: 'die Vorteile', ar: 'المزايا' },
+  einschätzen: { de: 'die Lage', ar: 'الوضع' },
+  verweisen: { de: 'auf den Termin', ar: 'الموعد' },
+  ausüben: { de: 'einen Beruf', ar: 'مهنةً' },
+  ermitteln: { de: 'die Ursache', ar: 'السبب' },
+  hervorrufen: { de: 'einen Streit', ar: 'خلافًا' },
+  beanstanden: { de: 'die Rechnung', ar: 'الفاتورة' },
 }
 
 const ACC = ['mich', 'dich', 'sich', 'uns', 'euch', 'sich']
@@ -402,12 +438,29 @@ function fixedSubjectForm(verb: Verb, tenseId: string): string | null {
   return null
 }
 
+/**
+ * gefallen + Dativ needs a different dative object for each subject: the
+ * dative is the person who is pleased. These pairs keep the roles straight
+ * (Ich gefalle dir = أنا أُعجبك, Du gefällst mir = أنت تُعجبني).
+ */
+const GEFALLEN_PRESENT: Array<{ de: string; ar: string }> = [
+  { de: 'Ich gefalle dir.', ar: 'أنا أُعجبك.' },
+  { de: 'Du gefällst mir.', ar: 'أنت تُعجبني.' },
+  { de: 'Er gefällt mir.', ar: 'هو يُعجبني.' },
+  { de: 'Wir gefallen ihm.', ar: 'نحن نُعجبه.' },
+  { de: 'Ihr gefallt uns.', ar: 'أنتم تُعجبوننا.' },
+  { de: 'Sie gefallen mir.', ar: 'هم يُعجبونني / حضرتك تُعجبني.' },
+]
+
 export function matchingExample(
   verb: Verb,
   tenseId: string,
   person: number,
   form: string,
 ): { de: string; ar: string } | null {
+  if (verb.inf === 'gefallen' && tenseId === 'ind.praesens') {
+    return GEFALLEN_PRESENT[person] ?? null
+  }
   const frame = FRAMES[verb.inf]
   if (!frame) return null
   // "werden" is its own würde; a bare predicate after it would be an
