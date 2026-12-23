@@ -77,7 +77,7 @@ export const ARABIC: Record<string, ArSpec> = {
   // liegen = be lying, not the motion of lying down; «أرقد» fits the entry's
   // bed example, while the location sense remains in the entry's note.
   liegen: { past: 'رقد', pres: 'يرقد', kind: 'sound', imp: ['ارقد', 'ارقدي', 'ارقدوا'] },
-  heißen: { past: 'سُمّي', pres: 'يُسمّى', kind: 'defective', weak: 'ي', imp: ['سُمَّ', 'سُمّي', 'سُمّوا'] },
+  heißen: { past: 'سُمّي', pres: 'يُسمّى', kind: 'defective', weak: 'ي', imp: ['سمِّ', 'سمّي', 'سمّوا'] },
   denken: { past: 'فكّر', pres: 'يفكّر', kind: 'sound', imp: ['فكّر', 'فكّري', 'فكّروا'] },
   nehmen: { past: 'أخذ', pres: 'يأخذ', kind: 'hamza', imp: ['خذ', 'خذي', 'خذوا'] },
   tun: { past: 'فعل', pres: 'يفعل', kind: 'sound', imp: ['افعل', 'افعلي', 'افعلوا'] },
@@ -332,7 +332,7 @@ export const ARABIC: Record<string, ArSpec> = {
   wegwerfen: { past: 'رمى', pres: 'يرمي', kind: 'defective', weak: 'ى', imp: ['ارمِ', 'ارمي', 'ارموا'] },
   aufräumen: { past: 'رتّب', pres: 'يرتّب', kind: 'sound', imp: ['رتّب', 'رتّبي', 'رتّبوا'] },
   überweisen: { past: 'حوّل', pres: 'يحوّل', kind: 'sound', imp: ['حوّل', 'حوّلي', 'حوّلوا'] },
-  abmelden: { past: 'ألغى', pres: 'يلغي', kind: 'defective', weak: 'ى', tail: ' التسجيل', imp: ['ألغِ', 'ألغي', 'ألغوا'] },
+  abmelden: { past: 'ألغى', pres: 'يلغي', kind: 'defective', weak: 'ى', imp: ['ألغِ', 'ألغي', 'ألغوا'] },
   zurückrufen: { past: 'أعاد', pres: 'يُعيد', kind: 'hollow', tail: ' الاتصال', imp: ['أعِد', 'أعيدي', 'أعيدوا'] },
   voraussetzen: { past: 'افترض', pres: 'يفترض', kind: 'sound', imp: ['افترض', 'افترضي', 'افترضوا'] },
   gewährleisten: { past: 'ضمن', pres: 'يضمن', kind: 'sound', imp: ['اضمن', 'اضمني', 'اضمنوا'] },

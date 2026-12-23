@@ -48,7 +48,7 @@ export const PART_05: Record<string, { de: string; ar: string }> = {
     ar: 'كنا قد حضّرنا الكثير، ثم لم يأتِ أحد. أنا خائب الأمل، بصراحة.',
   },
   'red-feel-06': {
-    de: 'Mein Kollege hat mein Essen ohne Frage genommen. Das ärgert mich.',
+    de: 'Mein Kollege hat mein Essen ohne zu fragen genommen. Das ärgert mich.',
     ar: 'زميلي أخذ طعامي دون أن يسأل. هذا يغضبني.',
   },
   'red-feel-07': {
