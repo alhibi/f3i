@@ -312,23 +312,6 @@
   gap: 3cqw;
 }
 
-.id-card__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 2.4cqw;
-  min-width: 0;
-}
-
-.id-card__mark {
-  width: 8.6cqw;
-  height: 8.6cqw;
-  flex: none;
-  border-radius: 2cqw;
-  box-shadow:
-    0 0 0 0.25cqw var(--c-line),
-    0 0.7cqw 1.6cqw rgba(0, 0, 0, 0.35);
-}
-
 .id-card__issuer {
   display: flex;
   flex-direction: column;
@@ -737,18 +720,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 3cqw;
-}
-
-.id-card__backbrand {
-  display: inline-flex;
-  align-items: center;
-  gap: 2cqw;
-  min-width: 0;
-}
-
-.id-card__backbrand .id-card__mark {
-  width: 7cqw;
-  height: 7cqw;
 }
 
 .id-card__backissuer {

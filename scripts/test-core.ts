@@ -672,6 +672,13 @@ check(
   'the shared lockup names K3 accessibly, hides the dot, and sets the three K-words in a soft small Latin line',
 )
 check(
+  todaySource.includes('<BrandLockup />') &&
+    !todaySource.includes('<BrandMark') &&
+    !readFileSync('src/components/TodaySky.tsx', 'utf8').includes('BrandMark') &&
+    !readFileSync('src/components/IdCard.tsx', 'utf8').includes('BrandMark'),
+  'Today keeps the seal tile only in its masthead: the sky-card stamp and both personal-card faces draw no BrandMark',
+)
+check(
   startupCss.includes('.intro__fx {') &&
     startupCss.includes('mask-image: radial-gradient(') &&
     experienceSource.includes('data-fx="type-item"'),

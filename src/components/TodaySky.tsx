@@ -16,7 +16,6 @@ import {
   type GermanCity,
   type WeatherSnapshot,
 } from '../lib/weather'
-import { BrandMark } from './BrandMark'
 import { ChevronDownIcon, LocationIcon, RefreshIcon } from './Icons'
 import { SkyScene } from './SkyScene'
 
@@ -212,7 +211,6 @@ export function TodaySky({ city, onOpenCities }: Props) {
             <ChevronDownIcon size={13} className="today-city__chevron" />
           </button>
           <span className="today-sky__stamp">
-            <BrandMark className="today-sky__seal" />
             <span className="today-sky__stamp-text">
               <b dir="ltr">K3</b>
               <i lang="de" dir="ltr">
