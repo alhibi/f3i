@@ -539,6 +539,14 @@ html.is-locked .today-scroll {
     max-width: 760px;
     margin-inline: auto;
   }
+
+  /* The Today tab is one column: the masthead, the weather postcard and the
+     personal card atelier read as a single sheet, so it stays narrow. */
+  .today-body {
+    width: 100%;
+    max-width: 512px;
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 360px) {
