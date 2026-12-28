@@ -23,7 +23,8 @@ const SECURITY_HEADERS = {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self' https://cloudflareinsights.com",
+    // The Today card reads Open-Meteo straight from the browser.
+    "connect-src 'self' https://api.open-meteo.com https://cloudflareinsights.com",
     "media-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
