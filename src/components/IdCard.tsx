@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import { BrandMark } from './BrandMark'
 import {
   CARD_EDITIONS,
   cardNameScale,
@@ -150,13 +149,10 @@ function CardFront({
 
       <div className="id-card__content">
         <header className="id-card__top">
-          <div className="id-card__brand">
-            <BrandMark className="id-card__mark" title="K3" />
-            <span className="id-card__issuer" dir="ltr">
-              <b>K3</b>
-              <i>{edition.de}</i>
-            </span>
-          </div>
+          <span className="id-card__issuer" dir="ltr">
+            <b>K3</b>
+            <i>{edition.de}</i>
+          </span>
           <CardOrnament />
         </header>
 
@@ -249,12 +245,9 @@ function CardBack({
       </span>
       <div className="id-card__back">
         <header className="id-card__backhead">
-          <div className="id-card__backbrand">
-            <BrandMark className="id-card__mark" title="K3" />
-            <span className="id-card__backissuer" dir="ltr">
-              K3 · {edition.de}
-            </span>
-          </div>
+          <span className="id-card__backissuer" dir="ltr">
+            K3 · {edition.de}
+          </span>
           <CardOrnament />
         </header>
 
