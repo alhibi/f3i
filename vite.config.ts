@@ -119,6 +119,21 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        // The precache keeps index.html together with the response headers it
+        // was fetched with (CSP included). Give the document a fresh revision
+        // on every build, so an installed worker refetches it after each
+        // deploy even when only the headers in deploy/worker.js changed.
+        manifestTransforms: [
+          (entries) => {
+            const revision = Date.now().toString(36)
+            return {
+              manifest: entries.map((entry) =>
+                entry.url === 'index.html' ? { ...entry, revision } : entry,
+              ),
+              warnings: [],
+            }
+          },
+        ],
       },
     }),
   ],
