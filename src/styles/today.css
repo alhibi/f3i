@@ -1,7 +1,9 @@
 /* ── اليوم — the first tab ──────────────────────────────────────────────────
-   Germany's sky in one engraved plate (weather + Berlin clock + precise
-   greeting), followed by the personal card atelier and showcase. No search
-   field and no lexicon content live here: the tab is a start, not a shelf. */
+   Germany's sky on a letterpress weather postcard — a painted sky window
+   over a German town, the reading and Berlin clock printed on warm paper
+   below it, and the precise greeting — followed by the personal card atelier
+   and showcase. No search field and no lexicon content live here: the tab is
+   a start, not a shelf. */
 
 .screen--today {
   background: var(--paper);
@@ -69,170 +71,287 @@
   padding: 8px 16px calc(128px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ── The sky plate ───────────────────────────────────────────────────────── */
+/* ── The sky card — a letterpress postcard from Germany ─────────────────── */
 
 .today-sky {
-  /* Light type and foil on a deep ink plate — K3's oxblood, ember and gold. */
-  --sky-text: #fdf6e7;
-  --sky-muted: rgba(253, 246, 231, 0.86);
-  --sky-gold: #f0cf9a;
-  --sky-gold-strong: #ffe0a8;
-  --sky-ember: #f08b45;
-  --sky-line: rgba(253, 246, 231, 0.2);
-  --sky-hair: rgba(240, 207, 154, 0.24);
+  /* Paper stock and ink, shared with the masthead and the personal card. */
+  --card-ink: #1d1812;
+  --card-muted: #6b6052;
+  --card-gold: #7d5a28;
+  --card-red: #992b24;
+  --card-line: rgba(29, 24, 18, 0.11);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 
-  --sky-top: #1a0f18;
-  --sky-mid: #4f1a1d;
-  --sky-low: #b4512b;
-  --sky-glow: rgba(240, 150, 70, 0.3);
-  --sky-glow-2: rgba(240, 174, 69, 0.18);
-  --sky-hill-far: rgba(22, 10, 13, 0.46);
-  --sky-hill-near: rgba(12, 6, 8, 0.72);
+  /* Sky tokens — the default is the night sky; phases replace them below. */
+  --sky-1: #050916;
+  --sky-2: #0b1530;
+  --sky-3: #162647;
+  --sky-4: #263759;
+  --sky-5: #3d3c64;
+  --sky-glow: rgba(240, 190, 130, 0.24);
+  --sky-glow-2: rgba(240, 139, 69, 0.3);
+  --sky-town-glow: rgba(255, 176, 96, 0.26);
+  --orb-core: #fffaf0;
+  --orb-mid: #f2e6ca;
+  --orb-edge: #d8c6a2;
+  --sky-ring: rgba(244, 232, 205, 0.45);
+  --sky-cloud-hi: #7b8cb6;
+  --sky-cloud-lo: #34446c;
+  --sky-hill-far: #141f3a;
+  --sky-hill-mid: #0b1429;
+  --sky-hill-near: #05080f;
+  --sky-town: #070d1d;
+  --sky-rim: rgba(244, 232, 205, 0.26);
   --sky-window: #ffd27a;
-  --sky-window-op: 0.85;
-  --sky-star-op: 0;
-  --sky-ember-op: 0.7;
-  --sky-cloud-op: 0.5;
+  --sky-window-op: 1;
+  --sky-star-op: 1;
+  --sky-bird-op: 0;
+  --sky-ember-op: 0.95;
+  --sky-orb-op: 1;
+  --sky-orb-cx: 20%;
+  --sky-orb-cy: 32%;
+  --sky-orb-s: clamp(40px, 12cqw, 56px);
 
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  padding: 21px 18px 13px;
-  border-radius: 24px;
-  color: var(--sky-text);
-  background:
-    radial-gradient(120% 86% at 86% -12%, var(--sky-glow), transparent 58%),
-    radial-gradient(95% 60% at 8% 102%, var(--sky-glow-2), transparent 62%),
-    linear-gradient(168deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%);
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 8px 8px 2px;
+  border-radius: 28px;
+  color: var(--card-ink);
+  background: linear-gradient(180deg, #fdfaf3 0%, #faf4e9 100%);
   box-shadow:
-    0 26px 42px -28px rgba(35, 18, 10, 0.62),
-    0 10px 18px -14px rgba(35, 18, 10, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    inset 0 0 0 1px rgba(29, 24, 18, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 26px 44px -30px rgba(29, 18, 10, 0.62),
+    0 8px 16px -12px rgba(29, 18, 10, 0.22);
 }
 
-.today-sky[data-sky='morning'] {
-  --sky-top: #2b1320;
-  --sky-mid: #7a2c28;
-  --sky-low: #d98a4b;
-  --sky-glow: rgba(255, 196, 130, 0.38);
-  --sky-glow-2: rgba(255, 170, 110, 0.2);
-  --sky-hill-far: rgba(42, 16, 20, 0.42);
-  --sky-hill-near: rgba(26, 10, 14, 0.66);
-  --sky-star-op: 0.35;
-  --sky-window-op: 0.55;
-  --sky-ember-op: 0.75;
-}
-
-.today-sky[data-sky='day'] {
-  --sky-top: #0d2833;
-  --sky-mid: #245568;
-  --sky-low: #c9975a;
-  --sky-glow: rgba(255, 226, 166, 0.3);
-  --sky-glow-2: rgba(255, 206, 140, 0.14);
-  --sky-hill-far: rgba(9, 30, 38, 0.44);
-  --sky-hill-near: rgba(6, 20, 26, 0.7);
-  --sky-star-op: 0;
-  --sky-window-op: 0.2;
-  --sky-ember-op: 0.35;
-  --sky-cloud-op: 0.72;
-}
-
-.today-sky[data-sky='evening'] {
-  --sky-top: #1d0e17;
-  --sky-mid: #641a1c;
-  --sky-low: #cf5e28;
-  --sky-glow: rgba(246, 146, 72, 0.4);
-  --sky-glow-2: rgba(240, 140, 70, 0.2);
-  --sky-hill-far: rgba(26, 8, 12, 0.46);
-  --sky-hill-near: rgba(15, 5, 8, 0.72);
-  --sky-star-op: 0.15;
-  --sky-window-op: 1;
-  --sky-ember-op: 1;
-  --sky-cloud-op: 0.55;
-}
-
-.today-sky[data-sky='night'] {
-  --sky-top: #070c17;
-  --sky-mid: #121b31;
-  --sky-low: #3c1a1d;
-  --sky-glow: rgba(240, 174, 69, 0.2);
-  --sky-glow-2: rgba(150, 116, 186, 0.14);
-  --sky-hill-far: rgba(5, 9, 18, 0.52);
-  --sky-hill-near: rgba(3, 6, 12, 0.8);
-  --sky-star-op: 1;
-  --sky-window-op: 1;
-  --sky-ember-op: 0.55;
-  --sky-cloud-op: 0.38;
-}
-
-/* Overcast skies pull the cloud wisps forward. */
-.today-sky[data-cond='cloudy'],
-.today-sky[data-cond='fog'],
-.today-sky[data-cond='rain'],
-.today-sky[data-cond='drizzle'],
-.today-sky[data-cond='snow'],
-.today-sky[data-cond='thunder'] {
-  --sky-cloud-op: 0.85;
-}
-
-/* Bottom scrim: deepens the lower half so the 8px labels read on the bright
-   morning and day horizons, and separates the footer type and the town. */
+/* Paper grain over the dyed stock, under the type. */
 .today-sky::before {
   content: '';
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 1;
-  height: 62%;
-  background: linear-gradient(
-    to top,
-    rgba(10, 5, 8, 0.58) 0%,
-    rgba(10, 5, 8, 0.48) 22%,
-    rgba(10, 5, 8, 0.36) 48%,
-    rgba(10, 5, 8, 0.17) 74%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-.today-sky::after {
-  content: '';
-  position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  opacity: 0.26;
+  mix-blend-mode: multiply;
+  background-image: var(--grain);
+  background-size: 120px 120px;
   pointer-events: none;
 }
 
-/* ── Printed layers: scene, grain, headband, foil frame ─────────────────── */
+.today-sky[data-sky='morning'] {
+  --sky-1: #251c44;
+  --sky-2: #4f2c58;
+  --sky-3: #963f4f;
+  --sky-4: #dd7649;
+  --sky-5: #f7b76d;
+  --sky-glow: rgba(255, 208, 142, 0.52);
+  --sky-glow-2: rgba(255, 170, 100, 0.28);
+  --sky-town-glow: rgba(255, 196, 140, 0.2);
+  --orb-core: #fff6de;
+  --orb-mid: #ffd88f;
+  --orb-edge: #f29d52;
+  --sky-ring: rgba(255, 236, 196, 0.5);
+  --sky-cloud-hi: #ffe6ca;
+  --sky-cloud-lo: #e59a89;
+  --sky-hill-far: #58293f;
+  --sky-hill-mid: #32172c;
+  --sky-hill-near: #1a0d1a;
+  --sky-town: #210f21;
+  --sky-rim: rgba(255, 214, 160, 0.5);
+  --sky-window: #ffe0a0;
+  --sky-window-op: 0.5;
+  --sky-star-op: 0.28;
+  --sky-bird-op: 0.72;
+  --sky-ember-op: 0.65;
+  --sky-orb-cx: 21%;
+  --sky-orb-cy: 72%;
+  --sky-orb-s: clamp(44px, 14cqw, 64px);
+}
+
+.today-sky[data-sky='day'] {
+  --sky-1: #0c3254;
+  --sky-2: #1a5b83;
+  --sky-3: #3a8db0;
+  --sky-4: #8cc3c6;
+  --sky-5: #f2d7a2;
+  --sky-glow: rgba(255, 240, 190, 0.55);
+  --sky-glow-2: rgba(240, 150, 80, 0.16);
+  --sky-town-glow: rgba(255, 236, 190, 0.16);
+  --orb-core: #fffbe9;
+  --orb-mid: #ffe08e;
+  --orb-edge: #f5b458;
+  --sky-ring: rgba(255, 246, 214, 0.55);
+  --sky-cloud-hi: #fffaf0;
+  --sky-cloud-lo: #d8e7ea;
+  --sky-hill-far: #2b6380;
+  --sky-hill-mid: #173f57;
+  --sky-hill-near: #0a2436;
+  --sky-town: #0f2f44;
+  --sky-rim: rgba(255, 240, 205, 0.5);
+  --sky-window: #ffe2a6;
+  --sky-window-op: 0.16;
+  --sky-star-op: 0;
+  --sky-bird-op: 0.8;
+  --sky-ember-op: 0.22;
+  --sky-orb-cx: 20%;
+  --sky-orb-cy: 34%;
+  --sky-orb-s: clamp(42px, 13cqw, 60px);
+}
+
+.today-sky[data-sky='evening'] {
+  --sky-1: #150b20;
+  --sky-2: #3a102c;
+  --sky-3: #761c25;
+  --sky-4: #b8402a;
+  --sky-5: #f08c3e;
+  --sky-glow: rgba(255, 180, 100, 0.55);
+  --sky-glow-2: rgba(255, 130, 60, 0.32);
+  --sky-town-glow: rgba(255, 164, 84, 0.3);
+  --orb-core: #fff0c8;
+  --orb-mid: #ffb35e;
+  --orb-edge: #e7662b;
+  --sky-ring: rgba(255, 218, 162, 0.55);
+  --sky-cloud-hi: #ffc79b;
+  --sky-cloud-lo: #c2604a;
+  --sky-hill-far: #542133;
+  --sky-hill-mid: #2e1020;
+  --sky-hill-near: #160813;
+  --sky-town: #1c0a17;
+  --sky-rim: rgba(255, 200, 135, 0.6);
+  --sky-window: #ffd27a;
+  --sky-window-op: 1;
+  --sky-star-op: 0.14;
+  --sky-bird-op: 0.6;
+  --sky-ember-op: 1;
+  --sky-orb-cx: 21%;
+  --sky-orb-cy: 74%;
+  --sky-orb-s: clamp(50px, 15.5cqw, 74px);
+}
+
+/* ── The sky window ─────────────────────────────────────────────────────── */
+
+.today-sky__plate {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 360 / 182;
+  container-type: inline-size;
+  border-radius: 21px;
+  color: #fdf6e7;
+  background:
+    radial-gradient(36% 46% at 74% 96%, var(--sky-town-glow), transparent 72%),
+    radial-gradient(120% 90% at 18% 82%, var(--sky-glow-2), transparent 58%),
+    linear-gradient(
+      180deg,
+      var(--sky-1) 0%,
+      var(--sky-2) 30%,
+      var(--sky-3) 58%,
+      var(--sky-4) 84%,
+      var(--sky-5) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 10px 18px -14px rgba(29, 18, 10, 0.5);
+}
 
 .today-sky__scene {
   position: absolute;
   inset: 0;
-  z-index: 0;
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
 }
 
-.today-sky__lines {
+/* The sun or moon: physical left, because the scene is a picture. */
+.today-sky__glow {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--sky-gold);
-  opacity: 0.24;
-  -webkit-mask-image: linear-gradient(to bottom left, #000, transparent 82%);
-  mask-image: linear-gradient(to bottom left, #000, transparent 82%);
+  left: var(--sky-orb-cx);
+  top: var(--sky-orb-cy);
+  width: clamp(210px, 64cqw, 310px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sky-glow) 0%, transparent 64%);
+  transform: translate(-50%, -50%);
+  opacity: var(--sky-orb-op);
+  transition: opacity 0.5s ease;
 }
 
-.today-sky__stars {
+.today-sky__orb {
   position: absolute;
-  inset: 0;
+  left: var(--sky-orb-cx);
+  top: var(--sky-orb-cy);
+  width: var(--sky-orb-s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 32%,
+    var(--orb-core) 0%,
+    var(--orb-mid) 54%,
+    var(--orb-edge) 100%
+  );
+  box-shadow:
+    0 0 0 1px var(--sky-ring),
+    0 0 14px 1px var(--sky-glow);
+  transform: translate(-50%, -50%);
+  opacity: var(--sky-orb-op);
+  transition: opacity 0.5s ease;
+}
+
+.today-sky[data-sky='night'] .today-sky__orb {
+  background: radial-gradient(
+    circle at 36% 32%,
+    #fffaf0 0%,
+    #f3e7cc 55%,
+    #dccaa6 100%
+  );
+  box-shadow: none;
+  -webkit-mask-image: radial-gradient(
+    circle at 68% 32%,
+    transparent 0 52%,
+    #000 54%
+  );
+  mask-image: radial-gradient(circle at 68% 32%, transparent 0 52%, #000 54%);
+}
+
+/* Overcast skies pull the light down and the clouds forward. */
+.today-sky:is([data-cond='cloudy'], [data-cond='fog'], [data-cond='rain'], [data-cond='drizzle'], [data-cond='snow'], [data-cond='thunder']) {
+  --sky-orb-op: 0.42;
+  --cloud-a-op: 0.95;
+  --cloud-b-op: 1;
+  --cloud-c-op: 0.5;
+}
+
+.today-sky[data-cond='partly'] {
+  --cloud-a-op: 0.5;
+  --cloud-b-op: 0.85;
+  --cloud-c-op: 0.25;
+}
+
+.today-sky__sky,
+.today-sky__land {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
   width: 100%;
+}
+
+.today-sky__sky {
+  top: 0;
   height: 100%;
 }
+
+.today-sky__land {
+  height: 56%;
+}
+
+/* Stars and birds */
 
 .sky-stars {
   opacity: var(--sky-star-op);
@@ -240,12 +359,12 @@
 }
 
 .sky-star {
-  fill: #fff3d6;
-  animation: sky-twinkle 4.6s ease-in-out infinite;
+  fill: #fff4d8;
+  animation: sky-twinkle 5.2s ease-in-out infinite;
 }
 
 .sky-star--spark {
-  fill: var(--sky-gold-strong);
+  fill: #ffe1a6;
 }
 
 @keyframes sky-twinkle {
@@ -260,17 +379,12 @@
 
 .sky-birds {
   fill: none;
-  stroke: rgba(253, 246, 231, 0.42);
-  stroke-width: 1.2;
+  stroke: rgba(253, 246, 231, 0.78);
+  stroke-width: 1.15;
   stroke-linecap: round;
-  opacity: 0;
-}
-
-.today-sky[data-sky='morning'] .sky-birds,
-.today-sky[data-sky='day'] .sky-birds,
-.today-sky[data-sky='evening'] .sky-birds {
-  opacity: 0.55;
-  animation: sky-birds 14s ease-in-out infinite alternate;
+  opacity: var(--sky-bird-op);
+  transition: opacity 0.6s ease;
+  animation: sky-birds 18s ease-in-out infinite alternate;
 }
 
 @keyframes sky-birds {
@@ -282,103 +396,106 @@
   }
 }
 
-.today-sky__cloud {
-  position: absolute;
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      52% 72% at 28% 72%,
-      rgba(253, 246, 231, 0.8),
-      rgba(253, 246, 231, 0) 72%
-    ),
-    radial-gradient(
-      58% 100% at 54% 44%,
-      rgba(253, 246, 231, 0.85),
-      rgba(253, 246, 231, 0) 74%
-    ),
-    radial-gradient(
-      46% 66% at 80% 74%,
-      rgba(253, 246, 231, 0.72),
-      rgba(253, 246, 231, 0) 72%
-    );
-  filter: blur(6px);
-  opacity: var(--sky-cloud-op);
-  animation: sky-drift 26s ease-in-out infinite alternate;
+/* Cut-paper clouds */
+
+.sky-cloud-hi {
+  stop-color: var(--sky-cloud-hi);
 }
 
-/* Wisps stay in the open sky: around the medallion, in the gap between the
-   city pill and the stamp, and low near the horizon — never on the stamp,
-   the zone badge or the time column. */
-.today-sky__cloud--a {
-  top: 21%;
-  inset-inline-start: -14%;
-  width: 38%;
-  height: 21%;
+.sky-cloud-lo {
+  stop-color: var(--sky-cloud-lo);
 }
 
-.today-sky__cloud--b {
-  top: 13%;
-  inset-inline-start: 23%;
-  width: 30%;
-  height: 13%;
-  opacity: calc(var(--sky-cloud-op) * 0.65);
-  animation-duration: 32s;
-  animation-direction: alternate-reverse;
+.sky-cloud {
+  transition: opacity 0.55s ease;
 }
 
-.today-sky__cloud--c {
-  top: 57%;
-  inset-inline-start: 0%;
-  width: 38%;
-  height: 14%;
-  opacity: calc(var(--sky-cloud-op) * 0.45);
-  animation-duration: 38s;
+.sky-cloud--a {
+  opacity: var(--cloud-a-op, 0);
+  animation: sky-cloud-a 46s ease-in-out infinite alternate;
 }
 
-@keyframes sky-drift {
+.sky-cloud--b {
+  opacity: var(--cloud-b-op, 0);
+  animation: sky-cloud-b 58s ease-in-out infinite alternate-reverse;
+}
+
+.sky-cloud--c {
+  opacity: var(--cloud-c-op, 0);
+  animation: sky-cloud-c 68s ease-in-out infinite alternate;
+}
+
+@keyframes sky-cloud-a {
   from {
-    transform: translate3d(-14px, 0, 0);
+    transform: translate3d(-8px, 0, 0);
   }
   to {
-    transform: translate3d(14px, 0, 0);
+    transform: translate3d(10px, 0, 0);
   }
 }
 
-.today-sky__hills {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  display: block;
-  width: 100%;
-  height: 80px;
+@keyframes sky-cloud-b {
+  from {
+    transform: translate3d(-7px, 0, 0);
+  }
+  to {
+    transform: translate3d(8px, 0, 0);
+  }
 }
 
-.sky-hill--far {
+@keyframes sky-cloud-c {
+  from {
+    transform: translate3d(-6px, 0, 0);
+  }
+  to {
+    transform: translate3d(9px, 0, 0);
+  }
+}
+
+/* Hills, hamlet and town */
+
+.sky-ridge--far {
   fill: var(--sky-hill-far);
 }
 
-.sky-hill--near,
-.sky-town {
+.sky-ridge--mid {
+  fill: var(--sky-hill-mid);
+}
+
+.sky-ridge--near,
+.sky-firs path {
   fill: var(--sky-hill-near);
 }
 
-.sky-finial {
-  fill: var(--sky-gold);
-  opacity: calc(0.25 + var(--sky-window-op) * 0.6);
+.sky-hamlet {
+  fill: var(--sky-hill-mid);
+  opacity: 0.75;
+}
+
+.sky-town path {
+  fill: var(--sky-town);
+}
+
+.sky-rim {
+  fill: none;
+  stroke: var(--sky-rim);
+  stroke-width: 0.9;
+  stroke-linecap: round;
 }
 
 .sky-windows {
   fill: var(--sky-window);
   opacity: var(--sky-window-op);
-  filter: drop-shadow(0 0 2px rgba(255, 196, 110, 0.8));
+  transition: opacity 0.6s ease;
+  filter: drop-shadow(0 0 2.2px rgba(255, 200, 110, 0.8));
 }
 
 .sky-windows rect:nth-child(3n) {
-  animation: sky-window 5.8s ease-in-out 1.4s infinite;
+  animation: sky-window 6.4s ease-in-out 1.1s infinite;
 }
 
 .sky-windows rect:nth-child(3n + 1) {
-  animation: sky-window 7.2s ease-in-out 0.6s infinite;
+  animation: sky-window 7.8s ease-in-out 0.4s infinite;
 }
 
 @keyframes sky-window {
@@ -391,15 +508,185 @@
   }
 }
 
+/* Rain, snow, fog and sheet lightning */
+
+.today-sky__rain,
+.today-sky__snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-drop {
+  position: absolute;
+  left: var(--drop-x);
+  top: -14px;
+  width: 1.1px;
+  height: var(--drop-h);
+  border-radius: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(226, 238, 255, 0),
+    rgba(226, 238, 255, 0.88)
+  );
+  transform: rotate(11deg);
+  opacity: 0;
+  animation: sky-rain var(--drop-t, 1.4s) linear var(--drop-d, 0s) infinite;
+}
+
+@keyframes sky-rain {
+  0% {
+    opacity: 0;
+    transform: translate3d(10px, 0, 0) rotate(11deg);
+  }
+  14% {
+    opacity: 0.92;
+  }
+  78% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-14px, 240px, 0) rotate(11deg);
+  }
+}
+
+.today-sky__rain--light {
+  opacity: 0.6;
+}
+
+.sky-flake {
+  position: absolute;
+  left: var(--flake-x);
+  top: -10px;
+  width: var(--flake-s);
+  height: var(--flake-s);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  animation: sky-snow var(--flake-t) linear var(--flake-d) infinite;
+}
+
+@keyframes sky-snow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--flake-drift), 240px, 0);
+  }
+}
+
+.today-sky__fog {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 66%;
+  pointer-events: none;
+}
+
+.today-sky__fog i {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  height: 30%;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(253, 246, 231, 0.36) 28%,
+    rgba(253, 246, 231, 0.48) 62%,
+    transparent
+  );
+  filter: blur(7px);
+  animation: sky-fog 24s ease-in-out infinite alternate;
+}
+
+.today-sky__fog i:nth-child(1) {
+  top: 6%;
+  animation-duration: 26s;
+}
+
+.today-sky__fog i:nth-child(2) {
+  top: 34%;
+  left: -28%;
+  right: 2%;
+  opacity: 0.82;
+  animation-direction: alternate-reverse;
+  animation-duration: 32s;
+}
+
+.today-sky__fog i:nth-child(3) {
+  top: 62%;
+  left: 6%;
+  right: -26%;
+  opacity: 0.68;
+  animation-duration: 38s;
+}
+
+@keyframes sky-fog {
+  from {
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    transform: translate3d(14px, 0, 0);
+  }
+}
+
+.today-sky__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    58% 46% at 68% 18%,
+    rgba(255, 246, 220, 0.9),
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  animation: sky-flash 11s ease-out infinite;
+}
+
+@keyframes sky-flash {
+  0%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  85.2% {
+    opacity: 0.32;
+  }
+  86.6% {
+    opacity: 0.05;
+  }
+  88% {
+    opacity: 0.24;
+  }
+  90.5% {
+    opacity: 0;
+  }
+}
+
+/* Embers rising from the roofs — the Glutlaut's warm air. */
+
 .today-sky__embers {
   position: absolute;
   inset: 0;
   opacity: var(--sky-ember-op);
+  transition: opacity 0.6s ease;
 }
 
 .today-sky__ember {
   position: absolute;
-  inset-inline-start: var(--ember-x);
+  left: var(--ember-x);
   bottom: var(--ember-b);
   width: var(--ember-s);
   height: var(--ember-s);
@@ -407,7 +694,7 @@
   background: radial-gradient(
     circle at 40% 40%,
     #fff0c4,
-    var(--sky-ember) 65%,
+    #f08b45 65%,
     rgba(240, 139, 69, 0) 100%
   );
   box-shadow: 0 0 6px rgba(240, 139, 69, 0.85);
@@ -420,166 +707,148 @@
     opacity: 0;
     transform: translate3d(0, 0, 0) scale(0.7);
   }
-  14% {
+  16% {
     opacity: 0.95;
   }
-  62% {
+  64% {
     opacity: 0.7;
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--ember-drift, 10px), -96px, 0) scale(1.05);
+    transform: translate3d(var(--ember-drift, 8px), -62px, 0) scale(1.05);
   }
 }
 
 .today-sky__grain {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 6;
   border-radius: inherit;
-  opacity: 0.42;
+  opacity: 0.38;
   mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
+  background-image: var(--grain);
+  background-size: 120px 120px;
   pointer-events: none;
 }
 
-.today-sky__band {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  z-index: 4;
-  height: 5px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.14) 0 1px,
-      transparent 1px 3px
-    ),
-    linear-gradient(
-      to left,
-      #f3d6a0 0 33.5%,
-      #d0532f 33.5% 66.5%,
-      #7c1d16 66.5%
-    );
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
-  pointer-events: none;
-}
-
-.today-sky__frame {
-  position: absolute;
-  inset: 8px;
-  z-index: 4;
-  border: 1px solid var(--sky-hair);
-  border-radius: 16px;
-  pointer-events: none;
-}
-
-.today-sky__frame::before,
-.today-sky__frame::after {
-  content: '';
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: var(--sky-gold);
-  transform: rotate(45deg);
-  opacity: 0.8;
-}
-
-.today-sky__frame::before {
-  top: -2.5px;
-  inset-inline-start: 24px;
-}
-
-.today-sky__frame::after {
-  bottom: -2.5px;
-  inset-inline-end: 24px;
-}
-
-.today-sky__head,
-.today-sky__main,
-.today-sky__stats,
-.today-daylight,
-.today-sky__status,
-.today-sky__notice,
-.today-sky__foot {
-  position: relative;
-  z-index: 2;
-}
+/* ── The plate header: city pill and seal stamp ─────────────────────────── */
 
 .today-sky__head {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 7;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  pointer-events: none;
 }
 
 .today-city {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 0 11px 0 9px;
-  border: 1px solid var(--sky-hair);
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 13px 0 10px;
+  border: 1px solid rgba(253, 246, 231, 0.24);
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    rgba(12, 6, 10, 0.46),
-    rgba(12, 6, 10, 0.3)
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  color: var(--sky-text);
+  background: rgba(14, 9, 14, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 16px -10px rgba(0, 0, 0, 0.65);
+  color: #fdf6e7;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    transform 0.1s var(--ease);
 }
 
 .today-city svg {
   flex: none;
-  color: var(--sky-gold);
+  color: #f0cf9a;
 }
 
 .today-city__ar {
   font-family: var(--font-ar);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
 }
 
 .today-city__de {
   font-family: var(--font-display);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.02em;
-  color: var(--sky-gold);
+  color: #f3d29a;
 }
 
 .today-city__chevron {
-  opacity: 0.7;
+  opacity: 0.75;
+  transition: transform 0.18s var(--ease);
+}
+
+.today-city:active {
+  transform: scale(0.97);
+}
+
+.today-city:focus-visible {
+  outline: 2px solid #ffe0a8;
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .today-city:hover {
-    background: rgba(253, 246, 231, 0.15);
-    border-color: rgba(240, 207, 154, 0.5);
+    background: rgba(22, 13, 20, 0.72);
+    border-color: rgba(240, 207, 154, 0.6);
+  }
+
+  .today-city:hover .today-city__chevron {
+    transform: translateY(1px);
   }
 }
 
 .today-sky__stamp {
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  padding-top: 4px;
+  text-shadow: 0 1px 2px rgba(6, 4, 10, 0.8), 0 0 10px rgba(6, 4, 10, 0.55);
+}
+
+/* A soft ink pool under the stamp keeps the micro type legible when a rain
+   streak passes behind it. */
+.today-sky__stamp::before {
+  content: '';
+  position: absolute;
+  inset: -8px -16px -8px -12px;
+  z-index: -1;
+  border-radius: 14px;
+  background: radial-gradient(
+    95% 120% at 34% 50%,
+    rgba(6, 8, 20, 0.5) 0%,
+    rgba(6, 8, 20, 0.26) 52%,
+    transparent 78%
+  );
+  pointer-events: none;
 }
 
 .today-sky__seal {
-  width: 25px;
-  height: 25px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   box-shadow:
-    0 0 0 1px rgba(240, 207, 154, 0.32),
-    0 3px 8px rgba(0, 0, 0, 0.34);
+    0 0 0 1px rgba(253, 246, 231, 0.3),
+    0 6px 12px -6px rgba(0, 0, 0, 0.6);
 }
 
 .today-sky__stamp-text {
@@ -592,175 +861,141 @@
 
 .today-sky__stamp-text b {
   font-family: var(--font-display);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.08em;
-  color: var(--sky-text);
+  color: #fdf6e7;
 }
 
 .today-sky__stamp-text i {
   font-style: normal;
   font-family: var(--font-ar);
-  font-size: 7px;
+  font-size: 7.5px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.2em;
-  color: var(--sky-gold);
+  color: #f3d29a;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.today-sky__main {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px 10px;
-  margin-top: 12px;
-}
+/* ── The caption on paper: reading, clock, stats, daylight, footer ──────── */
 
-.today-sky__weather {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.today-sky__medallion {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: clamp(68px, 21.5vw, 88px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 224, 174, 0.26), transparent 46%),
-    radial-gradient(circle at 50% 112%, rgba(240, 120, 60, 0.32), transparent 62%),
-    linear-gradient(160deg, #42171a 0%, #240d11 60%, #160a10 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(240, 207, 154, 0.38),
-    inset 0 0 0 5px rgba(240, 207, 154, 0.07),
-    0 10px 18px -10px rgba(0, 0, 0, 0.6);
-}
-
-.today-sky__medallion::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border: 1px dashed rgba(240, 207, 154, 0.42);
-  border-radius: 50%;
-  animation: sky-ring 60s linear infinite;
-}
-
-.today-sky__medallion::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 210deg,
-    transparent 0 68%,
-    rgba(255, 226, 170, 0.16) 80%,
-    transparent 92%
-  );
-  pointer-events: none;
-}
-
-@keyframes sky-ring {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.today-sky__glyph {
+.today-sky__body {
   position: relative;
   z-index: 1;
-  width: 82%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.34));
+  padding: 14px 12px 6px;
 }
 
-.today-sky__reading {
+.today-sky__hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
 }
 
 .today-temp {
+  flex: none;
   font-family: var(--font-display);
-  font-size: clamp(42px, 12.8vw, 54px);
+  font-size: clamp(50px, 15vw, 64px);
   font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  color: var(--sky-text);
-  text-shadow:
-    0 2px 14px rgba(10, 5, 8, 0.5),
-    0 1px 3px rgba(10, 5, 8, 0.42);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  color: var(--card-ink);
   font-variant-numeric: tabular-nums;
 }
 
-.today-temp__deg {
-  font-size: 0.62em;
-  font-weight: 400;
-  color: var(--sky-gold);
-  vertical-align: 0.16em;
+/* While the first reading loads the hero keeps the weather face quiet:
+   the Arabic ellipsis sets as a row of diamonds in the display serif. */
+.today-temp.today-temp--pending {
+  font-family: var(--font-ar);
+  font-size: 34px;
+  line-height: 1.2;
   letter-spacing: 0;
+  color: var(--card-muted);
+}
+
+.today-temp__deg {
+  margin-inline-start: 0.03em;
+  font-size: 0.56em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--card-red);
+  vertical-align: 0.24em;
+}
+
+.today-sky__summary {
+  min-width: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--card-line);
 }
 
 .today-cond {
-  margin-top: 6px;
   font-family: var(--font-ar);
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--sky-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--card-ink);
   white-space: normal;
 }
 
 .today-cond__de {
-  max-width: 18ch;
-  margin-top: 1px;
-  overflow: hidden;
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--card-gold);
+  white-space: normal;
+}
+
+.today-sky__meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.today-sky__dates {
+  min-width: 0;
+}
+
+.today-date {
   font-family: var(--font-ar);
-  font-size: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--card-ink);
+}
+
+.today-date-de {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 12px;
   font-weight: 400;
-  line-height: 1.45;
-  letter-spacing: 0.02em;
-  color: var(--sky-gold);
-  opacity: 0.88;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--card-gold);
+}
+
+.today-offset {
+  margin-top: 6px;
+  font-family: var(--font-ar);
+  font-size: 9.8px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--card-muted);
 }
 
 .today-sky__time {
-  min-width: 0;
-  text-align: start;
-}
-
-.today-sky__place {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 5px;
-  font-family: var(--font-ar);
-  font-size: 8.5px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  color: var(--sky-muted);
-  white-space: nowrap;
-}
-
-.today-sky__zone {
-  padding: 2px 5px;
-  border: 1px solid rgba(240, 207, 154, 0.42);
-  border-radius: 4px;
-  background: rgba(8, 4, 6, 0.72);
-  font-size: 8px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.14em;
-  color: var(--sky-gold-strong);
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
 }
 
 .today-clock {
@@ -769,14 +1004,11 @@
   gap: 3px;
   direction: ltr;
   font-family: var(--font-display);
-  font-size: clamp(28px, 8.8vw, 38px);
+  font-size: clamp(30px, 9.2vw, 37px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 0.9;
   letter-spacing: -0.02em;
-  color: var(--sky-text);
-  text-shadow:
-    0 2px 12px rgba(0, 0, 0, 0.3),
-    0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--card-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -785,113 +1017,89 @@
   font-size: 0.42em;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--sky-gold);
-  opacity: 0.95;
+  color: var(--card-gold);
 }
 
-.today-date {
-  margin-top: 6px;
-  font-family: var(--font-ar);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--sky-text);
-  white-space: nowrap;
-}
-
-.today-date-de {
-  margin-top: 1px;
-  font-family: var(--font-display);
-  font-size: 10.5px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  color: var(--sky-gold);
-  opacity: 0.88;
-  white-space: nowrap;
-}
-
-.today-offset {
-  max-width: 100%;
+.today-sky__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 4px;
-  overflow: hidden;
   font-family: var(--font-ar);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 1.5;
-  color: rgba(253, 246, 231, 0.86);
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  color: var(--card-muted);
   white-space: nowrap;
+}
+
+.today-sky__zone {
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--card-line);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  color: var(--card-gold);
 }
 
 .today-sky__stats {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-top: 14px;
+  margin-top: 12px;
   padding: 10px 0 9px;
-  border-top: 1px solid var(--sky-line);
-  border-bottom: 1px solid var(--sky-line);
-}
-
-.today-sky__stats::before {
-  content: '';
-  position: absolute;
-  top: -2.5px;
-  left: calc(50% - 2.5px);
-  width: 5px;
-  height: 5px;
-  background: var(--sky-gold);
-  transform: rotate(45deg);
-  opacity: 0.85;
+  border-top: 1px solid var(--card-line);
+  border-bottom: 1px solid var(--card-line);
 }
 
 .today-stat {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
   padding: 0 2px;
   text-align: center;
 }
 
 .today-stat + .today-stat {
-  border-inline-start: 1px solid var(--sky-line);
+  border-inline-start: 1px solid rgba(29, 24, 18, 0.08);
 }
 
 .today-stat i {
   font-style: normal;
   font-family: var(--font-ar);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
   line-height: 1.2;
-  color: rgba(253, 246, 231, 0.96);
+  color: var(--card-muted);
   white-space: nowrap;
 }
 
 .today-stat b {
-  font-family: var(--font-ar);
-  font-size: 11.5px;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 500;
-  line-height: 1.1;
-  color: var(--sky-text);
+  line-height: 1.15;
+  color: var(--card-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .today-stat small {
-  font-size: 7.5px;
+  font-family: var(--font-ar);
+  font-size: 8.5px;
   font-weight: 400;
-  color: var(--sky-muted);
+  letter-spacing: 0;
+  color: var(--card-muted);
 }
 
 .today-daylight {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 10px;
-  padding-bottom: 2px;
+  gap: 10px;
+  padding: 10px 0 4px;
 }
 
 .today-daylight__edge {
@@ -904,18 +1112,19 @@
 
 .today-daylight__edge i {
   font-style: normal;
-  font-size: 8.5px;
+  font-family: var(--font-ar);
+  font-size: 10px;
   font-weight: 400;
-  color: rgba(253, 246, 231, 0.96);
+  color: var(--card-muted);
 }
 
 .today-daylight__edge b {
-  font-family: var(--font-ar);
-  font-size: 10px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--sky-text);
+  letter-spacing: 0.01em;
+  color: var(--card-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -925,35 +1134,34 @@
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  min-width: 40px;
+  min-width: 44px;
 }
 
 .today-daylight__arc {
   display: block;
   width: 100%;
-  height: 28px;
+  height: 30px;
   overflow: visible;
 }
 
 .today-daylight__track {
-  stroke: rgba(253, 246, 231, 0.24);
-  stroke-width: 1.3;
+  stroke: rgba(29, 24, 18, 0.32);
+  stroke-width: 1.4;
   stroke-linecap: round;
-  stroke-dasharray: 0.6 4.2;
+  stroke-dasharray: 0.8 4.2;
 }
 
 .today-daylight__progress {
-  stroke: var(--sky-gold-strong);
-  stroke-width: 2;
+  stroke: #9a743a;
+  stroke-width: 2.2;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(255, 214, 140, 0.55));
 }
 
 .today-daylight__dot {
-  fill: #fff0c8;
-  stroke: rgba(240, 139, 69, 0.9);
-  stroke-width: 1.2;
-  filter: drop-shadow(0 0 6px rgba(255, 196, 110, 0.95));
+  fill: #fff3d6;
+  stroke: #b03a31;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 3.5px rgba(240, 139, 69, 0.6));
 }
 
 .today-daylight__dot.is-rest {
@@ -963,20 +1171,23 @@
 
 .today-daylight__len {
   font-family: var(--font-ar);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--sky-gold);
+  color: var(--card-muted);
   white-space: nowrap;
 }
 
 .today-sky__status {
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--sky-line);
-  font-size: 10px;
-  font-weight: 300;
-  color: var(--sky-muted);
+  padding: 9px 11px;
+  border: 1px dashed var(--card-line);
+  border-radius: 12px;
+  font-family: var(--font-ar);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--card-muted);
 }
 
 .today-sky__notice {
@@ -987,32 +1198,46 @@
   gap: 6px 10px;
   margin-top: 10px;
   padding: 8px 10px;
-  border: 1px solid var(--sky-line);
+  border: 1px solid rgba(153, 43, 36, 0.24);
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.18);
-  font-size: 9.5px;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--sky-muted);
+  background: rgba(153, 43, 36, 0.055);
+  font-family: var(--font-ar);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink-2);
 }
 
 .today-sky__notice button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--sky-hair);
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #1d1812;
   border-radius: 999px;
-  background: rgba(253, 246, 231, 0.1);
-  color: var(--sky-text);
+  background: #1d1812;
+  color: #fbf7ee;
   font-family: var(--font-ar);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 500;
+  transition:
+    background-color 0.16s var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.today-sky__notice button:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .today-sky__notice button:hover {
+    background: #3a3228;
+  }
 }
 
 .today-sky__notice--error {
-  border-color: rgba(255, 196, 150, 0.28);
+  border-color: rgba(153, 43, 36, 0.3);
 }
 
 .today-sky__foot {
@@ -1021,206 +1246,49 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 10px;
-  margin-top: 10px;
+  margin-top: 5px;
   padding-top: 9px;
-  border-top: 1px solid var(--sky-line);
-  font-size: 8.8px;
+  border-top: 1px solid var(--card-line);
+  font-family: var(--font-ar);
+  font-size: 9.8px;
   font-weight: 400;
-  line-height: 1.5;
-  color: rgba(253, 246, 231, 0.86);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  line-height: 1.55;
+  color: var(--card-muted);
 }
 
 .today-next::before {
   content: '';
   display: inline-block;
-  width: 3.5px;
-  height: 3.5px;
+  width: 4px;
+  height: 4px;
   margin-inline-end: 5px;
-  background: var(--sky-gold);
-  transform: rotate(45deg);
-  vertical-align: middle;
-  opacity: 0.8;
+  background: var(--card-red);
+  transform: rotate(45deg) translateY(-1px);
 }
 
 .today-next bdi {
+  font-family: var(--font-display);
+  font-size: 10.6px;
   font-weight: 500;
-  color: var(--sky-gold);
+  color: var(--card-ink);
+}
+
+.today-source {
+  white-space: nowrap;
 }
 
 .today-source a {
-  color: var(--sky-gold);
+  color: var(--card-gold);
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-/* Weather glyph life */
-
-.wg-sun {
-  transform-origin: 48px 42px;
-  animation: wg-spin 46s linear infinite;
-}
-
-@keyframes wg-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.wg-cloud {
-  animation: wg-drift 9s ease-in-out infinite alternate;
-}
-
-.wg-cloud--low {
-  animation-duration: 11s;
-  animation-direction: alternate-reverse;
-}
-
-@keyframes wg-drift {
-  from {
-    transform: translateX(-2.5px);
-  }
-  to {
-    transform: translateX(2.5px);
-  }
-}
-
-.wg-moon {
-  animation: wg-moon-float 8s ease-in-out infinite alternate;
-}
-
-@keyframes wg-moon-float {
-  from {
-    transform: translateY(-1.5px);
-  }
-  to {
-    transform: translateY(1.5px);
-  }
-}
-
-.wg-twinkle {
-  animation: wg-twinkle 3.6s ease-in-out infinite;
-}
-
-.wg-twinkle--b {
-  animation-delay: 1.2s;
-}
-
-.wg-twinkle--c {
-  animation-delay: 2.1s;
-}
-
-@keyframes wg-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.wg-drop {
-  animation: wg-fall 1.3s linear infinite;
-}
-
-.wg-drop--b {
-  animation-delay: 0.35s;
-}
-
-.wg-drop--c {
-  animation-delay: 0.7s;
-}
-
-.wg-drop--d {
-  animation-delay: 0.2s;
-  animation-duration: 1.6s;
-}
-
-@keyframes wg-fall {
-  0% {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-}
-
-.wg-flake {
-  animation: wg-snow 3.2s ease-in-out infinite;
-}
-
-.wg-flake--b {
-  animation-delay: 0.7s;
-}
-
-.wg-flake--c {
-  animation-delay: 1.4s;
-}
-
-.wg-flake--d {
-  animation-delay: 2s;
-}
-
-@keyframes wg-snow {
-  0% {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(7px) translateX(2px);
-  }
-}
-
-.wg-fog {
-  animation: wg-fog 5s ease-in-out infinite alternate;
-}
-
-.wg-fog--b {
-  animation-delay: 0.9s;
-}
-
-.wg-fog--c {
-  animation-delay: 1.7s;
-}
-
-@keyframes wg-fog {
-  from {
-    opacity: 0.5;
-    transform: translateX(-3px);
-  }
-  to {
-    opacity: 0.95;
-    transform: translateX(3px);
-  }
-}
-
-.wg-bolt {
-  animation: wg-bolt 3.4s steps(1) infinite;
-}
-
-@keyframes wg-bolt {
-  0%,
-  8%,
-  100% {
-    opacity: 1;
-  }
-  4% {
-    opacity: 0.35;
-  }
-  60% {
-    opacity: 0.9;
-  }
+.today-source a:focus-visible {
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* ── Card section ────────────────────────────────────────────────────────── */
@@ -2526,18 +2594,48 @@
   }
 
   .today-sky {
-    padding: 19px 13px 12px;
-    border-radius: 21px;
+    padding: 7px 7px 2px;
+    border-radius: 24px;
+  }
+
+  .today-sky__plate {
+    border-radius: 18px;
+  }
+
+  .today-sky__head {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
   }
 
   .today-city {
     gap: 4px;
-    padding: 0 9px 0 8px;
+    min-height: 38px;
+    padding: 0 10px 0 8px;
+  }
+
+  .today-city__ar {
+    font-size: 12.5px;
+  }
+
+  .today-city__de {
+    font-size: 10px;
+  }
+
+  .today-sky__stamp {
+    gap: 5px;
+    padding-top: 5px;
   }
 
   .today-sky__seal {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  .today-sky__stamp-text b {
+    font-size: 11px;
   }
 
   .today-sky__stamp-text i {
@@ -2545,71 +2643,63 @@
     letter-spacing: 0.16em;
   }
 
-  .today-sky__main {
-    gap: 6px;
-    margin-top: 10px;
-  }
-
-  .today-sky__weather {
-    gap: 5px;
-  }
-
-  .today-sky__medallion {
-    width: 58px;
-  }
-
-  .today-sky__medallion::before {
-    inset: -4px;
+  .today-sky__body {
+    padding: 12px 10px 5px;
   }
 
   .today-temp {
-    font-size: 34px;
+    font-size: 48px;
   }
 
   .today-cond {
-    margin-top: 5px;
-    font-size: 10px;
+    font-size: 13.4px;
   }
 
   .today-cond__de {
-    max-width: 14ch;
-    font-size: 8.5px;
+    font-size: 11.2px;
   }
 
-  .today-clock {
-    font-size: 25px;
-  }
-
-  .today-sky__place {
-    margin-bottom: 4px;
-    font-size: 8px;
+  .today-sky__meta {
+    margin-top: 10px;
+    gap: 6px 8px;
   }
 
   .today-date {
-    font-size: 9.6px;
-    white-space: normal;
+    font-size: 11px;
   }
 
   .today-date-de {
-    font-size: 9.2px;
-    white-space: normal;
+    font-size: 10.8px;
   }
 
-  .today-stat {
-    gap: 3px;
-    padding: 0 1px;
+  .today-offset {
+    font-size: 9.6px;
+  }
+
+  .today-clock {
+    font-size: 28px;
+  }
+
+  .today-sky__place {
+    margin-top: 3px;
+    font-size: 9.6px;
+  }
+
+  .today-sky__zone {
+    padding-inline-start: 5px;
+    font-size: 8.6px;
   }
 
   .today-stat i {
-    font-size: 7.5px;
+    font-size: 9.6px;
   }
 
   .today-stat b {
-    font-size: 10.5px;
+    font-size: 14px;
   }
 
   .today-stat small {
-    font-size: 7px;
+    font-size: 8.2px;
   }
 
   .today-daylight {
@@ -2620,12 +2710,20 @@
     gap: 3px;
   }
 
+  .today-daylight__edge i {
+    font-size: 9.6px;
+  }
+
   .today-daylight__edge b {
-    font-size: 9.5px;
+    font-size: 11.2px;
   }
 
   .today-daylight__len {
-    font-size: 7.5px;
+    font-size: 9.4px;
+  }
+
+  .today-sky__foot {
+    font-size: 9.6px;
   }
 
   .card-studio__preview {
@@ -2688,12 +2786,24 @@
     animation: none;
   }
 
-  .today-sky__cloud,
-  .today-sky__ember,
-  .today-sky__medallion::before,
   .sky-star,
   .sky-birds,
-  .sky-windows rect {
+  .sky-cloud,
+  .sky-windows rect,
+  .today-sky__ember,
+  .sky-drop,
+  .sky-flake,
+  .today-sky__fog i,
+  .today-sky__flash {
     animation: none;
+  }
+
+  .today-sky__orb,
+  .today-sky__glow,
+  .sky-stars,
+  .sky-cloud,
+  .sky-windows,
+  .today-sky__embers {
+    transition: none;
   }
 }
