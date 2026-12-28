@@ -126,6 +126,10 @@ export default defineConfig({
         manifestTransforms: [
           (entries) => {
             const revision = Date.now().toString(36)
+            const documents = entries.filter((entry) => entry.url === 'index.html')
+            if (documents.length !== 1) {
+              throw new Error('expected exactly one index.html precache entry')
+            }
             return {
               manifest: entries.map((entry) =>
                 entry.url === 'index.html' ? { ...entry, revision } : entry,
