@@ -59,11 +59,11 @@ type PhraseCardProps = {
 }
 
 /**
- * One Arabic phrase alone on a dark plaque at the right, five razor-thin
- * coloured threads fanning through the gutter, five equal tinted translation
- * rows with their pronunciation stacked on the left. The threads are a single
- * SVG stretched to the card height with non-scaling strokes, so the geometry
- * stays exact at every width: the knot is at y 50 and row i sits at
+ * One Arabic phrase on the right, five razor-thin coloured threads through the
+ * gutter, five equal translation rows stacked on the left with the always-on
+ * Arabic-script pronunciation. The threads are a single SVG stretched to the
+ * card height with non-scaling strokes, so the geometry stays exact at every
+ * width: the hub anchor is the vertical centre (y 50) and row i sits at
  * (i + 0.5) / 5 of the height.
  */
 function PhraseCard({
@@ -81,16 +81,9 @@ function PhraseCard({
       style={{ '--i': Math.min(index, 6) } as CSSProperties}
     >
       <div className="poly-hub">
-        <span className="poly-hub__glyph" aria-hidden="true">
-          <PolyCategoryGlyph id={entry.category} />
-        </span>
         <h3 className="poly-hub__ar" id={`poly-${entry.id}`} lang="ar">
           {entry.ar}
         </h3>
-        <span className="poly-hub__star" aria-hidden="true">
-          <PolyStar />
-        </span>
-        <span className="poly-hub__knot" aria-hidden="true" />
       </div>
 
       <svg
@@ -100,50 +93,20 @@ function PhraseCard({
         aria-hidden="true"
         focusable="false"
       >
-        <defs>
-          {POLYGLOT_LANGUAGES.map((lang) => (
-            <linearGradient
-              key={lang.id}
-              id={`poly-line-${entry.id}-${lang.id}`}
-              gradientUnits="userSpaceOnUse"
-              x1="40"
-              y1="0"
-              x2="0"
-              y2="0"
-            >
-              <stop offset="0" stopColor="#ffd48f" />
-              <stop
-                offset="0.46"
-                style={{ stopColor: `var(--poly-${lang.id})` }}
-              />
-              <stop
-                offset="1"
-                style={{ stopColor: `var(--poly-${lang.id})` }}
-              />
-            </linearGradient>
-          ))}
-        </defs>
         {POLYGLOT_LANGUAGES.map((lang, row) => {
           const y = (row + 0.5) * rowHeight
           const straight = Math.abs(y - 50) < 0.01
           const d = straight
             ? `M40 50 L0 ${y}`
-            : `M40 50 C 27 50, 25 ${y}, 0 ${y}`
+            : `M40 50 C 26 50, 24 ${y}, 0 ${y}`
           const active = speaking === `${entry.id}:${lang.id}`
           return (
-            <g key={lang.id} className={`poly-${lang.id}`}>
-              <path
-                className={`poly-thread-halo${active ? ' is-speaking' : ''}`}
-                d={d}
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                className={`poly-thread${active ? ' is-speaking' : ''}`}
-                d={d}
-                stroke={`url(#poly-line-${entry.id}-${lang.id})`}
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
+            <path
+              key={lang.id}
+              className={`poly-thread poly-${lang.id}${active ? ' is-speaking' : ''}`}
+              d={d}
+              vectorEffect="non-scaling-stroke"
+            />
           )
         })}
       </svg>
@@ -155,7 +118,7 @@ function PhraseCard({
           const active = speaking === key
           const body = (
             <>
-              <span className="poly-lang__head">
+              <span className="poly-lang__meta">
                 <span
                   className="poly-lang__name"
                   lang={lang.htmlLang}
@@ -164,9 +127,7 @@ function PhraseCard({
                   {lang.name}
                 </span>
                 {canSpeak && (
-                  <span className="poly-lang__speaker" aria-hidden="true">
-                    <SpeakerIcon size={11} />
-                  </span>
+                  <SpeakerIcon size={12} className="poly-lang__speaker" />
                 )}
               </span>
               <span
@@ -189,7 +150,7 @@ function PhraseCard({
                 <button
                   type="button"
                   className="poly-lang__play"
-                  aria-label={`استمع إلى «${translation.text}» — ${lang.arName}`}
+                  aria-label={`استمع إلى «${translation.text}» — ${translation.say} — ${lang.arName}`}
                   onClick={() => {
                     haptic(5)
                     onSpeak(key, translation.text, lang)
