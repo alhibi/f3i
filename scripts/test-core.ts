@@ -684,10 +684,10 @@ check(
     !readFileSync('src/components/IdCard.tsx', 'utf8').includes('BrandMark'),
   'Today keeps the seal tile only in its masthead: the sky-card stamp and both personal-card faces draw no BrandMark',
 )
-// خمس لغات: one Arabic phrase alone on a dark plaque on the right, five
-// stacked tinted language rows on the left, an always-shown Arabic-script
-// pronunciation, hairline threads that do not thicken when the SVG stretches,
-// a colour token per language, no toggle, no notes and no search field.
+// خمس لغات: one Arabic phrase on the right, five stacked language rows on
+// the left, an always-shown Arabic-script pronunciation, hairline threads
+// that do not thicken when the SVG stretches, a redesigned top card, a colour
+// token per language, no toggle, no notes and no search field.
 const polyglotSource = readFileSync('src/screens/Polyglot.tsx', 'utf8')
 const polyglotCss = readFileSync('src/styles/polyglot.css', 'utf8')
 const arcDialSource = readFileSync('src/components/ArcDial.tsx', 'utf8')
@@ -700,12 +700,17 @@ check(
     polyglotSource.includes('vectorEffect="non-scaling-stroke"') &&
     polyglotSource.includes('className="poly-langs"') &&
     polyglotSource.includes('poly-lang__say') &&
+    polyglotSource.includes('— ${translation.say} — ${lang.arName}') &&
     !polyglotSource.includes('poly-say-toggle') &&
     !polyglotSource.includes('f3i:polyglot:say') &&
     !polyglotSource.includes('poly-hub__tip') &&
     !polyglotSource.includes('poly-hub__kind') &&
     !polyglotCss.includes('poly-say-toggle') &&
     !polyglotCss.includes('poly-hub__tip') &&
+    !polyglotCss.includes('poly-hub__glyph') &&
+    !polyglotCss.includes('poly-hub__knot') &&
+    !polyglotCss.includes('.poly-card::before') &&
+    !polyglotCss.includes('poly-thread-halo') &&
     polyglotSource.includes('POLYGLOT_LANGUAGES.map') &&
     polyglotSource.includes('PolyStar') &&
     ['de', 'en', 'fr', 'ru', 'es'].every(
@@ -716,7 +721,7 @@ check(
     polyglotCss.includes('grid-auto-rows') &&
     polyglotCss.includes('non-scaling-stroke') &&
     polyglotCss.includes('prefers-reduced-motion'),
-  'the five-language tab sets each Arabic phrase alone on a dark plaque, threads it to five tinted colour-coded rows with an always-shown pronunciation, and has no toggle or notes',
+  'the five-language tab sets each Arabic phrase alone at the right, threads it to five colour-coded rows with an always-shown pronunciation, keeps a redesigned single top card, and has no toggle or notes',
 )
 check(
   arcDialSource.includes("id: 'polyglot', label: 'خمس لغات', path: '/polyglot'") &&

@@ -1,36 +1,35 @@
 /* ─────────────────────────────────────────────────────────────
    خمس لغات — Polyglot
-   A youthful language weave: one Modern Standard Arabic phrase alone
-   on a dark ink plaque at the right, five razor-thin threads fanning
-   out to five tinted, colour-coded translation rows stacked on the
-   left — German amber, English blue, French violet, Russian teal,
-   Spanish rose — each with an always-shown Arabic-script
-   pronunciation and local voice playback.
+   A dark stage card of threads, a khatam star and numbers at the top, then
+   one Modern Standard Arabic phrase on the right of each pale card,
+   five razor-thin coloured threads fanning out to five stacked
+   translations on the left — German amber, English blue, French
+   violet, Russian teal, Spanish rose — each with an always-shown
+   Arabic-script pronunciation and local voice playback.
    ───────────────────────────────────────────────────────────── */
 
 .screen--polyglot {
   --poly-de: #c77a00;
   --poly-de-ink: #8a5400;
   --poly-de-bright: #ffb44a;
-  --poly-de-soft: rgba(199, 122, 0, 0.14);
+  --poly-de-soft: rgba(199, 122, 0, 0.12);
   --poly-en: #3566e8;
   --poly-en-ink: #2146b8;
   --poly-en-bright: #7fa6ff;
-  --poly-en-soft: rgba(53, 102, 232, 0.12);
+  --poly-en-soft: rgba(53, 102, 232, 0.11);
   --poly-fr: #8b46e8;
   --poly-fr-ink: #6426c4;
   --poly-fr-bright: #c39bff;
-  --poly-fr-soft: rgba(139, 70, 232, 0.12);
+  --poly-fr-soft: rgba(139, 70, 232, 0.11);
   --poly-ru: #0e9b8a;
   --poly-ru-ink: #0a6f63;
   --poly-ru-bright: #45dcc8;
-  --poly-ru-soft: rgba(14, 155, 138, 0.13);
+  --poly-ru-soft: rgba(14, 155, 138, 0.12);
   --poly-es: #de3d68;
   --poly-es-ink: #a81e46;
   --poly-es-bright: #ff8fa8;
-  --poly-es-soft: rgba(222, 61, 104, 0.12);
+  --poly-es-soft: rgba(222, 61, 104, 0.11);
   --poly-ink: #1b131a;
-  --poly-plaque: #1c1118;
   background: var(--paper);
 }
 
@@ -111,6 +110,17 @@
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
+}
+
+/* A hairline gold keyline frames the single top card like a bookplate. */
+.poly-hero::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  border: 1px solid rgba(255, 207, 138, 0.14);
+  border-radius: 20px;
+  pointer-events: none;
 }
 
 .poly-hero__star {
@@ -417,11 +427,11 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 10px 16px 12px;
+  padding: 9px 16px 11px;
   background: linear-gradient(
     to bottom,
     var(--paper) 0%,
-    var(--paper) 86%,
+    var(--paper) 88%,
     rgba(243, 237, 226, 0) 100%
   );
 }
@@ -449,7 +459,7 @@
   gap: 5px;
   flex: none;
   height: 35px;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   background: rgba(251, 247, 239, 0.82);
@@ -499,31 +509,9 @@
   }
 }
 
-/* Fine pointers get a thin visible scrollbar for the fourteen chips. */
-@media (hover: hover) and (pointer: fine) {
-  .poly-chips {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(29, 24, 18, 0.24) transparent;
-  }
-
-  .poly-chips::-webkit-scrollbar {
-    display: block;
-    height: 5px;
-  }
-
-  .poly-chips::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: rgba(29, 24, 18, 0.24);
-  }
-
-  .poly-chips::-webkit-scrollbar-track {
-    background: transparent;
-  }
-}
-
 /* ── Field headings ─────────────────────────────────────────────── */
 .poly-section {
-  margin-top: 22px;
+  margin-top: 20px;
 }
 
 .poly-list > .poly-section:first-child {
@@ -534,34 +522,30 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 2px 11px;
+  padding: 0 2px 10px;
 }
 
 .poly-section__num {
   flex: none;
-  min-width: 26px;
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1;
   color: var(--gold);
-  opacity: 0.92;
-  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
 }
 
 .poly-section__glyph {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 35px;
+  height: 35px;
   flex: none;
-  border: 1px solid rgba(164, 127, 69, 0.35);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: linear-gradient(150deg, #2c1824 0%, #1a1017 100%);
-  color: #ffcf8a;
-  box-shadow:
-    0 9px 15px -11px rgba(27, 19, 26, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: linear-gradient(150deg, #fdf8ee, var(--surface-2));
+  color: var(--ink);
+  box-shadow: 0 7px 13px -11px rgba(29, 24, 18, 0.55);
 }
 
 .poly-section__glyph svg {
@@ -576,7 +560,7 @@
 
 .poly-section__name {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.35;
   color: var(--ink);
@@ -605,55 +589,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Phrase cards: dark Arabic plaque right, threads gutter, five
-      tinted language tiles left ─────────────────────────────────── */
+/* ── Phrase cards: hub right, threads gutter, five rows left ── */
 .poly-cards {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .poly-card {
   position: relative;
   display: grid;
   grid-template-columns:
-    minmax(0, 0.84fr)
-    clamp(28px, 8vw, 42px)
-    minmax(0, 1.45fr);
+    minmax(100px, 0.72fr)
+    clamp(26px, 7vw, 38px)
+    minmax(0, 1.5fr);
   align-items: stretch;
-  padding: 10px;
-  border: 1px solid rgba(164, 127, 69, 0.24);
-  border-radius: 26px;
+  padding: 14px 12px;
+  border: 1px solid rgba(29, 24, 18, 0.09);
+  border-radius: 22px;
   background:
-    radial-gradient(95% 110% at 100% 0%, rgba(255, 207, 138, 0.18), transparent 46%),
-    radial-gradient(80% 100% at 0% 100%, rgba(139, 70, 232, 0.07), transparent 60%),
-    linear-gradient(165deg, #fefcf7 0%, #faf4e9 58%, #f5eee1 100%);
+    radial-gradient(120% 90% at 100% 0%, rgba(199, 122, 0, 0.05), transparent 55%),
+    linear-gradient(160deg, #fdfaf3 0%, #f9f3e8 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 26px 42px -32px rgba(29, 24, 18, 0.62),
-    0 2px 6px -3px rgba(29, 24, 18, 0.14);
+    0 18px 32px -28px rgba(29, 24, 18, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
   animation: poly-card-in 0.5s var(--ease) both;
   animation-delay: calc(var(--i, 0) * 45ms);
-}
-
-/* A small woven colour tab on the card's top edge. */
-.poly-card::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 26px;
-  width: 58px;
-  height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(
-    90deg,
-    var(--poly-de),
-    var(--poly-en),
-    var(--poly-fr),
-    var(--poly-ru),
-    var(--poly-es)
-  );
-  opacity: 0.9;
 }
 
 @keyframes poly-card-in {
@@ -667,107 +628,45 @@
   }
 }
 
-/* The dark ink plaque that holds the Arabic phrase and nothing else. */
 .poly-hub {
   position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  gap: 6px;
   min-width: 0;
-  padding: 20px 12px;
-  border-radius: 19px;
-  color: #fbf3e6;
-  text-align: center;
-  background:
-    radial-gradient(115% 85% at 100% 0%, rgba(199, 122, 0, 0.22), transparent 56%),
-    radial-gradient(105% 90% at 0% 100%, rgba(139, 70, 232, 0.3), transparent 62%),
-    linear-gradient(158deg, #2b1724 0%, #190f17 56%, #1d1118 100%);
-  box-shadow:
-    0 16px 26px -20px rgba(27, 19, 26, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 0 0 1px rgba(255, 207, 138, 0.18);
+  text-align: right;
 }
 
-/* A quiet inner keyline, like the frame of a small bookplate. */
-.poly-hub::before {
+/* The knot the five threads leave from: centred on the hub's left edge. */
+.poly-hub::after {
   content: '';
   position: absolute;
-  inset: 5px;
-  z-index: 0;
-  border: 1px solid rgba(255, 207, 138, 0.13);
-  border-radius: 14px;
-  pointer-events: none;
-}
-
-.poly-hub__glyph {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 17px;
-  height: 17px;
-  color: #ffcf8a;
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.poly-hub__glyph svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.poly-hub__star {
-  position: absolute;
-  left: 5px;
-  bottom: 4px;
-  width: 44px;
-  color: #ffcf8a;
-  opacity: 0.13;
-  transform: rotate(12deg);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.poly-hub__star svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.poly-hub__ar {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-size: clamp(18.5px, 5.4vw, 25px);
-  font-weight: 700;
-  line-height: 1.55;
-  color: #fbf3e6;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
-}
-
-/* The golden knot the five threads leave from, on the plaque's left edge. */
-.poly-hub__knot {
-  position: absolute;
-  left: -6px;
+  left: -5.5px;
   top: 50%;
-  z-index: 4;
-  width: 12px;
-  height: 12px;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--poly-ink);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff7ea, #ffcf8a 48%, #b6752e 100%);
+  background: var(--surface);
   box-shadow:
-    0 0 0 2px var(--poly-plaque),
-    0 0 0 3.5px rgba(255, 207, 138, 0.38),
-    0 0 14px 2px rgba(255, 180, 74, 0.5);
+    0 0 0 3px #fbf6ec,
+    0 0 0 4px rgba(29, 24, 18, 0.1);
   transform: translateY(-50%);
 }
 
-/* Five hairline threads: warm gold at the knot, each language's colour
-   at its row. Non-scaling strokes keep them 1px at every card height. */
+.poly-hub__ar {
+  font-family: var(--font-display);
+  font-size: clamp(15.5px, 4.7vw, 19px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 .poly-threads {
   display: block;
   width: 100%;
@@ -775,52 +674,30 @@
   overflow: visible;
 }
 
-.poly-thread-halo {
-  fill: none;
-  stroke: var(--lang);
-  stroke-width: 4;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.12;
-  transition:
-    opacity 0.2s ease,
-    stroke-width 0.2s ease;
-}
-
 .poly-thread {
   fill: none;
-  stroke-width: 1.1;
+  stroke: var(--lang);
+  stroke-width: 1.05;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  opacity: 0.8;
+  opacity: 0.66;
   transition:
     opacity 0.2s ease,
     stroke-width 0.2s ease;
 }
 
 .poly-card:hover .poly-thread {
-  opacity: 1;
-}
-
-.poly-card:hover .poly-thread-halo {
-  opacity: 0.2;
+  opacity: 0.95;
 }
 
 .poly-thread.is-speaking {
   opacity: 1;
-  stroke-width: 2.3;
+  stroke-width: 2.2;
 }
 
-.poly-thread-halo.is-speaking {
-  opacity: 0.34;
-  stroke-width: 5.5;
-}
-
-/* Five equal translation rows: each a soft colour-tinted tile carrying
-   the language name, the translation and its Arabic-script pronunciation. */
 .poly-langs {
   display: grid;
-  grid-auto-rows: minmax(62px, 1fr);
+  grid-auto-rows: minmax(48px, 1fr);
   min-width: 0;
 }
 
@@ -831,23 +708,37 @@
   min-width: 0;
 }
 
+.poly-lang + .poly-lang {
+  border-top: 1px solid rgba(29, 24, 18, 0.06);
+}
+
 /* The stitch where a thread lands on its translation row. */
 .poly-lang__node {
   position: absolute;
-  right: -5px;
+  right: -4.5px;
   top: 50%;
-  z-index: 3;
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
   border-radius: 50%;
   background: var(--lang);
-  box-shadow:
-    0 0 0 2.5px #fbf5ea,
-    0 0 10px 0 var(--lang);
+  box-shadow: 0 0 0 3px #fbf7ee;
   transition:
     transform 0.2s var(--ease),
     box-shadow 0.2s ease;
+}
+
+.poly-lang.is-speaking {
+  border-radius: 13px;
+  background: linear-gradient(to left, var(--lang-soft), transparent 88%);
+}
+
+.poly-lang.is-speaking .poly-lang__node {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 3px #fbf7ee,
+    0 0 0 6px var(--lang-soft);
 }
 
 .poly-lang__play {
@@ -858,26 +749,14 @@
   gap: 1px;
   width: 100%;
   min-width: 0;
-  margin: 3px 0;
-  padding: 7px 13px 7px 8px;
+  padding: 8px 12px 8px 4px;
   border: 0;
-  border-radius: 14px;
-  background: radial-gradient(
-    110% 150% at 100% 50%,
-    var(--lang-soft),
-    rgba(255, 255, 255, 0.52) 62%,
-    rgba(255, 255, 255, 0.24)
-  );
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.62),
-    0 1px 0 rgba(29, 24, 18, 0.03);
+  border-radius: 13px;
+  background: transparent;
   color: inherit;
-  font: inherit;
   text-align: right;
   cursor: pointer;
-  transition:
-    background 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: background 0.18s ease;
 }
 
 .poly-lang__play.is-static {
@@ -889,40 +768,10 @@
   outline-offset: -2px;
 }
 
-.poly-lang.is-speaking .poly-lang__play {
-  background: radial-gradient(
-    120% 165% at 100% 50%,
-    var(--lang-soft),
-    rgba(255, 255, 255, 0.8) 78%
-  );
-  box-shadow:
-    inset 0 0 0 1.5px var(--lang),
-    0 12px 22px -18px var(--lang);
-}
-
-.poly-lang.is-speaking .poly-lang__node {
-  transform: scale(1.28);
-  box-shadow:
-    0 0 0 2.5px #fbf5ea,
-    0 0 0 5px var(--lang-soft),
-    0 0 14px 2px var(--lang);
-  animation: poly-glow 1s ease-in-out infinite;
-}
-
-@keyframes poly-glow {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.22);
-  }
-}
-
-.poly-lang__head {
+.poly-lang__meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
   min-width: 0;
 }
@@ -932,41 +781,27 @@
   font-size: 9.5px;
   font-weight: 700;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--lang-ink);
   unicode-bidi: isolate;
 }
 
 .poly-lang__speaker {
-  display: grid;
-  place-items: center;
   flex: none;
-  width: 19px;
-  height: 19px;
   margin-inline-start: auto;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.62);
   color: var(--lang-ink);
-  box-shadow: inset 0 0 0 1px var(--lang-soft);
-  opacity: 0.62;
-  transition:
-    opacity 0.2s ease,
-    background 0.2s ease,
-    color 0.2s ease;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
 }
 
 .poly-lang__play:hover .poly-lang__speaker,
-.poly-lang__play:focus-visible .poly-lang__speaker {
+.poly-lang__play:focus-visible .poly-lang__speaker,
+.poly-lang.is-speaking .poly-lang__speaker {
   opacity: 1;
-  background: var(--lang);
-  color: #fff;
 }
 
 .poly-lang.is-speaking .poly-lang__speaker {
-  opacity: 1;
-  background: var(--lang);
-  color: #fff;
   animation: poly-pulse 0.9s ease-in-out infinite;
 }
 
@@ -976,7 +811,7 @@
     transform: scale(1);
   }
   50% {
-    transform: scale(1.18);
+    transform: scale(1.22);
   }
 }
 
@@ -986,9 +821,9 @@
   direction: ltr;
   text-align: right;
   font-family: var(--font-display), 'Segoe UI', system-ui, sans-serif;
-  font-size: clamp(13.5px, 3.8vw, 16px);
+  font-size: clamp(13px, 3.7vw, 15.5px);
   font-weight: 500;
-  line-height: 1.32;
+  line-height: 1.35;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -997,24 +832,17 @@
   letter-spacing: 0.01em;
 }
 
-/* Always shown, never toggled: the Arabic-script pronunciation pill. */
+/* Always shown, never toggled: the Arabic-script pronunciation line. */
 .poly-lang__say {
   display: block;
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 1px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.66);
-  box-shadow: inset 0 0 0 1px rgba(29, 24, 18, 0.05);
+  width: 100%;
   text-align: right;
   font-family: var(--font-ar);
   font-size: 10.5px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--lang-ink);
-  opacity: 0.92;
+  opacity: 0.85;
   overflow-wrap: anywhere;
 }
 
@@ -1025,7 +853,7 @@
   align-items: center;
   gap: 8px;
   max-width: 36ch;
-  margin: 24px auto 0;
+  margin: 22px auto 0;
   text-align: center;
   font-size: 10px;
   font-weight: 300;
@@ -1053,6 +881,11 @@
   .poly-hero {
     padding: 16px 15px 15px;
     border-radius: 22px;
+  }
+
+  .poly-hero::after {
+    inset: 5px;
+    border-radius: 17px;
   }
 
   .poly-hero__art {
@@ -1086,70 +919,32 @@
     font-size: 9px;
   }
 
-  .poly-bar {
-    padding-inline: 13px;
-  }
-
-  .poly-chip {
-    padding: 0 10px;
-  }
-
   .poly-card {
     grid-template-columns:
-      minmax(0, 0.86fr)
-      28px
-      minmax(0, 1.45fr);
-    padding: 8px;
-    border-radius: 22px;
+      minmax(92px, 0.7fr)
+      24px
+      minmax(0, 1.55fr);
+    padding: 12px 9px;
+    border-radius: 19px;
   }
 
-  .poly-card::before {
-    left: 20px;
-    width: 46px;
-  }
-
-  .poly-hub {
-    padding: 18px 8px;
-    border-radius: 16px;
-  }
-
-  .poly-hub__ar {
-    font-size: 18px;
-    line-height: 1.6;
-  }
-
-  .poly-hub__glyph {
-    top: 8px;
-    right: 8px;
-    width: 14px;
-    height: 14px;
-  }
-
-  .poly-hub__star {
-    width: 34px;
-  }
-
-  .poly-hub__knot {
-    left: -6px;
+  .poly-hub::after {
+    left: -5px;
+    width: 10px;
+    height: 10px;
   }
 
   .poly-langs {
-    grid-auto-rows: minmax(58px, 1fr);
+    grid-auto-rows: minmax(46px, 1fr);
   }
 
   .poly-lang__play {
-    padding: 6px 10px 6px 6px;
-    border-radius: 12px;
+    padding: 7px 10px 7px 2px;
   }
 
   .poly-lang__name {
-    font-size: 9px;
-    letter-spacing: 0.04em;
-  }
-
-  .poly-lang__speaker {
-    width: 17px;
-    height: 17px;
+    font-size: 8.5px;
+    letter-spacing: 0.03em;
   }
 
   .poly-lang__text {
@@ -1157,27 +952,11 @@
   }
 
   .poly-lang__say {
-    padding: 1px 7px;
     font-size: 10px;
   }
 
   .poly-section__head {
     gap: 8px;
-  }
-
-  .poly-section__num {
-    min-width: 22px;
-    font-size: 20px;
-  }
-
-  .poly-section__glyph {
-    width: 33px;
-    height: 33px;
-    border-radius: 11px;
-  }
-
-  .poly-section__name {
-    font-size: 18px;
   }
 
   .poly-section__tag {
@@ -1213,7 +992,6 @@
     stroke-dashoffset: 0;
   }
 
-  .poly-lang.is-speaking .poly-lang__node,
   .poly-lang.is-speaking .poly-lang__speaker {
     animation: none;
   }
