@@ -1,27 +1,39 @@
 /** Five-language weave: types shared by the data shelf and the screen. */
 
-export type PolyglotLangId = 'de' | 'en' | 'fr' | 'ru' | 'es'
+/** Fixed row order on every card: German, English, French, Russian, Spanish. */
+export const POLYGLOT_LANG_IDS = ['de', 'en', 'fr', 'ru', 'es'] as const
+export type PolyglotLangId = (typeof POLYGLOT_LANG_IDS)[number]
 
-export type PolyglotCategoryId = 'greetings' | 'street' | 'home' | 'friends'
-
-/** What kind of Arabic expression the card carries. */
-export type PolyglotKind = 'كلمة' | 'عبارة' | 'جملة' | 'مصطلح'
+/** Fixed field order: the four basics, then nine everyday fields. */
+export const POLYGLOT_CATEGORY_IDS = [
+  'greetings',
+  'street',
+  'home',
+  'friends',
+  'food',
+  'shopping',
+  'travel',
+  'time',
+  'work',
+  'health',
+  'phone',
+  'weather',
+  'leisure',
+] as const
+export type PolyglotCategoryId = (typeof POLYGLOT_CATEGORY_IDS)[number]
 
 export type PolyglotTranslation = {
   /** The natural equivalent in the target language. */
   text: string
-  /** Its pronunciation respelled in Arabic letters for Arabic readers. */
+  /** Its pronunciation respelled in Arabic letters, always shown. */
   say: string
 }
 
 export type PolyglotEntry = {
   id: string
   category: PolyglotCategoryId
-  kind: PolyglotKind
-  /** The Modern Standard Arabic phrase, set on the right of the card. */
+  /** The Modern Standard Arabic phrase, set alone on the card's dark plaque. */
   ar: string
-  /** One short Arabic usage note where the languages differ. */
-  tip?: string
   tr: Record<PolyglotLangId, PolyglotTranslation>
 }
 

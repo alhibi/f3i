@@ -28,3 +28,11 @@ export function polyglotCountFor(category: PolyglotCategoryId): number {
     0,
   )
 }
+
+/**
+ * The counting noun after a field's card count: Arabic takes the plural for
+ * 3–10 and the singular accusative for 11–99.
+ */
+export function polyglotCountWord(count: number): 'عبارات' | 'عبارة' {
+  return count >= 3 && count <= 10 ? 'عبارات' : 'عبارة'
+}
