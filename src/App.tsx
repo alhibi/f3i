@@ -12,6 +12,7 @@ import { ArcDial, type TabId } from './components/ArcDial'
 // Today downloads only that screen and the shell; the verb shelf, the
 // encyclopedia, the startup scene and the remaining shelves arrive on demand.
 const TodayRoute = lazy(() => import('./routes/TodayRoute'))
+const PolyglotRoute = lazy(() => import('./routes/PolyglotRoute'))
 const HomeRoute = lazy(() => import('./routes/HomeRoute'))
 const SavedRoute = lazy(() => import('./routes/SavedRoute'))
 const SourcesRoute = lazy(() => import('./routes/SourcesRoute'))
@@ -54,6 +55,7 @@ function introRequested(): boolean {
 
 const TAB_BY_ROUTE: Partial<Record<Route['name'], TabId>> = {
   today: 'today',
+  polyglot: 'polyglot',
   verbs: 'verbs',
   adjectives: 'adjectives',
   nouns: 'nouns',
@@ -81,6 +83,8 @@ function routeScreen(route: Route) {
   switch (route.name) {
     case 'today':
       return <TodayRoute />
+    case 'polyglot':
+      return <PolyglotRoute />
     case 'verbs':
       return <HomeRoute />
     case 'saved':

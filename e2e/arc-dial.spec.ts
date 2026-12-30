@@ -6,6 +6,7 @@ const PATHS = [
   '#/nouns',
   '#/articles',
   '#/pronouns',
+  '#/polyglot',
   '#/',
   '#/prepositions',
   '#/conjunctions',
@@ -146,10 +147,10 @@ test('tap centers an item and navigates once; tapping the active item is a no-op
   page,
 }) => {
   await load(page)
-  await page.locator('.arc-dial__item[data-arc-index="6"]').click()
+  await page.locator('.arc-dial__item[data-arc-index="7"]').click()
   await expectRoute(page, '#/prepositions')
   await expectSettled(page)
-  await expectCentered(page, 6)
+  await expectCentered(page, 7)
 
   const before = await page.evaluate(() => location.hash)
   const active = await activeItemCenter(page)
@@ -280,18 +281,24 @@ test('keyboard navigation is direction aware and supports Enter and Space', asyn
   await page.keyboard.press('End')
   await expectRoute(page, '#/saved')
 
-  // The new Today tab sits in the middle of the bar (index 6 of 12 in RTL order:
-  // six tabs after it, five before it) and opens the root screen.
+  // The Today tab sits in the middle of the bar (index 6 of 13 in RTL order:
+  // six tabs after it, six before it) and opens the root screen; the new
+  // five-language tab stands right beside it at index 5.
   await page.locator('.arc-dial__item[data-arc-index="5"]').focus()
+  await page.keyboard.press('Enter')
+  await expectRoute(page, '#/polyglot')
+  await expect(page.locator('.screen--polyglot')).toBeVisible()
+
+  await page.locator('.arc-dial__item[data-arc-index="6"]').focus()
   await page.keyboard.press('Enter')
   await expectRoute(page, '#/')
   await expect(page.locator('.screen--today')).toBeVisible()
 
-  await page.locator('.arc-dial__item[data-arc-index="6"]').focus()
+  await page.locator('.arc-dial__item[data-arc-index="7"]').focus()
   await page.keyboard.press('Enter')
   await expectRoute(page, '#/prepositions')
 
-  await page.locator('.arc-dial__item[data-arc-index="7"]').focus()
+  await page.locator('.arc-dial__item[data-arc-index="8"]').focus()
   await page.keyboard.press('Space')
   await expectRoute(page, '#/conjunctions')
 })
@@ -343,7 +350,7 @@ test.describe('reduced motion', () => {
 
   test('a tap still navigates directly without a spring', async ({ page }) => {
     await load(page)
-    await page.locator('.arc-dial__item[data-arc-index="6"]').click()
+    await page.locator('.arc-dial__item[data-arc-index="7"]').click()
     await expectRoute(page, '#/prepositions')
     await expectSettled(page)
   })

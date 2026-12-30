@@ -33,6 +33,7 @@ import {
   ConjunctionsTabIcon,
   EncyclopediaTabIcon,
   NounsTabIcon,
+  PolyglotTabIcon,
   PrepositionsTabIcon,
   PronounsTabIcon,
   SavedTabIcon,
@@ -44,6 +45,7 @@ import { HAPTICS_KEY } from '../lib/speech'
 
 export type TabId =
   | 'today'
+  | 'polyglot'
   | 'verbs'
   | 'adjectives'
   | 'nouns'
@@ -74,6 +76,7 @@ const ITEMS: ArcItem[] = [
   { id: 'nouns', label: 'الأسماء', path: '/nouns', Icon: NounsTabIcon },
   { id: 'articles', label: 'الأدوات', path: '/articles', Icon: ArticlesTabIcon },
   { id: 'pronouns', label: 'الضمائر', path: '/pronouns', Icon: PronounsTabIcon },
+  { id: 'polyglot', label: 'خمس لغات', path: '/polyglot', Icon: PolyglotTabIcon },
   { id: 'today', label: 'اليوم', path: '/', Icon: TodayTabIcon },
   {
     id: 'prepositions',

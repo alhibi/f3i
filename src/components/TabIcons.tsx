@@ -38,6 +38,21 @@ export function TodayTabIcon(props: IconProps) {
   )
 }
 
+/** Five languages: one hub fanning five hairline threads to five dots. */
+export function PolyglotTabIcon(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <circle cx="4.5" cy="12" r="1.7" fill="currentColor" stroke="none" />
+      <path d="M6.2 11.3 13.2 5.2M6.4 11.7l7.8-2.6M6.5 12h9.3M6.4 12.3l7.8 2.6M6.2 12.7l7 6.1" />
+      <circle cx="15.9" cy="4.7" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="17.6" cy="8.2" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="18.5" cy="12" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="17.6" cy="15.8" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="15.9" cy="19.3" r="1.45" fill="currentColor" stroke="none" />
+    </TabIcon>
+  )
+}
+
 /** Verbs: a speech bubble with a form-changing arrow. */
 export function VerbsTabIcon(props: IconProps) {
   return (

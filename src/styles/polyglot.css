@@ -1,0 +1,986 @@
+/* ─────────────────────────────────────────────────────────────
+   خمس لغات — Polyglot
+   A youthful language weave: one Modern Standard Arabic phrase on
+   the right, five razor-thin coloured threads fanning out to five
+   stacked translations on the left — German amber, English blue,
+   French violet, Russian teal, Spanish rose — with Arabic-script
+   pronunciation and local voice playback.
+   ───────────────────────────────────────────────────────────── */
+
+.screen--polyglot {
+  --poly-de: #c77a00;
+  --poly-de-ink: #8a5400;
+  --poly-de-bright: #ffb44a;
+  --poly-de-soft: rgba(199, 122, 0, 0.12);
+  --poly-en: #3566e8;
+  --poly-en-ink: #2146b8;
+  --poly-en-bright: #7fa6ff;
+  --poly-en-soft: rgba(53, 102, 232, 0.11);
+  --poly-fr: #8b46e8;
+  --poly-fr-ink: #6426c4;
+  --poly-fr-bright: #c39bff;
+  --poly-fr-soft: rgba(139, 70, 232, 0.11);
+  --poly-ru: #0e9b8a;
+  --poly-ru-ink: #0a6f63;
+  --poly-ru-bright: #45dcc8;
+  --poly-ru-soft: rgba(14, 155, 138, 0.12);
+  --poly-es: #de3d68;
+  --poly-es-ink: #a81e46;
+  --poly-es-bright: #ff8fa8;
+  --poly-es-soft: rgba(222, 61, 104, 0.11);
+  --poly-ink: #1b131a;
+  background: var(--paper);
+}
+
+/* One colour class per language, shared by threads, rows, legend and strip. */
+.poly-de {
+  --lang: var(--poly-de);
+  --lang-ink: var(--poly-de-ink);
+  --lang-bright: var(--poly-de-bright);
+  --lang-soft: var(--poly-de-soft);
+}
+
+.poly-en {
+  --lang: var(--poly-en);
+  --lang-ink: var(--poly-en-ink);
+  --lang-bright: var(--poly-en-bright);
+  --lang-soft: var(--poly-en-soft);
+}
+
+.poly-fr {
+  --lang: var(--poly-fr);
+  --lang-ink: var(--poly-fr-ink);
+  --lang-bright: var(--poly-fr-bright);
+  --lang-soft: var(--poly-fr-soft);
+}
+
+.poly-ru {
+  --lang: var(--poly-ru);
+  --lang-ink: var(--poly-ru-ink);
+  --lang-bright: var(--poly-ru-bright);
+  --lang-soft: var(--poly-ru-soft);
+}
+
+.poly-es {
+  --lang: var(--poly-es);
+  --lang-ink: var(--poly-es-ink);
+  --lang-bright: var(--poly-es-bright);
+  --lang-soft: var(--poly-es-soft);
+}
+
+.home-body.poly-body {
+  padding-top: 2px;
+}
+
+.home-body.poly-body.poly-hero-body {
+  padding-bottom: 0;
+}
+
+.home-body.poly-body.poly-list {
+  padding-top: 0;
+}
+
+/* ── Hero: a dark stage with the five threads fanning to the left ── */
+.poly-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px 20px 17px;
+  border-radius: 24px;
+  color: #f9f1e4;
+  background:
+    radial-gradient(120% 95% at 92% -10%, rgba(139, 70, 232, 0.44), transparent 58%),
+    radial-gradient(95% 85% at -5% 110%, rgba(14, 155, 138, 0.36), transparent 60%),
+    radial-gradient(70% 60% at 105% 100%, rgba(222, 61, 104, 0.28), transparent 65%),
+    linear-gradient(152deg, #25141f 0%, #190f17 52%, #1e1116 100%);
+  box-shadow:
+    0 24px 42px -32px rgba(27, 19, 26, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.poly-hero::before {
+  content: '';
+  position: absolute;
+  inset: auto -46px -128px auto;
+  width: 268px;
+  height: 268px;
+  border: 1px dashed rgba(249, 241, 228, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.poly-hero__art {
+  position: absolute;
+  inset-block: 0;
+  left: -6px;
+  width: 60%;
+  max-width: 280px;
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.poly-hero__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.poly-hero__art .poly-thread {
+  fill: none;
+  stroke: var(--lang-bright);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.85;
+  animation: poly-draw 1.3s var(--ease) forwards;
+  animation-delay: calc(120ms + var(--n, 0) * 90ms);
+}
+
+.poly-hero__dot {
+  fill: var(--lang-bright);
+}
+
+@keyframes poly-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.poly-hero__content {
+  position: relative;
+  z-index: 1;
+}
+
+.poly-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid rgba(249, 241, 228, 0.18);
+  border-radius: 999px;
+  background: rgba(249, 241, 228, 0.07);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(249, 241, 228, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+.poly-hero__kicker b {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffcf8a;
+}
+
+.poly-hero__kicker span[aria-hidden='true'] {
+  color: rgba(255, 207, 138, 0.6);
+}
+
+.poly-hero__title {
+  margin-top: 12px;
+  max-width: 15ch;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 7.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.44;
+  color: #fbf3e6;
+  text-wrap: balance;
+}
+
+.poly-hero__title em {
+  font-style: normal;
+  color: #ffb37a;
+  background: linear-gradient(
+    90deg,
+    #ffd27a 0%,
+    #ff9a7a 40%,
+    #ff8fb0 68%,
+    #c9a0ff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.poly-hero__sub {
+  margin-top: 9px;
+  max-width: 35ch;
+  font-size: 11.5px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: rgba(249, 241, 228, 0.78);
+}
+
+.poly-hero__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.poly-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid rgba(249, 241, 228, 0.16);
+  border-radius: 999px;
+  background: rgba(14, 8, 13, 0.42);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(249, 241, 228, 0.93);
+}
+
+.poly-legend__item span[lang] {
+  unicode-bidi: isolate;
+}
+
+.poly-legend__dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lang-bright);
+  box-shadow: 0 0 8px var(--lang-bright);
+}
+
+.poly-hero__meta {
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(249, 241, 228, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.poly-hero__meta b {
+  font-weight: 600;
+  color: #ffcf8a;
+}
+
+/* ── Language strip: a slow, quiet ribbon of the five greetings ── */
+.poly-ribbon {
+  margin: 12px 0 0;
+  padding: 9px 0;
+  overflow: hidden;
+  border-block: 1px solid rgba(29, 24, 18, 0.07);
+  background: linear-gradient(
+    90deg,
+    rgba(199, 122, 0, 0.07),
+    rgba(53, 102, 232, 0.06),
+    rgba(139, 70, 232, 0.07),
+    rgba(14, 155, 138, 0.07),
+    rgba(222, 61, 104, 0.07)
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 7%,
+    #000 93%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 7%,
+    #000 93%,
+    transparent
+  );
+}
+
+.poly-ribbon__track {
+  display: flex;
+  width: max-content;
+  animation: poly-marquee 46s linear infinite;
+}
+
+.poly-ribbon__group {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-inline-end: 15px;
+}
+
+.poly-ribbon__word {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--lang-ink);
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.poly-ribbon__word::after {
+  content: '·';
+  margin-inline-start: 15px;
+  color: var(--faint);
+  opacity: 0.7;
+}
+
+@keyframes poly-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Sticky field bar: chips + Arabic pronunciation toggle ── */
+.poly-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 16px 11px;
+  background: linear-gradient(
+    to bottom,
+    var(--paper) 0%,
+    var(--paper) 88%,
+    rgba(243, 237, 226, 0) 100%
+  );
+}
+
+.poly-chips {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  margin: -2px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.poly-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.poly-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 35px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(251, 247, 239, 0.82);
+  font-family: var(--font-ar);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s ease;
+}
+
+.poly-chip:active {
+  transform: scale(0.96);
+}
+
+.poly-chip__n {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(29, 24, 18, 0.07);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.poly-chip.is-active {
+  border-color: var(--poly-ink);
+  background: var(--poly-ink);
+  color: #f8efe2;
+  box-shadow: 0 8px 16px -12px rgba(27, 19, 26, 0.8);
+}
+
+.poly-chip.is-active .poly-chip__n {
+  background: rgba(255, 207, 138, 0.18);
+  color: #ffd48f;
+}
+
+.poly-say-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 35px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(251, 247, 239, 0.82);
+  font-family: var(--font-ar);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.poly-say-toggle__track {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  flex: none;
+  border-radius: 999px;
+  background: rgba(29, 24, 18, 0.16);
+  transition: background 0.2s ease;
+}
+
+.poly-say-toggle__track span {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(29, 24, 18, 0.32);
+  transition: transform 0.2s var(--ease);
+}
+
+.poly-say-toggle.is-on {
+  border-color: rgba(29, 24, 18, 0.32);
+  color: var(--ink);
+}
+
+.poly-say-toggle.is-on .poly-say-toggle__track {
+  background: linear-gradient(
+    90deg,
+    var(--poly-de),
+    var(--poly-en),
+    var(--poly-fr),
+    var(--poly-ru),
+    var(--poly-es)
+  );
+}
+
+.poly-say-toggle.is-on .poly-say-toggle__track span {
+  transform: translateX(-10px);
+}
+
+@media (hover: hover) {
+  .poly-chip:not(.is-active):hover,
+  .poly-say-toggle:hover {
+    border-color: rgba(164, 127, 69, 0.55);
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+
+/* ── Field headings ─────────────────────────────────────────────── */
+.poly-section {
+  margin-top: 20px;
+}
+
+.poly-list > .poly-section:first-child {
+  margin-top: 8px;
+}
+
+.poly-section__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px 10px;
+}
+
+.poly-section__num {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.9;
+}
+
+.poly-section__glyph {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(150deg, #fdf8ee, var(--surface-2));
+  color: var(--ink);
+  box-shadow: 0 7px 13px -11px rgba(29, 24, 18, 0.55);
+}
+
+.poly-section__glyph svg {
+  width: 19px;
+  height: 19px;
+}
+
+.poly-section__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.poly-section__name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.poly-section__tag {
+  margin-top: 1px;
+  font-size: 10.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.poly-section__count {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Phrase cards: hub right, threads gutter, five rows left ── */
+.poly-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.poly-card {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 0.72fr)
+    clamp(26px, 7vw, 38px)
+    minmax(0, 1.5fr);
+  align-items: stretch;
+  padding: 14px 12px;
+  border: 1px solid rgba(29, 24, 18, 0.09);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(199, 122, 0, 0.05), transparent 55%),
+    linear-gradient(160deg, #fdfaf3 0%, #f9f3e8 100%);
+  box-shadow:
+    0 18px 32px -28px rgba(29, 24, 18, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  animation: poly-card-in 0.5s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes poly-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.poly-hub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: right;
+}
+
+/* The knot the five threads leave from: centred on the hub's left edge. */
+.poly-hub::after {
+  content: '';
+  position: absolute;
+  left: -5.5px;
+  top: 50%;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--poly-ink);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 3px #fbf6ec,
+    0 0 0 4px rgba(29, 24, 18, 0.1);
+  transform: translateY(-50%);
+}
+
+.poly-hub__kind {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border: 1px solid rgba(164, 127, 69, 0.35);
+  border-radius: 6px;
+  background: rgba(164, 127, 69, 0.1);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--gold-ink);
+  letter-spacing: 0.01em;
+}
+
+.poly-hub__ar {
+  font-family: var(--font-display);
+  font-size: clamp(15.5px, 4.7vw, 19px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.poly-hub__tip {
+  position: relative;
+  padding-inline-start: 10px;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.poly-hub__tip::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 7px;
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.poly-threads {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.poly-thread {
+  fill: none;
+  stroke: var(--lang);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.66;
+  transition:
+    opacity 0.2s ease,
+    stroke-width 0.2s ease;
+}
+
+.poly-card:hover .poly-thread {
+  opacity: 0.95;
+}
+
+.poly-thread.is-speaking {
+  opacity: 1;
+  stroke-width: 2.2;
+}
+
+.poly-langs {
+  display: grid;
+  grid-auto-rows: minmax(48px, 1fr);
+  min-width: 0;
+}
+
+.poly-lang {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.poly-lang + .poly-lang {
+  border-top: 1px solid rgba(29, 24, 18, 0.06);
+}
+
+/* The stitch where a thread lands on its translation row. */
+.poly-lang__node {
+  position: absolute;
+  right: -4.5px;
+  top: 50%;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--lang);
+  box-shadow: 0 0 0 3px #fbf7ee;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s ease;
+}
+
+.poly-lang.is-speaking {
+  border-radius: 13px;
+  background: linear-gradient(to left, var(--lang-soft), transparent 88%);
+}
+
+.poly-lang.is-speaking .poly-lang__node {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 3px #fbf7ee,
+    0 0 0 6px var(--lang-soft);
+}
+
+.poly-lang__play {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px 8px 4px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.poly-lang__play.is-static {
+  cursor: default;
+}
+
+.poly-lang__play:focus-visible {
+  outline: 2px solid var(--lang-ink);
+  outline-offset: -2px;
+}
+
+.poly-lang__meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.poly-lang__name {
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--lang-ink);
+  unicode-bidi: isolate;
+}
+
+.poly-lang__speaker {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--lang-ink);
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.poly-lang__play:hover .poly-lang__speaker,
+.poly-lang__play:focus-visible .poly-lang__speaker,
+.poly-lang.is-speaking .poly-lang__speaker {
+  opacity: 1;
+}
+
+.poly-lang.is-speaking .poly-lang__speaker {
+  animation: poly-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes poly-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+.poly-lang__text {
+  display: block;
+  width: 100%;
+  direction: ltr;
+  text-align: right;
+  font-family: var(--font-display), 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(13px, 3.7vw, 15.5px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.poly-lang__text[lang='ru'] {
+  letter-spacing: 0.01em;
+}
+
+.poly-lang__say {
+  display: block;
+  width: 100%;
+  text-align: right;
+  font-family: var(--font-ar);
+  font-size: 9.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ── Closing note ─────────────────────────────────────────────── */
+.poly-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 36ch;
+  margin: 22px auto 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.poly-foot::before {
+  content: '';
+  width: 72px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--poly-de),
+    var(--poly-en),
+    var(--poly-fr),
+    var(--poly-ru),
+    var(--poly-es)
+  );
+}
+
+/* ── Narrow phones ────────────────────────────────────────────── */
+@media (max-width: 360px) {
+  .poly-hero {
+    padding: 16px 15px 15px;
+    border-radius: 20px;
+  }
+
+  .poly-hero__art {
+    left: -34px;
+    width: 80%;
+    opacity: 0.4;
+  }
+
+  .poly-hero__title {
+    font-size: 23px;
+  }
+
+  .poly-hero__sub {
+    font-size: 11px;
+  }
+
+  .poly-card {
+    grid-template-columns:
+      minmax(92px, 0.7fr)
+      24px
+      minmax(0, 1.55fr);
+    padding: 12px 9px;
+    border-radius: 19px;
+  }
+
+  .poly-hub::after {
+    left: -5px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .poly-langs {
+    grid-auto-rows: minmax(46px, 1fr);
+  }
+
+  .poly-lang__play {
+    padding: 7px 10px 7px 2px;
+  }
+
+  .poly-lang__name {
+    font-size: 8.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .poly-lang__text {
+    font-size: 13px;
+  }
+
+  .poly-lang__say {
+    font-size: 9px;
+  }
+
+  .poly-section__head {
+    gap: 8px;
+  }
+
+  .poly-section__tag {
+    font-size: 10px;
+  }
+
+  .poly-section__count {
+    display: none;
+  }
+
+  .poly-say-toggle {
+    padding: 0 8px 0 6px;
+  }
+
+  .poly-say-toggle__more {
+    display: none;
+  }
+}
+
+/* Tablets keep the cards readable instead of stretching the threads. */
+@media (min-width: 720px) and (pointer: coarse) {
+  .home-body.poly-body {
+    max-width: 560px;
+  }
+}
+
+/* ── Reduced motion: no marquee, no stagger, threads already drawn ── */
+@media (prefers-reduced-motion: reduce) {
+  .poly-card {
+    animation: none;
+  }
+
+  .poly-ribbon__track {
+    animation: none;
+    transform: none;
+  }
+
+  .poly-hero__art .poly-thread {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
