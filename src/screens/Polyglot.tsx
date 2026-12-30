@@ -1,14 +1,8 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { BrandLockup, BrandWords } from '../components/BrandLockup'
 import { InstallHelp } from '../components/InstallHelp'
 import { InstallIcon, SpeakerIcon } from '../components/Icons'
+import { PolyCategoryGlyph, PolyStar } from '../components/PolyglotIcons'
 import {
   POLYGLOT_CATEGORIES,
   POLYGLOT_ENTRIES,
@@ -16,20 +10,19 @@ import {
 } from '../data/polyglot'
 import {
   polyglotCountFor,
+  polyglotCountWord,
   polyglotEntriesFor,
   type PolyglotFilter,
 } from '../lib/polyglot'
 import type {
-  PolyglotCategoryId,
   PolyglotEntry,
   PolyglotLanguage,
   PolyglotTranslation,
 } from '../lib/polyglotTypes'
 import { useInstall } from '../lib/install'
-import { haptic, speechSupported } from '../lib/speech'
+import { haptic } from '../lib/speech'
+import { useLanguageSpeech } from '../lib/useLanguageSpeech'
 import { num } from '../lib/text'
-
-const SAY_KEY = 'f3i:polyglot:say'
 
 /** The opening words of the greeting strip, one per language and phrase. */
 const RIBBON_TOKENS = polyglotEntriesFor('greetings')
@@ -57,146 +50,25 @@ function prefersReducedMotion(): boolean {
   }
 }
 
-function readSayPreference(): boolean {
-  try {
-    return window.localStorage.getItem(SAY_KEY) !== 'off'
-  } catch {
-    return true
-  }
-}
-
-/**
- * Speaks one translation in its own language with the best local voice the
- * browser offers. No network and no account: speechSynthesis only.
- */
-function useLanguageSpeech(): {
-  supported: boolean
-  speaking: string | null
-  speak: (key: string, text: string, lang: PolyglotLanguage) => void
-} {
-  const [speaking, setSpeaking] = useState<string | null>(null)
-  const supported = useMemo(() => speechSupported(), [])
-  const runRef = useRef(0)
-  const timerRef = useRef(0)
-
-  useEffect(
-    () => () => {
-      runRef.current += 1
-      window.clearTimeout(timerRef.current)
-      if (supported) window.speechSynthesis.cancel()
-    },
-    [supported],
-  )
-
-  const speak = useCallback(
-    (key: string, text: string, lang: PolyglotLanguage) => {
-      if (!supported) return
-      const synth = window.speechSynthesis
-      synth.cancel()
-      const run = ++runRef.current
-      const normalise = (tag: string) => tag.replace('_', '-').toLowerCase()
-      const wanted = normalise(lang.speechLang)
-      const voices = synth.getVoices()
-      const voice =
-        voices.find((item) => normalise(item.lang) === wanted) ??
-        voices.find((item) =>
-          normalise(item.lang).startsWith(lang.htmlLang.toLowerCase()),
-        )
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = lang.speechLang
-      utterance.rate = 0.88
-      utterance.pitch = 1
-      if (voice) utterance.voice = voice
-      const done = () => {
-        if (runRef.current !== run) return
-        window.clearTimeout(timerRef.current)
-        setSpeaking(null)
-      }
-      utterance.onend = done
-      utterance.onerror = done
-      // Some browsers never fire end/error when no voice is installed; the
-      // fallback timer keeps the row from staying lit forever.
-      window.clearTimeout(timerRef.current)
-      timerRef.current = window.setTimeout(
-        done,
-        Math.min(12000, 2600 + text.length * 140),
-      )
-      setSpeaking(key)
-      synth.speak(utterance)
-    },
-    [supported],
-  )
-
-  return { supported, speaking, speak }
-}
-
-/** A small engraved glyph for each daily field. */
-function PolyCategoryGlyph({ id }: { id: PolyglotCategoryId }) {
-  const common = {
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.6,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-    focusable: 'false' as const,
-  }
-  switch (id) {
-    case 'greetings':
-      return (
-        <svg {...common}>
-          <path d="M3.6 17.2h16.8" />
-          <path d="M7.2 17.2a4.8 4.8 0 0 1 9.6 0" />
-          <path d="M12 4.2v2.5M5.4 7.4l1.8 1.8M18.6 7.4l-1.8 1.8M2.8 12.6h2M19.2 12.6h2" />
-        </svg>
-      )
-    case 'street':
-      return (
-        <svg {...common}>
-          <path d="M12 3.6v16.8" />
-          <path d="M12 6.2h6.2l2.1 2.5-2.1 2.5H12" />
-          <path d="M12 12.8H5.8L3.7 15.3l2.1 2.5H12" />
-        </svg>
-      )
-    case 'home':
-      return (
-        <svg {...common}>
-          <path d="M3.8 11.7 12 4.4l8.2 7.3" />
-          <path d="M6.2 10.2v8.6h11.6v-8.6" />
-          <path d="M10.1 18.8v-4.7h3.8v4.7" />
-        </svg>
-      )
-    case 'friends':
-      return (
-        <svg {...common}>
-          <path d="M4.2 6.2h8.4a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2H8.2l-2.9 2.2v-2.2h-1a2 2 0 0 1-2-2V8.2a2 2 0 0 1 2-2Z" />
-          <path d="M17 8.4h.8a2 2 0 0 1 2 2v3.4a2 2 0 0 1-2 2h-.8v2.1l-2.7-2.1h-2.6" />
-        </svg>
-      )
-  }
-}
-
 type PhraseCardProps = {
   entry: PolyglotEntry
   index: number
-  showSay: boolean
   canSpeak: boolean
   speaking: string | null
   onSpeak: (key: string, text: string, lang: PolyglotLanguage) => void
 }
 
 /**
- * One Arabic phrase on the right, five razor-thin coloured threads through the
- * gutter, five equal translation rows stacked on the left. The threads are a
- * single SVG stretched to the card height with non-scaling strokes, so the
- * geometry stays exact at every width: the hub anchor is the vertical centre
- * (y 50) and row i sits at (i + 0.5) / 5 of the height.
+ * One Arabic phrase alone on a dark plaque at the right, five razor-thin
+ * coloured threads fanning through the gutter, five equal tinted translation
+ * rows with their pronunciation stacked on the left. The threads are a single
+ * SVG stretched to the card height with non-scaling strokes, so the geometry
+ * stays exact at every width: the knot is at y 50 and row i sits at
+ * (i + 0.5) / 5 of the height.
  */
 function PhraseCard({
   entry,
   index,
-  showSay,
   canSpeak,
   speaking,
   onSpeak,
@@ -209,11 +81,16 @@ function PhraseCard({
       style={{ '--i': Math.min(index, 6) } as CSSProperties}
     >
       <div className="poly-hub">
-        <span className="poly-hub__kind">{entry.kind}</span>
+        <span className="poly-hub__glyph" aria-hidden="true">
+          <PolyCategoryGlyph id={entry.category} />
+        </span>
         <h3 className="poly-hub__ar" id={`poly-${entry.id}`} lang="ar">
           {entry.ar}
         </h3>
-        {entry.tip && <p className="poly-hub__tip">{entry.tip}</p>}
+        <span className="poly-hub__star" aria-hidden="true">
+          <PolyStar />
+        </span>
+        <span className="poly-hub__knot" aria-hidden="true" />
       </div>
 
       <svg
@@ -223,20 +100,50 @@ function PhraseCard({
         aria-hidden="true"
         focusable="false"
       >
+        <defs>
+          {POLYGLOT_LANGUAGES.map((lang) => (
+            <linearGradient
+              key={lang.id}
+              id={`poly-line-${entry.id}-${lang.id}`}
+              gradientUnits="userSpaceOnUse"
+              x1="40"
+              y1="0"
+              x2="0"
+              y2="0"
+            >
+              <stop offset="0" stopColor="#ffd48f" />
+              <stop
+                offset="0.46"
+                style={{ stopColor: `var(--poly-${lang.id})` }}
+              />
+              <stop
+                offset="1"
+                style={{ stopColor: `var(--poly-${lang.id})` }}
+              />
+            </linearGradient>
+          ))}
+        </defs>
         {POLYGLOT_LANGUAGES.map((lang, row) => {
           const y = (row + 0.5) * rowHeight
           const straight = Math.abs(y - 50) < 0.01
           const d = straight
             ? `M40 50 L0 ${y}`
-            : `M40 50 C 26 50, 24 ${y}, 0 ${y}`
+            : `M40 50 C 27 50, 25 ${y}, 0 ${y}`
           const active = speaking === `${entry.id}:${lang.id}`
           return (
-            <path
-              key={lang.id}
-              className={`poly-thread poly-${lang.id}${active ? ' is-speaking' : ''}`}
-              d={d}
-              vectorEffect="non-scaling-stroke"
-            />
+            <g key={lang.id} className={`poly-${lang.id}`}>
+              <path
+                className={`poly-thread-halo${active ? ' is-speaking' : ''}`}
+                d={d}
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                className={`poly-thread${active ? ' is-speaking' : ''}`}
+                d={d}
+                stroke={`url(#poly-line-${entry.id}-${lang.id})`}
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
           )
         })}
       </svg>
@@ -248,7 +155,7 @@ function PhraseCard({
           const active = speaking === key
           const body = (
             <>
-              <span className="poly-lang__meta">
+              <span className="poly-lang__head">
                 <span
                   className="poly-lang__name"
                   lang={lang.htmlLang}
@@ -257,7 +164,9 @@ function PhraseCard({
                   {lang.name}
                 </span>
                 {canSpeak && (
-                  <SpeakerIcon size={12} className="poly-lang__speaker" />
+                  <span className="poly-lang__speaker" aria-hidden="true">
+                    <SpeakerIcon size={11} />
+                  </span>
                 )}
               </span>
               <span
@@ -267,7 +176,7 @@ function PhraseCard({
               >
                 {translation.text}
               </span>
-              {showSay && <span className="poly-lang__say">{translation.say}</span>}
+              <span className="poly-lang__say">{translation.say}</span>
             </>
           )
           return (
@@ -281,7 +190,6 @@ function PhraseCard({
                   type="button"
                   className="poly-lang__play"
                   aria-label={`استمع إلى «${translation.text}» — ${lang.arName}`}
-                  aria-pressed={active}
                   onClick={() => {
                     haptic(5)
                     onSpeak(key, translation.text, lang)
@@ -304,7 +212,6 @@ export function Polyglot() {
   const { installed, ios, requestInstall } = useInstall()
   const [helpOpen, setHelpOpen] = useState(false)
   const [filter, setFilter] = useState<PolyglotFilter>('all')
-  const [showSay, setShowSay] = useState(readSayPreference)
   const scrollRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -346,19 +253,6 @@ export function Polyglot() {
     }
   }
 
-  function toggleSay() {
-    haptic(5)
-    setShowSay((previous) => {
-      const next = !previous
-      try {
-        window.localStorage.setItem(SAY_KEY, next ? 'on' : 'off')
-      } catch {
-        /* private mode: the switch still works for this page */
-      }
-      return next
-    })
-  }
-
   async function handleInstall() {
     haptic(8)
     const result = await requestInstall()
@@ -392,30 +286,51 @@ export function Polyglot() {
 
         <div className="home-body poly-body poly-hero-body">
           <section className="poly-hero" aria-labelledby="poly-title">
+            <span className="poly-hero__star" aria-hidden="true">
+              <PolyStar />
+            </span>
             <div className="poly-hero__art" aria-hidden="true">
               <svg viewBox="0 0 240 200" focusable="false">
+                <g className="poly-hero__rings">
+                  <circle cx="236" cy="100" r="44" />
+                  <circle cx="236" cy="100" r="78" />
+                  <circle cx="236" cy="100" r="112" />
+                </g>
                 {POLYGLOT_LANGUAGES.map((lang, row) => {
                   const y = heroRowY(row)
+                  const d = `M236 100 C 150 100, 130 ${y}, 12 ${y}`
                   return (
-                    <path
-                      key={lang.id}
-                      className={`poly-thread poly-${lang.id}`}
-                      d={`M236 100 C 150 100, 130 ${y}, 12 ${y}`}
-                      pathLength={1}
-                      vectorEffect="non-scaling-stroke"
-                      style={{ '--n': row } as CSSProperties}
-                    />
+                    <g key={lang.id} className={`poly-${lang.id}`}>
+                      <path
+                        className="poly-hero__thread-halo"
+                        d={d}
+                        pathLength={1}
+                        vectorEffect="non-scaling-stroke"
+                        style={{ '--n': row } as CSSProperties}
+                      />
+                      <path
+                        className="poly-hero__thread"
+                        d={d}
+                        pathLength={1}
+                        vectorEffect="non-scaling-stroke"
+                        style={{ '--n': row } as CSSProperties}
+                      />
+                      <circle
+                        className="poly-hero__halo"
+                        cx="12"
+                        cy={y}
+                        r="7.2"
+                      />
+                      <circle
+                        className="poly-hero__dot"
+                        cx="12"
+                        cy={y}
+                        r="3.4"
+                      />
+                    </g>
                   )
                 })}
-                {POLYGLOT_LANGUAGES.map((lang, row) => (
-                  <circle
-                    key={lang.id}
-                    className={`poly-hero__dot poly-${lang.id}`}
-                    cx="12"
-                    cy={heroRowY(row)}
-                    r="3.4"
-                  />
-                ))}
+                <circle className="poly-hero__eye" cx="236" cy="100" r="5.5" />
               </svg>
             </div>
 
@@ -431,9 +346,9 @@ export function Polyglot() {
                 و<em>خمسُ لغاتٍ</em> على خيوط.
               </h2>
               <p className="poly-hero__sub">
-                من التحيات إلى الشارع والمنزل والأصدقاء: عبارة عربية فصحى على
-                اليمين، وخيوط رفيعة ملوّنة تصلها بترجمتها في خمس لغات، مع نطق
-                مكتوب بحروف عربية.
+                من التحيات والشارع إلى المقهى والتسوق والسفر والعمل: عبارة
+                عربية فصحى على اليمين، وخيوط رفيعة ملوّنة تصلها بترجمتها في
+                خمس لغات، والنطق بحروف عربية تحت كل ترجمة.
               </p>
               <ul className="poly-hero__legend" aria-label="اللغات وألوانها">
                 {POLYGLOT_LANGUAGES.map((lang) => (
@@ -449,77 +364,70 @@ export function Polyglot() {
                   </li>
                 ))}
               </ul>
-              <p className="poly-hero__meta">
-                <b>{num(POLYGLOT_ENTRIES.length)}</b> عبارة ·{' '}
-                <b>{num(POLYGLOT_CATEGORIES.length)}</b> ميادين ·{' '}
-                <b>{num(POLYGLOT_LANGUAGES.length)}</b> لغات · نطق بالعربية
-              </p>
+              <ul className="poly-hero__stats" aria-label="أرقام التبويب">
+                <li>
+                  <b>{num(POLYGLOT_ENTRIES.length)}</b>
+                  <span>عبارة يومية</span>
+                </li>
+                <li>
+                  <b>{num(POLYGLOT_CATEGORIES.length)}</b>
+                  <span>ميدانًا</span>
+                </li>
+                <li>
+                  <b>{num(POLYGLOT_LANGUAGES.length)}</b>
+                  <span>لغات</span>
+                </li>
+              </ul>
             </div>
           </section>
         </div>
 
         <div className="poly-ribbon" aria-hidden="true">
-            <div className="poly-ribbon__track" dir="ltr">
-              {[0, 1].map((copy) => (
-                <div className="poly-ribbon__group" key={copy}>
-                  {RIBBON_TOKENS.map((token) => (
-                    <span
-                      key={`${copy}-${token.key}`}
-                      className={`poly-ribbon__word poly-${token.lang}`}
-                      lang={token.htmlLang}
-                    >
-                      {token.text}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="poly-bar" ref={barRef}>
-            <div
-              className="poly-chips"
-              role="group"
-              aria-label="تصفية حسب الميدان"
-            >
-              <button
-                type="button"
-                className={`poly-chip${filter === 'all' ? ' is-active' : ''}`}
-                aria-pressed={filter === 'all'}
-                onClick={() => chooseFilter('all')}
-              >
-                الكل
-                <span className="poly-chip__n">{num(POLYGLOT_ENTRIES.length)}</span>
-              </button>
-              {POLYGLOT_CATEGORIES.map((category) => (
-                <button
-                  key={category.id}
-                  type="button"
-                  className={`poly-chip${
-                    filter === category.id ? ' is-active' : ''
-                  }`}
-                  aria-pressed={filter === category.id}
-                  onClick={() => chooseFilter(category.id)}
-                >
-                  {category.name}
-                  <span className="poly-chip__n">
-                    {num(polyglotCountFor(category.id))}
+          <div className="poly-ribbon__track" dir="ltr">
+            {[0, 1].map((copy) => (
+              <div className="poly-ribbon__group" key={copy}>
+                {RIBBON_TOKENS.map((token) => (
+                  <span
+                    key={`${copy}-${token.key}`}
+                    className={`poly-ribbon__word poly-${token.lang}`}
+                    lang={token.htmlLang}
+                  >
+                    {token.text}
                   </span>
-                </button>
-              ))}
-            </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="poly-bar" ref={barRef}>
+          <div className="poly-chips" role="group" aria-label="تصفية حسب الميدان">
             <button
               type="button"
-              className={`poly-say-toggle${showSay ? ' is-on' : ''}`}
-              aria-pressed={showSay}
-              aria-label="النطق بالعربية"
-              onClick={toggleSay}
+              className={`poly-chip${filter === 'all' ? ' is-active' : ''}`}
+              aria-pressed={filter === 'all'}
+              onClick={() => chooseFilter('all')}
             >
-              <span className="poly-say-toggle__track" aria-hidden="true">
-                <span />
-              </span>
-              النطق<span className="poly-say-toggle__more"> بالعربية</span>
+              الكل
+              <span className="poly-chip__n">{num(POLYGLOT_ENTRIES.length)}</span>
             </button>
+            {POLYGLOT_CATEGORIES.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                className={`poly-chip${
+                  filter === category.id ? ' is-active' : ''
+                }`}
+                aria-pressed={filter === category.id}
+                onClick={() => chooseFilter(category.id)}
+              >
+                {category.name}
+                <span className="poly-chip__n">
+                  {num(polyglotCountFor(category.id))}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="home-body poly-body poly-list" ref={listRef}>
@@ -546,7 +454,7 @@ export function Polyglot() {
                   <p className="poly-section__tag">{category.tagline}</p>
                 </div>
                 <span className="poly-section__count">
-                  {num(entries.length)} عبارات
+                  {num(entries.length)} {polyglotCountWord(entries.length)}
                 </span>
               </header>
 
@@ -556,7 +464,6 @@ export function Polyglot() {
                     key={entry.id}
                     entry={entry}
                     index={index}
-                    showSay={showSay}
                     canSpeak={canSpeak}
                     speaking={speaking}
                     onSpeak={speak}
@@ -568,8 +475,8 @@ export function Polyglot() {
 
           <p className="poly-foot">
             {canSpeak
-              ? 'اضغط على أي ترجمة لتسمعها بصوت جهازك. النطق المكتوب تقريبي بحروف عربية.'
-              : 'النطق المكتوب تقريبي بحروف عربية.'}
+              ? 'اضغط على أي ترجمة لتسمعها بصوت جهازك. النطق المكتوب بحروف عربية تقريبي.'
+              : 'النطق المكتوب بحروف عربية تقريبي.'}
           </p>
         </div>
       </div>

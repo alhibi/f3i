@@ -2,11 +2,13 @@
  * خمس لغات — data gate.
  *
  * Every card must carry one Modern Standard Arabic phrase and a complete,
- * non-empty translation plus Arabic-script pronunciation in all five
- * languages, in the fixed order German, English, French, Russian, Spanish.
- * The gate also checks the scripts (no Latin inside Russian, no Arabic inside
- * a translation), the Spanish opening marks (¿ ¡), the French space before
- * ? and !, and the four daily fields.
+ * non-empty translation plus an always-shown Arabic-script pronunciation in
+ * all five languages, in the fixed order German, English, French, Russian,
+ * Spanish. The gate also checks the scripts (no Latin inside Russian, no
+ * Arabic inside a translation), the Spanish opening marks (¿ ¡), the French
+ * space before ? and !, and the thirteen daily fields.
+ *
+ * Cards carry nothing under the Arabic plaque: no kind chip and no note.
  */
 import {
   POLYGLOT_CATEGORIES,
@@ -20,7 +22,11 @@ import {
   polyglotCountFor,
   polyglotEntriesFor,
 } from '../src/lib/polyglot'
-import type { PolyglotLangId } from '../src/lib/polyglotTypes'
+import {
+  POLYGLOT_CATEGORY_IDS,
+  POLYGLOT_LANG_IDS,
+  type PolyglotLangId,
+} from '../src/lib/polyglotTypes'
 
 let problems = 0
 const fail = (message: string) => {
@@ -31,9 +37,10 @@ const fail = (message: string) => {
 const ARABIC = /[\u0600-\u06FF]/
 const CYRILLIC = /[\u0400-\u04FF]/
 const LATIN = /[A-Za-z\u00C0-\u024F]/
-const KINDS = new Set(['كلمة', 'عبارة', 'جملة', 'مصطلح'])
-const LANGUAGE_IDS: PolyglotLangId[] = ['de', 'en', 'fr', 'ru', 'es']
-const CATEGORY_IDS = ['greetings', 'street', 'home', 'friends'] as const
+// Persian/Urdu letters do not belong in the Arabic-script respelling.
+const EXTENDED = /[پچژگڤ]/
+const LANGUAGE_IDS: readonly PolyglotLangId[] = POLYGLOT_LANG_IDS
+const CATEGORY_IDS = POLYGLOT_CATEGORY_IDS
 
 function clean(value: string): boolean {
   return value.length > 0 && value === value.trim() && !/\s{2,}/.test(value)
@@ -63,8 +70,8 @@ for (const language of POLYGLOT_LANGUAGES) {
 }
 
 // ── Categories ──────────────────────────────────────────────────────────────
-if (POLYGLOT_CATEGORIES.length !== 4) {
-  fail(`categories: ${POLYGLOT_CATEGORIES.length}, expected 4`)
+if (POLYGLOT_CATEGORIES.length !== CATEGORY_IDS.length) {
+  fail(`categories: ${POLYGLOT_CATEGORIES.length}, expected ${CATEGORY_IDS.length}`)
 }
 const categoryIds = POLYGLOT_CATEGORIES.map((category) => category.id)
 if (categoryIds.join(',') !== CATEGORY_IDS.join(',')) {
@@ -96,7 +103,6 @@ if (POLYGLOT_ENTRIES.length < 20) {
 }
 const seenIds = new Set<string>()
 const seenArabic = new Set<string>()
-const kindCounts = new Map<string, number>()
 for (const entry of POLYGLOT_ENTRIES) {
   const where = `entry ${entry.id || '(no id)'}`
   if (!/^[a-z0-9-]+$/.test(entry.id)) {
@@ -108,10 +114,6 @@ for (const entry of POLYGLOT_ENTRIES) {
   if (!CATEGORY_IDS.includes(entry.category)) {
     fail(`${where}: unknown category «${entry.category}»`)
   }
-  if (!KINDS.has(entry.kind)) {
-    fail(`${where}: unknown kind «${entry.kind}»`)
-  }
-  kindCounts.set(entry.kind, (kindCounts.get(entry.kind) ?? 0) + 1)
 
   if (!clean(entry.ar)) {
     fail(`${where}: Arabic phrase is empty or untrimmed`)
@@ -126,10 +128,8 @@ for (const entry of POLYGLOT_ENTRIES) {
   if (seenArabic.has(seenKey)) fail(`${where}: duplicate Arabic phrase in its field`)
   seenArabic.add(seenKey)
 
-  if (entry.tip !== undefined) {
-    if (!clean(entry.tip)) fail(`${where}: tip is empty or untrimmed`)
-    if (!ARABIC.test(entry.tip)) fail(`${where}: tip must be written in Arabic`)
-    if (!entry.tip.endsWith('.')) fail(`${where}: tip should end with a full stop`)
+  if ('tip' in entry || 'kind' in entry) {
+    fail(`${where}: cards carry nothing under the Arabic plaque — no tip and no kind`)
   }
 
   const keys = Object.keys(entry.tr)
@@ -140,6 +140,7 @@ for (const entry of POLYGLOT_ENTRIES) {
   // all five translations close too; a bare word or term stays bare in all five.
   const STOP = /[.!?]$/
   const arabicClosed = STOP.test(entry.ar) || entry.ar.endsWith('؟')
+  const arabicQuestion = /[?؟]$/.test(entry.ar)
   for (const language of POLYGLOT_LANGUAGES) {
     const translation = entry.tr[language.id]
     if (!translation) continue
@@ -152,6 +153,13 @@ for (const entry of POLYGLOT_ENTRIES) {
         arabicClosed
           ? `${spot}: translation should close with punctuation like the Arabic — «${translation.text}»`
           : `${spot}: bare term should not add closing punctuation — «${translation.text}»`,
+      )
+    }
+    if (translation.text.endsWith('?') !== arabicQuestion) {
+      fail(
+        arabicQuestion
+          ? `${spot}: Arabic question needs a question mark — «${translation.text}»`
+          : `${spot}: statement must not close with a question mark — «${translation.text}»`,
       )
     }
 
@@ -169,6 +177,9 @@ for (const entry of POLYGLOT_ENTRIES) {
     if (!ARABIC.test(translation.say)) fail(`${spot}: pronunciation must use Arabic letters`)
     if (LATIN.test(translation.say) || CYRILLIC.test(translation.say)) {
       fail(`${spot}: pronunciation must not contain Latin or Cyrillic — «${translation.say}»`)
+    }
+    if (EXTENDED.test(translation.say)) {
+      fail(`${spot}: pronunciation uses a non-standard letter — «${translation.say}»`)
     }
 
     if (language.id === 'es') {
@@ -225,6 +236,5 @@ console.log(
   `polyglot: ${POLYGLOT_ENTRY_COUNT} phrases × ${POLYGLOT_LANGUAGE_COUNT} languages ` +
     `in ${POLYGLOT_CATEGORY_COUNT} fields ` +
     `(${POLYGLOT_CATEGORIES.map((category) => `${category.name} ${polyglotCountFor(category.id)}`).join(' · ')}) · ` +
-    `${POLYGLOT_ENTRY_COUNT * POLYGLOT_LANGUAGE_COUNT} translations and ${POLYGLOT_ENTRY_COUNT * POLYGLOT_LANGUAGE_COUNT} Arabic-script pronunciations · ` +
-    `kinds: ${[...kindCounts.entries()].map(([kind, count]) => `${kind} ${count}`).join(' · ')}`,
+    `${POLYGLOT_ENTRY_COUNT * POLYGLOT_LANGUAGE_COUNT} translations and ${POLYGLOT_ENTRY_COUNT * POLYGLOT_LANGUAGE_COUNT} always-shown Arabic-script pronunciations`,
 )

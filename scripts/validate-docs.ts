@@ -119,7 +119,7 @@ const descriptionTokens = (n: (value: number) => string) => [
   `${n(WORLD_SECTIONS.length)} قسمًا`,
   `${n(TOPIC_ENTRY_COUNT)} مفردة`,
   `${n(POLYGLOT_ENTRIES.length)} عبارة`,
-  `${n(POLYGLOT_CATEGORIES.length)} ميادين`,
+  `${n(POLYGLOT_CATEGORIES.length)} ميدانًا`,
   `${n(POLYGLOT_LANGUAGES.length)} لغات`,
 ]
 
@@ -164,7 +164,7 @@ const readmeTokens = [
   `${western(TOPIC_TYPE_COUNT)} نوعًا`,
   `${western(PRONUNCIATION_KEY_ITEMS.length)} رمزًا`,
   `${western(POLYGLOT_ENTRIES.length)} عبارة`,
-  `${western(POLYGLOT_CATEGORIES.length)} ميادين`,
+  `${western(POLYGLOT_CATEGORIES.length)} ميدانًا`,
   `${western(POLYGLOT_LANGUAGES.length)} لغات`,
 ]
 for (const token of readmeTokens) {
