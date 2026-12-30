@@ -9,6 +9,7 @@ const BASE_TITLE = 'K3 — مرجع الألمانية اليومية'
  */
 const SECTION_TITLES: Partial<Record<Route['name'], string>> = {
   today: BASE_TITLE,
+  polyglot: 'خمس لغات — K3',
   verbs: 'الأفعال — K3',
   saved: 'محفوظاتي — K3',
   sources: 'المصادر والمنهج — K3',

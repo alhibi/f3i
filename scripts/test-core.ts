@@ -53,6 +53,11 @@ check(
   '/verb/gehen still resolves',
 )
 check(
+  parseHash('#/polyglot').name === 'polyglot' &&
+    parseHash('#/polyglot/').name === 'today',
+  '/polyglot opens the five-language tab',
+)
+check(
   focusKeyForRoute({ name: 'pronoun', pronoun: 'relative' }) ===
     'pronoun:relative',
   'pronoun return focus key',
@@ -626,6 +631,7 @@ const lexiconTabs = [
   'Prepositions',
   'Pronomen',
   'World',
+  'Polyglot',
 ] as const
 const tabSources = lexiconTabs.map((name) => ({
   name,
@@ -677,6 +683,38 @@ check(
     !readFileSync('src/components/TodaySky.tsx', 'utf8').includes('BrandMark') &&
     !readFileSync('src/components/IdCard.tsx', 'utf8').includes('BrandMark'),
   'Today keeps the seal tile only in its masthead: the sky-card stamp and both personal-card faces draw no BrandMark',
+)
+// خمس لغات: one Arabic hub on the right, five stacked language rows on the
+// left, hairline threads that do not thicken when the SVG stretches, a colour
+// token per language, and no search field — it is a basics studio, not a shelf.
+const polyglotSource = readFileSync('src/screens/Polyglot.tsx', 'utf8')
+const polyglotCss = readFileSync('src/styles/polyglot.css', 'utf8')
+const arcDialSource = readFileSync('src/components/ArcDial.tsx', 'utf8')
+check(
+  polyglotSource.includes('<BrandLockup />') &&
+    polyglotSource.includes('<BrandWords />') &&
+    !polyglotSource.includes('type="search"') &&
+    polyglotSource.includes('className="poly-hub"') &&
+    polyglotSource.includes('className="poly-threads"') &&
+    polyglotSource.includes('vectorEffect="non-scaling-stroke"') &&
+    polyglotSource.includes('className="poly-langs"') &&
+    polyglotSource.includes('POLYGLOT_LANGUAGES.map') &&
+    ['de', 'en', 'fr', 'ru', 'es'].every(
+      (id) =>
+        polyglotCss.includes(`--poly-${id}:`) &&
+        polyglotCss.includes(`.poly-${id} {`),
+    ) &&
+    polyglotCss.includes('grid-auto-rows') &&
+    polyglotCss.includes('non-scaling-stroke') &&
+    polyglotCss.includes('prefers-reduced-motion'),
+  'the five-language tab threads every Arabic phrase to five colour-coded languages with hairline non-scaling threads',
+)
+check(
+  arcDialSource.includes("id: 'polyglot', label: 'خمس لغات', path: '/polyglot'") &&
+    arcDialSource.indexOf("id: 'polyglot'") <
+      arcDialSource.indexOf("id: 'today'") &&
+    parseHash('#/polyglot').name === 'polyglot',
+  'the new five-language tab sits on the dial right before Today and opens /polyglot',
 )
 check(
   startupCss.includes('.intro__fx {') &&

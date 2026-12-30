@@ -202,6 +202,28 @@ test('every tab wears the seal-tile lockup and Klang · Kontext · Kultur above 
   await expect(today.locator('.today-sky')).toBeVisible()
   await expect(today.locator('.today-card-slot')).toBeVisible()
 
+  // The five-language studio wears the same lockup and three K-words above its
+  // hero, and like Today it carries no search field.
+  await page.goto('/?intro=0&e2e=masthead-polyglot#/polyglot', {
+    waitUntil: 'domcontentloaded',
+  })
+  const poly = page.locator('main.screen--polyglot').first()
+  await expect(poly.locator('.brand-line .brand-mark')).toBeVisible()
+  await expect(poly.locator('.brand-line .brand-dot')).toHaveText('.')
+  await expect(poly.getByRole('heading', { level: 1, name: 'K3' })).toBeVisible()
+  const polyText = await poly
+    .locator('.brand-line')
+    .evaluate((element) => (element as HTMLElement).innerText.replace(/\s+/g, ''))
+  expect(polyText).toBe('.')
+  const polyWords = poly.locator('.masthead .brand .brand-words')
+  await expect(polyWords).toHaveText('Klang · Kontext · Kultur')
+  await expect(polyWords).toHaveAttribute('dir', 'ltr')
+  await expect(poly.locator('input[type="search"]')).toHaveCount(0)
+  await expect(poly.locator('.poly-hero')).toBeVisible()
+  await expect(poly.locator('.poly-card')).toHaveCount(42)
+  await expect(poly.locator('.poly-lang')).toHaveCount(210)
+  await expect(poly.locator('.poly-card .poly-thread')).toHaveCount(210)
+
   await page.goto('/?intro=0&e2e=masthead-saved#/saved', { waitUntil: 'domcontentloaded' })
   const savedBrand = page.locator('.saved-brand')
   await expect(savedBrand.locator('.brand-mark')).toBeVisible()

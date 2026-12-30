@@ -12,6 +12,11 @@ import { ARTICLES } from '../src/data/articles'
 import { PREPOSITIONS } from '../src/data/prepositions'
 import { ADVERBS } from '../src/data/adverbs'
 import { CONJUNCTIONS } from '../src/data/conjunctions'
+import {
+  POLYGLOT_CATEGORIES,
+  POLYGLOT_ENTRIES,
+  POLYGLOT_LANGUAGES,
+} from '../src/data/polyglot'
 import { WORLD_COUNTRIES } from '../src/data/worldCountries'
 import { WORLD_PLANTS } from '../src/data/worldPlants'
 import { WORLD_ANIMALS } from '../src/data/worldAnimals'
@@ -113,6 +118,9 @@ const descriptionTokens = (n: (value: number) => string) => [
   `${n(WORLD_ANIMALS.length)} حيوانًا`,
   `${n(WORLD_SECTIONS.length)} قسمًا`,
   `${n(TOPIC_ENTRY_COUNT)} مفردة`,
+  `${n(POLYGLOT_ENTRIES.length)} عبارة`,
+  `${n(POLYGLOT_CATEGORIES.length)} ميادين`,
+  `${n(POLYGLOT_LANGUAGES.length)} لغات`,
 ]
 
 const index = readFileSync('index.html', 'utf8')
@@ -155,6 +163,9 @@ const readmeTokens = [
   `${western(TOPIC_CATEGORY_COUNT)} فئة`,
   `${western(TOPIC_TYPE_COUNT)} نوعًا`,
   `${western(PRONUNCIATION_KEY_ITEMS.length)} رمزًا`,
+  `${western(POLYGLOT_ENTRIES.length)} عبارة`,
+  `${western(POLYGLOT_CATEGORIES.length)} ميادين`,
+  `${western(POLYGLOT_LANGUAGES.length)} لغات`,
 ]
 for (const token of readmeTokens) {
   if (!readme.includes(token)) fail(`README.md is stale: missing «${token}»`)

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Route =
   | { name: 'today' }
+  | { name: 'polyglot' }
   | { name: 'verbs' }
   | { name: 'saved' }
   | { name: 'sources' }
@@ -34,6 +35,7 @@ export type Route =
 export function parseHash(hash: string): Route {
   const clean = hash.replace(/^#/, '')
   if (clean === '' || clean === '/' || clean === '/today') return { name: 'today' }
+  if (clean === '/polyglot') return { name: 'polyglot' }
   if (clean === '/verbs' || clean === '/home') return { name: 'verbs' }
   if (clean === '/verb/') return { name: 'verbs' }
   if (clean.startsWith('/verb/')) {

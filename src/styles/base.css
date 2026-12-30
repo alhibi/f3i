@@ -218,7 +218,8 @@ ul {
 .home-scroll,
 .saved-scroll,
 .detail-scroll,
-.today-scroll {
+.today-scroll,
+.poly-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -231,14 +232,16 @@ ul {
 .home-scroll::-webkit-scrollbar,
 .saved-scroll::-webkit-scrollbar,
 .detail-scroll::-webkit-scrollbar,
-.today-scroll::-webkit-scrollbar {
+.today-scroll::-webkit-scrollbar,
+.poly-scroll::-webkit-scrollbar {
   display: none;
 }
 
 html.is-locked .home-scroll,
 html.is-locked .saved-scroll,
 html.is-locked .detail-scroll,
-html.is-locked .today-scroll {
+html.is-locked .today-scroll,
+html.is-locked .poly-scroll {
   overflow-y: hidden;
 }
 
@@ -410,6 +413,7 @@ html.is-locked .today-scroll {
 }
 
 .screen--today::after,
+.screen--polyglot::after,
 .screen--verbs::after,
 .screen--saved::after,
 .screen--adjectives::after,
