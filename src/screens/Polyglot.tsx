@@ -2,7 +2,16 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { BrandLockup, BrandWords } from '../components/BrandLockup'
 import { InstallHelp } from '../components/InstallHelp'
 import { InstallIcon, SpeakerIcon } from '../components/Icons'
-import { PolyCategoryGlyph, PolyStar } from '../components/PolyglotIcons'
+import {
+  PolyBoltIcon,
+  PolyCategoryGlyph,
+  PolyDeckIcon,
+  PolyStar,
+} from '../components/PolyglotIcons'
+import {
+  PolyglotStudio,
+  type PolyglotStudioMode,
+} from '../components/PolyglotStudio'
 import {
   POLYGLOT_CATEGORIES,
   POLYGLOT_ENTRIES,
@@ -173,9 +182,11 @@ export function Polyglot() {
   const { installed, ios, requestInstall } = useInstall()
   const [helpOpen, setHelpOpen] = useState(false)
   const [filter, setFilter] = useState<PolyglotFilter>('all')
+  const [studioMode, setStudioMode] = useState<PolyglotStudioMode>('daily')
   const scrollRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const studioRef = useRef<HTMLDivElement>(null)
   const { supported: canSpeak, speaking, speak } = useLanguageSpeech()
 
   const sections = useMemo(
@@ -218,6 +229,26 @@ export function Polyglot() {
     haptic(8)
     const result = await requestInstall()
     if (result === 'help') setHelpOpen(true)
+  }
+
+  /** Jump to the studio with a mode already open. */
+  function openStudio(next: PolyglotStudioMode) {
+    haptic(6)
+    setStudioMode(next)
+    const scroller = scrollRef.current
+    const studio = studioRef.current
+    if (!scroller || !studio) return
+    const target = Math.max(
+      0,
+      studio.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop -
+        8,
+    )
+    scroller.scrollTo({
+      top: target,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    })
   }
 
   return (
@@ -307,9 +338,9 @@ export function Polyglot() {
                 و<em>خمسُ لغاتٍ</em> على خيوط.
               </h2>
               <p className="poly-hero__sub">
-                من التحيات والشارع إلى المقهى والتسوق والسفر والعمل: عبارة
-                عربية فصحى على اليمين، وخيوط رفيعة ملوّنة تصلها بترجمتها في
-                خمس لغات، والنطق بحروف عربية تحت كل ترجمة.
+                من التحية إلى المقهى والملعب والمستقبل: عبارة عربية فصحى على
+                اليمين، وخيوط رفيعة تصلها بخمس لغات، والنطق بحروف عربية تحت كل
+                ترجمة.
               </p>
               <ul className="poly-hero__legend" aria-label="اللغات وألوانها">
                 {POLYGLOT_LANGUAGES.map((lang) => (
@@ -338,7 +369,29 @@ export function Polyglot() {
                   <b>{num(POLYGLOT_LANGUAGES.length)}</b>
                   <span>لغات</span>
                 </li>
+                <li>
+                  <b>{num(POLYGLOT_ENTRIES.length * POLYGLOT_LANGUAGES.length)}</b>
+                  <span>ترجمة</span>
+                </li>
               </ul>
+              <div className="poly-hero__cta">
+                <button
+                  type="button"
+                  className="poly-hero__go poly-hero__go--quiz"
+                  onClick={() => openStudio('quiz')}
+                >
+                  <PolyBoltIcon />
+                  ابدأ التحدي
+                </button>
+                <button
+                  type="button"
+                  className="poly-hero__go"
+                  onClick={() => openStudio('flash')}
+                >
+                  <PolyDeckIcon />
+                  بطاقات الجيب
+                </button>
+              </div>
             </div>
           </section>
         </div>
@@ -359,6 +412,19 @@ export function Polyglot() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div
+          className="home-body poly-body poly-studio-body"
+          ref={studioRef}
+        >
+          <PolyglotStudio
+            mode={studioMode}
+            onModeChange={setStudioMode}
+            canSpeak={canSpeak}
+            speaking={speaking}
+            speak={speak}
+          />
         </div>
 
         <div className="poly-bar" ref={barRef}>

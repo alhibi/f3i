@@ -957,6 +957,54 @@ export const POLYGLOT_EVERYDAY_ENTRIES: readonly PolyglotEntry[] = [
       es: { text: 'Me encanta la lluvia.', say: 'مي إنكانتا لا يوفيا' },
     },
   },
+  {
+    id: 'al-thalj-yughatti-al-turuq',
+    category: 'weather',
+    ar: 'الثلج يغطي الطرق.',
+    tr: {
+      de: { text: 'Der Schnee bedeckt die Straßen.', say: 'دير شنيِه بيديكت دي شتراسِن' },
+      en: { text: 'Snow covers the roads.', say: 'سنو كافَرز ذه رودز' },
+      fr: { text: 'La neige couvre les routes.', say: 'لا نيج كوفر لي روت' },
+      ru: { text: 'Снег покрывает дороги.', say: 'سنيغ باكريفايِت داروغي' },
+      es: { text: 'La nieve cubre las calles.', say: 'لا نييبِه كوبريه لاس كاييس' },
+    },
+  },
+  {
+    id: 'al-ghuyum-kathifa-al-yawm',
+    category: 'weather',
+    ar: 'الغيوم كثيفة اليوم.',
+    tr: {
+      de: { text: 'Die Wolken sind heute dicht.', say: 'دي فولكِن زينت هويتِه ديشت' },
+      en: { text: 'The clouds are thick today.', say: 'ذه كلاودز آر ثيك توداي' },
+      fr: { text: "Les nuages sont épais aujourd'hui.", say: 'لي نواج سون إيبيه أوجوردوي' },
+      ru: { text: 'Сегодня густые облака.', say: 'سيغودنيا غوستيي أوبلاكا' },
+      es: { text: 'Hoy las nubes son densas.', say: 'أوي لاس نوبيس سون دينساس' },
+    },
+  },
+  {
+    id: 'darajat-al-harara-tankhafid-laylan',
+    category: 'weather',
+    ar: 'درجة الحرارة تنخفض ليلًا.',
+    tr: {
+      de: { text: 'Die Temperatur sinkt nachts.', say: 'دي تيمبيراتور زينكت ناختس' },
+      en: { text: 'The temperature drops at night.', say: 'ذه تيمبراتشَر دروبس آت نايت' },
+      fr: { text: 'La température baisse la nuit.', say: 'لا تامبيراتور بيس لا نوي' },
+      ru: { text: 'Ночью температура опускается.', say: 'نوتشيو تيمبيراتورا أوبوسكاييتسا' },
+      es: { text: 'La temperatura baja por la noche.', say: 'لا تيمبيراتورا باخا بور لا نوتشِه' },
+    },
+  },
+  {
+    id: 'uhibb-taqs-al-rabi',
+    category: 'weather',
+    ar: 'أحب طقس الربيع.',
+    tr: {
+      de: { text: 'Ich mag das Frühlingswetter.', say: 'إش ماغ داس فريولينغسفيتَر' },
+      en: { text: 'I love spring weather.', say: 'آي لاف سبرينغ ويذَر' },
+      fr: { text: "J'aime le temps du printemps.", say: 'جيم لو تان دو برانتان' },
+      ru: { text: 'Я люблю весеннюю погоду.', say: 'يا لوبليو فيسينيويو باغودو' },
+      es: { text: 'Me encanta el tiempo de primavera.', say: 'مي إنكانتا إل تييمبو دي بريمافيرا' },
+    },
+  },
 
   // ── الترفيه ───────────────────────────────────────────────────────────────
   {
@@ -1053,6 +1101,54 @@ export const POLYGLOT_EVERYDAY_ENTRIES: readonly PolyglotEntry[] = [
       fr: { text: "Je m'ennuie.", say: 'جو مانوي' },
       ru: { text: 'Мне скучно.', say: 'منِه سكوتشنا' },
       es: { text: 'Me aburro.', say: 'مي أبورو' },
+    },
+  },
+  {
+    id: 'uhibb-qiraat-al-qisas',
+    category: 'leisure',
+    ar: 'أحب قراءة القصص المصورة.',
+    tr: {
+      de: { text: 'Ich lese gern Comics.', say: 'إش ليزِه غيرن كوميكس' },
+      en: { text: 'I like reading comics.', say: 'آي لايك ريدينغ كوميكس' },
+      fr: { text: "J'aime lire des bandes dessinées.", say: 'جيم لير دي باند ديسينيه' },
+      ru: { text: 'Я люблю читать комиксы.', say: 'يا لوبليو تشيتات كوميكسي' },
+      es: { text: 'Me gusta leer cómics.', say: 'مي غوستا ليير كوميكس' },
+    },
+  },
+  {
+    id: 'nushahid-musalsal-kull-masa',
+    category: 'leisure',
+    ar: 'نشاهد مسلسلًا كل مساء.',
+    tr: {
+      de: { text: 'Wir schauen jeden Abend eine Serie.', say: 'فير شاون ييدِن آبِنت آينِه زيريِه' },
+      en: { text: 'We watch a series every evening.', say: 'وي واتش أ سيريز إفري إيفنينغ' },
+      fr: { text: 'Nous regardons une série chaque soir.', say: 'نو روغاردون أون سيري شاك سوار' },
+      ru: { text: 'Мы смотрим сериал каждый вечер.', say: 'مي سماتريم سيريال كاجدي فيتشير' },
+      es: { text: 'Vemos una serie cada noche.', say: 'بيموس أونا سيريِه كادا نوتشِه' },
+    },
+  },
+  {
+    id: 'adhhab-ila-al-sinama',
+    category: 'leisure',
+    ar: 'أذهب إلى السينما مع أصدقائي.',
+    tr: {
+      de: { text: 'Ich gehe mit meinen Freunden ins Kino.', say: 'إش غيهِه ميت ماينِن فرويندِن إنس كينو' },
+      en: { text: 'I go to the cinema with my friends.', say: 'آي غو تو ذه سينِما ويذ ماي فريندز' },
+      fr: { text: 'Je vais au cinéma avec mes amis.', say: 'جو فيه أو سينيهما أفيك ميزامي' },
+      ru: { text: 'Я хожу в кино с друзьями.', say: 'يا خاجو ف كينو س دروزيامي' },
+      es: { text: 'Voy al cine con mis amigos.', say: 'بوي آل سينِه كون ميس أميغوس' },
+    },
+  },
+  {
+    id: 'hayya-nalab-al-shatranj',
+    category: 'leisure',
+    ar: 'هيّا نلعب الشطرنج؟',
+    tr: {
+      de: { text: 'Wollen wir Schach spielen?', say: 'فولِن فير شاخ شبيلِن' },
+      en: { text: 'Shall we play chess?', say: 'شال وي بليه تشيس' },
+      fr: { text: 'On joue aux échecs ?', say: 'أون جو أو زيكيك' },
+      ru: { text: 'Сыграем в шахматы?', say: 'سيغراييم ف شاخماتي' },
+      es: { text: '¿Jugamos al ajedrez?', say: 'خوغاموس آل أخيدريس' },
     },
   },
 ]

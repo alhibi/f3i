@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { PolyglotCategoryId } from '../lib/polyglotTypes'
 
 /** An eight-point khatam star used as a quiet ornament on dark plaques. */
@@ -18,7 +19,7 @@ export function PolyStar() {
   )
 }
 
-/** A small engraved glyph for each of the thirteen daily fields. */
+/** A small engraved glyph for each of the eighteen daily fields. */
 export function PolyCategoryGlyph({ id }: { id: PolyglotCategoryId }) {
   const common = {
     viewBox: '0 0 24 24',
@@ -127,5 +128,125 @@ export function PolyCategoryGlyph({ id }: { id: PolyglotCategoryId }) {
           <circle cx="15.8" cy="15.6" r="2.4" />
         </svg>
       )
+    case 'sports':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.3" />
+          <path d="m12 8.6 3 2.4-1.1 3.6h-3.8L9 11z" />
+          <path d="M12 8.6V3.8M15 11l4.2-1.4M13.9 14.6l2.5 3.5M10.1 14.6l-2.5 3.5M9 11 4.8 9.6" />
+        </svg>
+      )
+    case 'tech':
+      return (
+        <svg {...common}>
+          <path d="M7.2 8.2h9.6a4.4 4.4 0 0 1 4.3 5.2l-.6 3a2.6 2.6 0 0 1-4.5 1.1L14.6 16H9.4L8 17.5a2.6 2.6 0 0 1-4.5-1.1l-.6-3a4.4 4.4 0 0 1 4.3-5.2Z" />
+          <path d="M7.6 10.6v3M6.1 12.1h3" />
+          <circle cx="15.6" cy="11.4" r=".8" />
+          <circle cx="17.4" cy="13" r=".8" />
+        </svg>
+      )
+    case 'feelings':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.4" />
+          <path d="M8.6 10.1h.1M15.4 10.1h.1M8.6 14.2a4.4 4.4 0 0 0 6.8 0" />
+        </svg>
+      )
+    case 'money':
+      return (
+        <svg {...common}>
+          <rect x="3.2" y="6.6" width="17.6" height="10.8" rx="2.2" />
+          <circle cx="12" cy="12" r="2.6" />
+          <circle cx="6.4" cy="12" r=".5" />
+          <circle cx="17.6" cy="12" r=".5" />
+        </svg>
+      )
+    case 'future':
+      return (
+        <svg {...common}>
+          <path d="M12 3.2c2.6 1.8 4 4.5 4 7.6l-1.6 4.2H9.6L8 10.8c0-3.1 1.4-5.8 4-7.6Z" />
+          <circle cx="12" cy="9.4" r="1.5" />
+          <path d="M9.6 15c-1.5.7-2.4 1.8-2.7 3.3 1.5-.2 2.7-.7 3.6-1.4M14.4 15c1.5.7 2.4 1.8 2.7 3.3-1.5-.2-2.7-.7-3.6-1.4M12 16.2v3.8" />
+        </svg>
+      )
   }
+}
+
+/** Studio glyphs: 1em so each control can size them from its own font size. */
+function StudioGlyph({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  )
+}
+
+export function PolyBoltIcon() {
+  return (
+    <StudioGlyph>
+      <path d="M13 2.8 5.2 13.4h5.6l-.8 7.8 7.8-10.6h-5.6z" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyFlameIcon() {
+  return (
+    <StudioGlyph>
+      <path d="M12 3.2c.4 3.1 4.6 4.6 4.6 9.3a4.6 4.6 0 0 1-9.2 0c0-1.7.7-3.1 1.7-4.2.2 1.4.9 2.3 1.9 2.8-.3-2.6.3-5.2 1-7.9Z" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyDeckIcon() {
+  return (
+    <StudioGlyph>
+      <rect x="3.4" y="7.2" width="11.4" height="13.4" rx="2" />
+      <path d="M7.6 7.2V5.6a2.2 2.2 0 0 1 2.2-2.2h8.6a2.2 2.2 0 0 1 2.2 2.2V14a2.2 2.2 0 0 1-2.2 2.2h-.4" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyCalendarIcon() {
+  return (
+    <StudioGlyph>
+      <rect x="4" y="5.4" width="16" height="14.2" rx="2.4" />
+      <path d="M4 10h16M8.4 3.4V7M15.6 3.4V7" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyCheckIcon() {
+  return (
+    <StudioGlyph>
+      <path d="m5 12.6 4.4 4.4L19 7.2" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyShuffleIcon() {
+  return (
+    <StudioGlyph>
+      <path d="M4 7h3.2c4.2 0 5.6 10 9.8 10H20M4 17h3.2c1.4 0 2.6-1.1 3.7-2.6M20 7h-3c-1.2 0-2.2.9-3.2 2.1" />
+      <path d="m17.6 4.6 2.6 2.4-2.6 2.4M17.6 14.6l2.6 2.4-2.6 2.4" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyFlipIcon() {
+  return (
+    <StudioGlyph>
+      <path d="M4.4 12a7.6 7.6 0 0 1 13-5.4L20 9.2M20 4.8v4.4h-4.4M19.6 12a7.6 7.6 0 0 1-13 5.4L4 14.8M4 19.2v-4.4h4.4" />
+    </StudioGlyph>
+  )
 }

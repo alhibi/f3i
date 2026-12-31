@@ -4,7 +4,7 @@
 export const POLYGLOT_LANG_IDS = ['de', 'en', 'fr', 'ru', 'es'] as const
 export type PolyglotLangId = (typeof POLYGLOT_LANG_IDS)[number]
 
-/** Fixed field order: the four basics, then nine everyday fields. */
+/** Fixed field order: the four basics, nine everyday fields, then five youth fields. */
 export const POLYGLOT_CATEGORY_IDS = [
   'greetings',
   'street',
@@ -19,6 +19,11 @@ export const POLYGLOT_CATEGORY_IDS = [
   'phone',
   'weather',
   'leisure',
+  'sports',
+  'tech',
+  'feelings',
+  'money',
+  'future',
 ] as const
 export type PolyglotCategoryId = (typeof POLYGLOT_CATEGORY_IDS)[number]
 

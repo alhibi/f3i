@@ -127,6 +127,30 @@ export const POLYGLOT_BASIC_ENTRIES: readonly PolyglotEntry[] = [
       es: { text: '¡Adiós!', say: 'أديوس' },
     },
   },
+  {
+    id: 'tusbih-ala-khayr',
+    category: 'greetings',
+    ar: 'تصبح على خير!',
+    tr: {
+      de: { text: 'Gute Nacht!', say: 'غوتِه ناخت' },
+      en: { text: 'Good night!', say: 'غود نايت' },
+      fr: { text: 'Bonne nuit !', say: 'بون نوي' },
+      ru: { text: 'Спокойной ночи!', say: 'سباكويني نوتشي' },
+      es: { text: '¡Buenas noches!', say: 'بويناس نوتشيس' },
+    },
+  },
+  {
+    id: 'ahlan-bi-awdatik',
+    category: 'greetings',
+    ar: 'أهلًا بعودتك!',
+    tr: {
+      de: { text: 'Willkommen zurück!', say: 'فيلكومِن تسوروك' },
+      en: { text: 'Welcome back!', say: 'ويلكَم باك' },
+      fr: { text: 'Bon retour !', say: 'بون روتور' },
+      ru: { text: 'С возвращением!', say: 'س فازفراشينييم' },
+      es: { text: '¡Bienvenido de nuevo!', say: 'بيينبينيدو دي نويبو' },
+    },
+  },
 
   // ── الشارع ────────────────────────────────────────────────────────────────
   {
@@ -515,6 +539,30 @@ export const POLYGLOT_BASIC_ENTRIES: readonly PolyglotEntry[] = [
       fr: { text: 'Tu es un super ami !', say: 'تو إيه أن سوبير آمي' },
       ru: { text: 'Ты отличный друг!', say: 'تي أتليتشني دروغ' },
       es: { text: '¡Eres un gran amigo!', say: 'إيريس أون غران أميغو' },
+    },
+  },
+  {
+    id: 'hayya-naltaqit-sura-maan',
+    category: 'friends',
+    ar: 'هيّا نلتقط صورة معًا!',
+    tr: {
+      de: { text: 'Lass uns ein Foto zusammen machen!', say: 'لاس أونس آين فوتو تسوزامِن ماخِن' },
+      en: { text: "Let's take a photo together!", say: 'ليتس تيك أ فوتو توغيدَر' },
+      fr: { text: 'Prenons une photo ensemble !', say: 'برنون أون فوتو أونسانبل' },
+      ru: { text: 'Давай сделаем фото вместе!', say: 'دافاي سديلاييم فوتو فميستِه' },
+      es: { text: '¡Tomemos una foto juntos!', say: 'توميموس أونا فوتو خونتو' },
+    },
+  },
+  {
+    id: 'shukran-li-annak-samiatani',
+    category: 'friends',
+    ar: 'شكرًا لأنك سمعتني.',
+    tr: {
+      de: { text: 'Danke, dass du mir zugehört hast.', say: 'دانكِه، داس دو مير تسوغيورْت هاست' },
+      en: { text: 'Thank you for listening to me.', say: 'ثانك يو فور ليسِنينغ تو مي' },
+      fr: { text: "Merci de m'avoir écouté.", say: 'ميرسي دو مافوار إيكوتيه' },
+      ru: { text: 'Спасибо, что выслушал меня.', say: 'سباسيبا، شتو فيسلوشال مينيا' },
+      es: { text: 'Gracias por escucharme.', say: 'غراسياس بور إسكوتشارمي' },
     },
   },
 ]
