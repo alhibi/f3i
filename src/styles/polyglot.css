@@ -153,9 +153,28 @@
 }
 
 .poly-hero__art svg {
+  position: relative;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* A soft scrim sinks the lower threads into the stage so the copy, the
+   legend, the tiles and the buttons stay clean over the art. */
+.poly-hero__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(24, 14, 21, 0.3) 40%,
+    rgba(24, 14, 21, 0.84) 72%,
+    rgba(24, 14, 21, 0.96) 100%
+  );
+  pointer-events: none;
 }
 
 .poly-hero__rings circle {
@@ -347,6 +366,68 @@
   line-height: 1.4;
   color: rgba(249, 241, 228, 0.74);
   white-space: nowrap;
+}
+
+/* Two doors out of the hero straight into the studio modes. */
+.poly-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.poly-hero__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid rgba(249, 241, 228, 0.24);
+  border-radius: 999px;
+  background: rgba(14, 8, 13, 0.42);
+  font-family: var(--font-ar);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f9f1e4;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s ease;
+}
+
+.poly-hero__go svg {
+  width: 15px;
+  height: 15px;
+}
+
+.poly-hero__go--quiz {
+  border-color: rgba(255, 207, 138, 0.55);
+  background: linear-gradient(135deg, #ffd27a, #ff9a5a 60%, #ff8fa8);
+  color: #24140f;
+  box-shadow: 0 12px 22px -14px rgba(255, 154, 90, 0.8);
+}
+
+.poly-hero__go:active {
+  transform: scale(0.97);
+}
+
+.poly-hero__go:focus-visible {
+  outline: 2px solid #ffcf8a;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .poly-hero__go:not(.poly-hero__go--quiz):hover {
+    border-color: rgba(255, 207, 138, 0.5);
+    background: rgba(255, 207, 138, 0.12);
+  }
+
+  .poly-hero__go--quiz:hover {
+    filter: brightness(1.05);
+  }
 }
 
 /* ── Language strip: a slow, quiet ribbon of the five greetings ── */
@@ -906,7 +987,13 @@
     font-size: 11px;
   }
 
+  .poly-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .poly-hero__stats li {
+    justify-content: center;
     padding: 4px 8px;
     gap: 5px;
   }
@@ -994,5 +1081,9 @@
 
   .poly-lang.is-speaking .poly-lang__speaker {
     animation: none;
+  }
+
+  .poly-hero__go {
+    transition: none;
   }
 }

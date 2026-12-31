@@ -6,7 +6,8 @@
  * each with a pronunciation respelled in Arabic letters. The order of
  * POLYGLOT_LANGUAGES is the order the rows and threads are stacked on screen.
  * The four original fields live in polyglotBasics.ts, the nine everyday fields
- * that widen the shelf live in polyglotEveryday.ts.
+ * live in polyglotEveryday.ts, and the five youth fields (sport, tech, feelings,
+ * money, the future) live in polyglotYouth.ts.
  */
 import type {
   PolyglotCategory,
@@ -15,6 +16,7 @@ import type {
 } from '../lib/polyglotTypes'
 import { POLYGLOT_BASIC_ENTRIES } from './polyglotBasics'
 import { POLYGLOT_EVERYDAY_ENTRIES } from './polyglotEveryday'
+import { POLYGLOT_YOUTH_ENTRIES } from './polyglotYouth'
 
 export const POLYGLOT_LANGUAGES: readonly PolyglotLanguage[] = [
   {
@@ -133,9 +135,40 @@ export const POLYGLOT_CATEGORIES: readonly PolyglotCategory[] = [
     tagline: 'ملعب وفيلم وأغنية: وقت الفراغ ومزاج اليوم.',
     numeral: '١٣',
   },
+  {
+    id: 'sports',
+    name: 'الرياضة والملعب',
+    tagline: 'تمرين وهدف وتشجيع: لغة المباراة والملعب.',
+    numeral: '١٤',
+  },
+  {
+    id: 'tech',
+    name: 'التقنية والألعاب',
+    tagline: 'لعبة وتطبيق وكلمة مرور: لغة العالم الرقمي.',
+    numeral: '١٥',
+  },
+  {
+    id: 'feelings',
+    name: 'المشاعر والمزاج',
+    tagline: 'فرح وقلق وحماس: كلمات تقول ما تشعر به.',
+    numeral: '١٦',
+  },
+  {
+    id: 'money',
+    name: 'المال والبنك',
+    tagline: 'حساب وتقسيط وادخار: لغة المصروف والخطة.',
+    numeral: '١٧',
+  },
+  {
+    id: 'future',
+    name: 'المستقبل والطموح',
+    tagline: 'حلم وهدف وخطوة: كيف تتحدث عن غدك.',
+    numeral: '١٨',
+  },
 ]
 
 export const POLYGLOT_ENTRIES: readonly PolyglotEntry[] = [
   ...POLYGLOT_BASIC_ENTRIES,
   ...POLYGLOT_EVERYDAY_ENTRIES,
+  ...POLYGLOT_YOUTH_ENTRIES,
 ]

@@ -26,6 +26,33 @@ import {
 } from '../src/features/startup/StartupTimeline'
 import { K3_COMPACT, K3_PALETTE } from '../src/features/brand/mark.compact.generated'
 import { K3_FULL } from '../src/features/brand/mark.full.generated'
+import {
+  POLYGLOT_ENTRIES,
+  POLYGLOT_LANGUAGES,
+} from '../src/data/polyglot'
+import { polyglotKnownCount } from '../src/lib/polyglot'
+import {
+  dailyDateParts,
+  dailyEntry,
+  localDateKey,
+  previousDateKey,
+} from '../src/lib/polyglotDaily'
+import {
+  applyFlashcard,
+  applyQuizRound,
+  emptyPolyglotProgress,
+  FLASHCARD_XP,
+  parsePolyglotProgress,
+  polyglotRank,
+  QUIZ_LENGTH,
+  QUIZ_XP_CORRECT,
+  QUIZ_XP_FINISH,
+  QUIZ_XP_PERFECT,
+} from '../src/lib/polyglotProgress'
+import {
+  buildQuiz,
+  POLYGLOT_QUIZ_KINDS,
+} from '../src/lib/polyglotQuiz'
 
 let problems = 0
 const check = (condition: boolean, message: string) => {
@@ -722,6 +749,154 @@ check(
     polyglotCss.includes('non-scaling-stroke') &&
     polyglotCss.includes('prefers-reduced-motion'),
   'the five-language tab sets each Arabic phrase alone at the right, threads it to five colour-coded rows with an always-shown pronunciation, keeps a redesigned single top card, and has no toggle or notes',
+)
+
+// خمس لغات — the learning studio: a ten-question quiz built from the shelf
+// with four unique options and one correct answer, a day-stable daily phrase,
+// and local-only progress (XP, rank, streak, mastered cards, best round).
+const studioSource = readFileSync('src/components/PolyglotStudio.tsx', 'utf8')
+const studioQuizSource = readFileSync('src/components/PolyglotQuiz.tsx', 'utf8')
+const studioFlashSource = readFileSync(
+  'src/components/PolyglotFlashcards.tsx',
+  'utf8',
+)
+const studioCss = readFileSync('src/styles/polyglot-studio.css', 'utf8')
+const progressSource = readFileSync('src/lib/polyglotProgress.ts', 'utf8')
+let quizSeed = 7
+const quizRng = () => {
+  quizSeed = (quizSeed * 1664525 + 1013904223) % 4294967296
+  return quizSeed / 4294967296
+}
+const quizRound = buildQuiz(
+  POLYGLOT_ENTRIES,
+  POLYGLOT_LANGUAGES,
+  QUIZ_LENGTH,
+  quizRng,
+)
+check(
+  quizRound.length === QUIZ_LENGTH &&
+    new Set(quizRound.map((question) => question.entry.id)).size ===
+      quizRound.length &&
+    quizRound.every((question) => {
+      const texts = question.options.map((option) => option.text)
+      const correct =
+        question.kind === 'lang-to-ar'
+          ? question.entry.ar
+          : question.entry.tr[question.lang.id].text
+      return (
+        question.options.length === 4 &&
+        new Set(texts).size === 4 &&
+        question.answer >= 0 &&
+        question.options[question.answer]?.text === correct &&
+        texts.filter((text) => text === correct).length === 1 &&
+        POLYGLOT_QUIZ_KINDS.includes(question.kind)
+      )
+    }),
+  'the quiz round draws ten different phrases, each with four unique options and exactly one correct answer',
+)
+check(
+  new Set(quizRound.map((question) => question.kind)).size ===
+    POLYGLOT_QUIZ_KINDS.length &&
+    new Set(quizRound.map((question) => question.lang.id)).size ===
+      POLYGLOT_LANGUAGES.length,
+  'one quiz round covers all three question kinds and all five languages',
+)
+const dayEntry = dailyEntry(POLYGLOT_ENTRIES, '2026-12-31')
+check(
+  dayEntry !== null &&
+    dayEntry === dailyEntry(POLYGLOT_ENTRIES, '2026-12-31') &&
+    POLYGLOT_ENTRIES.includes(dayEntry) &&
+    localDateKey(new Date(2026, 11, 31)) === '2026-12-31' &&
+    previousDateKey('2026-03-01') === '2026-02-28' &&
+    dailyDateParts(new Date(2026, 11, 31)).day === 31 &&
+    dailyDateParts(new Date(2026, 11, 31)).month === 'ديسمبر' &&
+    new Set(
+      Array.from({ length: 20 }, (_, day) =>
+        dailyEntry(POLYGLOT_ENTRIES, `2026-12-${String(day + 1).padStart(2, '0')}`)?.id,
+      ),
+    ).size > 1,
+  'the daily phrase is stable for one local day, walks across the shelf, and the date helpers cross months correctly',
+)
+const baseProgress = emptyPolyglotProgress()
+const perfectRound = applyQuizRound(baseProgress, 10, 10, '2026-12-30')
+const mixedRound = applyQuizRound(perfectRound.progress, 4, 10, '2026-12-31')
+check(
+  perfectRound.xpEarned ===
+    10 * QUIZ_XP_CORRECT + QUIZ_XP_FINISH + QUIZ_XP_PERFECT &&
+    perfectRound.isBest &&
+    perfectRound.progress.xp === perfectRound.xpEarned &&
+    perfectRound.progress.streak === 1 &&
+    mixedRound.xpEarned === 4 * QUIZ_XP_CORRECT + QUIZ_XP_FINISH &&
+    !mixedRound.isBest &&
+    mixedRound.progress.best === 10 &&
+    mixedRound.progress.bestTotal === 10 &&
+    mixedRound.progress.streak === 2 &&
+    applyQuizRound(mixedRound.progress, 3, 10, '2026-12-31').progress.streak ===
+      2 &&
+    applyQuizRound(mixedRound.progress, 3, 10, '2027-01-02').progress.streak ===
+      1,
+  'quiz scoring pays per answer plus finish and perfect bonuses, keeps the best round, and grows the day streak only on consecutive days',
+)
+const firstCard = applyFlashcard(mixedRound.progress, 'marhaban', true, '2026-12-31')
+const sameCard = applyFlashcard(firstCard.progress, 'marhaban', true, '2026-12-31')
+const reviewCard = applyFlashcard(sameCard.progress, 'sabah-al-khayr', false, '2026-12-31')
+check(
+  firstCard.xpEarned === FLASHCARD_XP &&
+    firstCard.progress.known.includes('marhaban') &&
+    sameCard.xpEarned === 0 &&
+    sameCard.progress.known.length === 1 &&
+    reviewCard.xpEarned === 0 &&
+    !reviewCard.progress.known.includes('sabah-al-khayr'),
+  'marking a flashcard known pays once, never pays twice, and a review mark pays nothing',
+)
+const zeroRound = applyQuizRound(
+  emptyPolyglotProgress(),
+  0,
+  QUIZ_LENGTH,
+  '2026-12-31',
+)
+check(
+  !zeroRound.isBest &&
+    zeroRound.progress.bestTotal === 0 &&
+    zeroRound.progress.xp === QUIZ_XP_FINISH &&
+    polyglotKnownCount(['marhaban', 'not-a-real-id']) === 1 &&
+    polyglotKnownCount([]) === 0,
+  'a zero-score round is never a record, and saved known ids outside the shelf are not counted',
+)
+const dirtyProgress = parsePolyglotProgress(
+  JSON.stringify({ xp: -5, streak: 'x', known: ['a', 'a', 5], best: 12, bestTotal: 10 }),
+)
+check(
+  polyglotRank(0).title === 'أول خيط' &&
+    polyglotRank(0).nextAt === 80 &&
+    polyglotRank(400).title === 'سفير الخمس' &&
+    polyglotRank(99999).nextAt === null &&
+    polyglotRank(99999).pct === 100 &&
+    parsePolyglotProgress('{bad').xp === 0 &&
+    dirtyProgress.xp === 0 &&
+    dirtyProgress.streak === 0 &&
+    dirtyProgress.known.length === 1 &&
+    dirtyProgress.best >= dirtyProgress.bestTotal,
+  'ranks step with XP, and corrupted or hostile saved progress falls back to a clean local sheet',
+)
+check(
+  polyglotSource.includes('<PolyglotStudio') &&
+    polyglotSource.includes('openStudio') &&
+    studioSource.includes('role="tablist"') &&
+    studioSource.includes('aria-selected={active}') &&
+    studioSource.includes('role="tabpanel"') &&
+    studioSource.includes('polyglotRank') &&
+    studioQuizSource.includes('buildQuiz') &&
+    studioQuizSource.includes('applyQuizRound') &&
+    studioFlashSource.includes('applyFlashcard') &&
+    progressSource.includes('f3i:polyglot:progress:v1') &&
+    studioCss.includes('prefers-reduced-motion') &&
+    studioCss.includes('rotateY(180deg)') &&
+    !studioSource.includes('fetch(') &&
+    !studioQuizSource.includes('fetch(') &&
+    !studioFlashSource.includes('fetch(') &&
+    !progressSource.includes('fetch('),
+  'the studio has three accessible tabs (daily, quiz, flashcards), flip-card geometry, reduced-motion rules and local-only progress',
 )
 check(
   arcDialSource.includes("id: 'polyglot', label: 'خمس لغات', path: '/polyglot'") &&

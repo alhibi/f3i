@@ -36,3 +36,12 @@ export function polyglotCountFor(category: PolyglotCategoryId): number {
 export function polyglotCountWord(count: number): 'عبارات' | 'عبارة' {
   return count >= 3 && count <= 10 ? 'عبارات' : 'عبارة'
 }
+
+/** Known cards that still exist on the shelf; stray saved ids are ignored. */
+export function polyglotKnownCount(known: readonly string[]): number {
+  const ids = new Set(known)
+  return POLYGLOT_ENTRIES.reduce(
+    (total, entry) => (ids.has(entry.id) ? total + 1 : total),
+    0,
+  )
+}
