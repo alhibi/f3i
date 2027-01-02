@@ -6,8 +6,9 @@
  * each with a pronunciation respelled in Arabic letters. The order of
  * POLYGLOT_LANGUAGES is the order the rows and threads are stacked on screen.
  * The four original fields live in polyglotBasics.ts, the nine everyday fields
- * live in polyglotEveryday.ts, and the five youth fields (sport, tech, feelings,
- * money, the future) live in polyglotYouth.ts.
+ * live in polyglotEveryday.ts, the five youth fields (sport, tech, feelings,
+ * money, the future) live in polyglotYouth.ts, and the six wider fields (music,
+ * style, content creation, science, the planet, driving) live in polyglotMore.ts.
  */
 import type {
   PolyglotCategory,
@@ -17,6 +18,7 @@ import type {
 import { POLYGLOT_BASIC_ENTRIES } from './polyglotBasics'
 import { POLYGLOT_EVERYDAY_ENTRIES } from './polyglotEveryday'
 import { POLYGLOT_YOUTH_ENTRIES } from './polyglotYouth'
+import { POLYGLOT_MORE_ENTRIES } from './polyglotMore'
 
 export const POLYGLOT_LANGUAGES: readonly PolyglotLanguage[] = [
   {
@@ -165,10 +167,47 @@ export const POLYGLOT_CATEGORIES: readonly PolyglotCategory[] = [
     tagline: 'حلم وهدف وخطوة: كيف تتحدث عن غدك.',
     numeral: '١٨',
   },
+  {
+    id: 'music',
+    name: 'الموسيقى والحفلات',
+    tagline: 'أغنية وقائمة تشغيل وحفلة: صوت يومك.',
+    numeral: '١٩',
+  },
+  {
+    id: 'style',
+    name: 'الموضة والستايل',
+    tagline: 'إطلالة وتنسيق وذوق: جرّب لونك.',
+    numeral: '٢٠',
+  },
+  {
+    id: 'creators',
+    name: 'صناعة المحتوى',
+    tagline: 'صوّر وانشر وتابع: عالم الشاشة الصغير.',
+    numeral: '٢١',
+  },
+  {
+    id: 'science',
+    name: 'العلوم والفضاء',
+    tagline: 'نجوم وتجارب واكتشاف: فضول لا يتوقف.',
+    numeral: '٢٢',
+  },
+  {
+    id: 'planet',
+    name: 'البيئة والكوكب',
+    tagline: 'شجرة وتدوير وهواء أنقى: كوكب يستحق العناية.',
+    numeral: '٢٣',
+  },
+  {
+    id: 'drive',
+    name: 'السيارات والقيادة',
+    tagline: 'مفتاح وطريق ومشوار: أول رخصة وأطول رحلة.',
+    numeral: '٢٤',
+  },
 ]
 
 export const POLYGLOT_ENTRIES: readonly PolyglotEntry[] = [
   ...POLYGLOT_BASIC_ENTRIES,
   ...POLYGLOT_EVERYDAY_ENTRIES,
   ...POLYGLOT_YOUTH_ENTRIES,
+  ...POLYGLOT_MORE_ENTRIES,
 ]

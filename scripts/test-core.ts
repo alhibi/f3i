@@ -39,9 +39,13 @@ import {
 } from '../src/lib/polyglotDaily'
 import {
   applyFlashcard,
+  applyMatchBoard,
   applyQuizRound,
   emptyPolyglotProgress,
   FLASHCARD_XP,
+  MATCH_XP_BOARD,
+  MATCH_XP_PAIR,
+  MATCH_XP_PERFECT,
   parsePolyglotProgress,
   polyglotRank,
   QUIZ_LENGTH,
@@ -53,6 +57,12 @@ import {
   buildQuiz,
   POLYGLOT_QUIZ_KINDS,
 } from '../src/lib/polyglotQuiz'
+import {
+  buildMatchSession,
+  MATCH_BOARDS,
+  MATCH_MAX_TEXT,
+  MATCH_PAIRS,
+} from '../src/lib/polyglotMatch'
 
 let problems = 0
 const check = (condition: boolean, message: string) => {
@@ -760,6 +770,7 @@ const studioFlashSource = readFileSync(
   'src/components/PolyglotFlashcards.tsx',
   'utf8',
 )
+const studioMatchSource = readFileSync('src/components/PolyglotMatch.tsx', 'utf8')
 const studioCss = readFileSync('src/styles/polyglot-studio.css', 'utf8')
 const progressSource = readFileSync('src/lib/polyglotProgress.ts', 'utf8')
 let quizSeed = 7
@@ -800,6 +811,79 @@ check(
     new Set(quizRound.map((question) => question.lang.id)).size ===
       POLYGLOT_LANGUAGES.length,
   'one quiz round covers all three question kinds and all five languages',
+)
+let matchSeed = 11
+const matchRng = () => {
+  matchSeed = (matchSeed * 1664525 + 1013904223) % 4294967296
+  return matchSeed / 4294967296
+}
+const matchBoards = buildMatchSession(
+  POLYGLOT_ENTRIES,
+  POLYGLOT_LANGUAGES,
+  MATCH_PAIRS,
+  MATCH_BOARDS,
+  matchRng,
+)
+const matchPairs = matchBoards.flatMap((board) => board.prompts)
+check(
+  matchBoards.length === MATCH_BOARDS &&
+    new Set(matchPairs.map((entry) => entry.id)).size ===
+      MATCH_PAIRS * MATCH_BOARDS &&
+    matchBoards.every((board) => {
+      const ids = board.prompts.map((entry) => entry.id)
+      const choiceIds = board.choices.map((choice) => choice.entry.id)
+      const texts = board.choices.map((choice) => choice.text)
+      return (
+        board.prompts.length === MATCH_PAIRS &&
+        board.choices.length === MATCH_PAIRS &&
+        ids.every((id) => choiceIds.includes(id)) &&
+        new Set(ids).size === MATCH_PAIRS &&
+        new Set(texts).size === MATCH_PAIRS &&
+        texts.every((text) => text.length <= MATCH_MAX_TEXT) &&
+        board.choices.every(
+          (choice) =>
+            choice.text === choice.entry.tr[choice.lang.id].text,
+        )
+      )
+    }) &&
+    new Set(
+      matchBoards.flatMap((board) =>
+        board.choices.map((choice) => choice.lang.id),
+      ),
+    ).size === POLYGLOT_LANGUAGES.length,
+  'the matching session builds three boards of four unique pairs, short unique translations, one choice per phrase, and all five languages',
+)
+const shortMatchBoards = buildMatchSession(
+  POLYGLOT_ENTRIES,
+  POLYGLOT_LANGUAGES,
+  2,
+  2,
+  matchRng,
+  30,
+)
+const soloMatchBoards = buildMatchSession(
+  POLYGLOT_ENTRIES,
+  POLYGLOT_LANGUAGES,
+  1,
+  2,
+  matchRng,
+)
+check(
+  shortMatchBoards.length === 2 &&
+    shortMatchBoards.every(
+      (board) =>
+        board.prompts.length === 2 &&
+        board.choices.length === 2 &&
+        board.choices.every((choice) => choice.text.length <= 30),
+    ) &&
+    soloMatchBoards.length === 2 &&
+    soloMatchBoards.every(
+      (board) =>
+        board.prompts.length === 1 && board.choices.length === 1,
+    ) &&
+    buildMatchSession([], POLYGLOT_LANGUAGES).length === 0 &&
+    buildMatchSession(POLYGLOT_ENTRIES, []).length === 0,
+  'the matching session honours a short text cap, keeps single-pair boards for tiny sessions, and returns nothing for an empty shelf or language list',
 )
 const dayEntry = dailyEntry(POLYGLOT_ENTRIES, '2026-12-31')
 check(
@@ -863,6 +947,34 @@ check(
     polyglotKnownCount([]) === 0,
   'a zero-score round is never a record, and saved known ids outside the shelf are not counted',
 )
+const cleanBoard = applyMatchBoard(
+  emptyPolyglotProgress(),
+  MATCH_PAIRS,
+  true,
+  '2026-12-31',
+)
+const messyBoard = applyMatchBoard(
+  cleanBoard.progress,
+  MATCH_PAIRS,
+  false,
+  '2026-12-31',
+)
+const emptyBoard = applyMatchBoard(emptyPolyglotProgress(), 0, true, '2026-12-31')
+check(
+  cleanBoard.xpEarned ===
+    MATCH_PAIRS * MATCH_XP_PAIR + MATCH_XP_BOARD + MATCH_XP_PERFECT &&
+    cleanBoard.isClean &&
+    cleanBoard.progress.streak === 1 &&
+    messyBoard.xpEarned === MATCH_PAIRS * MATCH_XP_PAIR + MATCH_XP_BOARD &&
+    !messyBoard.isClean &&
+    messyBoard.progress.streak === 1 &&
+    messyBoard.progress.xp === cleanBoard.progress.xp + messyBoard.xpEarned &&
+    messyBoard.progress.bestTotal === 0 &&
+    messyBoard.progress.rounds === 0 &&
+    emptyBoard.xpEarned === 0 &&
+    !emptyBoard.isClean,
+  'a match board pays per pair plus finish and clean bonuses, keeps the streak, and leaves the quiz best and round count untouched',
+)
 const dirtyProgress = parsePolyglotProgress(
   JSON.stringify({ xp: -5, streak: 'x', known: ['a', 'a', 5], best: 12, bestTotal: 10 }),
 )
@@ -882,6 +994,8 @@ check(
 check(
   polyglotSource.includes('<PolyglotStudio') &&
     polyglotSource.includes('openStudio') &&
+    polyglotSource.includes("openStudio('match')") &&
+    polyglotSource.includes('poly-hero__go') &&
     studioSource.includes('role="tablist"') &&
     studioSource.includes('aria-selected={active}') &&
     studioSource.includes('role="tabpanel"') &&
@@ -889,14 +1003,21 @@ check(
     studioQuizSource.includes('buildQuiz') &&
     studioQuizSource.includes('applyQuizRound') &&
     studioFlashSource.includes('applyFlashcard') &&
+    studioSource.includes("id: 'match'") &&
+    studioSource.includes('<PolyglotMatch') &&
+    studioMatchSource.includes('buildMatchSession') &&
+    studioMatchSource.includes('applyMatchBoard') &&
+    studioMatchSource.includes('poly-match__speak') &&
+    studioCss.includes('.poly-match') &&
     progressSource.includes('f3i:polyglot:progress:v1') &&
     studioCss.includes('prefers-reduced-motion') &&
     studioCss.includes('rotateY(180deg)') &&
     !studioSource.includes('fetch(') &&
     !studioQuizSource.includes('fetch(') &&
     !studioFlashSource.includes('fetch(') &&
+    !studioMatchSource.includes('fetch(') &&
     !progressSource.includes('fetch('),
-  'the studio has three accessible tabs (daily, quiz, flashcards), flip-card geometry, reduced-motion rules and local-only progress',
+  'the studio has four accessible tabs (daily, quiz, flashcards, match), flip-card geometry, a matching board, reduced-motion rules and local-only progress',
 )
 check(
   arcDialSource.includes("id: 'polyglot', label: 'خمس لغات', path: '/polyglot'") &&

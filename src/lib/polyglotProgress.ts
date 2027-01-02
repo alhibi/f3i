@@ -11,11 +11,14 @@ export const QUIZ_XP_CORRECT = 10
 export const QUIZ_XP_FINISH = 20
 export const QUIZ_XP_PERFECT = 30
 export const FLASHCARD_XP = 5
+export const MATCH_XP_PAIR = 4
+export const MATCH_XP_BOARD = 10
+export const MATCH_XP_PERFECT = 15
 
 export type PolyglotProgress = {
-  /** Experience points from quiz rounds and mastered flashcards. */
+  /** Experience points from quiz rounds, match boards and mastered flashcards. */
   xp: number
-  /** Consecutive local days with at least one quiz round or flashcard mark. */
+  /** Consecutive local days with a quiz round, a match board or a flashcard mark. */
   streak: number
   /** Local day key (YYYY-MM-DD) of the last recorded activity. */
   lastDay: string | null
@@ -165,6 +168,38 @@ export function applyFlashcard(
     },
     xpEarned: isNew ? FLASHCARD_XP : 0,
     isNew,
+  }
+}
+
+export type MatchOutcome = {
+  progress: PolyglotProgress
+  xpEarned: number
+  /** Board-finish bonus plus the clean-board bonus, when clean. */
+  bonus: number
+  isClean: boolean
+}
+
+/**
+ * Scores one finished match board: 4 XP per matched pair, 10 for finishing
+ * the board, and 15 more when no wrong pair was tried. It keeps the day
+ * streak and leaves the quiz best score alone.
+ */
+export function applyMatchBoard(
+  progress: PolyglotProgress,
+  pairs: number,
+  clean: boolean,
+  today: string,
+): MatchOutcome {
+  const safePairs = wholeNumber(pairs)
+  const isClean = clean && safePairs > 0
+  const bonus = safePairs === 0 ? 0 : MATCH_XP_BOARD + (isClean ? MATCH_XP_PERFECT : 0)
+  const xpEarned = safePairs * MATCH_XP_PAIR + bonus
+  const withDay = touchStreak(progress, today)
+  return {
+    progress: { ...withDay, xp: progress.xp + xpEarned },
+    xpEarned,
+    bonus,
+    isClean,
   }
 }
 

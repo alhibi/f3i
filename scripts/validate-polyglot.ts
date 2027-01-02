@@ -6,7 +6,7 @@
  * all five languages, in the fixed order German, English, French, Russian,
  * Spanish. The gate also checks the scripts (no Latin inside Russian, no
  * Arabic inside a translation), the Spanish opening marks (¿ ¡), the French
- * space before ? and !, and the eighteen daily fields.
+ * space before ? and !, and the twenty-four daily fields.
  *
  * Cards carry nothing under the Arabic plaque: no kind chip and no note.
  */
