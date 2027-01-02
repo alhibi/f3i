@@ -1,8 +1,9 @@
 /* ─────────────────────────────────────────────────────────────
    خمس لغات — استوديو التعلم
-   Three differently designed play modes under one journey ticket:
-   a tear-off daily phrase sheet, a dark quiz arena, and a deck of
-   flip cards. All progress stays in this browser.
+   Four differently designed play modes under one journey ticket:
+   a tear-off daily phrase sheet, a dark quiz arena, a deck of flip
+   cards, and an ink-outlined tabletop matching board. All progress
+   stays in this browser.
    ───────────────────────────────────────────────────────────── */
 
 .home-body.poly-body.poly-studio-body {
@@ -218,10 +219,10 @@
   border-radius: 6px;
 }
 
-/* ── Mode tabs: three little posters, each with its own dark room ── */
+/* ── Mode tabs: four little posters in a 2×2 board, each with its own room ── */
 .poly-studio__tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-top: 11px;
 }
@@ -352,6 +353,24 @@
 .poly-studio__tab--flash.is-active .poly-studio__tab-icon {
   background: rgba(69, 220, 200, 0.2);
   color: #6ff0de;
+}
+
+.poly-studio__tab--match .poly-studio__tab-icon {
+  background: rgba(255, 176, 32, 0.16);
+  color: #8a4a00;
+}
+
+.poly-studio__tab--match.is-active {
+  border-color: #1f2a44;
+  background: #1f2a44;
+  color: #fff3d1;
+  box-shadow: 4px 4px 0 #ffb020;
+  transform: translate(-1px, -1px);
+}
+
+.poly-studio__tab--match.is-active .poly-studio__tab-icon {
+  background: #ffb020;
+  color: #1f2a44;
 }
 
 .poly-studio__tab.is-active .poly-studio__tab-text i {
@@ -1752,8 +1771,632 @@
   outline-offset: 2px;
 }
 
-/* Small phones: the three modes become little stacked posters so every
-   label fits without clipping. */
+/* ── Mode 4: وصّل الخيوط — an ink-outlined tabletop matching board ── */
+.poly-match {
+  position: relative;
+  padding: 15px 13px 14px;
+  border: 2px solid #1f2a44;
+  border-radius: 18px;
+  color: #1f2a44;
+  background:
+    radial-gradient(rgba(31, 42, 68, 0.09) 1px, transparent 1.3px) 0 0 / 12px 12px,
+    linear-gradient(160deg, #fff8e4 0%, #ffe7c2 100%);
+  box-shadow:
+    5px 5px 0 #1f2a44,
+    0 22px 34px -28px rgba(31, 42, 68, 0.65);
+  animation: poly-card-in 0.45s var(--ease) both;
+}
+
+.poly-match__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1.5px solid #1f2a44;
+  border-radius: 999px;
+  background: #ffb020;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1f2a44;
+}
+
+.poly-match__kicker svg {
+  width: 13px;
+  height: 13px;
+}
+
+.poly-match__title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 5.4vw, 23px);
+  font-weight: 700;
+  line-height: 1.45;
+  color: #1f2a44;
+  text-wrap: balance;
+}
+
+.poly-match__title:focus,
+.poly-match__board-title:focus {
+  outline: none;
+}
+
+.poly-match__rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 11px;
+  padding: 11px 12px;
+  border: 1.5px dashed rgba(31, 42, 68, 0.42);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.poly-match__rules li {
+  position: relative;
+  padding-inline-start: 15px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.75;
+  color: rgba(31, 42, 68, 0.85);
+}
+
+.poly-match__rules li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: #ff6b4a;
+  transform: rotate(45deg);
+}
+
+.poly-match__rules li:nth-child(2)::before {
+  background: #ffb020;
+}
+
+.poly-match__rules li:nth-child(3)::before {
+  background: #1f9d8f;
+}
+
+.poly-match__idle-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.poly-match__start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 2px solid #1f2a44;
+  border-radius: 12px;
+  background: #ffb020;
+  font-family: var(--font-ar);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1f2a44;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1f2a44;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background 0.2s ease;
+}
+
+.poly-match__start svg {
+  width: 15px;
+  height: 15px;
+}
+
+.poly-match__start:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1f2a44;
+}
+
+.poly-match__start:focus-visible {
+  outline: 3px solid #ff6b4a;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .poly-match__start:hover {
+    background: #ffbf45;
+  }
+}
+
+.poly-match__note {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.65;
+  color: rgba(31, 42, 68, 0.72);
+}
+
+.poly-match__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.poly-match__step {
+  color: rgba(31, 42, 68, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.poly-match__running {
+  color: rgba(31, 42, 68, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.poly-match__running b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2a44;
+}
+
+.poly-match__meter {
+  height: 7px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1.5px solid #1f2a44;
+  border-radius: 999px;
+  background: #fffdf6;
+}
+
+.poly-match__meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    135deg,
+    #ff6b4a 0 6px,
+    #ffb020 6px 12px
+  );
+  transition: width 0.35s var(--ease);
+}
+
+.poly-match__board-title {
+  margin-top: 10px;
+  font-family: var(--font-ar);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1f2a44;
+}
+
+.poly-match__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.poly-match__col {
+  min-width: 0;
+}
+
+.poly-match__col-title {
+  margin-bottom: 6px;
+  font-family: var(--font-ar);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: rgba(31, 42, 68, 0.62);
+  text-align: center;
+}
+
+.poly-match__list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.poly-match__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 8px;
+  border: 1.5px solid #1f2a44;
+  border-radius: 11px;
+  background: #fffdf6;
+  color: #1f2a44;
+  text-align: right;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(31, 42, 68, 0.85);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.poly-match__card--prompt {
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 68px;
+  padding: 9px 8px 9px 22px;
+}
+
+.poly-match__card--choice {
+  align-items: stretch;
+  gap: 1px;
+}
+
+@media (hover: hover) {
+  .poly-match__card:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 rgba(31, 42, 68, 0.85);
+  }
+}
+
+.poly-match__card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(31, 42, 68, 0.85);
+}
+
+.poly-match__card:focus-visible {
+  outline: 3px solid #ff6b4a;
+  outline-offset: 2px;
+}
+
+.poly-match__card.is-picked {
+  background: #fff1b8;
+  box-shadow:
+    0 0 0 2.5px #ffb020,
+    3px 3px 0 #1f2a44;
+  transform: translate(-1px, -1px);
+}
+
+.poly-match__card.is-matched {
+  cursor: default;
+  border-color: var(--lang);
+  background: linear-gradient(to left, var(--lang-soft), #fffdf6 92%);
+  box-shadow:
+    inset -4px 0 0 var(--lang),
+    2px 2px 0 rgba(31, 42, 68, 0.25);
+}
+
+.poly-match__card.is-wrong {
+  border-color: #c82d2d;
+  background: #ffe4de;
+  box-shadow: 2px 2px 0 #c82d2d;
+  animation: poly-match-shake 0.32s ease;
+}
+
+.poly-match__card[aria-disabled='true'] {
+  cursor: default;
+}
+
+.poly-match__card-ar {
+  font-family: var(--font-display);
+  font-size: clamp(11.5px, 3.4vw, 13px);
+  font-weight: 700;
+  line-height: 1.55;
+  color: #1a2238;
+  overflow-wrap: anywhere;
+}
+
+.poly-match__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.poly-match__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lang);
+}
+
+.poly-match__lang {
+  font-family: 'Thmanyah Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--lang-ink);
+  unicode-bidi: isolate;
+}
+
+.poly-match__badge {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--lang);
+  color: #ffffff;
+}
+
+.poly-match__badge svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.6;
+}
+
+.poly-match__card--prompt .poly-match__badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  margin: 0;
+}
+
+.poly-match__text {
+  display: block;
+  width: 100%;
+  direction: ltr;
+  text-align: right;
+  font-family: var(--font-display), 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(11px, 3.2vw, 12.5px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1a2238;
+  overflow-wrap: anywhere;
+}
+
+.poly-match__say {
+  display: block;
+  width: 100%;
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-ar);
+  font-size: 9.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--lang-ink);
+  opacity: 0.82;
+  overflow-wrap: anywhere;
+}
+
+.poly-match__status {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1.5px dashed rgba(31, 42, 68, 0.4);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.62);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #1f2a44;
+  overflow-wrap: anywhere;
+}
+
+.poly-match--summary,
+.poly-match--done {
+  text-align: center;
+}
+
+.poly-match--summary .poly-match__kicker,
+.poly-match--done .poly-match__kicker {
+  margin-inline: auto;
+}
+
+.poly-match__earned {
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: #8a3a00;
+  font-variant-numeric: tabular-nums;
+}
+
+.poly-match__score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 9px;
+  font-family: var(--font-display);
+}
+
+.poly-match__score b {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #1f2a44;
+  text-shadow: 3px 3px 0 #ffb020;
+}
+
+.poly-match__score span {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(31, 42, 68, 0.7);
+}
+
+.poly-match__pairs,
+.poly-match__review ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 11px;
+  text-align: right;
+}
+
+.poly-match__pairs li,
+.poly-match__review li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px 7px 8px;
+  border: 1px solid rgba(31, 42, 68, 0.16);
+  border-radius: 11px;
+  background: linear-gradient(to left, var(--lang-soft), #fffdf6 92%);
+  box-shadow: inset -3px 0 0 var(--lang);
+}
+
+.poly-match__pair-ar {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1f2a44;
+  overflow-wrap: anywhere;
+}
+
+.poly-match__pair-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.poly-match__pair-lang {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  color: var(--lang-ink);
+}
+
+.poly-match__speak {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--lang);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  font-family: var(--font-ar);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--lang-ink);
+  cursor: pointer;
+}
+
+.poly-match__speak:focus-visible {
+  outline: 2px solid var(--lang-ink);
+  outline-offset: 2px;
+}
+
+.poly-match__pairs li.is-speaking .poly-match__speak,
+.poly-match__review li.is-speaking .poly-match__speak {
+  background: var(--lang-soft);
+}
+
+.poly-match__pair-text {
+  font-family: var(--font-display), 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #1a2238;
+  overflow-wrap: anywhere;
+}
+
+.poly-match__pair-say {
+  font-family: var(--font-ar);
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: var(--lang-ink);
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.poly-match__review {
+  margin-top: 12px;
+  padding: 10px 9px;
+  border: 1.5px dashed rgba(31, 42, 68, 0.4);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.55);
+  text-align: right;
+}
+
+.poly-match__review h4 {
+  font-family: var(--font-ar);
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a3a00;
+}
+
+.poly-match__review ul {
+  margin-top: 7px;
+}
+
+.poly-match__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.poly-match__ghost {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1.5px solid #1f2a44;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-ar);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1f2a44;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(31, 42, 68, 0.5);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.poly-match__ghost:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(31, 42, 68, 0.5);
+}
+
+.poly-match__ghost:focus-visible {
+  outline: 3px solid #ff6b4a;
+  outline-offset: 2px;
+}
+
+@keyframes poly-match-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/* Small phones: the four modes become little stacked posters in a 2×2
+   board so every label fits without clipping. */
 @media (max-width: 430px) {
   .poly-studio__tab {
     flex-direction: column;
@@ -1887,13 +2530,56 @@
   .poly-flash__say {
     font-size: 9.5px;
   }
+
+  .poly-match {
+    padding: 12px 9px 12px;
+    border-radius: 15px;
+    box-shadow:
+      4px 4px 0 #1f2a44,
+      0 18px 28px -26px rgba(31, 42, 68, 0.6);
+  }
+
+  .poly-match__title {
+    font-size: 18px;
+  }
+
+  .poly-match__cols {
+    gap: 6px;
+  }
+
+  .poly-match__card {
+    padding: 7px 6px;
+    border-radius: 10px;
+  }
+
+  .poly-match__card--prompt {
+    min-height: 70px;
+    padding: 8px 6px 8px 20px;
+  }
+
+  .poly-match__card-ar {
+    font-size: 11.5px;
+  }
+
+  .poly-match__text {
+    font-size: 11px;
+  }
+
+  .poly-match__say {
+    font-size: 9px;
+  }
+
+  .poly-match__score b {
+    font-size: 44px;
+  }
 }
 
 /* ── Reduced motion: instant swaps, no pulses, no meters sliding ── */
 @media (prefers-reduced-motion: reduce) {
   .poly-daily,
   .poly-quiz,
-  .poly-flash {
+  .poly-flash,
+  .poly-match {
     animation: none;
   }
 
@@ -1909,8 +2595,16 @@
   .poly-flash__lang,
   .poly-flash__shuffle,
   .poly-flash__again,
-  .poly-flash__know {
+  .poly-flash__know,
+  .poly-match__meter i,
+  .poly-match__card,
+  .poly-match__start,
+  .poly-match__ghost {
     transition: none;
+  }
+
+  .poly-match__card.is-wrong {
+    animation: none;
   }
 
   .poly-daily__lang.is-speaking .poly-daily__speaker,

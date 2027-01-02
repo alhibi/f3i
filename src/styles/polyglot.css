@@ -368,7 +368,7 @@
   white-space: nowrap;
 }
 
-/* Two doors out of the hero straight into the studio modes. */
+/* Three doors out of the hero straight into the studio modes. */
 .poly-hero__cta {
   display: flex;
   flex-wrap: wrap;

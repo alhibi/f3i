@@ -19,7 +19,7 @@ export function PolyStar() {
   )
 }
 
-/** A small engraved glyph for each of the eighteen daily fields. */
+/** A small engraved glyph for each of the twenty-four daily fields. */
 export function PolyCategoryGlyph({ id }: { id: PolyglotCategoryId }) {
   const common = {
     viewBox: '0 0 24 24',
@@ -169,6 +169,53 @@ export function PolyCategoryGlyph({ id }: { id: PolyglotCategoryId }) {
           <path d="M9.6 15c-1.5.7-2.4 1.8-2.7 3.3 1.5-.2 2.7-.7 3.6-1.4M14.4 15c1.5.7 2.4 1.8 2.7 3.3-1.5-.2-2.7-.7-3.6-1.4M12 16.2v3.8" />
         </svg>
       )
+    case 'music':
+      return (
+        <svg {...common}>
+          <path d="M4.4 13.4v-1.2a7.6 7.6 0 0 1 15.2 0v1.2" />
+          <rect x="3.6" y="13" width="4.4" height="6.6" rx="2" />
+          <rect x="16" y="13" width="4.4" height="6.6" rx="2" />
+        </svg>
+      )
+    case 'style':
+      return (
+        <svg {...common}>
+          <path d="M8.8 4.2 12 7.4l3.2-3.2 4.6 3-2 3.4-1.8-1v8.6H8v-8.6l-1.8 1-2-3.4z" />
+        </svg>
+      )
+    case 'creators':
+      return (
+        <svg {...common}>
+          <rect x="3.2" y="6.2" width="17.6" height="12.6" rx="3.4" />
+          <path d="m10.4 9.8 4.6 2.7-4.6 2.7z" />
+          <path d="M7 3.8v2M12 3.2v2.4M17 3.8v2" />
+        </svg>
+      )
+    case 'science':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="2.1" />
+          <ellipse cx="12" cy="12" rx="9.2" ry="3.8" />
+          <ellipse cx="12" cy="12" rx="9.2" ry="3.8" transform="rotate(60 12 12)" />
+          <ellipse cx="12" cy="12" rx="9.2" ry="3.8" transform="rotate(120 12 12)" />
+        </svg>
+      )
+    case 'planet':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.4" />
+          <path d="M3.8 12h16.4M12 3.6c2.8 2.4 4.2 5.2 4.2 8.4s-1.4 6-4.2 8.4c-2.8-2.4-4.2-5.2-4.2-8.4s1.4-6 4.2-8.4Z" />
+        </svg>
+      )
+    case 'drive':
+      return (
+        <svg {...common}>
+          <path d="M4.2 15.4v-2.2l1.6-4a2 2 0 0 1 1.9-1.3h8.6a2 2 0 0 1 1.9 1.3l1.6 4v2.2" />
+          <path d="M3.4 15.2h17.2v2.4h-2.2M6.2 15.2v2.4h8.4M8 12.4h8" />
+          <circle cx="7" cy="17.6" r="1.6" />
+          <circle cx="17" cy="17.6" r="1.6" />
+        </svg>
+      )
   }
 }
 
@@ -239,6 +286,18 @@ export function PolyShuffleIcon() {
     <StudioGlyph>
       <path d="M4 7h3.2c4.2 0 5.6 10 9.8 10H20M4 17h3.2c1.4 0 2.6-1.1 3.7-2.6M20 7h-3c-1.2 0-2.2.9-3.2 2.1" />
       <path d="m17.6 4.6 2.6 2.4-2.6 2.4M17.6 14.6l2.6 2.4-2.6 2.4" />
+    </StudioGlyph>
+  )
+}
+
+export function PolyLinkIcon() {
+  return (
+    <StudioGlyph>
+      <circle cx="5.6" cy="6.4" r="2.4" />
+      <circle cx="18.4" cy="17.6" r="2.4" />
+      <path d="M7.6 7.6c3.6 1 2.4 6.6 5.4 8.2 1.4.8 2.8 1 3.4 1.1" strokeDasharray="2.4 2.4" />
+      <circle cx="18.4" cy="6.4" r="2.4" />
+      <circle cx="5.6" cy="17.6" r="2.4" />
     </StudioGlyph>
   )
 }

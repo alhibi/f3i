@@ -6,6 +6,7 @@ import {
   PolyBoltIcon,
   PolyCategoryGlyph,
   PolyDeckIcon,
+  PolyLinkIcon,
   PolyStar,
 } from '../components/PolyglotIcons'
 import {
@@ -338,9 +339,9 @@ export function Polyglot() {
                 و<em>خمسُ لغاتٍ</em> على خيوط.
               </h2>
               <p className="poly-hero__sub">
-                من التحية إلى المقهى والملعب والمستقبل: عبارة عربية فصحى على
+                من التحية إلى الحفلة والملعب والفضاء: عبارة عربية فصحى على
                 اليمين، وخيوط رفيعة تصلها بخمس لغات، والنطق بحروف عربية تحت كل
-                ترجمة.
+                ترجمة — وأربعة أنماط تعلّم في الاستوديو.
               </p>
               <ul className="poly-hero__legend" aria-label="اللغات وألوانها">
                 {POLYGLOT_LANGUAGES.map((lang) => (
@@ -390,6 +391,14 @@ export function Polyglot() {
                 >
                   <PolyDeckIcon />
                   بطاقات الجيب
+                </button>
+                <button
+                  type="button"
+                  className="poly-hero__go"
+                  onClick={() => openStudio('match')}
+                >
+                  <PolyLinkIcon />
+                  وصّل الخيوط
                 </button>
               </div>
             </div>

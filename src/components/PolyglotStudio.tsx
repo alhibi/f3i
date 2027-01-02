@@ -11,10 +11,12 @@ import {
   PolyCheckIcon,
   PolyDeckIcon,
   PolyFlameIcon,
+  PolyLinkIcon,
   PolyStar,
 } from './PolyglotIcons'
 import { PolyglotDailyCard } from './PolyglotDailyCard'
 import { PolyglotFlashcards } from './PolyglotFlashcards'
+import { PolyglotMatch } from './PolyglotMatch'
 import { PolyglotQuiz } from './PolyglotQuiz'
 import { polyglotKnownCount } from '../lib/polyglot'
 import {
@@ -27,7 +29,7 @@ import type { PolyglotLanguage } from '../lib/polyglotTypes'
 import { haptic } from '../lib/speech'
 import { num } from '../lib/text'
 
-export type PolyglotStudioMode = 'daily' | 'quiz' | 'flash'
+export type PolyglotStudioMode = 'daily' | 'quiz' | 'flash' | 'match'
 
 type Props = {
   mode: PolyglotStudioMode
@@ -63,13 +65,19 @@ const TABS: readonly Tab[] = [
     hint: 'اقلب واكتشف الخمس',
     Icon: PolyDeckIcon,
   },
+  {
+    id: 'match',
+    label: 'وصّل الخيوط',
+    hint: 'طابق كل عبارة بترجمتها',
+    Icon: PolyLinkIcon,
+  },
 ]
 
 /**
- * استوديو خمس لغات: a local-only playroom with three differently designed
- * modes — a tear-off daily phrase sheet, a dark quiz arena, and a deck of
- * flip cards — under one journey ticket that keeps XP, rank, day streak,
- * mastered cards and the best quiz score in this browser.
+ * استوديو خمس لغات: a local-only playroom with four differently designed
+ * modes — a tear-off daily phrase sheet, a dark quiz arena, a deck of flip
+ * cards, and a tabletop matching board — under one journey ticket that keeps
+ * XP, rank, day streak, mastered cards and the best quiz score in this browser.
  */
 export function PolyglotStudio({
   mode,
@@ -147,8 +155,8 @@ export function PolyglotStudio({
           تعلّمها وأنت تلعب
         </h2>
         <p className="poly-studio__sub">
-          ثلاثة أنماط مختلفة: عبارة يومية، تحدٍّ سريع، وبطاقات تُقلب. كل نقطة
-          تجمعها تبقى على جهازك وحده.
+          أربعة أنماط مختلفة: عبارة يومية، تحدٍّ سريع، بطاقات تُقلب، ولوحة توصيل.
+          كل نقطة تجمعها تبقى على جهازك وحده.
         </p>
       </header>
 
@@ -291,6 +299,22 @@ export function PolyglotStudio({
             onCommit={commit}
             reviewIds={reviewIds}
             onExitReview={exitReview}
+          />
+        </div>
+        <div
+          id="poly-panel-match"
+          className="poly-studio__panel"
+          role="tabpanel"
+          aria-labelledby="poly-tab-match"
+          hidden={mode !== 'match'}
+        >
+          <PolyglotMatch
+            canSpeak={canSpeak}
+            speaking={speaking}
+            speak={speak}
+            progress={progress}
+            onCommit={commit}
+            onOpenFlashcards={openFlashcards}
           />
         </div>
       </div>
